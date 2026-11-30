@@ -535,10 +535,14 @@ function isHatchPatternField(row: MlDisplayPropertyRow) {
 
 /**
  * The `layer` general property is edited through the layer dropdown instead
- * of a free-text box.
+ * of a free-text box. data-model 1.16.x exposes it with the dedicated
+ * `'layer'` type (older versions used `'string'`); accept both so the
+ * dropdown branch keeps hitting across upstream merges.
  */
 function isLayerField(row: MlDisplayPropertyRow) {
-  return row.type === 'string' && row.name === 'layer'
+  return (
+    (row.type === 'layer' || row.type === 'string') && row.name === 'layer'
+  )
 }
 
 /**
