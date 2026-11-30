@@ -59,6 +59,130 @@ describe('AcPdfDocumentWriter extents', () => {
     expect(size.height).toBeGreaterThan(2000)
   })
 
+  it('frames the sheet when INSERT AABBs are larger than the viewport frame', async () => {
+    // Paper layout: correct A0 title block + viewport, plus corrupt INSERTs
+    // whose children leaked model-space coords (spans ~1.6k–12k vs viewport
+    // ~850). Uncapped area-weight majority used to keep those boxes and
+    // shrink the sheet to a corner speck on a max-size PDF page.
+    const frame = entityWithBox(1104.77, -367.52, 2293.77, 473.48)
+    frame.entityType = 'INSERT'
+    const viewport = entityWithBox(1200, -300, 2050, 430)
+    viewport.entityType = 'VIEWPORT_CONTENT'
+    const midPoison = entityWithBox(-1370.8, -625, 1310.8, 1875)
+    midPoison.entityType = 'INSERT'
+    const farPoison = entityWithBox(953.8, -1996.1, 13112.3, 4747.0)
+    farPoison.entityType = 'INSERT'
+    const bytes = await AcPdfDocumentWriter.write(
+      [farPoison, midPoison, viewport, frame],
+      { insunits: 4, background: 'none' }
+    )
+    const size = await pageSize(bytes)
+    expect(size.width).toBeGreaterThan(2500)
+    expect(size.height).toBeGreaterThan(2000)
+    expect(size.width / size.height).toBeLessThan(2)
+    // Must not hit Adobe's 14400-pt cap from the poison span.
+    expect(size.width).toBeLessThan(5000)
+    expect(size.height).toBeLessThan(4000)
+  })
+
+  it('keeps a full-sheet IMAGE larger than the viewport when framing paper', async () => {
+    // Non-INSERT paper geometry (IMAGE / WIPEOUT / GROUP) can span the whole
+    // sheet (>1.5× a detail viewport). The oversize filter must only drop
+    // corrupt INSERT AABBs, not those legitimate frames.
+    const viewport = entityWithBox(1200, -300, 2050, 430)
+    viewport.entityType = 'VIEWPORT_CONTENT'
+    const sheetImage = entityWithBox(1100, -400, 2400, 500)
+    sheetImage.entityType = 'IMAGE'
+    const poison = entityWithBox(953.8, -1996.1, 13112.3, 4747.0)
+    poison.entityType = 'INSERT'
+    const bytes = await AcPdfDocumentWriter.write(
+      [poison, viewport, sheetImage],
+      { insunits: 4, background: 'none' }
+    )
+    const size = await pageSize(bytes)
+    expect(size.width).toBeGreaterThan(2500)
+    expect(size.height).toBeGreaterThan(2000)
+    expect(size.width / size.height).toBeLessThan(2)
+    expect(size.width).toBeLessThan(5000)
+  })
+
+  it('drops absurd 1e75 extents so survey geometry can still frame the page', async () => {
+    const survey: ReturnType<typeof entityWithBox>[] = []
+    for (let i = 0; i < 20; i++) {
+      survey.push(
+        entityWithBox(37500000 + i, 3460000, 37502000 + i, 3468000)
+      )
+    }
+    survey.push(entityWithBox(0, 0, 1.5110753822651489e75, 5.8139644398197745e63))
+    const bytes = await AcPdfDocumentWriter.write(survey, {
+      insunits: 6,
+      background: 'none'
+    })
+    const size = await pageSize(bytes)
+    expect(size.width / size.height).toBeLessThan(8)
+    expect(size.height).toBeGreaterThan(2000)
+  })
+
+  it('frames a title-block INSERT by its sheet box, not its dense stamp leaves', async () => {
+    // Paper-space sheet: A0 frame INSERT (parent box = full sheet) whose
+    // children are mostly stamp/table TEXT in the bottom-right corner, plus
+    // a viewport clip sibling. Leaf-majority clustering used to peel the
+    // frame and frame only the ~400×30 stamp strip.
+    const frame = new AcPdfEntity()
+    frame.box.min.set(1104.77, -367.52)
+    frame.box.max.set(2293.77, 473.48)
+    frame.entityType = 'INSERT'
+    frame.addOp({
+      kind: 'stroke',
+      points: [
+        { x: 1104.77, y: -367.52 },
+        { x: 2293.77, y: 473.48 }
+      ],
+      style: { rgb: { r: 0, g: 0, b: 0 }, opacity: 1, lineWidth: 0 }
+    })
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 20; col++) {
+        const x0 = 1890 + col * 18
+        const y0 = -350 + row * 5
+        const leaf = entityWithBox(x0, y0, x0 + 16, y0 + 4)
+        frame.addChild(leaf)
+      }
+    }
+
+    const viewport = entityWithBox(1200, -300, 2050, 430)
+    const bytes = await AcPdfDocumentWriter.write([viewport, frame], {
+      insunits: 4,
+      background: 'none'
+    })
+    const size = await pageSize(bytes)
+    // Full A0-ish extents (~1189×841 mm) at mm→pt with 2% padding → both
+    // sides well above the collapsed stamp strip (~1124×85 pt).
+    expect(size.width).toBeGreaterThan(2500)
+    expect(size.height).toBeGreaterThan(2000)
+    expect(size.width / size.height).toBeLessThan(2)
+  })
+
+  it('ignores zero-size paper TEXT points that would otherwise outvote the sheet', async () => {
+    // Mirrors 问题二 layout roots: A0 frame + viewport + many empty TEXT
+    // insertion points near the stamp. Count-majority clustering framed only
+    // those points (~1×60 drawing units).
+    const frame = entityWithBox(1104.77, -367.52, 2293.77, 473.48)
+    const viewport = entityWithBox(1131.66, -274.44, 1985.82, 461.41)
+    const roots = [viewport, frame]
+    for (let i = 0; i < 12; i++) {
+      const x = 2030.6 + i * 0.05
+      const y = -265 + i * 5
+      roots.push(entityWithBox(x, y, x, y))
+    }
+    const bytes = await AcPdfDocumentWriter.write(roots, {
+      insunits: 4,
+      background: 'none'
+    })
+    const size = await pageSize(bytes)
+    expect(size.width).toBeGreaterThan(2500)
+    expect(size.height).toBeGreaterThan(2000)
+  })
+
   it('frames using an explicit fitBox even when drawable union is huge', async () => {
     const entities = [
       entityWithBox(0, 0, 1, 1),

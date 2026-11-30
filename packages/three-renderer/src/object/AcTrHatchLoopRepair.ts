@@ -90,6 +90,30 @@ function openRing(points: AcGePoint2dLike[]): AcGePoint2dLike[] {
 }
 
 /**
+ * True when a tessellated hatch loop can produce a fill polygon.
+ *
+ * DWG hatch paths sometimes store a zero-area out-and-back (two opposite
+ * edges along the same segment, or a closed polyline with only two unique
+ * vertices). Tessellation still yields `length >= 3` because the closing
+ * vertex is duplicated, which previously tripped a false
+ * "Failed to convert hatch boundaries!" warning even though earcut / Shape
+ * geometry correctly produce no fill.
+ */
+export function isFillableHatchLoop(points: AcGePoint2dLike[]): boolean {
+  const ring = openRing(points)
+  if (ring.length < 3) {
+    return false
+  }
+  let twiceArea = 0
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i]
+    const q = ring[(i + 1) % ring.length]
+    twiceArea += p.x * q.y - q.x * p.y
+  }
+  return twiceArea !== 0
+}
+
+/**
  * Returns whether the closed loop crosses itself.
  *
  * Hatch edge paths from DWG often meet at T-junctions without inserting a
@@ -206,6 +230,57 @@ function toHatchLoopRegion(points: AcGePoint2dLike[]): AcTrHatchLoopRegion {
 }
 
 /**
+ * Primary epsilon plus nearby scales.
+ *
+ * PolyBool throws "Zero-length segment detected" when a single epsilon sits
+ * right on top of a near-coincident self-intersection (common after hatch
+ * tessellation leaves a micrometre offset on an out-and-back edge). Trying a
+ * few nearby values usually finds one that rebuilds cleanly.
+ */
+function polyboolEpsilonCandidates(points: AcGePoint2dLike[]): number[] {
+  const primary = polyboolEpsilonFor(points)
+  const candidates: number[] = []
+  const seen = new Set<number>()
+  for (const factor of [1, 0.1, 10, 0.01, 100]) {
+    const epsilon = primary * factor
+    if (
+      !(epsilon > 0) ||
+      epsilon < 1e-12 ||
+      epsilon > 1e-2 ||
+      seen.has(epsilon)
+    ) {
+      continue
+    }
+    seen.add(epsilon)
+    candidates.push(epsilon)
+  }
+  return candidates
+}
+
+function rebuildHatchRegionsWithEpsilon(
+  ring: AcGePoint2dLike[],
+  epsilon: number
+): AcGePoint2d[][] | undefined {
+  const polybool = new PolyBool(new GeometryEpsilon(epsilon))
+  const segments = polybool.segments({
+    regions: [ring.map(p => [p.x, p.y] as [number, number])],
+    inverted: false
+  })
+  // An edge drawn twice yields segments with no fill on either side. Without
+  // a selection step they stay in the chain and either break it (no regions)
+  // or swallow the boundary they trace (a notch disappears). A union with an
+  // empty polygon keeps only segments that actually bound filled area.
+  const empty = polybool.segments({ regions: [], inverted: false })
+  const rebuilt = polybool.polygon(
+    polybool.selectUnion(polybool.combine(segments, empty))
+  )
+  const regions = rebuilt.regions
+    .filter(region => region.length >= 3)
+    .map(region => region.map(p => new AcGePoint2d(p[0], p[1])))
+  return regions.length > 0 ? regions : undefined
+}
+
+/**
  * Decomposes a self-intersecting hatch loop into simple even-odd regions.
  *
  * Uses PolyBool's segment rebuild (`segments` → `selectUnion` → `polygon`),
@@ -228,29 +303,28 @@ export function resolveSelfIntersectingHatchLoopRegions(
   if (!hatchLoopHasSelfIntersection(ring, epsilon)) {
     return [toHatchLoopRegion(ring)]
   }
-  try {
-    const polybool = new PolyBool(new GeometryEpsilon(epsilon))
-    const segments = polybool.segments({
-      regions: [ring.map(p => [p.x, p.y] as [number, number])],
-      inverted: false
-    })
-    // An edge drawn twice yields segments with no fill on either side. Without
-    // a selection step they stay in the chain and either break it (no regions)
-    // or swallow the boundary they trace (a notch disappears). A union with an
-    // empty polygon keeps only segments that actually bound filled area.
-    const empty = polybool.segments({ regions: [], inverted: false })
-    const rebuilt = polybool.polygon(
-      polybool.selectUnion(polybool.combine(segments, empty))
-    )
-    const regions = rebuilt.regions
-      .filter(region => region.length >= 3)
-      .map(region => toHatchLoopRegion(region.map(p => ({ x: p[0], y: p[1] }))))
-    if (regions.length > 0) {
-      return regions
+  const candidates = polyboolEpsilonCandidates(ring)
+  let lastError: unknown
+  let lastEpsilon = candidates[0]
+  let sawEmpty = false
+  for (const candidate of candidates) {
+    lastEpsilon = candidate
+    try {
+      const regions = rebuildHatchRegionsWithEpsilon(ring, candidate)
+      if (regions) {
+        return regions.map(toHatchLoopRegion)
+      }
+      sawEmpty = true
+    } catch (error) {
+      lastError = error
     }
+  }
+  if (lastError) {
+    log.warn(
+      `PolyBool hatch loop repair failed: ${lastError}, epsilon=${lastEpsilon}`
+    )
+  } else if (sawEmpty) {
     log.warn('PolyBool hatch loop repair produced no regions')
-  } catch (error) {
-    log.warn(`PolyBool hatch loop repair failed: ${error}, epsilon=${epsilon}`)
   }
   return [toHatchLoopRegion(ring)]
 }

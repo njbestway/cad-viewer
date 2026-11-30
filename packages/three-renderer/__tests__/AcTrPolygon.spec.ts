@@ -419,6 +419,31 @@ describe('AcTrPolygon self-intersecting outer with holes', () => {
   })
 })
 
+describe('AcTrPolygon degenerate out-and-back hatch loops', () => {
+  it('does not warn for zero-area closed line paths', () => {
+    // Tessellated as 3 points (closing vertex duplicated) but not fillable —
+    // previously logged "Failed to convert hatch boundaries!" for every such
+    // WALL-HATCH in 问题五-2.dwg.
+    const loop = [
+      new AcGePoint2d(50580.45, 17391.67),
+      new AcGePoint2d(50580.45, 17571.67),
+      new AcGePoint2d(50580.45, 17391.67)
+    ]
+    const area = {
+      tessellate: () => [loop],
+      buildHierarchy: () => ({
+        children: [{ index: 0, children: [] }]
+      })
+    } as unknown as AcGeArea2d
+
+    const warn = jest.spyOn(log, 'warn').mockImplementation(() => {})
+    const polygon = new AcTrPolygon(area, defaultTraits, new AcTrRenderContext())
+    expect(polygon.children).toHaveLength(0)
+    expect(warn).not.toHaveBeenCalledWith('Failed to convert hatch boundaries!')
+    warn.mockRestore()
+  })
+})
+
 describe('AcTrPolygon overlapping hole merge (#744)', () => {
   it('keeps openings open when three hole loops overlap in a chain', () => {
     // Outer 100x100; hole A and C apart; hole B overlaps both (A–B–C chain).

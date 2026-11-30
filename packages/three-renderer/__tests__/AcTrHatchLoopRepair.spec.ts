@@ -3,6 +3,7 @@ import { AcGePoint2d, log } from '@mlightcad/data-model'
 import {
   hatchLoopHasRenderableArea,
   hatchLoopHasSelfIntersection,
+  isFillableHatchLoop,
   resolveSelfIntersectingHatchLoop
 } from '../src/object/AcTrHatchLoopRepair'
 
@@ -26,6 +27,27 @@ function hatch14AeFootLoop() {
 describe('AcTrHatchLoopRepair', () => {
   it('detects the T-junction self-intersection in hatch 14AE-style foot', () => {
     expect(hatchLoopHasSelfIntersection(hatch14AeFootLoop())).toBe(true)
+  })
+
+  it('rejects closed out-and-back line paths as non-fillable', () => {
+    // WALL-HATCH handle F from 问题五-2.dwg: two opposite edges on one segment.
+    // Tessellation duplicates the closing vertex so length is 3, but area is 0.
+    const outAndBack = [
+      new AcGePoint2d(50580.45, 17391.67),
+      new AcGePoint2d(50580.45, 17571.67),
+      new AcGePoint2d(50580.45, 17391.67)
+    ]
+    expect(isFillableHatchLoop(outAndBack)).toBe(false)
+  })
+
+  it('accepts a simple triangle as fillable', () => {
+    expect(
+      isFillableHatchLoop([
+        new AcGePoint2d(0, 0),
+        new AcGePoint2d(10, 0),
+        new AcGePoint2d(0, 5)
+      ])
+    ).toBe(true)
   })
 
   it('leaves a simple rectangle unchanged', () => {
@@ -171,6 +193,28 @@ describe('AcTrHatchLoopRepair', () => {
     expect(regions).toHaveLength(1)
     expect(totalArea(regions)).toBeCloseTo(8800)
     expect(regions.some(region => pointInPoly(30, 50, region))).toBe(false)
+  })
+
+  it('repairs an out-and-back spike offset by about one epsilon', () => {
+    // After origin-centering, a tessellated out-and-back can leave a ~1e-6
+    // lateral offset. PolyBool at the capped 1e-6 epsilon then throws
+    // "Zero-length segment detected"; nearby epsilons still rebuild.
+    const regions = resolveSelfIntersectingHatchLoop(
+      ring([
+        [-50, -25],
+        [50, -25],
+        [50, 75],
+        [0, 75],
+        [0.0000013822645996697247, -75],
+        [0, 75],
+        [-50, 75]
+      ])
+    )
+    expect(regions).toHaveLength(1)
+    expect(hatchLoopHasSelfIntersection(regions[0])).toBe(false)
+    expect(totalArea(regions)).toBeCloseTo(10000)
+    expect(regions.some(region => pointInPoly(0, 0, region))).toBe(true)
+    expect(regions.some(region => pointInPoly(0, -50, region))).toBe(false)
   })
 })
 

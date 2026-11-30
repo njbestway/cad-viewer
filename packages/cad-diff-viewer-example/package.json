@@ -1,7 +1,7 @@
 {
   "name": "@mlightcad/cad-diff-viewer-example",
   "private": true,
-  "version": "1.8.0-preview.6",
+  "version": "1.8.0",
   "type": "module",
   "repository": {
     "type": "git",
@@ -19,9 +19,9 @@
   "dependencies": {
     "@mlightcad/cad-diff-viewer": "workspace:*",
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.5",
-    "@mlightcad/libredwg-converter": "3.16.5",
     "@njbestway/acad-rust-converter": "workspace:*",
+    "@mlightcad/data-model": "1.16.7",
+    "@mlightcad/libredwg-converter": "3.16.7",
     "@mlightcad/mtext-parser": "1.5.7",
     "@mlightcad/mtext-renderer": "0.13.10",
     "@mlightcad/three-renderer": "workspace:*",

@@ -5126,6 +5126,12 @@ export class AcTrView2d extends AcEdBaseView {
       targetLayout.setCompareDisplay(mapped)
     } else {
       this._scene.setCompareDisplay(mapped)
+      // TrueType TEXT/MTEXT glyphs are InstancedMeshes outside BatchedGroup;
+      // without this, reading mode leaves them in their authored colours.
+      AcTrMTextRenderer.getInstance().setMeshGlyphCompareDisplay({
+        enabled: options.enabled,
+        baseColor
+      })
     }
     this._isDirty = true
   }
@@ -5211,6 +5217,11 @@ export class AcTrView2d extends AcEdBaseView {
 
     this.selectionSet.clear()
     this.htmlTransientManager.dispose()
+    // Mesh-glyph compare lives on the MTextRenderer singleton; clear it so a
+    // replacement view does not inherit reading-mode tint from this one.
+    AcTrMTextRenderer.getInstance().setMeshGlyphCompareDisplay({
+      enabled: false
+    })
     this._scene.clear()
     this._renderer.dispose()
     AcDbRenderingCache.instance.clear()
@@ -6430,6 +6441,21 @@ export class AcTrView2d extends AcEdBaseView {
         if (!threeEntity && !(entity instanceof AcDbViewport)) {
           // Release the claim so a later export pass can retry; otherwise
           // `forExport` claim checks would skip this id forever.
+          if (objectId) {
+            this._claimedConvertObjectIds.delete(objectId)
+          }
+          continue
+        }
+
+        // INSERT whose block table record is not registered yet (LibreDWG used
+        // to append paper-space entities before later BLOCK_RECORD entries).
+        // Committing the empty group as a null batch placeholder permanently
+        // hides the title block; release the claim so a later pass can retry.
+        if (
+          entity instanceof AcDbBlockReference &&
+          !entity.drawableBlockTableRecord
+        ) {
+          threeEntity?.dispose()
           if (objectId) {
             this._claimedConvertObjectIds.delete(objectId)
           }
