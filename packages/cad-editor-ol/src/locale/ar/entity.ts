@@ -225,7 +225,7 @@ export default {
     closed: 'مغلق',
     startWidth: 'عرض البداية',
     endWidth: 'عرض النهاية',
-    globalWidth: 'العرض العام',
+    constantWidth: 'العرض العام',
 
     image: 'صورة',
     width: 'العرض',

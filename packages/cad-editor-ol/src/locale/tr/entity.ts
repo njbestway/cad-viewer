@@ -370,7 +370,7 @@ export default {
     closed: 'Kapalı',
     startWidth: 'Başlangıç Genişliği',
     endWidth: 'Bitiş Genişliği',
-    globalWidth: 'Genel Genişlik',
+    constantWidth: 'Genel Genişlik',
     image: 'Görüntü',
     width: 'Genişlik',
     height: 'Yükseklik',

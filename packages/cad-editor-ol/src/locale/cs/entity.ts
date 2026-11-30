@@ -370,7 +370,7 @@ export default {
     closed: 'Uzavřená',
     startWidth: 'Počáteční šířka',
     endWidth: 'Koncová šířka',
-    globalWidth: 'Globální šířka',
+    constantWidth: 'Globální šířka',
     image: 'Obrázek',
     width: 'Šířka',
     height: 'Výška',

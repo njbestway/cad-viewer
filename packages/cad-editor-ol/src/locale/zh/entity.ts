@@ -370,7 +370,7 @@ export default {
     closed: '闭合',
     startWidth: '开始宽度',
     endWidth: '结束宽度',
-    globalWidth: '全局宽度',
+    constantWidth: '全局宽度',
     image: '图像',
     width: '宽度',
     height: '高度',

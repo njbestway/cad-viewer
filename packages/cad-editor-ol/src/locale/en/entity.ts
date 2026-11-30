@@ -370,7 +370,7 @@ export default {
     closed: 'Closed',
     startWidth: 'Start Width',
     endWidth: 'End Width',
-    globalWidth: 'Global Width',
+    constantWidth: 'Global Width',
     image: 'Image',
     width: 'Width',
     height: 'Height',
