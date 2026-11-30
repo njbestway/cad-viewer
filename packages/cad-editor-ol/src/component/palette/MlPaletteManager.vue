@@ -333,6 +333,45 @@ const propertiesEditable = computed(
   () => docOpenMode.value === AcEdOpenMode.Write
 )
 
+/**
+ * AutoCAD's Properties palette leaves Global Width blank when the polyline's
+ * segment widths are not uniform. The data-model accessor falls back to 0 in
+ * that case, which reads like a real zero width; surface undefined instead so
+ * the float editor renders empty. `entity.properties` builds a fresh object
+ * per call, so wrapping the accessor here stays local to the panel and never
+ * leaks into the database or the write path.
+ */
+function blankMixedConstantWidth(
+  properties: AcDbEntityProperties
+): AcDbEntityProperties {
+  const geometry = properties.groups.find(g => g.groupName === 'geometry')
+  const constantWidth = geometry?.properties.find(
+    p => p.name === 'constantWidth'
+  )
+  const vertices = geometry?.properties.find(p => p.name === 'vertices')
+  if (!constantWidth || !vertices) return properties
+  const items = vertices.accessor.get() as
+    | { startWidth?: number; endWidth?: number }[]
+    | undefined
+  if (!items || items.length === 0) return properties
+  // Mirror AcDbPolyline.resolveConstantWidth: a tapered segment or differing
+  // per-vertex widths mean there is no single constant width to display.
+  let common: number | undefined
+  for (const item of items) {
+    const start = item.startWidth ?? 0
+    const end = item.endWidth ?? 0
+    if (start !== end || (common != null && common !== start)) {
+      constantWidth.accessor = {
+        ...constantWidth.accessor,
+        get: () => undefined
+      }
+      break
+    }
+    common = start
+  }
+  return properties
+}
+
 const propertyRows = computed(() => {
   propertyRefreshTick.value
   const list: AcDbEntityProperties[] = []
@@ -344,7 +383,7 @@ const propertyRows = computed(() => {
     // Use getEntityById which works for entities in any layout (model space or paper space)
     const entity = blockTable.getEntityById(id)
     if (!entity) continue
-    list.push(entity.properties)
+    list.push(blankMixedConstantWidth(entity.properties))
     locked.push(AcApLayerService.isEntityOnLockedLayer(db, entity))
   }
   return { list, locked }
