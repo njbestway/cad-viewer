@@ -2973,6 +2973,13 @@ export class AcEdInputManager {
         onNone: () => noneRejector()
       })
       options.onFloatingInputCreated?.(floatingInput)
+      // Publish the jig's base geometry as soon as the prompt opens. The
+      // previous prompt's cleanup() ended its jig, and drawPreview only runs
+      // on pointermove — without this seed a stationary cursor would hide
+      // the confirmed segments (e.g. PLINE) until the mouse moves. Rendering
+      // here records no dynamic point, so the stale-cursor HATCH
+      // quick-preview concern documented in showAt does not apply.
+      promptDefaults.jig?.render()
       const cleanup = () => {
         if (settled) return
         settled = true
