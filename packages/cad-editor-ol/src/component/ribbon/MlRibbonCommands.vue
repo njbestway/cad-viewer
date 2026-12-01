@@ -33,6 +33,8 @@ import {
   acapScreenPxToWcs,
   acapSetMeasurementDrawColor,
   acapSetMeasurementTextHeight,
+  AcApSettingManager,
+  AcApUcsService,
   type AcEdCommandEventArgs,
   AcEdOpenMode,
   type AcTrView2d,
@@ -90,8 +92,11 @@ import {
   LAYER_FILTER_ALL,
   useDataSources,
   useDocument,
+  useIsMobile,
   useLayerFilters,
   useLayers,
+  useSettings,
+  useSystemVars,
   useUndoRedo
 } from '../../composable'
 import { markComponentConfigRaw } from '../../composable/markComponentConfigRaw'
@@ -122,6 +127,7 @@ import {
   circleTanTanTan,
   circleThreePoints,
   circleTwoPoints,
+  commandLine,
   copyBase,
   countlist,
   defineAttribute,
@@ -157,6 +163,7 @@ import {
   layerUnfreeze,
   layerUnisolate,
   layerUnlock,
+  layoutTabs,
   line,
   mirror,
   mleader,
@@ -185,8 +192,10 @@ import {
   splineFitPoints,
   stretch,
   textStyle,
+  toolbar,
   trim,
   ucs,
+  ucsIcon,
   ucsObject,
   ucsOrigin,
   ucsView,
@@ -256,8 +265,14 @@ const { isDocumentOpening, openMode: docOpenMode } = useDocument()
 const { canUndo, canRedo } = useUndoRedo()
 const { menuItems: dataSourceMenuItems, isSingleLocalOpen } = useDataSources()
 const { t, locale } = useI18n()
+const features = useSettings()
+const systemVars = useSystemVars(AcApDocManager.instance)
+const { isSmallViewport } = useIsMobile()
 const isMarkupOverlayVisible = ref(true)
 const isMeasurementOverlayVisible = ref(true)
+/** View → Coordinates UCS Icon toggle (mirrors {@link AcApUcsService} icon.on). */
+const isUcsIconVisible = ref(AcApUcsService.getIconSettings().on)
+const isLayoutTabVisible = computed(() => systemVars.layouttab !== 0)
 const markupDrawColor = shallowRef(defaultMarkupColor())
 const markupDrawColorDisplay = ref(markupColorToCss(markupDrawColor.value))
 const markupTextHeightMode = ref<OverlayTextHeightMode>(getMarkupTextHeightMode())
@@ -469,6 +484,12 @@ const syncMarkupVisibility = () => {
 const syncMeasurementVisibility = () => {
   isMeasurementOverlayVisible.value = isMeasurementVisible()
 }
+
+const syncUcsIconVisibility = () => {
+  isUcsIconVisible.value = AcApUcsService.getIconSettings().on
+}
+
+AcApUcsService.events.ucsChanged.addEventListener(syncUcsIconVisibility)
 
 const handleAnnotationLayerChange = () => {
   syncRibbonProperties(observedDatabase)
@@ -822,6 +843,7 @@ onUnmounted(() => {
   AcDbSysVarManager.instance().events.sysVarChanged.removeEventListener(
     handleSysVarChange
   )
+  AcApUcsService.events.ucsChanged.removeEventListener(syncUcsIconVisibility)
   AcApDocManager.instance.editor.events.commandWillStart.removeEventListener(
     handleHatchCommandWillStart
   )
@@ -1261,6 +1283,10 @@ const buildBaseTabs = (
   openMode: AcEdOpenMode,
   markupVisible: boolean,
   measurementVisible: boolean,
+  ucsIconVisible: boolean,
+  toolbarVisible: boolean,
+  commandLineVisible: boolean,
+  layoutTabVisible: boolean,
   namedViewNames: string[] = []
 ): RibbonTabModel[] => {
   const ribbonTooltips = {
@@ -1336,7 +1362,11 @@ const buildBaseTabs = (
     ucsZAxis: t('main.ribbon.tooltip.ucsZAxis'),
     ucsView: t('main.ribbon.tooltip.ucsView'),
     ucsObject: t('main.ribbon.tooltip.ucsObject'),
+    ucsIcon: t('main.ribbon.tooltip.ucsIcon'),
     restoreView: t('main.ribbon.tooltip.restoreView'),
+    toolbar: t('main.ribbon.tooltip.toolbar'),
+    commandLine: t('main.ribbon.tooltip.commandLine'),
+    layoutTabs: t('main.ribbon.tooltip.layoutTabs'),
     undo: t('main.ribbon.tooltip.undo'),
     redo: t('main.ribbon.tooltip.redo'),
     properties: t('main.ribbon.tooltip.properties'),
@@ -3176,6 +3206,24 @@ const buildBaseTabs = (
             layout: 'row',
             items: [
               {
+                id: 'cmd-ucsicon',
+                type: 'toggle',
+                label: t('main.ribbon.command.ucsIcon'),
+                tooltip: ribbonTooltips.ucsIcon,
+                size: 'large',
+                props: {
+                  modelValue: ucsIconVisible,
+                  activeIcon: ucsIcon,
+                  inactiveIcon: ucsIcon,
+                  activeLabel: t('main.ribbon.command.ucsIcon'),
+                  inactiveLabel: t('main.ribbon.command.ucsIcon'),
+                  activeValue: 'cmd-ucsicon',
+                  inactiveValue: 'cmd-ucsicon',
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
+              },
+              {
                 id: 'cmd-ucs',
                 type: 'button',
                 label: t('main.ribbon.command.ucs'),
@@ -3349,6 +3397,74 @@ const buildBaseTabs = (
             ]
           }
         ]
+      },
+      {
+        id: 'view-interface',
+        title: t('main.ribbon.group.interface'),
+        orientation: 'row',
+        collections: [
+          {
+            id: 'view-interface-main',
+            layout: 'row',
+            items: [
+              {
+                id: 'cmd-toggle-toolbar',
+                type: 'toggle',
+                label: t('main.ribbon.command.toolbar'),
+                tooltip: ribbonTooltips.toolbar,
+                size: 'large',
+                props: {
+                  modelValue: toolbarVisible,
+                  activeIcon: toolbar,
+                  inactiveIcon: toolbar,
+                  activeLabel: t('main.ribbon.command.toolbar'),
+                  inactiveLabel: t('main.ribbon.command.toolbar'),
+                  activeValue: 'cmd-toggle-toolbar',
+                  inactiveValue: 'cmd-toggle-toolbar',
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
+              },
+              {
+                id: 'cmd-toggle-command-line',
+                type: 'toggle',
+                label: t('main.ribbon.command.commandLine'),
+                tooltip: ribbonTooltips.commandLine,
+                size: 'large',
+                disabled: isSmallViewport.value,
+                props: {
+                  modelValue: commandLineVisible,
+                  activeIcon: commandLine,
+                  inactiveIcon: commandLine,
+                  activeLabel: t('main.ribbon.command.commandLine'),
+                  inactiveLabel: t('main.ribbon.command.commandLine'),
+                  activeValue: 'cmd-toggle-command-line',
+                  inactiveValue: 'cmd-toggle-command-line',
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
+              },
+              {
+                id: 'cmd-toggle-layout-tabs',
+                type: 'toggle',
+                label: t('main.ribbon.command.layoutTabs'),
+                tooltip: ribbonTooltips.layoutTabs,
+                size: 'large',
+                props: {
+                  modelValue: layoutTabVisible,
+                  activeIcon: layoutTabs,
+                  inactiveIcon: layoutTabs,
+                  activeLabel: t('main.ribbon.command.layoutTabs'),
+                  inactiveLabel: t('main.ribbon.command.layoutTabs'),
+                  activeValue: 'cmd-toggle-layout-tabs',
+                  inactiveValue: 'cmd-toggle-layout-tabs',
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   })
@@ -3375,6 +3491,12 @@ const ribbonData = computed(() => {
   const openMode = docOpenMode.value
   const markupVisible = isMarkupOverlayVisible.value
   const measurementVisible = isMeasurementOverlayVisible.value
+  const ucsIconVisible = isUcsIconVisible.value
+  const toolbarVisible = features.isShowToolbar
+  const commandLineVisible = features.isShowCommandLine
+  const layoutTabVisible = isLayoutTabVisible.value
+  // Rebuild when compact viewport disables the command-line toggle.
+  isSmallViewport.value
   // Track markup draw style so Review ribbon color / text-height controls refresh.
   markupDrawColor.value
   markupDrawColorDisplay.value
@@ -3567,6 +3689,10 @@ const ribbonData = computed(() => {
     openMode,
     markupVisible,
     measurementVisible,
+    ucsIconVisible,
+    toolbarVisible,
+    commandLineVisible,
+    layoutTabVisible,
     namedViewNames
   )
   return {
@@ -3653,6 +3779,10 @@ const fileMenuItems = computed<FileMenuItemModel[]>(() => {
       {
         id: 'Convert',
         label: t('main.mainMenu.export')
+      },
+      {
+        id: 'PngOut',
+        label: t('main.mainMenu.exportImage')
       }
     ]
     if (canExportDwg.value) {
@@ -3688,6 +3818,33 @@ const handleRibbonItemClick = (payload: {
   if (handleMTextItem(payload.itemId)) return
   if (payload.itemId === 'cmd-group-select') {
     togglePickstyleGroupSelection()
+    return
+  }
+  if (payload.itemId === 'cmd-ucsicon') {
+    const db = AcApDocManager.instance.curDocument?.database
+    const settings = AcApUcsService.getIconSettings(db)
+    AcApUcsService.setIconSettings({ ...settings, on: !settings.on }, db)
+    syncUcsIconVisibility()
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-toolbar') {
+    const next = !features.isShowToolbar
+    features.isShowToolbar = next
+    AcApSettingManager.instance.isShowToolbar = next
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-command-line') {
+    if (isSmallViewport.value) return
+    const next = !features.isShowCommandLine
+    features.isShowCommandLine = next
+    AcApSettingManager.instance.isShowCommandLine = next
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-layout-tabs') {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+    const next = isLayoutTabVisible.value ? 0 : 1
+    AcDbSysVarManager.instance().setVar(AcDbSystemVariables.LAYOUTTAB, next, db)
     return
   }
   if (payload.itemId.startsWith('named-view:')) {
@@ -3746,13 +3903,15 @@ const handleFileMenuSelect = async (command: string) => {
   if (isRibbonDisabled.value) return
   if (
     AcApDocManager.instance.disableExport &&
-    (command === 'Convert' || command === 'ExportDwg')
+    (command === 'Convert' || command === 'ExportDwg' || command === 'PngOut')
   ) {
     return
   }
   if (command === 'Convert') {
     const cmd = new AcApConvertToDxfCmd()
     cmd.trigger(AcApDocManager.instance.context)
+  } else if (command === 'PngOut') {
+    AcApDocManager.instance.sendStringToExecute('pngout')
   } else if (command === 'QNew') {
     const cmd = new AcApQNewCmd()
     cmd.trigger(AcApDocManager.instance.context)

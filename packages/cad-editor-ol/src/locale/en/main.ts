@@ -2,15 +2,15 @@ export default {
   mainMenu: {
     new: 'New Drawing',
     open: 'Open Drawing',
-    save: 'Save',
     drawingUnits: 'Drawing Units',
     exportMenu: 'Export',
     export: 'Export to DXF',
+    exportImage: 'Export to Image',
+    save: 'Save',
     exportDwg: 'Export to DWG',
     exportHtml: 'Export to HTML',
     exportPdf: 'Export to PDF',
-    exportSvg: 'Export to SVG',
-    exportImage: 'Export to Image'
+    exportSvg: 'Export to SVG'
   },
   ribbon: {
     tab: {
@@ -27,19 +27,24 @@ export default {
         boundary: 'Boundaries',
         pattern: 'Pattern',
         properties: 'Properties',
+        origin: 'Origin',
         options: 'Options',
         close: 'Close'
       },
       command: {
         pickPoints: 'Pick Points',
-        selectObjects: 'Select Objects',
+        select: 'Select',
+        remove: 'Remove',
+        recreate: 'Recreate',
+        setOrigin: 'Set\nOrigin',
+        storeOrigin: 'Store as Default Origin',
         close: 'Close'
       },
       field: {
         pattern: 'Pattern',
         scale: 'Scale',
         angle: 'Angle',
-        style: 'Style',
+        style: 'Island Detection',
         associative: 'Associative',
         fillType: 'Fill Type',
         fillColor: 'Color',
@@ -51,9 +56,9 @@ export default {
         imageScale: 'Image Scale'
       },
       style: {
-        normal: 'Normal',
-        outer: 'Outer',
-        ignore: 'Ignore'
+        normal: 'Normal Island Detection',
+        outer: 'Outer Island Detection',
+        ignore: 'Ignore Island Detection'
       },
       fillType: {
         solid: 'Solid',
@@ -66,11 +71,24 @@ export default {
       },
       tooltip: {
         pickPoints: 'Pick internal points to create hatch regions.',
-        selectObjects: 'Select closed boundary objects to hatch.',
+        select: 'Select closed boundary objects to hatch. Interior islands are not detected automatically.',
+        remove: 'Remove previously added boundary objects or hatch patterns from the current hatch definition.',
+        recreate: 'Create a polyline around the selected hatch and optionally associate the hatch with it.',
         pattern: 'Choose the hatch pattern name.',
         scale: 'Set the hatch pattern scale.',
         angle: 'Set the hatch pattern angle in degrees.',
-        style: 'Control island detection style for hatch creation.',
+        style: 'Controls island detection style for hatch creation.',
+        styleNormal: 'Fill from the outer boundary inward; turn hatch off at islands and on again at nested islands.',
+        styleOuter: 'Fill from the outer boundary inward only as far as the outermost islands.',
+        styleIgnore: 'Ignore internal objects and hatch the entire area inside the outer boundary.',
+        setOrigin: 'Specify a new hatch pattern origin point.',
+        originBL: 'Set origin to the bottom-left of the hatch extents.',
+        originBR: 'Set origin to the bottom-right of the hatch extents.',
+        originTR: 'Set origin to the top-right of the hatch extents.',
+        originTL: 'Set origin to the top-left of the hatch extents.',
+        originCenter: 'Set origin to the center of the hatch extents.',
+        originCurrent: 'Use the current hatch origin (HPORIGIN).',
+        storeOrigin: 'Store the current hatch origin as the default HPORIGIN.',
         associative: 'Toggle associative hatch mode.',
         fillType: 'Select fill type: solid, pattern, or gradient.',
         fillColor: 'Choose the fill color.',
@@ -140,12 +158,9 @@ export default {
         font: 'Set the current text font.',
         color: 'Set the current text color.',
         height: 'Set the current text height. Custom values are allowed.',
-        obliqueAngle:
-          'Set the slant angle in degrees for selected characters (negative tilts the other way).',
-        tracking:
-          'Increase or decrease spacing between selected characters (1 is default).',
-        widthFactor:
-          'Stretch or compress selected characters horizontally (1 is default).',
+        obliqueAngle: 'Set the slant angle in degrees for selected characters (negative tilts the other way).',
+        tracking: 'Increase or decrease spacing between selected characters (1 is default).',
+        widthFactor: 'Stretch or compress selected characters horizontally (1 is default).',
         attachment: 'Set the multiline text attachment point.',
         list: 'Insert or configure bullets and numbering.',
         lineSpacing: 'Set line spacing.',
@@ -210,17 +225,20 @@ export default {
       }
     },
     group: {
-      coordinates: 'Coordinates',
-      namedViews: 'Named Views',
-      groups: 'Groups',
-      clipboard: 'Clipboard',
-      navigate: 'Navigate',
+      smartBlocks: 'Smart Blocks',
       draw: 'Draw',
+      dimension: 'Dimension',
       modify: 'Modify',
+      clipboard: 'Clipboard',
       layer: 'Layer',
       properties: 'Properties',
+      groups: 'Groups',
       utilities: 'Utilities',
       annotation: 'Annotation',
+      navigate: 'Navigate',
+      namedViews: 'Named Views',
+      coordinates: 'Coordinates',
+      interface: 'Interface',
       review: 'Review',
       measurement: 'Measurement',
       style: 'Style',
@@ -264,6 +282,11 @@ export default {
       centerStartAngle: 'Center, Start, Angle',
       centerStartLength: 'Center, Start, Length'
     },
+    array: {
+      rectangular: 'Rectangular Array',
+      polar: 'Polar Array',
+      path: 'Path Array'
+    },
     circle: {
       centerRadius: 'Center, Radius',
       centerDiameter: 'Center, Diameter',
@@ -279,62 +302,8 @@ export default {
     tooltip: {
       searchConvert: 'Find all copies of the selected objects and convert them into blocks (BSEARCH).',
       detectConvert: 'Find repeated objects anywhere in the drawing and convert them into blocks (BDETECT).',
-      ucs: 'Sets the origin and orientation of the current user coordinate system.',
-      namedUcs: 'Manages named UCS definitions and UCS icon settings.',
-      ucsWorld: 'Sets the UCS to the world coordinate system.',
-      ucsOrigin: 'Defines a new UCS origin.',
-      ucsX: 'Rotates the UCS about the X axis.',
-      ucsY: 'Rotates the UCS about the Y axis.',
-      ucsZ: 'Rotates the UCS about the Z axis.',
-      ucsZAxis: 'Defines a UCS by specifying the Z axis.',
-      ucsView: 'Aligns the UCS with the current view.',
-      ucsObject: 'Aligns the UCS to a selected object.',
-      newView: 'Creates a new named view from the current display or a window.',
-      viewManager: 'Opens the View Manager to create, restore, and delete named views.',
-      restoreView: 'Restores a named view saved in the drawing.',
-      textStyle: 'Open the Text Style Manager.',
-      dimstyle: 'Open the Dimension Style Manager.',
-      mleaderStyle: 'Open the Multileader Style Manager.',
-      dimension: 'Create dimensions with multiple construction methods.',
-      dimlinear: 'Create a horizontal, vertical, or rotated linear dimension.',
-      dimaligned: 'Create an aligned linear dimension.',
-      dimradius: 'Create a radial dimension for a circle or arc.',
-      dimdiameter: 'Create a diameter dimension for a circle or arc.',
-      dimangular: 'Create an angular dimension.',
-      dimarc: 'Create an arc length dimension.',
-      dimordinate: 'Create an ordinate dimension.',
-      dimcontinue: 'Create a continued dimension from the previous one.',
-      dimbaseline: 'Create a baseline dimension from the previous one.',
-      mleader: 'Create a multileader annotation.',
-      mleaderAdd: 'Add a leader line to an existing multileader.',
-      mleaderRemove: 'Remove a leader line from an existing multileader.',
-      stretch: 'Stretch objects crossed by a selection window.',
-      array: 'Create copies of objects in a pattern.',
-      arrayrect: 'Create a rectangular array.',
-      arraypolar: 'Create a polar array.',
-      arraypath: 'Create an array along a path.',
-      join: 'Join the endpoints of lines, arcs, and polylines to create a single object.',
-      scale: 'Enlarge or reduce selected objects, keeping the proportions the same after scaling.',
-      trim: 'Trims objects to meet the edges of other objects.',
-      extend: 'Extends objects to meet the edges of other objects.',
-      fillet: 'Round and fillet the edges of objects.',
-      chamfer: 'Bevel the edges of objects.',
-      mirror: 'Create a mirrored copy of selected objects.',
-      explode: 'Break a compound object into its component objects.',
-      group: 'Create a group from selected objects (GROUP).',
-      ungroup: 'Explode a group definition (UNGROUP).',
-      groupEdit: 'Add, remove, or rename group members (GROUPEDIT).',
-      groupSelect: 'Toggle group selection on or off (PICKSTYLE group bit).',
-      classicGroup: 'Open the Object Grouping dialog (CLASSICGROUP).',
-      pasteClip: 'Paste objects from the clipboard into the current drawing (PASTECLIP).',
-      pasteOrig: 'Paste clipboard objects using the coordinates from the original drawing (PASTEORIG).',
-      pasteBlock: 'Paste clipboard objects into the current drawing as a block (PASTEBLOCK).',
-      cutClip: 'Remove the selected objects and copy them to the clipboard (CUTCLIP).',
-      copyClip: 'Copy the selected objects to the clipboard (COPYCLIP).',
-      copyBase: 'Copy the selected objects to the clipboard with a specified base point (COPYBASE).',
       line: 'Draw a single straight line segment.',
-      polyline:
-        'Draw a connected series of line or arc segments as one object.',
+      polyline: 'Draw a connected series of line or arc segments as one object.',
       spline: 'Draw a smooth spline curve through fit or control points.',
       sketch: 'Create a series of freehand line segments.',
       revcloud: 'Create a revision cloud to highlight drawing areas.',
@@ -348,170 +317,137 @@ export default {
       point: 'Place a point object in the drawing.',
       hatch: 'Fill a closed area with a hatch pattern.',
       text: 'Create multiline text annotations in the drawing.',
+      dimension: 'Create dimensions with multiple construction methods.',
+      dimlinear: 'Create a horizontal, vertical, or rotated linear dimension.',
+      dimaligned: 'Create an aligned linear dimension.',
+      dimradius: 'Create a radial dimension for a circle or arc.',
+      dimdiameter: 'Create a diameter dimension for a circle or arc.',
+      dimangular: 'Create an angular dimension.',
+      dimarc: 'Create an arc length dimension.',
+      dimordinate: 'Create an ordinate dimension.',
+      dimcontinue: 'Create a continued dimension from the previous one.',
+      dimbaseline: 'Create a baseline dimension from the previous one.',
+      dimstyle: 'Open the Dimension Style Manager.',
+      textStyle: 'Open the Text Style Manager.',
+      mleaderStyle: 'Open the Multileader Style Manager.',
+      mleader: 'Create a multileader annotation.',
+      mleaderAdd: 'Add a leader line to an existing multileader.',
+      mleaderRemove: 'Remove a leader line from an existing multileader.',
       move: 'Move selected objects to a new position.',
+      mirror: 'Create a mirrored copy of selected objects.',
+      array: 'Create copies of objects in a pattern.',
+      arrayrect: 'Create a rectangular array.',
+      arraypolar: 'Create a polar array.',
+      arraypath: 'Create an array along a path.',
+      trim: 'Trims objects to meet the edges of other objects.',
+      extend: 'Extends objects to meet the edges of other objects.',
       rotate: 'Rotate selected objects around a base point.',
-      copy: 'Copy selected objects to a new location.',
+      scale: 'Enlarge or reduce selected objects, keeping the proportions the same after scaling.',
       erase: 'Delete selected objects from the drawing.',
+      pasteClip: 'Paste objects from the clipboard into the current drawing (PASTECLIP).',
+      pasteOrig: 'Paste clipboard objects using the coordinates from the original drawing (PASTEORIG).',
+      pasteBlock: 'Paste clipboard objects into the current drawing as a block (PASTEBLOCK).',
+      cutClip: 'Remove the selected objects and copy them to the clipboard (CUTCLIP).',
+      copyClip: 'Copy the selected objects to the clipboard (COPYCLIP).',
+      copyBase: 'Copy the selected objects to the clipboard with a specified base point (COPYBASE).',
+      explode: 'Break a compound object into its component objects.',
+      stretch: 'Stretch objects crossed by a selection window.',
+      join: 'Join the endpoints of lines, arcs, and polylines to create a single object.',
+      fillet: 'Round and fillet the edges of objects.',
+      chamfer: 'Bevel the edges of objects.',
       offset: 'Create a parallel copy of an object at a specified distance.',
       undo: 'Undo the last editing operation.',
       redo: 'Redo the last undone editing operation.',
-      save: 'Save the drawing (Ctrl+S).',
       properties: 'Open the Properties palette for the current selection.',
-      quickSelect:
-        'Open Quick Select to filter and select entities by criteria.',
+      group: 'Create a group from selected objects (GROUP).',
+      ungroup: 'Explode a group definition (UNGROUP).',
+      groupEdit: 'Add, remove, or rename group members (GROUPEDIT).',
+      groupSelect: 'Toggle group selection on or off (PICKSTYLE group bit).',
+      classicGroup: 'Open the Object Grouping dialog (CLASSICGROUP).',
+      quickSelect: 'Open Quick Select to filter and select entities by criteria.',
       find: 'Open the Find palette to search text in the whole drawing or the current layout.',
       countList: 'Open the Count palette to view and manage block counts.',
-      missingResources:
-        'Open the Missing / External Resources palette for fonts, images, and xrefs.',
-      drawingUnits:
-        'Open Drawing Units to set coordinate formats, precision, and insertion scale.',
-      attachDwg:
-        'Attach a DWG or DXF drawing as an external reference (XATTACH).',
-      attachImage:
-        'Attach a raster image as an external reference (IMAGEATTACH).',
-      insert:
-        'Open the Blocks palette to browse and insert block definitions (INSERT).',
-      editAttributes:
-        'Open the Enhanced Attribute Editor to edit block attribute values and display properties (ATTEDIT).',
-      defineAttribute:
-        'Create an attribute definition for use in a block (ATTDEF).',
+      missingResources: 'Open the Missing / External Resources palette for fonts, images, and xrefs.',
+      drawingUnits: 'Open Drawing Units to set coordinate formats, precision, and insertion scale.',
+      attachDwg: 'Attach a DWG or DXF drawing as an external reference (XATTACH).',
+      attachImage: 'Attach a raster image as an external reference (IMAGEATTACH).',
+      insert: 'Open the Blocks palette to browse and insert block definitions (INSERT).',
+      editAttributes: 'Open the Enhanced Attribute Editor to edit block attribute values and display properties (ATTEDIT).',
+      defineAttribute: 'Create an attribute definition for use in a block (ATTDEF).',
       pan: 'Moves the view of the drawing without changing magnification.',
       zoom: 'Zooms the drawing display.',
-      zoomExtents:
-        'Zooms to display the maximum extents of all entities.',
+      zoomExtents: 'Zooms to display the maximum extents of all entities.',
       zoomWindow: 'Zooms to display an area specified by a window.',
       zoomPrevious: 'Zooms to display the previous view.',
       zoomSaved: 'Zooms to the saved VPORT / layout view.',
       zoomSmart: 'Zooms to the dominant geometry cluster.',
-      agent:
-        'Open the CAD Agent palette tab to draw geometry using natural language.',
-      propertyColor:
-        'Set the color for newly created objects or selected entities.',
-      propertyLineType:
-        'Set the line type for newly created objects or selected entities.',
-      propertyLineWeight:
-        'Set the line weight for newly created objects or selected entities.',
+      newView: 'Creates a new named view from the current display or a window.',
+      viewManager: 'Opens the View Manager to create, restore, and delete named views.',
+      ucsIcon: 'Controls the visibility, placement, appearance, and selectability of the UCS icon.',
+      ucs: 'Sets the origin and orientation of the current user coordinate system.',
+      namedUcs: 'Manages named UCS definitions and UCS icon settings.',
+      restoreView: 'Restores a named view saved in the drawing.',
+      toolbar: 'Shows or hides the toolbars.',
+      commandLine: 'Shows or hides the command line.',
+      layoutTabs: 'Shows or hides the Model and layout tabs (LAYOUTTAB).',
+      propertyColor: 'Set the color for newly created objects or selected entities.',
+      propertyLineType: 'Set the line type for newly created objects or selected entities.',
+      propertyLineWeight: 'Set the line weight for newly created objects or selected entities.',
       layerAction: {
         off: 'Turns off the selected layer so its objects are hidden without freezing the layer.',
-        isolate:
-          'Shows only the selected layer and hides the others so you can focus on related objects.',
-        freeze:
-          'Freezes the selected layer so its objects are hidden and skipped during regeneration.',
+        isolate: 'Shows only the selected layer and hides the others so you can focus on related objects.',
+        freeze: 'Freezes the selected layer so its objects are hidden and skipped during regeneration.',
         lock: 'Locks the selected layer so its objects stay visible but cannot be edited.',
-        current:
-          'Makes the selected layer current so new objects are created on that layer.',
-        allOn:
-          'Turns on every layer that is currently off. Layers that are frozen remain frozen.',
-        unisolate:
-          'Restores layers hidden or locked by Layer Isolate while keeping later layer changes.',
+        current: 'Makes the selected layer current so new objects are created on that layer.',
+        allOn: 'Turns on every layer that is currently off. Layers that are frozen remain frozen.',
+        unisolate: 'Restores layers hidden or locked by Layer Isolate while keeping later layer changes.',
         thaw: 'Thaws the selected layer so its objects are visible and included in regeneration again.',
-        unlock:
-          'Unlocks the selected layer so its objects can be selected and modified again.',
-        restore:
-          'Restores the previous layer state from the most recent layer action in this ribbon.'
+        unlock: 'Unlocks the selected layer so its objects can be selected and modified again.',
+        restore: 'Restores the previous layer state from the most recent layer action in this ribbon.'
       },
       circleOption: {
-        centerRadius:
-          'Create a circle by specifying a center point and a radius.',
-        centerDiameter:
-          'Create a circle by specifying a center point and a diameter.',
+        centerRadius: 'Create a circle by specifying a center point and a radius.',
+        centerDiameter: 'Create a circle by specifying a center point and a diameter.',
         twoPoint: 'Create a circle whose diameter is defined by two points.',
         threePoint: 'Create a circle that passes through three points.',
-        tanTanRadius:
-          'Create a circle tangent to two objects with a specified radius.',
+        tanTanRadius: 'Create a circle tangent to two objects with a specified radius.',
         tanTanTan: 'Create a circle tangent to three objects.'
       },
       arcOption: {
-        threePoint:
-          'Create an arc that passes through a start point, a second point, and an end point.',
-        startCenterEnd:
-          'Create an arc by specifying a start point, center point, and end point.',
-        startCenterAngle:
-          'Create an arc using a start point, center point, and included angle.',
-        startCenterLength:
-          'Create an arc using a start point, center point, and arc length.',
-        startEndAngle:
-          'Create an arc from start and end points with an included angle.',
-        startEndDirection:
-          'Create an arc from start and end points with a tangent direction at the start point.',
-        startEndRadius:
-          'Create an arc from start and end points with a specified radius.',
-        centerStartEnd:
-          'Create an arc by specifying a center point, start point, and end point.',
-        centerStartAngle:
-          'Create an arc by specifying a center point, start point, and included angle.',
-        centerStartLength:
-          'Create an arc by specifying a center point, start point, and arc length.'
+        threePoint: 'Create an arc that passes through a start point, a second point, and an end point.',
+        startCenterEnd: 'Create an arc by specifying a start point, center point, and end point.',
+        startCenterAngle: 'Create an arc using a start point, center point, and included angle.',
+        startCenterLength: 'Create an arc using a start point, center point, and arc length.',
+        startEndAngle: 'Create an arc from start and end points with an included angle.',
+        startEndDirection: 'Create an arc from start and end points with a tangent direction at the start point.',
+        startEndRadius: 'Create an arc from start and end points with a specified radius.',
+        centerStartEnd: 'Create an arc by specifying a center point, start point, and end point.',
+        centerStartAngle: 'Create an arc by specifying a center point, start point, and included angle.',
+        centerStartLength: 'Create an arc by specifying a center point, start point, and arc length.'
       },
       rectOption: {
-        rectangle:
-          'Create a rectangle by specifying opposite corners or dimensions.',
-        polygon:
-          'Create a regular polygon by specifying the number of sides and construction method.'
+        rectangle: 'Create a rectangle by specifying opposite corners or dimensions.',
+        polygon: 'Create a regular polygon by specifying the number of sides and construction method.'
       },
       ellipseOption: {
         ellipse: 'Create a full ellipse by specifying major and minor axes.',
         arc: 'Create an elliptical arc by specifying ellipse axes and arc limits.'
-      }
-    },
-    array: {
-      rectangular: 'Rectangular Array',
-      polar: 'Polar Array',
-      path: 'Path Array'
+      },
+      ucsWorld: 'Sets the UCS to the world coordinate system.',
+      ucsOrigin: 'Defines a new UCS origin.',
+      ucsX: 'Rotates the UCS about the X axis.',
+      ucsY: 'Rotates the UCS about the Y axis.',
+      ucsZ: 'Rotates the UCS about the Z axis.',
+      ucsZAxis: 'Defines a UCS by specifying the Z axis.',
+      ucsView: 'Aligns the UCS with the current view.',
+      ucsObject: 'Aligns the UCS to a selected object.',
+      copy: 'Copy selected objects to a new location.',
+      save: 'Save the drawing (Ctrl+S).',
+      agent: 'Open the CAD Agent palette tab to draw geometry using natural language.'
     },
     command: {
       searchConvert: 'Search and\nConvert',
       detectConvert: 'Detect and\nConvert',
-      ucs: 'UCS',
-      namedUcs: 'Named\nUCS',
-      ucsWorld: 'World',
-      ucsOrigin: 'Origin',
-      ucsX: 'X',
-      ucsY: 'Y',
-      ucsZ: 'Z',
-      ucsZAxis: 'Z Axis',
-      ucsView: 'View',
-      ucsObject: 'Object',
-      newView: 'New\nView',
-      viewManager: 'View\nManager',
-      restoreView: 'Restore\nView',
-      textStyle: 'Text Style',
-      dimstyle: 'Dim Style',
-      mleaderStyle: 'Multileader Style',
-      dimension: 'Dimension',
-      dimlinear: 'Linear',
-      dimaligned: 'Aligned',
-      dimradius: 'Radius',
-      dimdiameter: 'Diameter',
-      dimangular: 'Angular',
-      dimarc: 'Arc\nLength',
-      dimordinate: 'Ordinate',
-      dimcontinue: 'Continue',
-      dimbaseline: 'Baseline',
-      mleader: 'Multileader',
-      mleaderAdd: 'Add Leader',
-      mleaderRemove: 'Remove Leader',
-      stretch: 'Stretch',
-      array: 'Array',
-      join: 'Join',
-      scale: 'Scale',
-      trim: 'Trim',
-      extend: 'Extend',
-      fillet: 'Fillet',
-      chamfer: 'Chamfer',
-      mirror: 'Mirror',
-      explode: 'Explode',
-      group: 'Group',
-      ungroup: 'Ungroup',
-      groupEdit: 'Group Edit',
-      groupSelect: 'Group Selection On/Off',
-      classicGroup: 'Group Manager',
-      pasteClip: 'Paste',
-      pasteOrig: 'Paste to Original Coordinates',
-      pasteBlock: 'Paste as Block',
-      cutClip: 'Cut',
-      copyClip: 'Copy',
-      copyBase: 'Copy with Base Point',
       line: 'Line',
       polyline: 'Polyline',
       circle: 'Circle',
@@ -531,14 +467,50 @@ export default {
       hatch: 'Hatch',
       text: 'Text',
       gradient: 'Gradient',
+      dimension: 'Dimension',
+      dimlinear: 'Linear',
+      dimaligned: 'Aligned',
+      dimradius: 'Radius',
+      dimdiameter: 'Diameter',
+      dimangular: 'Angular',
+      dimarc: 'Arc\nLength',
+      dimordinate: 'Ordinate',
+      dimcontinue: 'Continue',
+      dimbaseline: 'Baseline',
+      dimstyle: 'Dim Style',
+      textStyle: 'Text Style',
+      mleaderStyle: 'Multileader Style',
+      mleader: 'Multileader',
+      mleaderAdd: 'Add Leader',
+      mleaderRemove: 'Remove Leader',
       move: 'Move',
+      mirror: 'Mirror',
+      array: 'Array',
+      trim: 'Trim',
+      extend: 'Extend',
       rotate: 'Rotate',
-      copy: 'Copy',
+      scale: 'Scale',
       erase: 'Erase',
+      pasteClip: 'Paste',
+      pasteOrig: 'Paste to Original Coordinates',
+      pasteBlock: 'Paste as Block',
+      cutClip: 'Cut',
+      copyClip: 'Copy',
+      copyBase: 'Copy with Base Point',
+      explode: 'Explode',
+      stretch: 'Stretch',
+      join: 'Join',
+      fillet: 'Fillet',
+      chamfer: 'Chamfer',
       offset: 'Offset',
       undo: 'Undo',
       redo: 'Redo',
       properties: 'Properties',
+      group: 'Group',
+      ungroup: 'Ungroup',
+      groupEdit: 'Group Edit',
+      groupSelect: 'Group Selection On/Off',
+      classicGroup: 'Group Manager',
       quickSelect: 'Quick\nSelect',
       find: 'Find',
       countList: 'Count',
@@ -555,6 +527,24 @@ export default {
       zoomPrevious: 'Previous',
       zoomSaved: 'Saved',
       zoomSmart: 'Smart',
+      newView: 'New\nView',
+      viewManager: 'View\nManager',
+      ucsIcon: 'UCS\nIcon',
+      ucs: 'UCS',
+      namedUcs: 'Named\nUCS',
+      restoreView: 'Restore\nView',
+      toolbar: 'Toolbar',
+      commandLine: 'Command\nLine',
+      layoutTabs: 'Layout\nTabs',
+      ucsWorld: 'World',
+      ucsOrigin: 'Origin',
+      ucsX: 'X',
+      ucsY: 'Y',
+      ucsZ: 'Z',
+      ucsZAxis: 'Z Axis',
+      ucsView: 'View',
+      ucsObject: 'Object',
+      copy: 'Copy',
       agent: 'CAD\nAgent'
     }
   },
@@ -636,13 +626,11 @@ export default {
     },
     measureContinuous: {
       text: 'Continuous',
-      description:
-        'Measures chained distances by picking successive points until Enter or Cancel'
+      description: 'Measures chained distances by picking successive points until Enter or Cancel'
     },
     measureAngle: {
       text: 'Angle',
-      description:
-        'Measures the angle between two lines sharing a common vertex'
+      description: 'Measures the angle between two lines sharing a common vertex'
     },
     measureArea: {
       text: 'Area',
@@ -682,8 +670,7 @@ export default {
     },
     pan: {
       text: 'Pan',
-      description:
-        'Shifts the view without changing the viewing direction or magnification'
+      description: 'Shifts the view without changing the viewing direction or magnification'
     },
     markupPanel: {
       text: 'Panel',
@@ -735,20 +722,17 @@ export default {
     },
     markupFontSize: {
       text: 'Text height',
-      description:
-        'Open text height settings for markups (Fit to screen or world height)',
+      description: 'Open text height settings for markups (Fit to screen or world height)',
       fit: 'Fit',
       wcs: 'WCS'
     },
     measurementColor: {
       text: 'Color',
-      description:
-        'Set the color for the selected measurement, or for measurements you add next'
+      description: 'Set the color for the selected measurement, or for measurements you add next'
     },
     measurementFontSize: {
       text: 'Text height',
-      description:
-        'Open text height settings for the selected measurement, or for measurements you add next',
+      description: 'Open text height settings for the selected measurement, or for measurements you add next',
       fit: 'Fit',
       wcs: 'WCS'
     },
@@ -779,13 +763,11 @@ export default {
     switchBg: {
       text: 'Switch',
       description: 'Switches the drawing background between white and black',
-      disabledInReadingMode:
-        'Unavailable while reading mode is on (white canvas is fixed)'
+      disabledInReadingMode: 'Unavailable while reading mode is on (white canvas is fixed)'
     },
     readingMode: {
       text: 'Reading',
-      description:
-        'Toggles reading mode: black linework on a white canvas for easier review'
+      description: 'Toggles reading mode: black linework on a white canvas for easier review'
     },
     zoom: {
       text: 'Zoom',
@@ -793,8 +775,7 @@ export default {
     },
     zoomSaved: {
       text: 'Saved',
-      description:
-        'Restores AutoCAD saved view (VPORT / layout limits), or the open-time view'
+      description: 'Restores AutoCAD saved view (VPORT / layout limits), or the open-time view'
     },
     zoomToExtent: {
       text: 'Extents',
@@ -802,8 +783,7 @@ export default {
     },
     zoomSmartExtents: {
       text: 'Smart',
-      description:
-        'Zooms to the dominant geometry cluster, ignoring far outlier entities'
+      description: 'Zooms to the dominant geometry cluster, ignoring far outlier entities'
     },
     zoomToBox: {
       text: 'Window',
@@ -862,7 +842,7 @@ export default {
       off: 'Turn on polar tracking'
     },
     theme: {
-      dark: 'Switch to light light',
+      dark: 'Switch to light theme',
       light: 'Switch to dark theme'
     },
     warning: {
@@ -956,8 +936,7 @@ export default {
       matchCase: 'Match case',
       currentLayoutOnly: 'Current layout only',
       hint: 'Press Enter to search text, multiline text, attributes and the text in blocks, dimensions, leaders and tables in the whole drawing (all layouts).',
-      hintLayout:
-        'Press Enter to search text, multiline text, attributes and the text in blocks, dimensions, leaders and tables in the current layout.',
+      hintLayout: 'Press Enter to search text, multiline text, attributes and the text in blocks, dimensions, leaders and tables in the current layout.',
       noResults: 'No text found',
       count: '{count} found',
       countLayouts: '{count} found in {layouts} layouts',
@@ -1094,8 +1073,7 @@ export default {
       hidePie: 'Hide summary chart',
       collectedAt: 'Collected at {time}',
       heapUsed: 'JS heap {used} / {total}',
-      estimateNote:
-        'Geometry sizes come from buffer byteLength. Other categories are estimated.',
+      estimateNote: 'Geometry sizes come from buffer byteLength. Other categories are estimated.',
       estimated: 'est.',
       pieTotal: 'Accounted',
       pieAriaLabel: 'Memory breakdown by category',
@@ -1256,45 +1234,32 @@ export default {
   message: {
     loadingFonts: 'Loading fonts ...',
     loadingDwgConverter: 'Loading DWG converter...',
-    savingDwg: 'Saving DWG ...',
-    saveDwgSuccess: 'Saved "{name}" ({count} records byte-exact).',
-    saveDwgFailed: 'DWG save failed [{code}]: {message}',
-    saveDwgTooLarge:
-      'This drawing exceeds 64 MB. Save it with the native patch_fixture tool instead of the browser.',
-    saveDwgNoCapture: 'The source DWG bytes were not retained for this document.',
-    saveDwgNoConverter:
-      'The acad-rust DWG converter with patch support is not registered.',
-    saveDwgSemanticWarning:
-      'Fidelity note: {reencoded} record(s) re-encoded with equal semantics; {semantic} record(s) have accepted semantic differences (e.g. ACIS solids).',
     fontsNotFound: 'Fonts {fonts} can not be found in font repository!',
     fontsNotLoaded: 'Fonts {fonts} can not be loaded!',
-    fontMissedInDrawing:
-      'Font "{font}" is required by {count} text object(s) but is not available. Displaying with "{replacementFont}".',
+    fontMissedInDrawing: 'Font "{font}" is required by {count} text object(s) but is not available. Displaying with "{replacementFont}".',
     fontMissedReplacement: '"{font}" (displaying with "{replacement}")',
     fontCached: 'Font "{font}" cached successfully.',
     fontCacheFailed: 'Failed to cache font "{fileName}".',
     failedToGetAvaiableFonts: 'Failed to get avaiable fonts from "{url}"!',
     failedToOpenFile: 'Failed to open file "{fileName}"!',
-    failedToOpenFileToast:
-      'Failed to open "{fileName}". Check the notification center for details.',
-    failedToOpenFileWorkerOom:
-      'Failed to open "{fileName}". Parsing failed because available memory was insufficient (LibreDWG parser). You can click {dwgParserLink} to purchase the commercial DWG parser and open large drawings without this crash.',
+    failedToOpenFileToast: 'Failed to open "{fileName}". Check the notification center for details.',
+    failedToOpenFileWorkerOom: 'Failed to open "{fileName}". Parsing failed because available memory was insufficient (LibreDWG parser). You can click {dwgParserLink} to purchase the commercial DWG parser and open large drawings without this crash.',
     failedToOpenFileWorkerOomLink: 'this page',
-    failedToOpenFileWorkerTimeout:
-      'Failed to open "{fileName}". The operation timed out while parsing the drawing.',
-    failedToOpenFileFontLoadFailed:
-      'Failed to open "{fileName}". Required fonts could not be loaded.',
-    failedToOpenFileLicenseExpired:
-      'Failed to open "{fileName}". The DWG converter license has expired.',
-    failedToOpenFileLicenseInvalid:
-      'Failed to open "{fileName}". The DWG converter license is missing or invalid.',
+    failedToOpenFileWorkerTimeout: 'Failed to open "{fileName}". The operation timed out while parsing the drawing.',
+    failedToOpenFileFontLoadFailed: 'Failed to open "{fileName}". Required fonts could not be loaded.',
+    failedToOpenFileLicenseExpired: 'Failed to open "{fileName}". The DWG converter license has expired.',
+    failedToOpenFileLicenseInvalid: 'Failed to open "{fileName}". The DWG converter license is missing or invalid.',
     fetchingDrawingFile: 'Fetching file ...',
-    unknownEntities:
-      'This drawing contains {count} unknown or unsupported entities! Those entities will not be shown.',
-    tianzhengEntities:
-      'This drawing contains TArch / Tianzheng (or similar third-party) custom entities (about {count}). They cannot be fully parsed in this environment, so some content may not display.',
-    emptyProxyEntities:
-      'This drawing contains {count} custom entities without proxy graphics! Those entities will not be shown.'
+    unknownEntities: 'This drawing contains {count} unknown or unsupported entities! Those entities will not be shown.',
+    tianzhengEntities: 'This drawing contains TArch / Tianzheng (or similar third-party) custom entities (about {count}). They cannot be fully parsed in this environment, so some content may not display.',
+    emptyProxyEntities: 'This drawing contains {count} custom entities without proxy graphics! Those entities will not be shown.',
+    savingDwg: 'Saving DWG ...',
+    saveDwgSuccess: 'Saved "{name}" ({count} records byte-exact).',
+    saveDwgFailed: 'DWG save failed [{code}]: {message}',
+    saveDwgTooLarge: 'This drawing exceeds 64 MB. Save it with the native patch_fixture tool instead of the browser.',
+    saveDwgNoCapture: 'The source DWG bytes were not retained for this document.',
+    saveDwgNoConverter: 'The acad-rust DWG converter with patch support is not registered.',
+    saveDwgSemanticWarning: 'Fidelity note: {reencoded} record(s) re-encoded with equal semantics; {semantic} record(s) have accepted semantic differences (e.g. ACIS solids).'
   },
   notification: {
     center: {
@@ -1304,11 +1269,9 @@ export default {
     },
     group: {
       fontMissed: 'Missing Fonts',
-      fontMissedSummary:
-        '{count} font-related messages. Click to expand details.',
+      fontMissedSummary: '{count} font-related messages. Click to expand details.',
       unsupportedEntities: 'Unsupported Entities',
-      unsupportedEntitiesSummary:
-        '{count} parsing-related messages. Click to expand details.',
+      unsupportedEntitiesSummary: '{count} parsing-related messages. Click to expand details.',
       genericSummary: '{count} messages. Click to expand details.'
     },
     time: {

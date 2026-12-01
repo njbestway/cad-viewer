@@ -111,11 +111,12 @@
 import {
   AcApDocManager,
   AcApLayerService,
-  acapRunDatabaseEdit,
   AcEdOpenMode
 } from '@mlightcad/cad-simple-viewer'
 import {
-  type AcDbEntityProperties
+  type AcDbDatabase,
+  type AcDbEntityProperties,
+  type AcDbObjectId
 } from '@mlightcad/data-model'
 import {
   type MlOverflowTab,
@@ -123,7 +124,7 @@ import {
   MlToolPalette
 } from '@mlightcad/ui-components'
 import { ElConfigProvider } from 'element-plus'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { store } from '../../app'
@@ -134,6 +135,9 @@ import {
   useViewerRect
 } from '../../composable'
 import { toolPaletteTabName, toolPaletteTitle } from '../../locale'
+import {
+  type MlEntityPropertyUpdate,
+  mlResolvePropertyEditTargets} from './entityPropertyEdit'
 import MlBDetectPalette from './MlBDetectPalette.vue'
 import MlBlocksPalette from './MlBlocksPalette.vue'
 import MlBSearchPalette from './MlBSearchPalette.vue'
@@ -317,11 +321,50 @@ const { selectionSet } = useSelectionSet()
 const { openMode: docOpenMode } = useDocument()
 const { layers } = useLayers(AcApDocManager.instance)
 /**
- * Bumped after every panel edit so `propertyRows` recomputes and the
- * controlled dropdowns (layer / linetype / lineweight) re-read the freshly
- * written database values instead of snapping back to the pre-edit state.
+ * Bumped when entities or layers change (palette edits, commands, undo) so
+ * the property list re-reads the live values.
  */
-const propertyRefreshTick = ref(0)
+const databaseRevision = ref(0)
+let observedDatabase: AcDbDatabase | undefined
+const bumpDatabaseRevision = () => {
+  databaseRevision.value++
+}
+
+function observeDatabase(db?: AcDbDatabase) {
+  if (observedDatabase === db) return
+  if (observedDatabase) {
+    const events = observedDatabase.events
+    events.entityModified.removeEventListener(bumpDatabaseRevision)
+    events.entityErased.removeEventListener(bumpDatabaseRevision)
+    events.layerAppended.removeEventListener(bumpDatabaseRevision)
+    events.layerModified.removeEventListener(bumpDatabaseRevision)
+  }
+  observedDatabase = db
+  if (!db) return
+  db.events.entityModified.addEventListener(bumpDatabaseRevision)
+  db.events.entityErased.addEventListener(bumpDatabaseRevision)
+  db.events.layerAppended.addEventListener(bumpDatabaseRevision)
+  db.events.layerModified.addEventListener(bumpDatabaseRevision)
+}
+
+const handleDocumentActivated = () => {
+  observeDatabase(AcApDocManager.instance.curDocument?.database)
+  bumpDatabaseRevision()
+}
+
+onMounted(() => {
+  AcApDocManager.instance.events.documentActivated.addEventListener(
+    handleDocumentActivated
+  )
+  handleDocumentActivated()
+})
+
+onUnmounted(() => {
+  AcApDocManager.instance.events.documentActivated.removeEventListener(
+    handleDocumentActivated
+  )
+  observeDatabase(undefined)
+})
 /**
  * The entity-properties panel only renders editable controls when the active
  * document is opened in Write mode; `MlEntityProperties` hides every editor
@@ -373,11 +416,12 @@ function blankMixedConstantWidth(
 }
 
 const propertyRows = computed(() => {
-  propertyRefreshTick.value
+  databaseRevision.value
   const list: AcDbEntityProperties[] = []
   const locked: boolean[] = []
+  const ids: AcDbObjectId[] = []
   const db = AcApDocManager.instance.curDocument?.database
-  if (!db) return { list, locked }
+  if (!db) return { list, locked, ids }
   const blockTable = db.tables.blockTable
   for (const id of selectionSet.value) {
     // Use getEntityById which works for entities in any layout (model space or paper space)
@@ -385,8 +429,9 @@ const propertyRows = computed(() => {
     if (!entity) continue
     list.push(blankMixedConstantWidth(entity.properties))
     locked.push(AcApLayerService.isEntityOnLockedLayer(db, entity))
+    ids.push(id)
   }
-  return { list, locked }
+  return { list, locked, ids }
 })
 const properties = computed(() => propertyRows.value.list)
 const propertyEntityLocked = computed(() => propertyRows.value.locked)
@@ -406,68 +451,24 @@ const layerOptions = computed(() =>
 )
 
 /**
- * Writes a property edited in the entity-properties panel back to every
- * selected entity, inside a single undo group, and repaints through the
- * database's entityModified event (bound to `view.updateEntity`).
- *
- * Mirrors the ribbon property dropdown edit path (`acapRunDatabaseEdit` +
- * `openEntityForWrite`) so locked layers are skipped and undo captures the
- * before-state. The child panel emits only the descriptor coordinates
- * (groupName + propertyName); the actual mutation goes through the
- * write-opened entity's own property accessor so it participates in undo.
+ * Applies a palette edit to the selected entities as one undoable edit.
+ * The shared entity service skips locked layers and read-only properties,
+ * and regenerates dimension blocks after non-general changes.
  */
-function handleUpdateProperty(payload: {
-  groupName: string
-  propertyName: string
-  newValue: unknown
-  arrayItemName?: string
-  arrayItemIndex?: number
-}) {
-  const db = AcApDocManager.instance.curDocument?.database
-  if (!db) return
-
-  const ids = [...selectionSet.value]
+function handleUpdateProperty(update: MlEntityPropertyUpdate) {
+  if (!propertiesEditable.value) return
+  const doc = AcApDocManager.instance.curDocument
+  if (!doc) return
+  const ids = mlResolvePropertyEditTargets(propertyRows.value.ids, update)
   if (ids.length === 0) return
-
-  acapRunDatabaseEdit(db, 'Property', () => {
-    for (const id of ids) {
-      const existing = db.tables.blockTable.getEntityById(id)
-      if (existing && AcApLayerService.isEntityOnLockedLayer(db, existing)) {
-        continue
-      }
-      const entity = db.openEntityForWrite(id)
-      if (!entity || AcApLayerService.isEntityOnLockedLayer(db, entity)) {
-        continue
-      }
-
-      // Array element rows (e.g. polyline vertices) carry the parent array
-      // name plus the edited element index. The data model's array accessor
-      // hands out copies of the elements, so mutate the copied item and write
-      // the whole array back through the array property's own setter, which
-      // rebuilds the geometry and participates in undo / repaint.
-      if (payload.arrayItemName && payload.arrayItemIndex != null) {
-        const arrayProp = entity.properties?.groups
-          ?.find(group => group.groupName === payload.groupName)
-          ?.properties.find(item => item.name === payload.arrayItemName)
-        const items = arrayProp?.accessor.get() as
-          | Record<string, unknown>[]
-          | undefined
-        const item = items?.[payload.arrayItemIndex]
-        if (arrayProp && item) {
-          item[payload.propertyName] = payload.newValue
-          arrayProp.accessor.set?.(items)
-        }
-        continue
-      }
-
-      const property = entity.properties?.groups
-        ?.find(group => group.groupName === payload.groupName)
-        ?.properties.find(item => item.name === payload.propertyName)
-      property?.accessor?.set?.(payload.newValue)
-    }
-  })
-
-  propertyRefreshTick.value++
+  doc.entityService.setEntityProperty(
+    ids,
+    update.groupName,
+    update.propertyName,
+    update.newValue
+  )
+  // Values the entity rejected or normalized must show as stored.
+  bumpDatabaseRevision()
 }
 </script>
 

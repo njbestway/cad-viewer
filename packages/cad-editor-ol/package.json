@@ -43,7 +43,9 @@
     "preview": "vite preview",
     "copy:workers": "node ../../tools/copy-workers.mjs dist/assets",
     "lint": "eslint src/",
-    "lint:fix": "eslint --fix --quiet src/"
+    "lint:fix": "eslint --fix --quiet src/",
+    "locale:audit": "node scripts/locale-merge.cjs audit",
+    "locale:merge": "node scripts/locale-merge.cjs merge"
   },
   "devDependencies": {
     "@mlightcad/cad-script-plugin": "workspace:*",

@@ -58,7 +58,11 @@
       <!-- Value -->
       <el-table-column>
         <template #default="{ row }">
-          <div class="ml-cell-value" v-if="!row.isGroup">
+          <div
+            class="ml-cell-value"
+            v-if="!row.isGroup"
+            :key="`${row.id}:${commitVersion}`"
+          >
             <!-- ===== Readonly ===== -->
             <template
               v-if="
@@ -231,10 +235,14 @@
                 "
               />
 
+              <!-- Commit on Enter/blur so one edit is one undo step. -->
               <el-input
                 v-else
-                :model-value="row.accessor.get()"
-                @input="
+                :model-value="
+                  drafts[row.id] ?? String(row.accessor.get() ?? '')
+                "
+                @update:modelValue="(v: string) => (drafts[row.id] = v)"
+                @change="
                   (v: string) => onPropertyChange(row as MlDisplayPropertyRow, v)
                 "
               />
@@ -272,11 +280,12 @@ import {
   ElTable,
   ElTableColumn
 } from 'element-plus'
-import { computed, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { entityPropEnum, entityPropName } from '../../locale'
 import { MlColorDropdown, MlHatchPatternDropdown, MlLayerSelect, MlLineTypeSelect, MlLineWeightSelect } from '../common'
+import type { MlEntityPropertyUpdate } from './entityPropertyEdit'
 
 const { t } = useI18n()
 
@@ -320,22 +329,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (
-    e: 'update-property',
-    payload: {
-      groupName: string
-      propertyName: string
-      newValue: unknown
-      /**
-       * For edits of a single array element: the name of the parent array
-       * property (e.g. `vertices`). Lets the host route the write to the right
-       * element instead of a group-level property of the same key name.
-       */
-      arrayItemName?: string
-      /** For array element edits: the 0-based index of the edited element. */
-      arrayItemIndex?: number
-    }
-  ): void
+  (e: 'update-property', payload: MlEntityPropertyUpdate): void
 }>()
 
 /* ================= state ================= */
@@ -347,6 +341,15 @@ const arrayIndexMap = ref<Record<string, number>>({})
  * 🔑 Forces rebuild of array property rows
  */
 const arrayRebuildVersion = ref(0)
+
+/**
+ * Bumped after every committed edit so value editors remount and show what
+ * the entity really holds (an edit may be rejected or normalized).
+ */
+const commitVersion = ref(0)
+
+/** Uncommitted text of string editors, keyed by row id. */
+const drafts = reactive<Record<string, string | undefined>>({})
 
 const editsLocked = computed(() => {
   const flags = props.entityLocked
@@ -366,6 +369,18 @@ const activeEntityProperties = computed<AcDbEntityProperties | null>(() => {
     : selectedIndex.value >= 0
       ? list[selectedIndex.value]
       : findCommonProperties(list)
+})
+
+watch(
+  () => props.entityPropsList?.length ?? 0,
+  count => {
+    if (selectedIndex.value >= count) selectedIndex.value = -1
+  }
+)
+
+// Drafts belong to the rows of the entity they were typed for.
+watch([activeEntityProperties, selectedIndex], () => {
+  for (const key of Object.keys(drafts)) delete drafts[key]
 })
 
 /* ================= row types ================= */
@@ -687,6 +702,11 @@ function expandEntity(entity: AcDbEntityProperties): MlDisplayRow[] {
 
 /* ================= common props ================= */
 
+/** Stable comparison key used to find values shared by all entities. */
+function valueKey(value: unknown): unknown {
+  return value != null && typeof value === 'object' ? String(value) : value
+}
+
 function findCommonProperties(
   list: AcDbEntityProperties[]
 ): AcDbEntityProperties {
@@ -697,16 +717,21 @@ function findCommonProperties(
     const props: AcDbEntityRuntimeProperty[] = []
 
     for (const p of g.properties) {
-      if (
-        list.every(ent => {
-          const gp = ent.groups
-            .find(x => x.groupName === g.groupName)
-            ?.properties.find(x => x.name === p.name)
-          return gp && gp.accessor.get() === p.accessor.get()
-        })
-      ) {
-        props.push(p)
-      }
+      // Arrays are per entity; editing them for a selection makes no sense.
+      if (p.type === 'array') continue
+      const value = valueKey(p.accessor.get())
+      const shared = list.every(ent => {
+        const gp = ent.groups
+          .find(x => x.groupName === g.groupName)
+          ?.properties.find(x => x.name === p.name)
+        return (
+          gp &&
+          gp.type === p.type &&
+          (gp.editable !== false) === (p.editable !== false) &&
+          valueKey(gp.accessor.get()) === value
+        )
+      })
+      if (shared) props.push(p)
     }
 
     if (props.length) groups.push({ groupName: g.groupName, properties: props })
@@ -732,17 +757,46 @@ const spanMethod = ({
 }
 
 /**
- * Handle property change (direct call to accessor.set)
+ * Emits an edit. The palette never writes to entities itself: the owner
+ * applies the change inside an undoable database edit.
  */
 function onPropertyChange(row: MlDisplayPropertyRow, newValue: unknown) {
+  delete drafts[row.id]
+  commitVersion.value++
   if (editsLocked.value || row.__isArrayIndex) return
+
+  const entityIndex =
+    (props.entityPropsList?.length ?? 0) > 1 ? selectedIndex.value : 0
+
+  // Array element rows (e.g. polyline vertices): build the whole array with
+  // one item changed so the host writes it through the array property's
+  // setter in a single undo step. The data model hands out element copies,
+  // so clone them before mutating.
+  if (row.__arrayItemName != null && row.__arrayItemIndex != null) {
+    const arrayProp = activeEntityProperties.value?.groups
+      .find(g => g.groupName === row.__groupName)
+      ?.properties.find(p => p.name === row.__arrayItemName)
+    const source = arrayProp?.accessor.get() as unknown[] | undefined
+    if (!source) return
+    const items = source.map(item =>
+      item != null && typeof item === 'object' ? { ...item } : item
+    ) as Record<string, unknown>[]
+    if (!items[row.__arrayItemIndex]) return
+    items[row.__arrayItemIndex][row.name] = newValue
+    emit('update-property', {
+      groupName: row.__groupName ?? '',
+      propertyName: row.__arrayItemName,
+      newValue: items,
+      entityIndex
+    })
+    return
+  }
 
   emit('update-property', {
     groupName: row.__groupName ?? '',
     propertyName: row.name,
     newValue,
-    arrayItemName: row.__arrayItemName,
-    arrayItemIndex: row.__arrayItemIndex
+    entityIndex
   })
 }
 </script>

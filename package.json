@@ -15,6 +15,7 @@
   "packageManager": "pnpm@10.33.4",
   "scripts": {
     "analyze": "nx run-many -t analyze",
+    "audit:upstream": "node tools/audit-upstream-sync.mjs",
     "build": "nx run-many -t build",
     "clean": "nx run-many -t clean",
     "copy:workers": "pnpm -r --filter \"./packages/**\" run copy:workers",

@@ -1,556 +1,4 @@
 export default {
-  mainMenu: {
-    new: 'Nový výkres',
-    open: 'Otevřít výkres',
-    save: 'Uložit',
-    drawingUnits: 'Jednotky výkresu',
-    exportMenu: 'Export',
-    export: 'Exportovat do DXF',
-    exportDwg: 'Exportovat do DWG',
-    exportHtml: 'Exportovat do HTML',
-    exportPdf: 'Exportovat do PDF',
-    exportSvg: 'Exportovat do SVG',
-    exportImage: 'Exportovat do obrázku'
-  },
-  ribbon: {
-    tab: {
-      home: 'Domů',
-      insert: 'Vložit',
-      view: 'Pohled',
-      review: 'Kontrola',
-      measurement: 'Měření',
-      hatchContext: 'Šrafování',
-      mtextEditorContext: 'Editor textu'
-    },
-    hatch: {
-      group: {
-        boundary: 'Hranice',
-        pattern: 'Vzor',
-        properties: 'Vlastnosti',
-        options: 'Možnosti',
-        close: 'Zavřít'
-      },
-      command: {
-        pickPoints: 'Určit body',
-        selectObjects: 'Vybrat objekty',
-        close: 'Zavřít'
-      },
-      field: {
-        pattern: 'Vzor',
-        scale: 'Měřítko',
-        angle: 'Úhel',
-        style: 'Styl',
-        associative: 'Asociativní',
-        fillType: 'Typ výplně',
-        fillColor: 'Barva',
-        patternColor: 'Barva vzoru',
-        gradient1Color: 'Barva přechodu 1',
-        backgroundColor: 'Barva pozadí',
-        gradient2Color: 'Barva přechodu 2',
-        opacity: 'Průhlednost',
-        imageScale: 'Měřítko obrázku'
-      },
-      style: {
-        normal: 'Normální',
-        outer: 'Vnější',
-        ignore: 'Ignorovat'
-      },
-      fillType: {
-        solid: 'Plná',
-        pattern: 'Vzor',
-        gradient: 'Přechod'
-      },
-      associative: {
-        on: 'Zapnuto',
-        off: 'Vypnuto'
-      },
-      tooltip: {
-        pickPoints: 'Určete vnitřní body pro vytvoření šrafovaných oblastí.',
-        selectObjects: 'Vyberte uzavřené hraniční objekty ke šrafování.',
-        pattern: 'Zvolte název vzoru šrafování.',
-        scale: 'Nastavte měřítko vzoru šrafování.',
-        angle: 'Nastavte úhel vzoru šrafování ve stupních.',
-        style: 'Určuje způsob detekce ostrůvků při šrafování.',
-        associative: 'Přepne asociativní režim šrafování.',
-        fillType: 'Zvolte typ výplně: plná, vzor nebo přechod.',
-        fillColor: 'Zvolte barvu výplně.',
-        patternColor: 'Zvolte barvu čar vzoru.',
-        gradient1Color: 'Zvolte první barvu přechodu.',
-        backgroundColor: 'Zvolte barvu pozadí výplně vzorem.',
-        gradient2Color: 'Zvolte druhou barvu přechodu.',
-        opacity: 'Nastavte průhlednost šrafování (0–90).',
-        imageScale: 'Nastavte měřítko obrázkové výplně.',
-        close: 'Ukončí šrafování a zavře tuto kontextovou kartu.'
-      }
-    },
-    mtext: {
-      group: {
-        textStyle: 'Textový styl',
-        format: 'Formát',
-        paragraph: 'Odstavec',
-        insert: 'Vložit',
-        close: 'Zavřít'
-      },
-      field: {
-        textStyle: 'Textový styl',
-        font: 'Font',
-        color: 'Barva',
-        height: 'Výška',
-        obliqueAngle: 'Úhel sklonu',
-        tracking: 'Prostrkání',
-        widthFactor: 'Faktor šířky'
-      },
-      characterMap: {
-        title: 'Mapa znaků',
-        font: 'Font(F):',
-        charsToCopy: 'Znaky ke zkopírování(A):',
-        select: 'Vybrat(S)',
-        copy: 'Kopírovat(C)',
-        noGlyphs: 'Pro tento font nejsou k dispozici žádné znaky.',
-        copyFailed: 'Nelze zkopírovat do schránky.'
-      },
-      command: {
-        bold: 'Tučné',
-        underline: 'Podtržené',
-        superscript: 'Horní index',
-        italic: 'Kurzíva',
-        overline: 'Nadtržené',
-        subscript: 'Dolní index',
-        strikethrough: 'Přeškrtnuté',
-        stack: 'Zlomek',
-        toggleCase: 'Velká/malá písmena',
-        attachment: 'Zarovnání',
-        list: 'Odrážky a číslování',
-        lineSpacing: 'Řádkování',
-        paragraphAlignment: 'Zarovnání odstavce',
-        symbol: 'Symbol',
-        close: 'Zavřít'
-      },
-      tooltip: {
-        textStyle: 'Zvolte textový styl z aktuálního výkresu.',
-        bold: 'Přepne tučné písmo.',
-        underline: 'Přepne podtržení.',
-        superscript: 'Přepne horní index.',
-        italic: 'Přepne kurzívu.',
-        overline: 'Přepne nadtržení.',
-        subscript: 'Přepne dolní index.',
-        strikethrough: 'Přepne přeškrtnutí.',
-        stack: 'Vytvoří nebo zruší zlomek z vybraného textu.',
-        toggleCase: 'Přepne vybraný text mezi velkými a malými písmeny.',
-        font: 'Nastaví aktuální font textu.',
-        color: 'Nastaví aktuální barvu textu.',
-        height: 'Nastaví aktuální výšku textu. Lze zadat vlastní hodnotu.',
-        obliqueAngle:
-          'Nastaví úhel sklonu vybraných znaků ve stupních (záporná hodnota naklání na druhou stranu).',
-        tracking:
-          'Zvětší nebo zmenší mezery mezi vybranými znaky (výchozí je 1).',
-        widthFactor:
-          'Vodorovně roztáhne nebo stlačí vybrané znaky (výchozí je 1).',
-        attachment: 'Nastaví bod ukotvení víceřádkového textu.',
-        list: 'Vloží nebo nastaví odrážky a číslování.',
-        lineSpacing: 'Nastaví řádkování.',
-        paragraphAlignment: 'Nastaví vodorovné zarovnání odstavce.',
-        symbol: 'Vloží běžný technický symbol.',
-        close: 'Zavře editor textu a tuto kontextovou kartu.'
-      },
-      attachment: {
-        TL: 'Vlevo nahoře TL',
-        TC: 'Uprostřed nahoře TC',
-        TR: 'Vpravo nahoře TR',
-        ML: 'Vlevo uprostřed ML',
-        MC: 'Uprostřed MC',
-        MR: 'Vpravo uprostřed MR',
-        BL: 'Vlevo dole BL',
-        BC: 'Uprostřed dole BC',
-        BR: 'Vpravo dole BR'
-      },
-      list: {
-        off: 'Vypnuto',
-        number: 'Číslované',
-        letter: 'Písmena',
-        bullet: 'Odrážky',
-        start: 'Začít',
-        continue: 'Pokračovat',
-        auto: 'Povolit automatické odrážky a číslování',
-        allowList: 'Povolit odrážky a seznamy'
-      },
-      lineSpacing: {
-        more: 'Více…',
-        clear: 'Zrušit mezery odstavce'
-      },
-      paragraphAlign: {
-        default: 'Výchozí',
-        left: 'Vlevo',
-        center: 'Na střed',
-        right: 'Vpravo',
-        justified: 'Do bloku',
-        distributed: 'Rovnoměrně'
-      },
-      symbol: {
-        degree: 'Stupně  %%d',
-        plusMinus: 'Plus/minus  %%p',
-        diameter: 'Průměr  %%c',
-        almostEqual: 'Přibližně rovno  \\U+2248',
-        angle: 'Úhel  \\U+2220',
-        boundary: 'Hraniční čára  \\U+E100',
-        centerLine: 'Osa  \\U+2104',
-        delta: 'Delta  \\U+0394',
-        electricalPhase: 'Elektrická fáze  \\U+0278',
-        flowLine: 'Čára toku  \\U+E101',
-        identical: 'Identické s  \\U+2261',
-        notEqual: 'Nerovná se  \\U+2260',
-        ohm: 'Ohm  \\U+2126',
-        omega: 'Omega  \\U+03A9',
-        propertyLine: 'Hranice pozemku  \\U+214A',
-        subscriptTwo: 'Dolní index 2  \\U+2082',
-        squared: 'Na druhou  \\U+00B2',
-        cubed: 'Na třetí  \\U+00B3',
-        nbsp: 'Nezlomitelná mezera Ctrl+Shift+Mezerník',
-        other: 'Další…'
-      }
-    },
-    group: {
-      coordinates: 'Souřadnice',
-      namedViews: 'Pojmenované pohledy',
-      groups: 'Skupiny',
-      clipboard: 'Schránka',
-      navigate: 'Navigace',
-      draw: 'Kreslení',
-      modify: 'Úpravy',
-      layer: 'Hladiny',
-      properties: 'Vlastnosti',
-      utilities: 'Nástroje',
-      annotation: 'Poznámky',
-      review: 'Kontrola',
-      measurement: 'Měření',
-      style: 'Styl',
-      lengthUnits: 'Jednotky délky',
-      angleUnits: 'Jednotky úhlu',
-      reference: 'Reference',
-      block: 'Blok'
-    },
-    insertBlock: {
-      empty: 'Žádné bloky nejsou k dispozici',
-      currentDrawing: 'Aktuální výkres',
-      previewMenu: 'Galerie náhledů bloků'
-    },
-    property: {
-      color: 'Barva',
-      lineType: 'Typ čáry',
-      lineWeight: 'Tloušťka čáry'
-    },
-    layerTools: {
-      select: 'Hladina',
-      off: 'Vypnout hladinu',
-      isolate: 'Izolovat',
-      freeze: 'Zmrazit hladinu',
-      lock: 'Uzamknout hladinu',
-      current: 'Nastavit aktuální',
-      allOn: 'Zapnout hladiny',
-      unisolate: 'Zrušit izolaci',
-      thaw: 'Rozmrazit hladinu',
-      unlock: 'Odemknout hladinu',
-      restore: 'Obnovit hladiny'
-    },
-    arc: {
-      threePoint: '3 body',
-      startCenterEnd: 'Počátek, střed, konec',
-      startCenterAngle: 'Počátek, střed, úhel',
-      startCenterLength: 'Počátek, střed, délka',
-      startEndAngle: 'Počátek, konec, úhel',
-      startEndDirection: 'Počátek, konec, směr',
-      startEndRadius: 'Počátek, konec, poloměr',
-      centerStartEnd: 'Střed, počátek, konec',
-      centerStartAngle: 'Střed, počátek, úhel',
-      centerStartLength: 'Střed, počátek, délka'
-    },
-    circle: {
-      centerRadius: 'Střed, poloměr',
-      centerDiameter: 'Střed, průměr',
-      twoPoint: '2 body',
-      threePoint: '3 body',
-      tanTanRadius: 'Tečna, tečna, poloměr',
-      tanTanTan: 'Tečna, tečna, tečna'
-    },
-    ellipse: {
-      ellipse: 'Elipsa',
-      arc: 'Eliptický oblouk'
-    },
-    tooltip: {
-      searchConvert: 'Vyhledá všechny kopie vybraných objektů a převede je na bloky (BSEARCH).',
-      detectConvert: 'Vyhledá opakující se objekty v celém výkresu a převede je na bloky (BDETECT).',
-      ucs: 'Nastaví počátek a orientaci aktuálního uživatelského souřadnicového systému.',
-      namedUcs: 'Spravuje pojmenované definice USS a nastavení ikony USS.',
-      ucsWorld: 'Nastaví USS na globální souřadnicový systém.',
-      ucsOrigin: 'Definuje nový počátek USS.',
-      ucsX: 'Otočí USS kolem osy X.',
-      ucsY: 'Otočí USS kolem osy Y.',
-      ucsZ: 'Otočí USS kolem osy Z.',
-      ucsZAxis: 'Definuje USS zadáním osy Z.',
-      ucsView: 'Zarovná USS s aktuálním pohledem.',
-      ucsObject: 'Zarovná USS s vybraným objektem.',
-      newView: 'Vytvoří nový pojmenovaný pohled z aktuálního zobrazení nebo okna.',
-      viewManager: 'Otevře Správce pohledů pro vytváření, obnovení a odstraňování pojmenovaných pohledů.',
-      restoreView: 'Obnoví pojmenovaný pohled uložený ve výkresu.',
-      textStyle: 'Otevře správce textových stylů.',
-      dimstyle: 'Otevře správce stylů kót.',
-      mleaderStyle: 'Otevře správce stylů vícenásobných odkazových čar.',
-      dimension: 'Vytvoří kóty pomocí několika konstručních metod.',
-      dimlinear: 'Vytvoří vodorovnou, svislou nebo otočenou lineární kótu.',
-      dimaligned: 'Vytvoří zarovnanou lineární kótu.',
-      dimradius: 'Vytvoří poloměrovou kótu kružnice nebo oblouku.',
-      dimdiameter: 'Vytvoří průměrovou kótu kružnice nebo oblouku.',
-      dimangular: 'Vytvoří úhlovou kótu.',
-      dimarc: 'Vytvoří kótu délky oblouku.',
-      dimordinate: 'Vytvoří souřadnicovou kótu.',
-      dimcontinue: 'Vytvoří řetězovou kótu z předchozí.',
-      dimbaseline: 'Vytvoří základnovou kótu z předchozí.',
-      mleader: 'Vytvoří vícenásobnou odkazovou čáru.',
-      mleaderAdd: 'Přidá odkazovou čáru k existující vícenásobné odkazové čáře.',
-      mleaderRemove: 'Odebere odkazovou čáru z existující vícenásobné odkazové čáry.',
-      stretch: 'Roztáhne objekty protnuté výběrovým oknem.',
-      array: 'Vytvoří kopie objektů v určitém vzoru.',
-      arrayrect: 'Vytvoří pravoúhlé pole.',
-      arraypolar: 'Vytvoří polární pole.',
-      arraypath: 'Vytvoří pole podél trajektorie.',
-      join: 'Spojí koncové body úseček, oblouků a křivek do jednoho objektu.',
-      scale: 'Zvětší nebo zmenší vybrané objekty se zachováním jejich proporcí.',
-      trim: 'Ořízne objekty tak, aby se setkaly s hranami jiných objektů.',
-      extend: 'Prodlouží objekty tak, aby se setkaly s hranami jiných objektů.',
-      fillet: 'Zaoblí hrany objektů.',
-      chamfer: 'Zkosí hrany objektů.',
-      mirror: 'Vytvoří zrcadlenou kopii vybraných objektů.',
-      explode: 'Rozloží složený objekt na jednotlivé objekty.',
-      group: 'Vytvoří skupinu z vybraných objektů (GROUP).',
-      ungroup: 'Rozloží definici skupiny (UNGROUP).',
-      groupEdit: 'Přidá, odebere nebo přejmenuje členy skupiny (GROUPEDIT).',
-      groupSelect: 'Zapne nebo vypne výběr skupin (PICKSTYLE).',
-      classicGroup: 'Otevře dialog Seskupování objektů (CLASSICGROUP).',
-      pasteClip: 'Vloží objekty ze schránky do aktuálního výkresu (PASTECLIP).',
-      pasteOrig: 'Vloží objekty ze schránky se souřadnicemi z původního výkresu (PASTEORIG).',
-      pasteBlock: 'Vloží objekty ze schránky do aktuálního výkresu jako blok (PASTEBLOCK).',
-      cutClip: 'Odstraní vybrané objekty a zkopíruje je do schránky (CUTCLIP).',
-      copyClip: 'Zkopíruje vybrané objekty do schránky (COPYCLIP).',
-      copyBase: 'Zkopíruje vybrané objekty do schránky se zadaným základním bodem (COPYBASE).',
-      line: 'Nakreslí jednu úsečku.',
-      polyline: 'Nakreslí spojenou řadu úseček nebo oblouků jako jeden objekt.',
-      spline: 'Nakreslí hladkou křivku splajn proložením nebo řídicími body.',
-      sketch: 'Vytvoří řadu úseček kreslených od ruky.',
-      revcloud: 'Vytvoří revizní obláček pro zvýraznění oblastí výkresu.',
-      circle: 'Nakreslí kružnici několika způsoby konstrukce.',
-      arc: 'Nakreslí oblouk několika způsoby konstrukce.',
-      mline: 'Nakreslí několik rovnoběžných čar jako jeden objekt.',
-      ray: 'Nakreslí polopřímku z počátečního bodu.',
-      xline: 'Nakreslí nekonečnou konstrukční přímku.',
-      ellipse: 'Nakreslí elipsu nebo eliptický oblouk.',
-      rect: 'Nakreslí obdélník nebo pravidelný mnohoúhelník.',
-      point: 'Umístí do výkresu bod.',
-      hatch: 'Vyplní uzavřenou oblast vzorem šrafování.',
-      text: 'Vytvoří ve výkresu víceřádkový text.',
-      move: 'Posune vybrané objekty na novou pozici.',
-      rotate: 'Otočí vybrané objekty kolem základního bodu.',
-      copy: 'Zkopíruje vybrané objekty na nové místo.',
-      erase: 'Odstraní vybrané objekty z výkresu.',
-      offset: 'Vytvoří rovnoběžnou kopii objektu v zadané vzdálenosti.',
-      undo: 'Vrátí zpět poslední úpravu.',
-      redo: 'Zopakuje poslední vrácenou úpravu.',
-      save: 'Uloží výkres (Ctrl+S).',
-      properties: 'Otevře paletu Vlastnosti pro aktuální výběr.',
-      quickSelect:
-        'Otevře Rychlý výběr pro filtrování a výběr objektů podle kritérií.',
-      find: 'Otevře paletu Hledat pro hledání textu v celém výkresu nebo v aktuálním layoutu.',
-      countList: 'Otevře paletu Počet pro zobrazení a správu počtu bloků.',
-      missingResources:
-        'Otevře paletu Chybějící / externí zdroje pro fonty, obrázky a externí reference.',
-      drawingUnits:
-        'Otevře Jednotky výkresu pro nastavení formátu souřadnic, přesnosti a měřítka vkládání.',
-      attachDwg:
-        'Připojí výkres DWG nebo DXF jako externí referenci (XATTACH).',
-      attachImage:
-        'Připojí rastrový obrázek jako externí referenci (IMAGEATTACH).',
-      insert:
-        'Otevře paletu Bloky pro procházení a vkládání definic bloků (INSERT).',
-      editAttributes:
-        'Otevře Rozšířený editor atributů pro úpravu hodnot a zobrazovacích vlastností atributů bloku (ATTEDIT).',
-      defineAttribute:
-        'Vytvoří definici atributu pro použití v bloku (ATTDEF).',
-      pan: 'Posune pohled na výkres beze změny zvětšení.',
-      zoom: 'Zvětší nebo zmenší zobrazení výkresu.',
-      zoomExtents: 'Zobrazí maximální rozsah všech objektů.',
-      zoomWindow: 'Zobrazí oblast zadanou oknem.',
-      zoomPrevious: 'Zobrazí předchozí pohled.',
-      zoomSaved: 'Zobrazí uložený pohled VPORT / rozvržení.',
-      zoomSmart: 'Zobrazí převládající shluk geometrie.',
-      agent:
-        'Otevře kartu palety CAD Agent pro kreslení geometrie přirozeným jazykem.',
-      propertyColor: 'Nastaví barvu nových nebo vybraných objektů.',
-      propertyLineType: 'Nastaví typ čáry nových nebo vybraných objektů.',
-      propertyLineWeight:
-        'Nastaví tloušťku čáry nových nebo vybraných objektů.',
-      layerAction: {
-        off: 'Vypne vybranou hladinu, takže se její objekty skryjí bez zmrazení hladiny.',
-        isolate:
-          'Zobrazí pouze vybranou hladinu a ostatní skryje, abyste se mohli soustředit na související objekty.',
-        freeze:
-          'Zmrazí vybranou hladinu, takže se její objekty skryjí a přeskočí při regeneraci.',
-        lock: 'Uzamkne vybranou hladinu, její objekty zůstanou viditelné, ale nelze je upravovat.',
-        current:
-          'Nastaví vybranou hladinu jako aktuální, nové objekty vzniknou na ní.',
-        allOn:
-          'Zapne všechny vypnuté hladiny. Zmrazené hladiny zůstanou zmrazené.',
-        unisolate:
-          'Obnoví hladiny skryté nebo uzamčené funkcí Izolovat a zachová pozdější změny hladin.',
-        thaw: 'Rozmrazí vybranou hladinu, její objekty budou opět viditelné a zahrnuté v regeneraci.',
-        unlock:
-          'Odemkne vybranou hladinu, její objekty lze opět vybírat a upravovat.',
-        restore:
-          'Obnoví předchozí stav hladin z poslední akce s hladinami na tomto pásu karet.'
-      },
-      circleOption: {
-        centerRadius: 'Vytvoří kružnici zadáním středu a poloměru.',
-        centerDiameter: 'Vytvoří kružnici zadáním středu a průměru.',
-        twoPoint: 'Vytvoří kružnici, jejíž průměr je určen dvěma body.',
-        threePoint: 'Vytvoří kružnici procházející třemi body.',
-        tanTanRadius:
-          'Vytvoří kružnici tečnou ke dvěma objektům se zadaným poloměrem.',
-        tanTanTan: 'Vytvoří kružnici tečnou ke třem objektům.'
-      },
-      arcOption: {
-        threePoint:
-          'Vytvoří oblouk procházející počátečním, druhým a koncovým bodem.',
-        startCenterEnd:
-          'Vytvoří oblouk zadáním počátečního bodu, středu a koncového bodu.',
-        startCenterAngle:
-          'Vytvoří oblouk z počátečního bodu, středu a sevřeného úhlu.',
-        startCenterLength:
-          'Vytvoří oblouk z počátečního bodu, středu a délky oblouku.',
-        startEndAngle:
-          'Vytvoří oblouk z počátečního a koncového bodu se sevřeným úhlem.',
-        startEndDirection:
-          'Vytvoří oblouk z počátečního a koncového bodu se směrem tečny v počátečním bodě.',
-        startEndRadius:
-          'Vytvoří oblouk z počátečního a koncového bodu se zadaným poloměrem.',
-        centerStartEnd:
-          'Vytvoří oblouk zadáním středu, počátečního a koncového bodu.',
-        centerStartAngle:
-          'Vytvoří oblouk zadáním středu, počátečního bodu a sevřeného úhlu.',
-        centerStartLength:
-          'Vytvoří oblouk zadáním středu, počátečního bodu a délky oblouku.'
-      },
-      rectOption: {
-        rectangle: 'Vytvoří obdélník zadáním protilehlých rohů nebo rozměrů.',
-        polygon:
-          'Vytvoří pravidelný mnohoúhelník zadáním počtu stran a způsobu konstrukce.'
-      },
-      ellipseOption: {
-        ellipse: 'Vytvoří celou elipsu zadáním hlavní a vedlejší osy.',
-        arc: 'Vytvoří eliptický oblouk zadáním os elipsy a mezí oblouku.'
-      }
-    },
-    array: {
-      rectangular: 'Pravoúhlé pole',
-      polar: 'Polární pole',
-      path: 'Pole na trajektorii'
-    },
-    command: {
-      searchConvert: 'Vyhledat a\npřevést',
-      detectConvert: 'Detekovat a\npřevést',
-      ucs: 'USS',
-      namedUcs: 'Pojmenované\nUSS',
-      ucsWorld: 'Globální',
-      ucsOrigin: 'Počátek',
-      ucsX: 'X',
-      ucsY: 'Y',
-      ucsZ: 'Z',
-      ucsZAxis: 'Osa Z',
-      ucsView: 'Pohled',
-      ucsObject: 'Objekt',
-      newView: 'Nový\npohled',
-      viewManager: 'Správce\npohledů',
-      restoreView: 'Obnovit\npohled',
-      textStyle: 'Textový styl',
-      dimstyle: 'Styl kót',
-      mleaderStyle: 'Styl vícenásobné odkazové čáry',
-      dimension: 'Kóty',
-      dimlinear: 'Lineární',
-      dimaligned: 'Zarovnaná',
-      dimradius: 'Poloměr',
-      dimdiameter: 'Průměr',
-      dimangular: 'Úhel',
-      dimarc: 'Oblouk',
-      dimordinate: 'Souřadnice',
-      dimcontinue: 'Řetězová',
-      dimbaseline: 'Základna',
-      mleader: 'Vícenásobná odkazová čára',
-      mleaderAdd: 'Přidat odkaz',
-      mleaderRemove: 'Odebrat odkaz',
-      stretch: 'Roztáhnout',
-      array: 'Pole',
-      join: 'Spojit',
-      scale: 'Měřítko',
-      trim: 'Oříznout',
-      extend: 'Prodloužit',
-      fillet: 'Zaoblení',
-      chamfer: 'Zkosení',
-      mirror: 'Zrcadlit',
-      explode: 'Rozložit',
-      group: 'Skupina',
-      ungroup: 'Zrušit skupinu',
-      groupEdit: 'Upravit skupinu',
-      groupSelect: 'Výběr skupin Zap/Vyp',
-      classicGroup: 'Správce skupin',
-      pasteClip: 'Vložit',
-      pasteOrig: 'Vložit do původních souřadnic',
-      pasteBlock: 'Vložit jako blok',
-      cutClip: 'Vyjmout',
-      copyClip: 'Kopírovat',
-      copyBase: 'Kopírovat se základním bodem',
-      line: 'Úsečka',
-      polyline: 'Křivka',
-      circle: 'Kružnice',
-      arc: 'Oblouk',
-      mline: 'Multičára',
-      ray: 'Polopřímka',
-      xline: 'Přímka',
-      ellipse: 'Elipsa',
-      spline: 'Splajn',
-      sketch: 'Skica',
-      revcloud: 'Revizní obláček',
-      rect: 'Obdélník',
-      rectangle: 'Obdélník',
-      polygon: 'Mnohoúhelník',
-      point: 'Bod',
-      divide: 'Rozdělit',
-      hatch: 'Šrafování',
-      text: 'Text',
-      gradient: 'Přechod',
-      move: 'Posunout',
-      rotate: 'Otočit',
-      copy: 'Kopírovat',
-      erase: 'Vymazat',
-      offset: 'Ekvidistanta',
-      undo: 'Zpět',
-      redo: 'Znovu',
-      properties: 'Vlastnosti',
-      quickSelect: 'Rychlý\nvýběr',
-      find: 'Hledat',
-      countList: 'Počet',
-      drawingUnits: 'Jednotky\nvýkresu',
-      attachDwg: 'Připojit\nDWG',
-      attachImage: 'Připojit\nobrázek',
-      insert: 'Vložit',
-      editAttributes: 'Upravit\natributy',
-      defineAttribute: 'Definovat\natribut',
-      pan: 'Posun',
-      zoom: 'Zoom',
-      zoomExtents: 'Rozsah',
-      zoomWindow: 'Okno',
-      zoomPrevious: 'Předchozí',
-      zoomSaved: 'Uložený',
-      zoomSmart: 'Chytrý',
-      agent: 'CAD\nAgent'
-    }
-  },
   bsearch: {
     found: 'Nalezeno {count} instancí, zahrnuto {included}',
     previous: 'Předchozí instance',
@@ -619,6 +67,555 @@ export default {
     summary: 'Převedené skupiny: {groups}, vytvořené reference bloků: {count}',
     nameDuplicate: 'Název bloku „{name}“ používá jiná vybraná skupina'
   },
+  mainMenu: {
+    new: 'Nový výkres',
+    open: 'Otevřít výkres',
+    drawingUnits: 'Jednotky výkresu',
+    exportMenu: 'Exportovat',
+    export: 'Exportovat do DXF',
+    exportImage: 'Exportovat do obrázku',
+    save: 'Uložit',
+    exportDwg: 'Exportovat do DWG',
+    exportHtml: 'Exportovat do HTML',
+    exportPdf: 'Exportovat do PDF',
+    exportSvg: 'Exportovat do SVG'
+  },
+  ribbon: {
+    tab: {
+      home: 'Domů',
+      insert: 'Vložit',
+      view: 'Pohled',
+      review: 'Kontrola',
+      measurement: 'Měření',
+      hatchContext: 'Šrafování',
+      mtextEditorContext: 'Editor textu'
+    },
+    hatch: {
+      group: {
+        boundary: 'Hranice',
+        pattern: 'Vzor',
+        properties: 'Vlastnosti',
+        origin: 'Počátek',
+        options: 'Možnosti',
+        close: 'Zavřít'
+      },
+      command: {
+        pickPoints: 'Určit body',
+        select: 'Vybrat',
+        remove: 'Odstranit',
+        recreate: 'Znovu vytvořit',
+        setOrigin: 'Nastavit\npočátek',
+        storeOrigin: 'Uložit jako výchozí počátek',
+        close: 'Zavřít'
+      },
+      field: {
+        pattern: 'Vzor',
+        scale: 'Měřítko',
+        angle: 'Úhel',
+        style: 'Detekce ostrovů',
+        associative: 'Asociativní',
+        fillType: 'Typ výplně',
+        fillColor: 'Barva',
+        patternColor: 'Barva vzoru',
+        gradient1Color: 'Barva přechodu 1',
+        backgroundColor: 'Barva pozadí',
+        gradient2Color: 'Barva přechodu 2',
+        opacity: 'Průhlednost',
+        imageScale: 'Měřítko obrázku'
+      },
+      style: {
+        normal: 'Normální detekce ostrovů',
+        outer: 'Vnější detekce ostrovů',
+        ignore: 'Ignorovat detekci ostrovů'
+      },
+      fillType: {
+        solid: 'Plná',
+        pattern: 'Vzor',
+        gradient: 'Přechod'
+      },
+      associative: {
+        on: 'Zapnuto',
+        off: 'Vypnuto'
+      },
+      tooltip: {
+        pickPoints: 'Určete vnitřní body pro vytvoření šrafovaných oblastí.',
+        select: 'Vyberte uzavřené hraniční objekty ke šrafování. Vnitřní ostrovy se nerozpoznají automaticky.',
+        remove: 'Odstraní dříve přidané hraniční objekty nebo šrafování z aktuální definice hranice.',
+        recreate: 'Vytvoří kolem vybraného šrafování křivku a volitelně šrafování s novou hranicí asociuje.',
+        pattern: 'Zvolte název vzoru šrafování.',
+        scale: 'Nastavte měřítko vzoru šrafování.',
+        angle: 'Nastavte úhel vzoru šrafování ve stupních.',
+        style: 'Určuje styl detekce ostrovů při vytváření šrafování.',
+        styleNormal: 'Vyplňuje od vnější hranice dovnitř; u ostrova výplň vypne a u ostrova v ostrově znovu zapne.',
+        styleOuter: 'Vyplňuje od vnější hranice dovnitř jen po nejvnější ostrovy.',
+        styleIgnore: 'Ignoruje vnitřní objekty a vyplní celou oblast uvnitř vnější hranice.',
+        setOrigin: 'Zadejte nový počátek vzoru šrafování.',
+        originBL: 'Nastaví počátek do levého dolního rohu rozsahu šrafování.',
+        originBR: 'Nastaví počátek do pravého dolního rohu rozsahu šrafování.',
+        originTR: 'Nastaví počátek do pravého horního rohu rozsahu šrafování.',
+        originTL: 'Nastaví počátek do levého horního rohu rozsahu šrafování.',
+        originCenter: 'Nastaví počátek do středu rozsahu šrafování.',
+        originCurrent: 'Použije aktuální počátek šrafování (HPORIGIN).',
+        storeOrigin: 'Uloží aktuální počátek šrafování jako výchozí HPORIGIN.',
+        associative: 'Přepne asociativní režim šrafování.',
+        fillType: 'Zvolte typ výplně: plná, vzor nebo přechod.',
+        fillColor: 'Zvolte barvu výplně.',
+        patternColor: 'Zvolte barvu čar vzoru.',
+        gradient1Color: 'Zvolte první barvu přechodu.',
+        backgroundColor: 'Zvolte barvu pozadí výplně vzorem.',
+        gradient2Color: 'Zvolte druhou barvu přechodu.',
+        opacity: 'Nastavte průhlednost šrafování (0–90).',
+        imageScale: 'Nastavte měřítko obrázkové výplně.',
+        close: 'Ukončí šrafování a zavře tuto kontextovou kartu.'
+      }
+    },
+    mtext: {
+      group: {
+        textStyle: 'Textový styl',
+        format: 'Formát',
+        paragraph: 'Odstavec',
+        insert: 'Vložit',
+        close: 'Zavřít'
+      },
+      field: {
+        textStyle: 'Textový styl',
+        font: 'Písmo',
+        color: 'Barva',
+        height: 'Výška',
+        obliqueAngle: 'Úhel sklonu',
+        tracking: 'Prostrkání',
+        widthFactor: 'Faktor šířky'
+      },
+      characterMap: {
+        title: 'Mapa znaků',
+        font: 'Písmo(F):',
+        charsToCopy: 'Znaky ke zkopírování(A):',
+        select: 'Vybrat(S)',
+        copy: 'Kopírovat(C)',
+        noGlyphs: 'Pro tento font nejsou k dispozici žádné znaky.',
+        copyFailed: 'Nelze zkopírovat do schránky.'
+      },
+      command: {
+        bold: 'Tučné',
+        underline: 'Podtržené',
+        superscript: 'Horní index',
+        italic: 'Kurzíva',
+        overline: 'Nadtržené',
+        subscript: 'Dolní index',
+        strikethrough: 'Přeškrtnuté',
+        stack: 'Zlomek',
+        toggleCase: 'Velká/malá písmena',
+        attachment: 'Zarovnání',
+        list: 'Odrážky a číslování',
+        lineSpacing: 'Řádkování',
+        paragraphAlignment: 'Zarovnání odstavce',
+        symbol: 'Symboly',
+        close: 'Zavřít'
+      },
+      tooltip: {
+        textStyle: 'Zvolte textový styl z aktuálního výkresu.',
+        bold: 'Přepne tučné písmo.',
+        underline: 'Přepne podtržení.',
+        superscript: 'Přepne horní index.',
+        italic: 'Přepne kurzívu.',
+        overline: 'Přepne nadtržení.',
+        subscript: 'Přepne dolní index.',
+        strikethrough: 'Přepne přeškrtnutí.',
+        stack: 'Vytvoří nebo zruší zlomek z vybraného textu.',
+        toggleCase: 'Přepne vybraný text mezi velkými a malými písmeny.',
+        font: 'Nastaví aktuální font textu.',
+        color: 'Nastaví aktuální barvu textu.',
+        height: 'Nastaví aktuální výšku textu. Lze zadat vlastní hodnotu.',
+        obliqueAngle: 'Nastaví úhel sklonu vybraných znaků ve stupních (záporná hodnota naklání na druhou stranu).',
+        tracking: 'Zvětší nebo zmenší mezery mezi vybranými znaky (výchozí je 1).',
+        widthFactor: 'Vodorovně roztáhne nebo stlačí vybrané znaky (výchozí je 1).',
+        attachment: 'Nastaví bod ukotvení víceřádkového textu.',
+        list: 'Vloží nebo nastaví odrážky a číslování.',
+        lineSpacing: 'Nastaví řádkování.',
+        paragraphAlignment: 'Nastaví vodorovné zarovnání odstavce.',
+        symbol: 'Vloží běžný technický symbol.',
+        close: 'Zavře editor textu a tuto kontextovou kartu.'
+      },
+      attachment: {
+        TL: 'Vlevo nahoře TL',
+        TC: 'Uprostřed nahoře TC',
+        TR: 'Vpravo nahoře TR',
+        ML: 'Vlevo uprostřed ML',
+        MC: 'Uprostřed MC',
+        MR: 'Vpravo uprostřed MR',
+        BL: 'Vlevo dole BL',
+        BC: 'Uprostřed dole BC',
+        BR: 'Vpravo dole BR'
+      },
+      list: {
+        off: 'Vypnuto',
+        number: 'Číslované',
+        letter: 'Písmena',
+        bullet: 'Odrážky',
+        start: 'Začít',
+        continue: 'Pokračovat',
+        auto: 'Povolit automatické odrážky a číslování',
+        allowList: 'Povolit odrážky a seznamy'
+      },
+      lineSpacing: {
+        more: 'Více…',
+        clear: 'Zrušit mezery odstavce'
+      },
+      paragraphAlign: {
+        default: 'Výchozí',
+        left: 'Vlevo',
+        center: 'Na střed',
+        right: 'Vpravo',
+        justified: 'Do bloku',
+        distributed: 'Rovnoměrně'
+      },
+      symbol: {
+        degree: 'Stupně  %%d',
+        plusMinus: 'Plus/minus  %%p',
+        diameter: 'Průměr  %%c',
+        almostEqual: 'Přibližně rovno  \\U+2248',
+        angle: 'Úhel  \\U+2220',
+        boundary: 'Hraniční čára  \\U+E100',
+        centerLine: 'Osa  \\U+2104',
+        delta: 'Delta (řecké písmeno)  \\U+0394',
+        electricalPhase: 'Elektrická fáze  \\U+0278',
+        flowLine: 'Čára toku  \\U+E101',
+        identical: 'Identické s  \\U+2261',
+        notEqual: 'Nerovná se  \\U+2260',
+        ohm: 'Ohm (jednotka)  \\U+2126',
+        omega: 'Omega (řecké písmeno)  \\U+03A9',
+        propertyLine: 'Hranice pozemku  \\U+214A',
+        subscriptTwo: 'Dolní index 2  \\U+2082',
+        squared: 'Na druhou  \\U+00B2',
+        cubed: 'Na třetí  \\U+00B3',
+        nbsp: 'Nezlomitelná mezera Ctrl+Shift+Mezerník',
+        other: 'Další…'
+      }
+    },
+    group: {
+      smartBlocks: 'Chytré bloky',
+      draw: 'Kreslení',
+      dimension: 'Kóty',
+      modify: 'Úpravy',
+      clipboard: 'Schránka',
+      layer: 'Hladiny',
+      properties: 'Vlastnosti',
+      groups: 'Skupiny',
+      utilities: 'Nástroje',
+      annotation: 'Poznámky',
+      navigate: 'Navigace',
+      namedViews: 'Pojmenované pohledy',
+      coordinates: 'Souřadnice',
+      interface: 'Rozhraní',
+      review: 'Kontrola',
+      measurement: 'Měření',
+      style: 'Styl',
+      lengthUnits: 'Jednotky délky',
+      angleUnits: 'Jednotky úhlu',
+      reference: 'Reference',
+      block: 'Blok'
+    },
+    insertBlock: {
+      empty: 'Žádné bloky nejsou k dispozici',
+      currentDrawing: 'Aktuální výkres',
+      previewMenu: 'Galerie náhledů bloků'
+    },
+    property: {
+      color: 'Barva',
+      lineType: 'Typ čáry',
+      lineWeight: 'Tloušťka čáry'
+    },
+    layerTools: {
+      select: 'Hladina',
+      off: 'Vypnout hladinu',
+      isolate: 'Izolovat',
+      freeze: 'Zmrazit hladinu',
+      lock: 'Uzamknout hladinu',
+      current: 'Nastavit aktuální',
+      allOn: 'Zapnout hladiny',
+      unisolate: 'Zrušit izolaci',
+      thaw: 'Rozmrazit hladinu',
+      unlock: 'Odemknout hladinu',
+      restore: 'Obnovit hladiny'
+    },
+    arc: {
+      threePoint: '3 body',
+      startCenterEnd: 'Počátek, střed, konec',
+      startCenterAngle: 'Počátek, střed, úhel',
+      startCenterLength: 'Počátek, střed, délka',
+      startEndAngle: 'Počátek, konec, úhel',
+      startEndDirection: 'Počátek, konec, směr',
+      startEndRadius: 'Počátek, konec, poloměr',
+      centerStartEnd: 'Střed, počátek, konec',
+      centerStartAngle: 'Střed, počátek, úhel',
+      centerStartLength: 'Střed, počátek, délka'
+    },
+    array: {
+      rectangular: 'Pravoúhlé pole',
+      polar: 'Polární pole',
+      path: 'Pole na trajektorii'
+    },
+    circle: {
+      centerRadius: 'Střed, poloměr',
+      centerDiameter: 'Střed, průměr',
+      twoPoint: '2 body',
+      threePoint: '3 body',
+      tanTanRadius: 'Tečna, tečna, poloměr',
+      tanTanTan: 'Tečna, tečna, tečna'
+    },
+    ellipse: {
+      ellipse: 'Elipsa',
+      arc: 'Eliptický oblouk'
+    },
+    tooltip: {
+      searchConvert: 'Vyhledá všechny kopie vybraných objektů a převede je na bloky (BSEARCH).',
+      detectConvert: 'Vyhledá opakující se objekty v celém výkresu a převede je na bloky (BDETECT).',
+      line: 'Nakreslí jednu úsečku.',
+      polyline: 'Nakreslí spojenou řadu úseček nebo oblouků jako jeden objekt.',
+      spline: 'Nakreslí hladkou křivku splajn proložením nebo řídicími body.',
+      sketch: 'Vytvoří řadu úseček kreslených od ruky.',
+      revcloud: 'Vytvoří revizní obláček pro zvýraznění oblastí výkresu.',
+      circle: 'Nakreslí kružnici několika způsoby konstrukce.',
+      arc: 'Nakreslí oblouk několika způsoby konstrukce.',
+      mline: 'Nakreslí několik rovnoběžných čar jako jeden objekt.',
+      ray: 'Nakreslí polopřímku z počátečního bodu.',
+      xline: 'Nakreslí nekonečnou konstrukční přímku.',
+      ellipse: 'Nakreslí elipsu nebo eliptický oblouk.',
+      rect: 'Nakreslí obdélník nebo pravidelný mnohoúhelník.',
+      point: 'Umístí do výkresu bod.',
+      hatch: 'Vyplní uzavřenou oblast vzorem šrafování.',
+      text: 'Vytvoří ve výkresu víceřádkový text.',
+      dimension: 'Vytvoří kóty pomocí několika konstručních metod.',
+      dimlinear: 'Vytvoří vodorovnou, svislou nebo otočenou lineární kótu.',
+      dimaligned: 'Vytvoří zarovnanou lineární kótu.',
+      dimradius: 'Vytvoří poloměrovou kótu kružnice nebo oblouku.',
+      dimdiameter: 'Vytvoří průměrovou kótu kružnice nebo oblouku.',
+      dimangular: 'Vytvoří úhlovou kótu.',
+      dimarc: 'Vytvoří kótu délky oblouku.',
+      dimordinate: 'Vytvoří souřadnicovou kótu.',
+      dimcontinue: 'Vytvoří řetězovou kótu z předchozí.',
+      dimbaseline: 'Vytvoří základnovou kótu z předchozí.',
+      dimstyle: 'Otevře správce stylů kót.',
+      textStyle: 'Otevře správce textových stylů.',
+      mleaderStyle: 'Otevře správce stylů vícenásobných odkazových čar.',
+      mleader: 'Vytvoří vícenásobnou odkazovou čáru.',
+      mleaderAdd: 'Přidá odkazovou čáru k existující vícenásobné odkazové čáře.',
+      mleaderRemove: 'Odebere odkazovou čáru z existující vícenásobné odkazové čáry.',
+      move: 'Posune vybrané objekty na novou pozici.',
+      mirror: 'Vytvoří zrcadlenou kopii vybraných objektů.',
+      array: 'Vytvoří kopie objektů v určitém vzoru.',
+      arrayrect: 'Vytvoří pravoúhlé pole.',
+      arraypolar: 'Vytvoří polární pole.',
+      arraypath: 'Vytvoří pole podél trajektorie.',
+      trim: 'Ořízne objekty tak, aby se setkaly s hranami jiných objektů.',
+      extend: 'Prodlouží objekty tak, aby se setkaly s hranami jiných objektů.',
+      rotate: 'Otočí vybrané objekty kolem základního bodu.',
+      scale: 'Zvětší nebo zmenší vybrané objekty se zachováním jejich proporcí.',
+      erase: 'Odstraní vybrané objekty z výkresu.',
+      pasteClip: 'Vloží objekty ze schránky do aktuálního výkresu (PASTECLIP).',
+      pasteOrig: 'Vloží objekty ze schránky se souřadnicemi z původního výkresu (PASTEORIG).',
+      pasteBlock: 'Vloží objekty ze schránky do aktuálního výkresu jako blok (PASTEBLOCK).',
+      cutClip: 'Odstraní vybrané objekty a zkopíruje je do schránky (CUTCLIP).',
+      copyClip: 'Zkopíruje vybrané objekty do schránky (COPYCLIP).',
+      copyBase: 'Zkopíruje vybrané objekty do schránky se zadaným základním bodem (COPYBASE).',
+      explode: 'Rozloží složený objekt na jednotlivé objekty.',
+      stretch: 'Roztáhne objekty protnuté výběrovým oknem.',
+      join: 'Spojí koncové body úseček, oblouků a křivek do jednoho objektu.',
+      fillet: 'Zaoblí hrany objektů.',
+      chamfer: 'Zkosí hrany objektů.',
+      offset: 'Vytvoří rovnoběžnou kopii objektu v zadané vzdálenosti.',
+      undo: 'Vrátí zpět poslední úpravu.',
+      redo: 'Zopakuje poslední vrácenou úpravu.',
+      properties: 'Otevře paletu Vlastnosti pro aktuální výběr.',
+      group: 'Vytvoří skupinu z vybraných objektů (GROUP).',
+      ungroup: 'Rozloží definici skupiny (UNGROUP).',
+      groupEdit: 'Přidá, odebere nebo přejmenuje členy skupiny (GROUPEDIT).',
+      groupSelect: 'Zapne nebo vypne výběr skupin (PICKSTYLE).',
+      classicGroup: 'Otevře dialog Seskupování objektů (CLASSICGROUP).',
+      quickSelect: 'Otevře Rychlý výběr pro filtrování a výběr objektů podle kritérií.',
+      find: 'Otevře paletu Hledat pro hledání textu v celém výkresu nebo v aktuálním layoutu.',
+      countList: 'Otevře paletu Počet pro zobrazení a správu počtu bloků.',
+      missingResources: 'Otevře paletu Chybějící / externí zdroje pro fonty, obrázky a externí reference.',
+      drawingUnits: 'Otevře Jednotky výkresu pro nastavení formátu souřadnic, přesnosti a měřítka vkládání.',
+      attachDwg: 'Připojí výkres DWG nebo DXF jako externí referenci (XATTACH).',
+      attachImage: 'Připojí rastrový obrázek jako externí referenci (IMAGEATTACH).',
+      insert: 'Otevře paletu Bloky pro procházení a vkládání definic bloků (INSERT).',
+      editAttributes: 'Otevře Rozšířený editor atributů pro úpravu hodnot a zobrazovacích vlastností atributů bloku (ATTEDIT).',
+      defineAttribute: 'Vytvoří definici atributu pro použití v bloku (ATTDEF).',
+      pan: 'Posune pohled na výkres beze změny zvětšení.',
+      zoom: 'Zvětší nebo zmenší zobrazení výkresu.',
+      zoomExtents: 'Zobrazí maximální rozsah všech objektů.',
+      zoomWindow: 'Zobrazí oblast zadanou oknem.',
+      zoomPrevious: 'Zobrazí předchozí pohled.',
+      zoomSaved: 'Zobrazí uložený pohled VPORT / rozvržení.',
+      zoomSmart: 'Zobrazí převládající shluk geometrie.',
+      newView: 'Vytvoří nový pojmenovaný pohled z aktuálního zobrazení nebo okna.',
+      viewManager: 'Otevře Správce pohledů pro vytváření, obnovení a odstraňování pojmenovaných pohledů.',
+      ucsIcon: 'Ovládá viditelnost, umístění, vzhled a vybíratelnost ikony USS.',
+      ucs: 'Nastaví počátek a orientaci aktuálního uživatelského souřadnicového systému.',
+      namedUcs: 'Spravuje pojmenované definice USS a nastavení ikony USS.',
+      restoreView: 'Obnoví pojmenovaný pohled uložený ve výkresu.',
+      toolbar: 'Zobrazí nebo skryje panely nástrojů.',
+      commandLine: 'Zobrazí nebo skryje příkazový řádek.',
+      layoutTabs: 'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
+      propertyColor: 'Nastaví barvu nových nebo vybraných objektů.',
+      propertyLineType: 'Nastaví typ čáry nových nebo vybraných objektů.',
+      propertyLineWeight: 'Nastaví tloušťku čáry nových nebo vybraných objektů.',
+      layerAction: {
+        off: 'Vypne vybranou hladinu, takže se její objekty skryjí bez zmrazení hladiny.',
+        isolate: 'Zobrazí pouze vybranou hladinu a ostatní skryje, abyste se mohli soustředit na související objekty.',
+        freeze: 'Zmrazí vybranou hladinu, takže se její objekty skryjí a přeskočí při regeneraci.',
+        lock: 'Uzamkne vybranou hladinu, její objekty zůstanou viditelné, ale nelze je upravovat.',
+        current: 'Nastaví vybranou hladinu jako aktuální, nové objekty vzniknou na ní.',
+        allOn: 'Zapne všechny vypnuté hladiny. Zmrazené hladiny zůstanou zmrazené.',
+        unisolate: 'Obnoví hladiny skryté nebo uzamčené funkcí Izolovat a zachová pozdější změny hladin.',
+        thaw: 'Rozmrazí vybranou hladinu, její objekty budou opět viditelné a zahrnuté v regeneraci.',
+        unlock: 'Odemkne vybranou hladinu, její objekty lze opět vybírat a upravovat.',
+        restore: 'Obnoví předchozí stav hladin z poslední akce s hladinami na tomto pásu karet.'
+      },
+      circleOption: {
+        centerRadius: 'Vytvoří kružnici zadáním středu a poloměru.',
+        centerDiameter: 'Vytvoří kružnici zadáním středu a průměru.',
+        twoPoint: 'Vytvoří kružnici, jejíž průměr je určen dvěma body.',
+        threePoint: 'Vytvoří kružnici procházející třemi body.',
+        tanTanRadius: 'Vytvoří kružnici tečnou ke dvěma objektům se zadaným poloměrem.',
+        tanTanTan: 'Vytvoří kružnici tečnou ke třem objektům.'
+      },
+      arcOption: {
+        threePoint: 'Vytvoří oblouk procházející počátečním, druhým a koncovým bodem.',
+        startCenterEnd: 'Vytvoří oblouk zadáním počátečního bodu, středu a koncového bodu.',
+        startCenterAngle: 'Vytvoří oblouk z počátečního bodu, středu a sevřeného úhlu.',
+        startCenterLength: 'Vytvoří oblouk z počátečního bodu, středu a délky oblouku.',
+        startEndAngle: 'Vytvoří oblouk z počátečního a koncového bodu se sevřeným úhlem.',
+        startEndDirection: 'Vytvoří oblouk z počátečního a koncového bodu se směrem tečny v počátečním bodě.',
+        startEndRadius: 'Vytvoří oblouk z počátečního a koncového bodu se zadaným poloměrem.',
+        centerStartEnd: 'Vytvoří oblouk zadáním středu, počátečního a koncového bodu.',
+        centerStartAngle: 'Vytvoří oblouk zadáním středu, počátečního bodu a sevřeného úhlu.',
+        centerStartLength: 'Vytvoří oblouk zadáním středu, počátečního bodu a délky oblouku.'
+      },
+      rectOption: {
+        rectangle: 'Vytvoří obdélník zadáním protilehlých rohů nebo rozměrů.',
+        polygon: 'Vytvoří pravidelný mnohoúhelník zadáním počtu stran a způsobu konstrukce.'
+      },
+      ellipseOption: {
+        ellipse: 'Vytvoří celou elipsu zadáním hlavní a vedlejší osy.',
+        arc: 'Vytvoří eliptický oblouk zadáním os elipsy a mezí oblouku.'
+      },
+      ucsWorld: 'Nastaví USS na globální souřadnicový systém.',
+      ucsOrigin: 'Definuje nový počátek USS.',
+      ucsX: 'Otočí USS kolem osy X.',
+      ucsY: 'Otočí USS kolem osy Y.',
+      ucsZ: 'Otočí USS kolem osy Z.',
+      ucsZAxis: 'Definuje USS zadáním osy Z.',
+      ucsView: 'Zarovná USS s aktuálním pohledem.',
+      ucsObject: 'Zarovná USS s vybraným objektem.',
+      copy: 'Zkopíruje vybrané objekty na nové místo.',
+      save: 'Uloží výkres (Ctrl+S).',
+      agent: 'Otevře kartu palety CAD Agent pro kreslení geometrie přirozeným jazykem.'
+    },
+    command: {
+      searchConvert: 'Vyhledat a\npřevést',
+      detectConvert: 'Detekovat a\npřevést',
+      line: 'Úsečka',
+      polyline: 'Křivka',
+      circle: 'Kružnice',
+      arc: 'Oblouk',
+      mline: 'Multičára',
+      ray: 'Polopřímka',
+      xline: 'Přímka',
+      ellipse: 'Elipsa',
+      spline: 'Splajn',
+      sketch: 'Skica',
+      revcloud: 'Revizní obláček',
+      rect: 'Obdélník',
+      rectangle: 'Obdélník',
+      polygon: 'Mnohoúhelník',
+      point: 'Bod',
+      divide: 'Rozdělit',
+      hatch: 'Šrafování',
+      text: 'Text',
+      gradient: 'Přechod',
+      dimension: 'Kóty',
+      dimlinear: 'Lineární',
+      dimaligned: 'Zarovnaná',
+      dimradius: 'Poloměr',
+      dimdiameter: 'Průměr',
+      dimangular: 'Úhel',
+      dimarc: 'Oblouk',
+      dimordinate: 'Souřadnice',
+      dimcontinue: 'Řetězová',
+      dimbaseline: 'Základna',
+      dimstyle: 'Styl kót',
+      textStyle: 'Textový styl',
+      mleaderStyle: 'Styl vícenásobné odkazové čáry',
+      mleader: 'Vícenásobná odkazová čára',
+      mleaderAdd: 'Přidat odkaz',
+      mleaderRemove: 'Odebrat odkaz',
+      move: 'Posunout',
+      mirror: 'Zrcadlit',
+      array: 'Pole',
+      trim: 'Oříznout',
+      extend: 'Prodloužit',
+      rotate: 'Otočit',
+      scale: 'Měřítko',
+      erase: 'Vymazat',
+      pasteClip: 'Vložit',
+      pasteOrig: 'Vložit do původních souřadnic',
+      pasteBlock: 'Vložit jako blok',
+      cutClip: 'Vyjmout',
+      copyClip: 'Kopírovat',
+      copyBase: 'Kopírovat se základním bodem',
+      explode: 'Rozložit',
+      stretch: 'Roztáhnout',
+      join: 'Spojit',
+      fillet: 'Zaoblení',
+      chamfer: 'Zkosení',
+      offset: 'Ekvidistanta',
+      undo: 'Zpět',
+      redo: 'Znovu',
+      properties: 'Vlastnosti',
+      group: 'Skupina',
+      ungroup: 'Zrušit skupinu',
+      groupEdit: 'Upravit skupinu',
+      groupSelect: 'Výběr skupin Zap/Vyp',
+      classicGroup: 'Správce skupin',
+      quickSelect: 'Rychlý\nvýběr',
+      find: 'Hledat',
+      countList: 'Počet',
+      drawingUnits: 'Jednotky\nvýkresu',
+      attachDwg: 'Připojit\nDWG',
+      attachImage: 'Připojit\nobrázek',
+      insert: 'Vložit',
+      editAttributes: 'Upravit\natributy',
+      defineAttribute: 'Definovat\natribut',
+      pan: 'Posun',
+      zoom: 'Zoom',
+      zoomExtents: 'Rozsah',
+      zoomWindow: 'Okno',
+      zoomPrevious: 'Předchozí',
+      zoomSaved: 'Uložený',
+      zoomSmart: 'Chytrý',
+      newView: 'Nový\npohled',
+      viewManager: 'Správce\npohledů',
+      ucsIcon: 'Ikona\nUSS',
+      ucs: 'USS',
+      namedUcs: 'Pojmenované\nUSS',
+      restoreView: 'Obnovit\npohled',
+      toolbar: 'Panel\nnástrojů',
+      commandLine: 'Příkazový\nřádek',
+      layoutTabs: 'Karty\nrozvržení',
+      ucsWorld: 'Globální',
+      ucsOrigin: 'Počátek',
+      ucsX: 'X',
+      ucsY: 'Y',
+      ucsZ: 'Z',
+      ucsZAxis: 'Osa Z',
+      ucsView: 'Pohled',
+      ucsObject: 'Objekt',
+      copy: 'Kopírovat',
+      agent: 'CAD\nAgent'
+    }
+  },
   verticalToolbar: {
     measure: {
       text: 'Měření',
@@ -630,8 +627,7 @@ export default {
     },
     measureContinuous: {
       text: 'Spojité',
-      description:
-        'Měří řetězené vzdálenosti postupným zadáváním bodů, dokud nestisknete Enter nebo Zrušit'
+      description: 'Měří řetězené vzdálenosti postupným zadáváním bodů, dokud nestisknete Enter nebo Zrušit'
     },
     measureAngle: {
       text: 'Úhel',
@@ -727,21 +723,18 @@ export default {
     },
     markupFontSize: {
       text: 'Výška textu',
-      description:
-        'Otevře nastavení výšky textu poznámek (přizpůsobit obrazovce nebo světová výška)',
-      fit: 'Fit',
+      description: 'Otevře nastavení výšky textu poznámek (přizpůsobit obrazovce nebo světová výška)',
+      fit: 'Přizpůsobit',
       wcs: 'WCS'
     },
     measurementColor: {
       text: 'Barva',
-      description:
-        'Nastaví barvu vybraného měření, nebo měření, která přidáte příště'
+      description: 'Nastaví barvu vybraného měření, nebo měření, která přidáte příště'
     },
     measurementFontSize: {
       text: 'Výška textu',
-      description:
-        'Otevře nastavení výšky textu vybraného měření, nebo měření, která přidáte příště',
-      fit: 'Fit',
+      description: 'Otevře nastavení výšky textu vybraného měření, nebo měření, která přidáte příště',
+      fit: 'Přizpůsobit',
       wcs: 'WCS'
     },
     showMarkup: {
@@ -771,8 +764,11 @@ export default {
     switchBg: {
       text: 'Pozadí',
       description: 'Přepne pozadí výkresu mezi bílým a černým',
-      disabledInReadingMode:
-        'Nedostupné v režimu čtení (bílé plátno je pevné)'
+      disabledInReadingMode: 'Nedostupné v režimu čtení (bílé plátno je pevné)'
+    },
+    readingMode: {
+      text: 'Čtení',
+      description: 'Přepíná režim čtení: černé čáry na bílém plátně pro snazší kontrolu'
     },
     zoom: {
       text: 'Zoom',
@@ -780,8 +776,7 @@ export default {
     },
     zoomSaved: {
       text: 'Uložený',
-      description:
-        'Obnoví uložený pohled AutoCAD (VPORT / limity rozvržení) nebo pohled při otevření'
+      description: 'Obnoví uložený pohled AutoCAD (VPORT / limity rozvržení) nebo pohled při otevření'
     },
     zoomToExtent: {
       text: 'Rozsah',
@@ -789,8 +784,7 @@ export default {
     },
     zoomSmartExtents: {
       text: 'Chytrý',
-      description:
-        'Zvětší na dominantní geometrický shluk a ignoruje vzdálené odlehlé objekty'
+      description: 'Zvětší na dominantní geometrický shluk a ignoruje vzdálené odlehlé objekty'
     },
     zoomToBox: {
       text: 'Okno',
@@ -943,8 +937,7 @@ export default {
       matchCase: 'Rozlišovat velikost písmen',
       currentLayoutOnly: 'Pouze aktuální layout',
       hint: 'Stiskněte Enter pro hledání textu, víceřádkového textu, atributů a textu v blocích, kótách, odkazech a tabulkách v celém výkresu (všechny layouty).',
-      hintLayout:
-        'Stiskněte Enter pro hledání textu, víceřádkového textu, atributů a textu v blocích, kótách, odkazech a tabulkách v aktuálním layoutu.',
+      hintLayout: 'Stiskněte Enter pro hledání textu, víceřádkového textu, atributů a textu v blocích, kótách, odkazech a tabulkách v aktuálním layoutu.',
       noResults: 'Nebyl nalezen žádný text',
       count: 'Nalezeno: {count}',
       countLayouts: 'Nalezeno: {count} (layouty: {layouts})',
@@ -1028,7 +1021,7 @@ export default {
     missingResources: {
       tab: 'Zdroje',
       title: 'Chybějící / externí zdroje',
-      fontTab: 'Font',
+      fontTab: 'Fonty',
       imageTab: 'Obrázek',
       xrefTab: 'Externí reference',
       attach: 'Připojit',
@@ -1081,8 +1074,7 @@ export default {
       hidePie: 'Skrýt souhrnný graf',
       collectedAt: 'Získáno v {time}',
       heapUsed: 'JS halda {used} / {total}',
-      estimateNote:
-        'Velikosti geometrie vycházejí z byteLength bufferu. Ostatní kategorie jsou odhadnuté.',
+      estimateNote: 'Velikosti geometrie vycházejí z byteLength bufferu. Ostatní kategorie jsou odhadnuté.',
       estimated: 'odh.',
       pieTotal: 'Započteno',
       pieAriaLabel: 'Rozdělení paměti podle kategorií',
@@ -1127,7 +1119,7 @@ export default {
         type: 'Typ',
         count: 'Počet',
         category: 'Kategorie',
-        font: 'Font'
+        font: 'Písmo'
       }
     },
     openFileProfile: {
@@ -1153,13 +1145,13 @@ export default {
       total: 'Celkem',
       read: 'db.read',
       parse: 'PARSE',
-      entity: 'ENTITY flush',
+      entity: 'Vyprázdnění ENTITY',
       convert: 'Převod scény',
       cacheHits: 'Zásahy cache',
       cacheMisses: 'Miss cache',
-      cacheBuild: 'Miss build',
-      cacheCompact: 'Miss compact',
-      cacheHitPath: 'Hit path',
+      cacheBuild: 'Miss – sestavení',
+      cacheCompact: 'Miss – zhuštění',
+      cacheHitPath: 'Cesta zásahu',
       columns: {
         stage: 'Fáze',
         duration: 'Trvání',
@@ -1167,8 +1159,8 @@ export default {
         metric: 'Metrika',
         value: 'Hodnota',
         block: 'Blok',
-        build: 'Build',
-        compact: 'Compact'
+        build: 'Sestavení',
+        compact: 'Zhuštění'
       }
     },
     blocks: {
@@ -1243,45 +1235,32 @@ export default {
   message: {
     loadingFonts: 'Načítám fonty…',
     loadingDwgConverter: 'Načítám převodník DWG…',
-    savingDwg: 'Ukládám DWG ...',
-    saveDwgSuccess: 'Uloženo „{name}“ ({count} záznamů bajtově shodných).',
-    saveDwgFailed: 'Uložení DWG selhalo [{code}]: {message}',
-    saveDwgTooLarge:
-      'Tento výkres přesahuje 64 MB. Uložte jej nativním nástrojem patch_fixture místo prohlížeče.',
-    saveDwgNoCapture: 'Pro tento dokument nebyla uchována zdrojová data DWG.',
-    saveDwgNoConverter:
-      'Převodník DWG acad-rust s podporou záplat není registrován.',
-    saveDwgSemanticWarning:
-      'Poznámka k věrnosti: {reencoded} záznamů překódováno se shodným významem; {semantic} záznamů má přijaté sémantické rozdíly (např. tělesa ACIS).',
     fontsNotFound: 'Fonty {fonts} nebyly nalezeny v úložišti fontů!',
     fontsNotLoaded: 'Fonty {fonts} se nepodařilo načíst!',
-    fontMissedInDrawing:
-      'Font „{font}“ je potřeba pro {count} textových objektů, ale není k dispozici. Zobrazeno fontem „{replacementFont}“.',
+    fontMissedInDrawing: 'Font „{font}“ je potřeba pro {count} textových objektů, ale není k dispozici. Zobrazeno fontem „{replacementFont}“.',
     fontMissedReplacement: '„{font}“ (zobrazeno fontem „{replacement}“)',
     fontCached: 'Font „{font}“ byl úspěšně uložen do mezipaměti.',
     fontCacheFailed: 'Nepodařilo se uložit font „{fileName}“ do mezipaměti.',
     failedToGetAvaiableFonts: 'Nepodařilo se získat dostupné fonty z „{url}“!',
     failedToOpenFile: 'Nepodařilo se otevřít soubor „{fileName}“!',
-    failedToOpenFileToast:
-      'Nepodařilo se otevřít „{fileName}“. Podrobnosti najdete v centru oznámení.',
-    failedToOpenFileWorkerOom:
-      'Nepodařilo se otevřít „{fileName}“. Analýza selhala kvůli nedostatku dostupné paměti (LibreDWG parser). Kliknutím na {dwgParserLink} můžete zakoupit komerční DWG parser a otevírat velké výkresy bez tohoto pádu.',
+    failedToOpenFileToast: 'Nepodařilo se otevřít „{fileName}“. Podrobnosti najdete v centru oznámení.',
+    failedToOpenFileWorkerOom: 'Nepodařilo se otevřít „{fileName}“. Analýza selhala kvůli nedostatku dostupné paměti (LibreDWG parser). Kliknutím na {dwgParserLink} můžete zakoupit komerční DWG parser a otevírat velké výkresy bez tohoto pádu.',
     failedToOpenFileWorkerOomLink: 'tuto stránku',
-    failedToOpenFileWorkerTimeout:
-      'Nepodařilo se otevřít „{fileName}“. Při načítání výkresu vypršel časový limit.',
-    failedToOpenFileFontLoadFailed:
-      'Nepodařilo se otevřít „{fileName}“. Potřebné fonty se nepodařilo načíst.',
-    failedToOpenFileLicenseExpired:
-      'Nepodařilo se otevřít „{fileName}“. Licence převodníku DWG vypršela.',
-    failedToOpenFileLicenseInvalid:
-      'Nepodařilo se otevřít „{fileName}“. Licence převodníku DWG chybí nebo je neplatná.',
+    failedToOpenFileWorkerTimeout: 'Nepodařilo se otevřít „{fileName}“. Při načítání výkresu vypršel časový limit.',
+    failedToOpenFileFontLoadFailed: 'Nepodařilo se otevřít „{fileName}“. Potřebné fonty se nepodařilo načíst.',
+    failedToOpenFileLicenseExpired: 'Nepodařilo se otevřít „{fileName}“. Licence převodníku DWG vypršela.',
+    failedToOpenFileLicenseInvalid: 'Nepodařilo se otevřít „{fileName}“. Licence převodníku DWG chybí nebo je neplatná.',
     fetchingDrawingFile: 'Načítám soubor…',
-    unknownEntities:
-      'Tento výkres obsahuje {count} neznámých nebo nepodporovaných objektů! Tyto objekty nebudou zobrazeny.',
-    tianzhengEntities:
-      'Tento výkres obsahuje vlastní objekty TArch / Tianzheng (nebo podobné třetí strany) (asi {count}). V tomto prostředí je nelze plně zpracovat, takže se část obsahu nemusí zobrazit.',
-    emptyProxyEntities:
-      'Tento výkres obsahuje {count} vlastních objektů bez proxy grafiky! Tyto objekty nebudou zobrazeny.'
+    unknownEntities: 'Tento výkres obsahuje {count} neznámých nebo nepodporovaných objektů! Tyto objekty nebudou zobrazeny.',
+    tianzhengEntities: 'Tento výkres obsahuje vlastní objekty TArch / Tianzheng (nebo podobné třetí strany) (asi {count}). V tomto prostředí je nelze plně zpracovat, takže se část obsahu nemusí zobrazit.',
+    emptyProxyEntities: 'Tento výkres obsahuje {count} vlastních objektů bez proxy grafiky! Tyto objekty nebudou zobrazeny.',
+    savingDwg: 'Ukládám DWG ...',
+    saveDwgSuccess: 'Uloženo „{name}“ ({count} záznamů bajtově shodných).',
+    saveDwgFailed: 'Uložení DWG selhalo [{code}]: {message}',
+    saveDwgTooLarge: 'Tento výkres přesahuje 64 MB. Uložte jej nativním nástrojem patch_fixture místo prohlížeče.',
+    saveDwgNoCapture: 'Pro tento dokument nebyla uchována zdrojová data DWG.',
+    saveDwgNoConverter: 'Převodník DWG acad-rust s podporou záplat není registrován.',
+    saveDwgSemanticWarning: 'Poznámka k věrnosti: {reencoded} záznamů překódováno se shodným významem; {semantic} záznamů má přijaté sémantické rozdíly (např. tělesa ACIS).'
   },
   notification: {
     center: {
@@ -1291,11 +1270,9 @@ export default {
     },
     group: {
       fontMissed: 'Chybějící fonty',
-      fontMissedSummary:
-        '{count} zpráv o fontech. Kliknutím zobrazíte podrobnosti.',
+      fontMissedSummary: '{count} zpráv o fontech. Kliknutím zobrazíte podrobnosti.',
       unsupportedEntities: 'Nepodporované objekty',
-      unsupportedEntitiesSummary:
-        '{count} zpráv o načítání. Kliknutím zobrazíte podrobnosti.',
+      unsupportedEntitiesSummary: '{count} zpráv o načítání. Kliknutím zobrazíte podrobnosti.',
       genericSummary: '{count} zpráv. Kliknutím zobrazíte podrobnosti.'
     },
     time: {

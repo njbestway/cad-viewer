@@ -2,15 +2,15 @@ export default {
   mainMenu: {
     new: 'Yeni Çizim',
     open: 'Çizim Aç',
-    save: 'Kaydet',
     drawingUnits: 'Çizim Birimleri',
     exportMenu: 'Dışa Aktar',
     export: 'DXF\'e Dışa Aktar',
+    exportImage: 'Görüntüye Dışa Aktar',
+    save: 'Kaydet',
     exportDwg: 'DWG Olarak Dışa Aktar',
     exportHtml: 'HTML\'e Dışa Aktar',
     exportPdf: 'PDF\'e Dışa Aktar',
-    exportSvg: 'SVG\'e Dışa Aktar',
-    exportImage: 'Görüntüye Dışa Aktar'
+    exportSvg: 'SVG\'e Dışa Aktar'
   },
   ribbon: {
     tab: {
@@ -27,19 +27,24 @@ export default {
         boundary: 'Sınırlar',
         pattern: 'Desen',
         properties: 'Özellikler',
+        origin: 'Başlangıç',
         options: 'Seçenekler',
         close: 'Kapat'
       },
       command: {
         pickPoints: 'Nokta Seç',
-        selectObjects: 'Nesne Seç',
+        select: 'Seç',
+        remove: 'Kaldır',
+        recreate: 'Yeniden Oluştur',
+        setOrigin: 'Başlangıç Noktası\nAyarla',
+        storeOrigin: 'Varsayılan Başlangıç Olarak Sakla',
         close: 'Kapat'
       },
       field: {
         pattern: 'Desen',
         scale: 'Ölçek',
         angle: 'Açı',
-        style: 'Stil',
+        style: 'Ada Algılama',
         associative: 'İlişkisel',
         fillType: 'Dolgu Türü',
         fillColor: 'Renk',
@@ -51,9 +56,9 @@ export default {
         imageScale: 'Görüntü Ölçeği'
       },
       style: {
-        normal: 'Normal',
-        outer: 'Dış',
-        ignore: 'Yoksay'
+        normal: 'Normal Ada Algılama',
+        outer: 'Dış Ada Algılama',
+        ignore: 'Ada Algılamayı Yoksay'
       },
       fillType: {
         solid: 'Düz',
@@ -66,11 +71,24 @@ export default {
       },
       tooltip: {
         pickPoints: 'Tarama bölgeleri oluşturmak için iç noktalar seçin.',
-        selectObjects: 'Taranacak kapalı sınır nesnelerini seçin.',
+        select: 'Taranacak kapalı sınır nesnelerini seçin. İç adalar otomatik algılanmaz.',
+        remove: 'Geçerli tarama sınır tanımından daha önce eklenen sınır nesnelerini veya tarama desenlerini kaldırır.',
+        recreate: 'Seçili taramanın çevresinde bir çoklu çizgi oluşturur ve isteğe bağlı olarak taramayı yeni sınırla ilişkilendirir.',
         pattern: 'Tarama deseni adını seçin.',
         scale: 'Tarama deseni ölçeğini ayarlayın.',
         angle: 'Tarama deseni açısını derece cinsinden ayarlayın.',
-        style: 'Tarama oluşturma için ada tespit stilini kontrol edin.',
+        style: 'Tarama oluşturma için ada algılama stilini denetler.',
+        styleNormal: 'Dış sınırdan içeri doldurur; iç adada dolguyu kapatır, adanın içindeki adada yeniden açar.',
+        styleOuter: 'Dış sınırdan içeri doldurur ancak yalnızca en dış adalara kadar gider.',
+        styleIgnore: 'İç nesneleri yoksayar ve dış sınırın içindeki tüm alanı doldurur.',
+        setOrigin: 'Yeni bir tarama deseni başlangıç noktası belirtin.',
+        originBL: 'Başlangıcı tarama sınırlarının sol altına ayarlar.',
+        originBR: 'Başlangıcı tarama sınırlarının sağ altına ayarlar.',
+        originTR: 'Başlangıcı tarama sınırlarının sağ üstüne ayarlar.',
+        originTL: 'Başlangıcı tarama sınırlarının sol üstüne ayarlar.',
+        originCenter: 'Başlangıcı tarama sınırlarının merkezine ayarlar.',
+        originCurrent: 'Geçerli tarama başlangıcını (HPORIGIN) kullanır.',
+        storeOrigin: 'Geçerli tarama başlangıcını varsayılan HPORIGIN olarak saklar.',
         associative: 'İlişkisel tarama modunu aç/kapat.',
         fillType: 'Dolgu türünü seçin: düz, desen veya geçiş.',
         fillColor: 'Dolgu rengini seçin.',
@@ -139,14 +157,10 @@ export default {
         toggleCase: 'Seçili metni büyük ve küçük harf arasında değiştirin.',
         font: 'Geçerli metin yazı tipini ayarlayın.',
         color: 'Geçerli metin rengini ayarlayın.',
-        height:
-          'Geçerli metin yüksekliğini ayarlayın. Özel değerlere izin verilir.',
-        obliqueAngle:
-          'Seçili karakterler için eğim açısını derece cinsinden ayarlayın (negatif değer diğer yöne eğer).',
-        tracking:
-          'Seçili karakterler arasındaki boşluğu artırın veya azaltın (varsayılan 1\'dir).',
-        widthFactor:
-          'Seçili karakterleri yatay olarak genişletin veya sıkıştırın (varsayılan 1\'dir).',
+        height: 'Geçerli metin yüksekliğini ayarlayın. Özel değerlere izin verilir.',
+        obliqueAngle: 'Seçili karakterler için eğim açısını derece cinsinden ayarlayın (negatif değer diğer yöne eğer).',
+        tracking: 'Seçili karakterler arasındaki boşluğu artırın veya azaltın (varsayılan 1\'dir).',
+        widthFactor: 'Seçili karakterleri yatay olarak genişletin veya sıkıştırın (varsayılan 1\'dir).',
         attachment: 'Çok satırlı metin bağlantı noktasını ayarlayın.',
         list: 'Madde işaretleri ve numaralandırma ekleyin veya yapılandırın.',
         lineSpacing: 'Satır aralığını ayarlayın.',
@@ -211,17 +225,20 @@ export default {
       }
     },
     group: {
-      coordinates: 'Koordinatlar',
-      namedViews: 'Adlı Görünümler',
-      groups: 'Gruplar',
-      clipboard: 'Pano',
-      navigate: 'Gezinme',
+      smartBlocks: 'Akıllı Bloklar',
       draw: 'Çiz',
+      dimension: 'Ölçü',
       modify: 'Düzenle',
+      clipboard: 'Pano',
       layer: 'Katman',
       properties: 'Özellikler',
+      groups: 'Gruplar',
       utilities: 'Yardımcı Araçlar',
       annotation: 'Açıklama',
+      navigate: 'Gezinme',
+      namedViews: 'Adlı Görünümler',
+      coordinates: 'Koordinatlar',
+      interface: 'Arayüz',
       review: 'İnceleme',
       measurement: 'Ölçüm',
       style: 'Stil',
@@ -265,6 +282,11 @@ export default {
       centerStartAngle: 'Merkez, Başlangıç, Açı',
       centerStartLength: 'Merkez, Başlangıç, Uzunluk'
     },
+    array: {
+      rectangular: 'Dikdörtgen Dizi',
+      polar: 'Kutupsal Dizi',
+      path: 'Yol Dizisi'
+    },
     circle: {
       centerRadius: 'Merkez, Yarıçap',
       centerDiameter: 'Merkez, Çap',
@@ -280,22 +302,21 @@ export default {
     tooltip: {
       searchConvert: 'Seçili nesnelerin tüm kopyalarını bulur ve bloklara dönüştürür (BSEARCH).',
       detectConvert: 'Çizimin her yerindeki yinelenen nesneleri bulur ve bloklara dönüştürür (BDETECT).',
-      ucs: 'Geçerli kullanıcı koordinat sisteminin orijinini ve yönünü ayarlar.',
-      namedUcs: 'Adlı UCS tanımlarını ve UCS simgesi ayarlarını yönetir.',
-      ucsWorld: 'UCS\'yi dünya koordinat sistemine ayarlar.',
-      ucsOrigin: 'Yeni bir UCS orijini tanımlar.',
-      ucsX: 'UCS\'yi X ekseni etrafında döndürür.',
-      ucsY: 'UCS\'yi Y ekseni etrafında döndürür.',
-      ucsZ: 'UCS\'yi Z ekseni etrafında döndürür.',
-      ucsZAxis: 'Z eksenini belirterek bir UCS tanımlar.',
-      ucsView: 'UCS\'yi geçerli görünümle hizalar.',
-      ucsObject: 'UCS\'yi seçilen bir nesneye hizalar.',
-      newView: 'Geçerli görüntüden veya bir pencereden yeni bir adlı görünüm oluşturur.',
-      viewManager: 'Adlı görünümleri oluşturmak, geri yüklemek ve silmek için Görünüm Yöneticisi\'ni açar.',
-      restoreView: 'Çizimde kayıtlı adlı bir görünümü geri yükler.',
-      textStyle: 'Yazı stili yöneticisini açın.',
-      dimstyle: 'Ölçü stili yöneticisini açın.',
-      mleaderStyle: 'Çoklu önder stili yöneticisini açın.',
+      line: 'Tek bir düz çizgi parçası çizin.',
+      polyline: 'Bağlı bir dizi çizgi veya yay parçasını tek bir nesne olarak çizin.',
+      spline: 'Uyum veya kontrol noktaları üzerinden düzgün bir spline eğrisi çizin.',
+      sketch: 'Bir dizi serbest el çizgi parçası oluşturun.',
+      revcloud: 'Çizim alanlarını vurgulamak için bir revizyon bulutu oluşturun.',
+      circle: 'Birden fazla oluşturma yöntemiyle bir daire çizin.',
+      arc: 'Birden fazla oluşturma yöntemiyle bir yay çizin.',
+      mline: 'Birden fazla paralel çizgiyi tek bir çoklu çizgi nesnesi olarak çizin.',
+      ray: 'Bir başlangıç noktasından yarı sonsuz bir yardımcı ışın çizin.',
+      xline: 'Sonsuz bir yardımcı çizgi çizin.',
+      ellipse: 'Bir elips veya eliptik yay çizin.',
+      rect: 'Bir dikdörtgen veya düzgün çokgen çizin.',
+      point: 'Çizime bir nokta nesnesi yerleştirin.',
+      hatch: 'Kapalı bir alanı tarama deseniyle doldurun.',
+      text: 'Çizimde çok satırlı metin açıklamaları oluşturun.',
       dimension: 'Birden çok oluşturma yöntemiyle ölçüler oluşturun.',
       dimlinear: 'Yatay, düşey veya döndürülmüş doğrusal ölçü oluşturun.',
       dimaligned: 'Hizalı doğrusal ölçü oluşturun.',
@@ -306,217 +327,127 @@ export default {
       dimordinate: 'Ordinat ölçüsü oluşturun.',
       dimcontinue: 'Önceki ölçüden sürekli ölçü oluşturun.',
       dimbaseline: 'Önceki ölçüden taban çizgisi ölçüsü oluşturun.',
+      dimstyle: 'Ölçü stili yöneticisini açın.',
+      textStyle: 'Yazı stili yöneticisini açın.',
+      mleaderStyle: 'Çoklu önder stili yöneticisini açın.',
       mleader: 'Çoklu önder oluşturun.',
       mleaderAdd: 'Mevcut çoklu öndere bir önder çizgisi ekleyin.',
       mleaderRemove: 'Mevcut çoklu önderden bir önder çizgisini kaldırın.',
-      stretch: 'Kesişen seçim penceresiyle nesneleri gerer.',
+      move: 'Seçili nesneleri yeni bir konuma taşıyın.',
+      mirror: 'Seçili nesnelerin aynalanmış bir kopyasını oluşturur.',
       array: 'Nesnelerin kopyalarını bir desende oluşturur.',
       arrayrect: 'Dikdörtgen dizi oluşturur.',
       arraypolar: 'Kutupsal dizi oluşturur.',
       arraypath: 'Yol boyunca dizi oluşturur.',
-      join: 'Çizgi, yay ve çoklu çizgilerin uç noktalarını birleştirerek tek bir nesne oluşturur.',
-      scale: 'Seçili nesneleri, ölçeklemeden sonra oranlarını koruyarak büyütün veya küçültün.',
       trim: 'Nesneleri diğer nesnelerin kenarlarıyla buluşacak şekilde budar.',
       extend: 'Nesneleri diğer nesnelerin kenarlarıyla buluşacak şekilde uzatır.',
-      fillet: 'Nesnelerin kenarlarını yuvarlar.',
-      chamfer: 'Nesnelerin kenarlarını pahlar.',
-      mirror: 'Seçili nesnelerin aynalanmış bir kopyasını oluşturur.',
-      explode: 'Bileşik bir nesneyi bileşen nesnelerine ayırır.',
-      group: 'Seçili nesnelerden grup oluşturur (GROUP).',
-      ungroup: 'Grup tanımını çözer (UNGROUP).',
-      groupEdit: 'Grup üyelerini ekler, kaldırır veya yeniden adlandırır (GROUPEDIT).',
-      groupSelect: 'Grup seçimini açar veya kapatır (PICKSTYLE).',
-      classicGroup: 'Nesne Gruplama iletişim kutusunu açar (CLASSICGROUP).',
+      rotate: 'Seçili nesneleri bir taban noktası etrafında döndürün.',
+      scale: 'Seçili nesneleri, ölçeklemeden sonra oranlarını koruyarak büyütün veya küçültün.',
+      erase: 'Seçili nesneleri çizimden silin.',
       pasteClip: 'Panodaki nesneleri geçerli çizime yapıştırır (PASTECLIP).',
       pasteOrig: 'Panodaki nesneleri özgün çizimdeki koordinatlarla yapıştırır (PASTEORIG).',
       pasteBlock: 'Panodaki nesneleri geçerli çizime blok olarak yapıştırır (PASTEBLOCK).',
       cutClip: 'Seçili nesneleri kaldırır ve panoya kopyalar (CUTCLIP).',
       copyClip: 'Seçili nesneleri panoya kopyalar (COPYCLIP).',
       copyBase: 'Seçili nesneleri belirtilen bir temel noktayla panoya kopyalar (COPYBASE).',
-      line: 'Tek bir düz çizgi parçası çizin.',
-      polyline:
-        'Bağlı bir dizi çizgi veya yay parçasını tek bir nesne olarak çizin.',
-      spline:
-        'Uyum veya kontrol noktaları üzerinden düzgün bir spline eğrisi çizin.',
-      sketch: 'Bir dizi serbest el çizgi parçası oluşturun.',
-      revcloud:
-        'Çizim alanlarını vurgulamak için bir revizyon bulutu oluşturun.',
-      circle: 'Birden fazla oluşturma yöntemiyle bir daire çizin.',
-      arc: 'Birden fazla oluşturma yöntemiyle bir yay çizin.',
-      mline:
-        'Birden fazla paralel çizgiyi tek bir çoklu çizgi nesnesi olarak çizin.',
-      ray: 'Bir başlangıç noktasından yarı sonsuz bir yardımcı ışın çizin.',
-      xline: 'Sonsuz bir yardımcı çizgi çizin.',
-      ellipse: 'Bir elips veya eliptik yay çizin.',
-      rect: 'Bir dikdörtgen veya düzgün çokgen çizin.',
-      point: 'Çizime bir nokta nesnesi yerleştirin.',
-      hatch: 'Kapalı bir alanı tarama deseniyle doldurun.',
-      text: 'Çizimde çok satırlı metin açıklamaları oluşturun.',
-      move: 'Seçili nesneleri yeni bir konuma taşıyın.',
-      rotate: 'Seçili nesneleri bir taban noktası etrafında döndürün.',
-      copy: 'Seçili nesneleri yeni bir konuma kopyalayın.',
-      erase: 'Seçili nesneleri çizimden silin.',
-      offset:
-        'Bir nesnenin belirtilen mesafede paralel bir kopyasını oluşturun.',
+      explode: 'Bileşik bir nesneyi bileşen nesnelerine ayırır.',
+      stretch: 'Kesişen seçim penceresiyle nesneleri gerer.',
+      join: 'Çizgi, yay ve çoklu çizgilerin uç noktalarını birleştirerek tek bir nesne oluşturur.',
+      fillet: 'Nesnelerin kenarlarını yuvarlar.',
+      chamfer: 'Nesnelerin kenarlarını pahlar.',
+      offset: 'Bir nesnenin belirtilen mesafede paralel bir kopyasını oluşturun.',
       undo: 'Son düzenleme işlemini geri alın.',
       redo: 'Son geri alınan düzenleme işlemini yineleyin.',
-      save: 'Çizimi kaydet (Ctrl+S).',
       properties: 'Geçerli seçim için Özellikler panelini açın.',
-      quickSelect:
-        'Ölçütlere göre varlıkları filtrelemek ve seçmek için Hızlı Seçimi açın.',
+      group: 'Seçili nesnelerden grup oluşturur (GROUP).',
+      ungroup: 'Grup tanımını çözer (UNGROUP).',
+      groupEdit: 'Grup üyelerini ekler, kaldırır veya yeniden adlandırır (GROUPEDIT).',
+      groupSelect: 'Grup seçimini açar veya kapatır (PICKSTYLE).',
+      classicGroup: 'Nesne Gruplama iletişim kutusunu açar (CLASSICGROUP).',
+      quickSelect: 'Ölçütlere göre varlıkları filtrelemek ve seçmek için Hızlı Seçimi açın.',
       find: 'Tüm çizimde veya geçerli yerleşimde metin aramak için Bul paletini açın.',
-      countList:
-        'Blok sayılarını görüntülemek ve yönetmek için Sayım paletini açın.',
-      missingResources:
-        'Yazı tipleri, görseller ve xref’ler için Eksik / Harici Kaynaklar paletini açın.',
-      drawingUnits:
-        'Koordinat biçimlerini, hassasiyeti ve ekleme ölçeğini ayarlamak için Çizim Birimlerini açın.',
-      attachDwg:
-        'Bir DWG veya DXF çizimini harici referans olarak ekleyin (XATTACH).',
-      attachImage:
-        'Bir raster görüntüyü harici referans olarak ekleyin (IMAGEATTACH).',
-      insert:
-        'Blok tanımlarını göz atmak ve eklemek için Bloklar paletini açın (INSERT).',
-      editAttributes:
-        'Blok öznitelik değerlerini ve görüntü özelliklerini düzenlemek için Gelişmiş Öznitelik Düzenleyiciyi açın (ATTEDIT).',
-      defineAttribute:
-        'Bir blokta kullanılacak öznitelik tanımı oluşturun (ATTDEF).',
+      countList: 'Blok sayılarını görüntülemek ve yönetmek için Sayım paletini açın.',
+      missingResources: 'Yazı tipleri, görseller ve xref’ler için Eksik / Harici Kaynaklar paletini açın.',
+      drawingUnits: 'Koordinat biçimlerini, hassasiyeti ve ekleme ölçeğini ayarlamak için Çizim Birimlerini açın.',
+      attachDwg: 'Bir DWG veya DXF çizimini harici referans olarak ekleyin (XATTACH).',
+      attachImage: 'Bir raster görüntüyü harici referans olarak ekleyin (IMAGEATTACH).',
+      insert: 'Blok tanımlarını göz atmak ve eklemek için Bloklar paletini açın (INSERT).',
+      editAttributes: 'Blok öznitelik değerlerini ve görüntü özelliklerini düzenlemek için Gelişmiş Öznitelik Düzenleyiciyi açın (ATTEDIT).',
+      defineAttribute: 'Bir blokta kullanılacak öznitelik tanımı oluşturun (ATTDEF).',
       pan: 'Büyütmeyi değiştirmeden çizimin görünümünü taşır.',
       zoom: 'Çizim görüntüsünü yakınlaştırır veya uzaklaştırır.',
-      zoomExtents:
-        'Tüm varlıkların maksimum sınırlarını görüntülemek için yakınlaştırır.',
-      zoomWindow:
-        'Bir pencereyle belirtilen alanı görüntülemek için yakınlaştırır.',
+      zoomExtents: 'Tüm varlıkların maksimum sınırlarını görüntülemek için yakınlaştırır.',
+      zoomWindow: 'Bir pencereyle belirtilen alanı görüntülemek için yakınlaştırır.',
       zoomPrevious: 'Önceki görünümü görüntülemek için yakınlaştırır.',
       zoomSaved: 'Kayıtlı VPORT / düzen görünümüne yakınlaştırır.',
       zoomSmart: 'Baskın geometri kümesine yakınlaştırır.',
-      agent:
-        'Doğal dil kullanarak geometri çizmek için CAD Ajanı panel sekmesini açın.',
-      propertyColor:
-        'Yeni oluşturulan nesneler veya seçili varlıklar için rengi ayarlayın.',
-      propertyLineType:
-        'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi tipini ayarlayın.',
-      propertyLineWeight:
-        'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi kalınlığını ayarlayın.',
+      newView: 'Geçerli görüntüden veya bir pencereden yeni bir adlı görünüm oluşturur.',
+      viewManager: 'Adlı görünümleri oluşturmak, geri yüklemek ve silmek için Görünüm Yöneticisi\'ni açar.',
+      ucsIcon: 'UCS simgesinin görünürlüğünü, konumunu, görünümünü ve seçilebilirliğini denetler.',
+      ucs: 'Geçerli kullanıcı koordinat sisteminin orijinini ve yönünü ayarlar.',
+      namedUcs: 'Adlı UCS tanımlarını ve UCS simgesi ayarlarını yönetir.',
+      restoreView: 'Çizimde kayıtlı adlı bir görünümü geri yükler.',
+      toolbar: 'Araç çubuklarını gösterir veya gizler.',
+      commandLine: 'Komut satırını gösterir veya gizler.',
+      layoutTabs: 'Model ve yerleşim sekmelerini gösterir veya gizler (LAYOUTTAB).',
+      propertyColor: 'Yeni oluşturulan nesneler veya seçili varlıklar için rengi ayarlayın.',
+      propertyLineType: 'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi tipini ayarlayın.',
+      propertyLineWeight: 'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi kalınlığını ayarlayın.',
       layerAction: {
         off: 'Seçili katmanı kapatarak katmanı dondurmadan nesnelerini gizler.',
-        isolate:
-          'Yalnızca seçili katmanı gösterir ve diğerlerini gizleyerek ilgili nesnelere odaklanmanızı sağlar.',
-        freeze:
-          'Seçili katmanı dondurarak nesnelerini gizler ve yeniden oluşturma sırasında atlanmasını sağlar.',
+        isolate: 'Yalnızca seçili katmanı gösterir ve diğerlerini gizleyerek ilgili nesnelere odaklanmanızı sağlar.',
+        freeze: 'Seçili katmanı dondurarak nesnelerini gizler ve yeniden oluşturma sırasında atlanmasını sağlar.',
         lock: 'Seçili katmanı kilitleyerek nesnelerinin görünür kalmasını ancak düzenlenememesini sağlar.',
-        current:
-          'Seçili katmanı geçerli yaparak yeni nesnelerin o katmanda oluşturulmasını sağlar.',
-        allOn:
-          'Şu anda kapalı olan tüm katmanları açar. Donmuş katmanlar donmuş kalır.',
-        unisolate:
-          'Katman İzole tarafından gizlenen veya kilitlenen katmanları, sonraki katman değişikliklerini koruyarak geri yükler.',
+        current: 'Seçili katmanı geçerli yaparak yeni nesnelerin o katmanda oluşturulmasını sağlar.',
+        allOn: 'Şu anda kapalı olan tüm katmanları açar. Donmuş katmanlar donmuş kalır.',
+        unisolate: 'Katman İzole tarafından gizlenen veya kilitlenen katmanları, sonraki katman değişikliklerini koruyarak geri yükler.',
         thaw: 'Seçili katmanı çözerek nesnelerinin tekrar görünür ve yeniden oluşturmaya dahil olmasını sağlar.',
-        unlock:
-          'Seçili katmanın kilidini açarak nesnelerinin tekrar seçilip değiştirilebilmesini sağlar.',
-        restore:
-          'Bu şeritteki en son katman işleminden önceki katman durumunu geri yükler.'
+        unlock: 'Seçili katmanın kilidini açarak nesnelerinin tekrar seçilip değiştirilebilmesini sağlar.',
+        restore: 'Bu şeritteki en son katman işleminden önceki katman durumunu geri yükler.'
       },
       circleOption: {
         centerRadius: 'Bir merkez nokta ve yarıçap belirterek daire oluşturun.',
         centerDiameter: 'Bir merkez nokta ve çap belirterek daire oluşturun.',
         twoPoint: 'Çapı iki nokta ile tanımlanan bir daire oluşturun.',
         threePoint: 'Üç noktadan geçen bir daire oluşturun.',
-        tanTanRadius:
-          'Belirtilen yarıçapla iki nesneye teğet bir daire oluşturun.',
+        tanTanRadius: 'Belirtilen yarıçapla iki nesneye teğet bir daire oluşturun.',
         tanTanTan: 'Üç nesneye teğet bir daire oluşturun.'
       },
       arcOption: {
-        threePoint:
-          'Bir başlangıç noktası, ikinci bir nokta ve bir bitiş noktasından geçen bir yay oluşturun.',
-        startCenterEnd:
-          'Bir başlangıç noktası, merkez nokta ve bitiş noktası belirterek yay oluşturun.',
-        startCenterAngle:
-          'Bir başlangıç noktası, merkez nokta ve dahili açı kullanarak yay oluşturun.',
-        startCenterLength:
-          'Bir başlangıç noktası, merkez nokta ve yay uzunluğu kullanarak yay oluşturun.',
-        startEndAngle:
-          'Dahili açıyla başlangıç ve bitiş noktalarından yay oluşturun.',
-        startEndDirection:
-          'Başlangıç noktasında teğet yönle başlangıç ve bitiş noktalarından yay oluşturun.',
-        startEndRadius:
-          'Belirtilen yarıçapla başlangıç ve bitiş noktalarından yay oluşturun.',
-        centerStartEnd:
-          'Bir merkez nokta, başlangıç noktası ve bitiş noktası belirterek yay oluşturun.',
-        centerStartAngle:
-          'Bir merkez nokta, başlangıç noktası ve dahili açı belirterek yay oluşturun.',
-        centerStartLength:
-          'Bir merkez nokta, başlangıç noktası ve yay uzunluğu belirterek yay oluşturun.'
+        threePoint: 'Bir başlangıç noktası, ikinci bir nokta ve bir bitiş noktasından geçen bir yay oluşturun.',
+        startCenterEnd: 'Bir başlangıç noktası, merkez nokta ve bitiş noktası belirterek yay oluşturun.',
+        startCenterAngle: 'Bir başlangıç noktası, merkez nokta ve dahili açı kullanarak yay oluşturun.',
+        startCenterLength: 'Bir başlangıç noktası, merkez nokta ve yay uzunluğu kullanarak yay oluşturun.',
+        startEndAngle: 'Dahili açıyla başlangıç ve bitiş noktalarından yay oluşturun.',
+        startEndDirection: 'Başlangıç noktasında teğet yönle başlangıç ve bitiş noktalarından yay oluşturun.',
+        startEndRadius: 'Belirtilen yarıçapla başlangıç ve bitiş noktalarından yay oluşturun.',
+        centerStartEnd: 'Bir merkez nokta, başlangıç noktası ve bitiş noktası belirterek yay oluşturun.',
+        centerStartAngle: 'Bir merkez nokta, başlangıç noktası ve dahili açı belirterek yay oluşturun.',
+        centerStartLength: 'Bir merkez nokta, başlangıç noktası ve yay uzunluğu belirterek yay oluşturun.'
       },
       rectOption: {
-        rectangle:
-          'Karşılıklı köşeler veya boyutlar belirterek dikdörtgen oluşturun.',
-        polygon:
-          'Kenar sayısı ve oluşturma yöntemi belirterek düzgün çokgen oluşturun.'
+        rectangle: 'Karşılıklı köşeler veya boyutlar belirterek dikdörtgen oluşturun.',
+        polygon: 'Kenar sayısı ve oluşturma yöntemi belirterek düzgün çokgen oluşturun.'
       },
       ellipseOption: {
         ellipse: 'Büyük ve küçük eksenleri belirterek tam bir elips oluşturun.',
         arc: 'Elips eksenlerini ve yay sınırlarını belirterek eliptik yay oluşturun.'
-      }
-    },
-    array: {
-      rectangular: 'Dikdörtgen Dizi',
-      polar: 'Kutupsal Dizi',
-      path: 'Yol Dizisi'
+      },
+      ucsWorld: 'UCS\'yi dünya koordinat sistemine ayarlar.',
+      ucsOrigin: 'Yeni bir UCS orijini tanımlar.',
+      ucsX: 'UCS\'yi X ekseni etrafında döndürür.',
+      ucsY: 'UCS\'yi Y ekseni etrafında döndürür.',
+      ucsZ: 'UCS\'yi Z ekseni etrafında döndürür.',
+      ucsZAxis: 'Z eksenini belirterek bir UCS tanımlar.',
+      ucsView: 'UCS\'yi geçerli görünümle hizalar.',
+      ucsObject: 'UCS\'yi seçilen bir nesneye hizalar.',
+      copy: 'Seçili nesneleri yeni bir konuma kopyalayın.',
+      save: 'Çizimi kaydet (Ctrl+S).',
+      agent: 'Doğal dil kullanarak geometri çizmek için CAD Ajanı panel sekmesini açın.'
     },
     command: {
       searchConvert: 'Ara ve\nDönüştür',
       detectConvert: 'Algıla ve\nDönüştür',
-      ucs: 'UCS',
-      namedUcs: 'Adlı\nUCS',
-      ucsWorld: 'Dünya',
-      ucsOrigin: 'Orijin',
-      ucsX: 'X',
-      ucsY: 'Y',
-      ucsZ: 'Z',
-      ucsZAxis: 'Z Ekseni',
-      ucsView: 'Görünüm',
-      ucsObject: 'Nesne',
-      newView: 'Yeni\nGörünüm',
-      viewManager: 'Görünüm\nYöneticisi',
-      restoreView: 'Görünümü\nGeri Yükle',
-      textStyle: 'Yazı Stili',
-      dimstyle: 'Ölçü Stili',
-      mleaderStyle: 'Çoklu Önder Stili',
-      dimension: 'Ölçü',
-      dimlinear: 'Doğrusal',
-      dimaligned: 'Hizalı',
-      dimradius: 'Yarıçap',
-      dimdiameter: 'Çap',
-      dimangular: 'Açı',
-      dimarc: 'Yay',
-      dimordinate: 'Ordinat',
-      dimcontinue: 'Sürekli',
-      dimbaseline: 'Taban',
-      mleader: 'Çoklu Önder',
-      mleaderAdd: 'Önder Ekle',
-      mleaderRemove: 'Önder Kaldır',
-      stretch: 'Ger',
-      array: 'Dizi',
-      join: 'Birleştir',
-      scale: 'Ölçekle',
-      trim: 'Buda',
-      extend: 'Uzat',
-      fillet: 'Yuvarla',
-      chamfer: 'Pahla',
-      mirror: 'Ayna',
-      explode: 'Patlat',
-      group: 'Grup',
-      ungroup: 'Grubu Çöz',
-      groupEdit: 'Grup Düzenle',
-      groupSelect: 'Grup Seçimi Aç/Kapa',
-      classicGroup: 'Grup Yöneticisi',
-      pasteClip: 'Yapıştır',
-      pasteOrig: 'Orijinal Koordinatlara Yapıştır',
-      pasteBlock: 'Blok Olarak Yapıştır',
-      cutClip: 'Kes',
-      copyClip: 'Kopyala',
-      copyBase: 'Temel Noktayla Kopyala',
       line: 'Çizgi',
       polyline: 'Çoklu Çizgi',
       circle: 'Daire',
@@ -536,14 +467,50 @@ export default {
       hatch: 'Tarama',
       text: 'Metin',
       gradient: 'Geçiş',
+      dimension: 'Ölçü',
+      dimlinear: 'Doğrusal',
+      dimaligned: 'Hizalı',
+      dimradius: 'Yarıçap',
+      dimdiameter: 'Çap',
+      dimangular: 'Açı',
+      dimarc: 'Yay',
+      dimordinate: 'Ordinat',
+      dimcontinue: 'Sürekli',
+      dimbaseline: 'Taban',
+      dimstyle: 'Ölçü Stili',
+      textStyle: 'Yazı Stili',
+      mleaderStyle: 'Çoklu Önder Stili',
+      mleader: 'Çoklu Önder',
+      mleaderAdd: 'Önder Ekle',
+      mleaderRemove: 'Önder Kaldır',
       move: 'Taşı',
+      mirror: 'Ayna',
+      array: 'Dizi',
+      trim: 'Buda',
+      extend: 'Uzat',
       rotate: 'Döndür',
-      copy: 'Kopyala',
+      scale: 'Ölçekle',
       erase: 'Sil',
+      pasteClip: 'Yapıştır',
+      pasteOrig: 'Orijinal Koordinatlara Yapıştır',
+      pasteBlock: 'Blok Olarak Yapıştır',
+      cutClip: 'Kes',
+      copyClip: 'Kopyala',
+      copyBase: 'Temel Noktayla Kopyala',
+      explode: 'Patlat',
+      stretch: 'Ger',
+      join: 'Birleştir',
+      fillet: 'Yuvarla',
+      chamfer: 'Pahla',
       offset: 'Ötele',
       undo: 'Geri Al',
       redo: 'Yinele',
       properties: 'Özellikler',
+      group: 'Grup',
+      ungroup: 'Grubu Çöz',
+      groupEdit: 'Grup Düzenle',
+      groupSelect: 'Grup Seçimi Aç/Kapa',
+      classicGroup: 'Grup Yöneticisi',
       quickSelect: 'Hızlı\nSeçim',
       find: 'Bul',
       countList: 'Sayım',
@@ -560,6 +527,24 @@ export default {
       zoomPrevious: 'Önceki',
       zoomSaved: 'Kayıtlı',
       zoomSmart: 'Akıllı',
+      newView: 'Yeni\nGörünüm',
+      viewManager: 'Görünüm\nYöneticisi',
+      ucsIcon: 'UCS\nSimgesi',
+      ucs: 'UCS',
+      namedUcs: 'Adlı\nUCS',
+      restoreView: 'Görünümü\nGeri Yükle',
+      toolbar: 'Araç\nÇubuğu',
+      commandLine: 'Komut\nSatırı',
+      layoutTabs: 'Yerleşim\nSekmeleri',
+      ucsWorld: 'Dünya',
+      ucsOrigin: 'Orijin',
+      ucsX: 'X',
+      ucsY: 'Y',
+      ucsZ: 'Z',
+      ucsZAxis: 'Z Ekseni',
+      ucsView: 'Görünüm',
+      ucsObject: 'Nesne',
+      copy: 'Kopyala',
       agent: 'CAD\nAjanı'
     }
   },
@@ -641,8 +626,7 @@ export default {
     },
     measureContinuous: {
       text: 'Sürekli',
-      description:
-        'Enter veya İptal edilene kadar ardışık noktalar seçerek zincirleme mesafeleri ölçer'
+      description: 'Enter veya İptal edilene kadar ardışık noktalar seçerek zincirleme mesafeleri ölçer'
     },
     measureAngle: {
       text: 'Açı',
@@ -686,8 +670,7 @@ export default {
     },
     pan: {
       text: 'Kaydır',
-      description:
-        'Görüntüleme yönünü veya büyütmeyi değiştirmeden görünümü kaydırır'
+      description: 'Görüntüleme yönünü veya büyütmeyi değiştirmeden görünümü kaydırır'
     },
     markupPanel: {
       text: 'İşaret paneli',
@@ -739,9 +722,8 @@ export default {
     },
     markupFontSize: {
       text: 'Yazı yüksekliği',
-      description:
-        'İşaretler için yazı yüksekliği ayarlarını açar (ekrana sığdır veya dünya yüksekliği)',
-      fit: 'Fit',
+      description: 'İşaretler için yazı yüksekliği ayarlarını açar (ekrana sığdır veya dünya yüksekliği)',
+      fit: 'Sığdır',
       wcs: 'WCS'
     },
     measurementColor: {
@@ -750,9 +732,8 @@ export default {
     },
     measurementFontSize: {
       text: 'Yazı yüksekliği',
-      description:
-        'Seçili ölçümün veya sonraki ölçümlerin yazı yüksekliği ayarlarını açar',
-      fit: 'Fit',
+      description: 'Seçili ölçümün veya sonraki ölçümlerin yazı yüksekliği ayarlarını açar',
+      fit: 'Sığdır',
       wcs: 'WCS'
     },
     showMarkup: {
@@ -782,33 +763,31 @@ export default {
     switchBg: {
       text: 'Değiştir',
       description: 'Çizim arka planını beyaz ve siyah arasında değiştirir',
-      disabledInReadingMode:
-        'Okuma modundayken kullanılamaz (beyaz tuval sabittir)'
+      disabledInReadingMode: 'Okuma modundayken kullanılamaz (beyaz tuval sabittir)'
+    },
+    readingMode: {
+      text: 'Okuma',
+      description: 'Okuma modunu açar/kapatır: daha kolay inceleme için beyaz tuval üzerinde siyah çizgiler'
     },
     zoom: {
       text: 'Yakınlaştır',
-      description:
-        'Yakınlaştırma araçları: kayıtlı görünüm, sınırlar, akıllı sınırlar ve pencere'
+      description: 'Yakınlaştırma araçları: kayıtlı görünüm, sınırlar, akıllı sınırlar ve pencere'
     },
     zoomSaved: {
       text: 'Kayıtlı',
-      description:
-        'AutoCAD kayıtlı görünümünü (VPORT / düzen limitleri) veya açılış görünümünü geri yükler'
+      description: 'AutoCAD kayıtlı görünümünü (VPORT / düzen limitleri) veya açılış görünümünü geri yükler'
     },
     zoomToExtent: {
       text: 'Sınırlar',
-      description:
-        'Tüm varlıkların maksimum sınırlarını görüntülemek için yakınlaştırır'
+      description: 'Tüm varlıkların maksimum sınırlarını görüntülemek için yakınlaştırır'
     },
     zoomSmartExtents: {
       text: 'Akıllı',
-      description:
-        'Uzak aykırı varlıkları yok sayarak baskın geometri kümesine yakınlaştırır'
+      description: 'Uzak aykırı varlıkları yok sayarak baskın geometri kümesine yakınlaştırır'
     },
     zoomToBox: {
       text: 'Pencere',
-      description:
-        'Dikdörtgen bir pencereyle belirtilen alanı görüntülemek için yakınlaştırır'
+      description: 'Dikdörtgen bir pencereyle belirtilen alanı görüntülemek için yakınlaştırır'
     }
   },
   statusBar: {
@@ -957,8 +936,7 @@ export default {
       matchCase: 'Büyük/küçük harf duyarlı',
       currentLayoutOnly: 'Yalnızca geçerli yerleşim',
       hint: 'Tüm çizimde (tüm yerleşimler) metin, çok satırlı metin, öznitelikler ile blok, ölçü, kılavuz ve tablolardaki metni aramak için Enter tuşuna basın.',
-      hintLayout:
-        'Geçerli yerleşimde metin, çok satırlı metin, öznitelikler ile blok, ölçü, kılavuz ve tablolardaki metni aramak için Enter tuşuna basın.',
+      hintLayout: 'Geçerli yerleşimde metin, çok satırlı metin, öznitelikler ile blok, ölçü, kılavuz ve tablolardaki metni aramak için Enter tuşuna basın.',
       noResults: 'Metin bulunamadı',
       count: '{count} sonuç',
       countLayouts: '{layouts} yerleşimde {count} sonuç',
@@ -1095,8 +1073,7 @@ export default {
       hidePie: 'Özet grafiği gizle',
       collectedAt: 'Toplama zamanı {time}',
       heapUsed: 'JS yığını {used} / {total}',
-      estimateNote:
-        'Geometri boyutları tampon byteLength değerinden gelir. Diğer kategoriler tahmindir.',
+      estimateNote: 'Geometri boyutları tampon byteLength değerinden gelir. Diğer kategoriler tahmindir.',
       estimated: 'tah.',
       pieTotal: 'Hesaplanan',
       pieAriaLabel: 'Kategoriye göre bellek dağılımı',
@@ -1153,8 +1130,7 @@ export default {
       copyFailed: 'Performans verileri kopyalanamadı',
       collectedAt: 'Toplama zamanı {time}',
       hint: 'Son çizim açılışında otomatik toplanır. OPENPROF=1 konsola da yazar.',
-      noData:
-        'Henüz profil yok. Önce bir çizim açın, sonra OPENPERF çalıştırın.',
+      noData: 'Henüz profil yok. Önce bir çizim açın, sonra OPENPERF çalıştırın.',
       empty: 'Veri yok',
       timing: 'Duvar saati zamanlaması',
       progressive: 'Kademeli açılış',
@@ -1168,13 +1144,13 @@ export default {
       total: 'Toplam açılış',
       read: 'db.read',
       parse: 'PARSE',
-      entity: 'ENTITY flush',
+      entity: 'ENTITY aktarımı',
       convert: 'Sahne dönüşümü',
       cacheHits: 'Önbellek isabet',
       cacheMisses: 'Önbellek miss',
-      cacheBuild: 'Miss build',
-      cacheCompact: 'Miss compact',
-      cacheHitPath: 'Hit path',
+      cacheBuild: 'Iska: oluşturma',
+      cacheCompact: 'Iska: sıkıştırma',
+      cacheHitPath: 'İsabet yolu',
       columns: {
         stage: 'Aşama',
         duration: 'Süre',
@@ -1182,8 +1158,8 @@ export default {
         metric: 'Metrik',
         value: 'Değer',
         block: 'Blok',
-        build: 'Build',
-        compact: 'Compact'
+        build: 'Oluşturma',
+        compact: 'Sıkıştırma'
       }
     },
     blocks: {
@@ -1258,46 +1234,32 @@ export default {
   message: {
     loadingFonts: 'Yazı tipleri yükleniyor ...',
     loadingDwgConverter: 'DWG dönüştürücü yükleniyor...',
-    savingDwg: 'DWG kaydediliyor ...',
-    saveDwgSuccess: '"{name}" kaydedildi ({count} kayıt bayt düzeyinde aynı).',
-    saveDwgFailed: 'DWG kaydetme başarısız [{code}]: {message}',
-    saveDwgTooLarge:
-      'Bu çizim 64 MB\'ı aşıyor. Tarayıcı yerine yerel patch_fixture aracıyla kaydedin.',
-    saveDwgNoCapture: 'Bu belge için kaynak DWG baytları saklanmadı.',
-    saveDwgNoConverter:
-      'Yama destekli acad-rust DWG dönüştürücüsü kayıtlı değil.',
-    saveDwgSemanticWarning:
-      'Doğruluk notu: {reencoded} kayıt eşdeğer anlamla yeniden kodlandı; {semantic} kayıtta kabul edilmiş anlamsal farklar var (ör. ACIS katıları).',
     fontsNotFound: '{fonts} yazı tipleri yazı tipi deposunda bulunamıyor!',
     fontsNotLoaded: '{fonts} yazı tipleri yüklenemiyor!',
-    fontMissedInDrawing:
-      '"{font}" yazı tipi {count} metin nesnesi tarafından gerekli ancak kullanılamıyor. "{replacementFont}" ile gösteriliyor.',
+    fontMissedInDrawing: '"{font}" yazı tipi {count} metin nesnesi tarafından gerekli ancak kullanılamıyor. "{replacementFont}" ile gösteriliyor.',
     fontMissedReplacement: '"{font}" ("{replacement}" ile gösteriliyor)',
     fontCached: '"{font}" yazı tipi başarıyla önbelleğe alındı.',
     fontCacheFailed: '"{fileName}" yazı tipi önbelleğe alınamadı.',
-    failedToGetAvaiableFonts:
-      '"{url}" adresinden kullanılabilir yazı tipleri alınamadı!',
+    failedToGetAvaiableFonts: '"{url}" adresinden kullanılabilir yazı tipleri alınamadı!',
     failedToOpenFile: '"{fileName}" dosyası açılamadı!',
-    failedToOpenFileToast:
-      '"{fileName}" açılamadı. Ayrıntılar için bildirim merkezine bakın.',
-    failedToOpenFileWorkerOom:
-      '"{fileName}" açılamadı. Ayrıştırma, yetersiz bellek nedeniyle başarısız oldu (LibreDWG parser). Büyük çizimleri çökmeden açmak için ticari DWG parser satın almak üzere {dwgParserLink} bağlantısına tıklayabilirsiniz.',
+    failedToOpenFileToast: '"{fileName}" açılamadı. Ayrıntılar için bildirim merkezine bakın.',
+    failedToOpenFileWorkerOom: '"{fileName}" açılamadı. Ayrıştırma, yetersiz bellek nedeniyle başarısız oldu (LibreDWG parser). Büyük çizimleri çökmeden açmak için ticari DWG parser satın almak üzere {dwgParserLink} bağlantısına tıklayabilirsiniz.',
     failedToOpenFileWorkerOomLink: 'bu sayfa',
-    failedToOpenFileWorkerTimeout:
-      '"{fileName}" açılamadı. Çizim ayrıştırılırken işlem zaman aşımına uğradı.',
-    failedToOpenFileFontLoadFailed:
-      '"{fileName}" açılamadı. Gerekli yazı tipleri yüklenemedi.',
-    failedToOpenFileLicenseExpired:
-      '"{fileName}" açılamadı. DWG dönüştürücü lisansı süresi dolmuş.',
-    failedToOpenFileLicenseInvalid:
-      '"{fileName}" açılamadı. DWG dönüştürücü lisansı eksik veya geçersiz.',
+    failedToOpenFileWorkerTimeout: '"{fileName}" açılamadı. Çizim ayrıştırılırken işlem zaman aşımına uğradı.',
+    failedToOpenFileFontLoadFailed: '"{fileName}" açılamadı. Gerekli yazı tipleri yüklenemedi.',
+    failedToOpenFileLicenseExpired: '"{fileName}" açılamadı. DWG dönüştürücü lisansı süresi dolmuş.',
+    failedToOpenFileLicenseInvalid: '"{fileName}" açılamadı. DWG dönüştürücü lisansı eksik veya geçersiz.',
     fetchingDrawingFile: 'Dosya alınıyor ...',
-    unknownEntities:
-      'Bu çizim {count} bilinmeyen veya desteklenmeyen varlık içeriyor! Bu varlıklar gösterilmeyecek.',
-    tianzhengEntities:
-      'Bu çizim TArch / Tianzheng (veya benzeri üçüncü taraf) özel varlıklar içeriyor (yaklaşık {count}). Bu ortamda tam olarak ayrıştırılamazlar, bu nedenle bazı içerikler görüntülenmeyebilir.',
-    emptyProxyEntities:
-      'Bu çizim proxy grafiği olmayan {count} özel varlık içeriyor! Bu varlıklar gösterilmeyecek.'
+    unknownEntities: 'Bu çizim {count} bilinmeyen veya desteklenmeyen varlık içeriyor! Bu varlıklar gösterilmeyecek.',
+    tianzhengEntities: 'Bu çizim TArch / Tianzheng (veya benzeri üçüncü taraf) özel varlıklar içeriyor (yaklaşık {count}). Bu ortamda tam olarak ayrıştırılamazlar, bu nedenle bazı içerikler görüntülenmeyebilir.',
+    emptyProxyEntities: 'Bu çizim proxy grafiği olmayan {count} özel varlık içeriyor! Bu varlıklar gösterilmeyecek.',
+    savingDwg: 'DWG kaydediliyor ...',
+    saveDwgSuccess: '"{name}" kaydedildi ({count} kayıt bayt düzeyinde aynı).',
+    saveDwgFailed: 'DWG kaydetme başarısız [{code}]: {message}',
+    saveDwgTooLarge: 'Bu çizim 64 MB\'ı aşıyor. Tarayıcı yerine yerel patch_fixture aracıyla kaydedin.',
+    saveDwgNoCapture: 'Bu belge için kaynak DWG baytları saklanmadı.',
+    saveDwgNoConverter: 'Yama destekli acad-rust DWG dönüştürücüsü kayıtlı değil.',
+    saveDwgSemanticWarning: 'Doğruluk notu: {reencoded} kayıt eşdeğer anlamla yeniden kodlandı; {semantic} kayıtta kabul edilmiş anlamsal farklar var (ör. ACIS katıları).'
   },
   notification: {
     center: {
@@ -1307,11 +1269,9 @@ export default {
     },
     group: {
       fontMissed: 'Eksik Yazı Tipleri',
-      fontMissedSummary:
-        '{count} yazı tipi ile ilgili mesaj. Ayrıntılar için tıklayın.',
+      fontMissedSummary: '{count} yazı tipi ile ilgili mesaj. Ayrıntılar için tıklayın.',
       unsupportedEntities: 'Desteklenmeyen Varlıklar',
-      unsupportedEntitiesSummary:
-        '{count} ayrıştırma ile ilgili mesaj. Ayrıntılar için tıklayın.',
+      unsupportedEntitiesSummary: '{count} ayrıştırma ile ilgili mesaj. Ayrıntılar için tıklayın.',
       genericSummary: '{count} mesaj. Ayrıntılar için tıklayın.'
     },
     time: {

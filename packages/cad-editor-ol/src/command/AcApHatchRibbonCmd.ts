@@ -2,16 +2,14 @@ import {
   AcApContext,
   AcApDocManager,
   AcApHatchCmd,
-  AcApI18n,
+  AcApLayerService,
   acapRunDatabaseEdit,
-  AcEdPromptEntityOptions,
-  AcEdPromptStatus,
   type HatchSettings
 } from '@mlightcad/cad-simple-viewer'
 import {
   AcCmColor,
   AcCmTransparency,
-  type AcDbEntityEventArgs,
+  type AcDbDatabase,
   type AcDbGradientName,
   AcDbHatch,
   AcDbHatchObjectType,
@@ -26,6 +24,8 @@ import {
 import { reactive } from 'vue'
 
 export type HatchRibbonStyle = 'Normal' | 'Outer' | 'Ignore'
+/** AutoCAD HPORIGINMODE values used by the Origin ribbon panel. */
+export type HatchOriginMode = 0 | 1 | 2 | 3 | 4 | 5
 export type HatchFillType = 'solid' | 'pattern' | 'gradient'
 
 export interface HatchRibbonState {
@@ -34,6 +34,8 @@ export interface HatchRibbonState {
   patternScale: number
   patternAngle: number
   style: HatchRibbonStyle
+  /** HPORIGINMODE — 0 uses HPORIGIN; 1–5 use boundary extents. */
+  originMode: HatchOriginMode
   associative: boolean
   fillType: HatchFillType
   fillColor: string
@@ -42,7 +44,13 @@ export interface HatchRibbonState {
   opacity: number
 }
 
-type HatchRibbonAction = 'pickPoints' | 'selectObjects' | 'close'
+type HatchRibbonAction =
+  | 'pickPoints'
+  | 'selectObjects'
+  | 'removeBoundaries'
+  | 'recreateBoundary'
+  | 'setOrigin'
+  | 'close'
 type HatchColorInput = string | AcCmColor
 
 const DEFAULT_HATCH_FILL_COLOR = new AcCmColor().setByLayer().toString()
@@ -71,6 +79,7 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     patternScale: 1,
     patternAngle: 0,
     style: 'Normal',
+    originMode: 0,
     associative: true,
     fillType: 'solid',
     fillColor: DEFAULT_HATCH_FILL_COLOR,
@@ -118,6 +127,8 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     )
     this._state.associative =
       Number(sysVarManager.getVar(AcDbSystemVariables.HPASSOC, database)) !== 0
+    this._state.style = this.readRibbonStyle(database)
+    this._state.originMode = this.readOriginMode(database)
     this._state.fillColor = this.normalizeColorString(
       sysVarManager.getVar(AcDbSystemVariables.HPCOLOR, database),
       DEFAULT_HATCH_FILL_COLOR
@@ -147,6 +158,8 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
               return this._state.patternAngle
             case 'style':
               return this.keywordToStyle(this._state.style)
+            case 'islandDetectionEnabled':
+              return true
             case 'associative':
               return this._state.associative
           }
@@ -178,8 +191,21 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
               sysVarManager.getVar(AcDbSystemVariables.HPASSOC, database)
             )
           case 'style':
-            // Style is stored in local state since there's no dedicated system variable
-            return this.keywordToStyle(this._state.style)
+            return this.styleFromIslandDetection(
+              sysVarManager.getVar(
+                AcDbSystemVariables.HPISLANDDETECTION,
+                database
+              )
+            )
+          case 'islandDetectionEnabled':
+            return (
+              Number(
+                sysVarManager.getVar(
+                  AcDbSystemVariables.HPISLANDDETECTIONMODE,
+                  database
+                )
+              ) !== 0
+            )
           default:
             return undefined
         }
@@ -212,6 +238,28 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
           case 'style':
             if (typeof value === 'number') {
               this._state.style = this.styleToKeyword(value) as HatchRibbonStyle
+              sysVarManager.setVar(
+                AcDbSystemVariables.HPISLANDDETECTIONMODE,
+                1,
+                database
+              )
+              sysVarManager.setVar(
+                AcDbSystemVariables.HPISLANDDETECTION,
+                this.islandDetectionFromStyle(value),
+                database
+              )
+            }
+            break
+          case 'islandDetectionEnabled':
+            if (typeof value === 'boolean') {
+              sysVarManager.setVar(
+                AcDbSystemVariables.HPISLANDDETECTIONMODE,
+                value ? 1 : 0,
+                database
+              )
+              if (!value) {
+                this._state.style = 'Ignore'
+              }
             }
             break
           case 'associative':
@@ -227,6 +275,33 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
         return true
       }
     })
+  }
+
+  private readRibbonStyle(database: AcDbDatabase): HatchRibbonStyle {
+    const sysVarManager = AcDbSysVarManager.instance()
+    const mode = Number(
+      sysVarManager.getVar(AcDbSystemVariables.HPISLANDDETECTIONMODE, database)
+    )
+    // Island detection off (e.g. from a loaded drawing) fills through islands
+    // exactly like Ignore, so the ribbon shows it as Ignore.
+    if (mode === 0) return 'Ignore'
+    return this.styleToKeyword(
+      this.styleFromIslandDetection(
+        sysVarManager.getVar(AcDbSystemVariables.HPISLANDDETECTION, database)
+      )
+    ) as HatchRibbonStyle
+  }
+
+  private readOriginMode(database: AcDbDatabase): HatchOriginMode {
+    const mode = Math.trunc(
+      Number(
+        AcDbSysVarManager.instance().getVar(
+          AcDbSystemVariables.HPORIGINMODE,
+          database
+        )
+      )
+    )
+    return (mode >= 0 && mode <= 5 ? mode : 0) as HatchOriginMode
   }
 
   private initializeSysVarListener() {
@@ -250,6 +325,19 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
         )
       } else if (varName === AcDbSystemVariables.HPASSOC.toLowerCase()) {
         this._state.associative = Number(args.newVal) !== 0
+      } else if (
+        varName === AcDbSystemVariables.HPISLANDDETECTION.toLowerCase() ||
+        varName === AcDbSystemVariables.HPISLANDDETECTIONMODE.toLowerCase()
+      ) {
+        const database = AcApDocManager.instance.curDocument?.database
+        if (database) {
+          this._state.style = this.readRibbonStyle(database)
+        }
+      } else if (varName === AcDbSystemVariables.HPORIGINMODE.toLowerCase()) {
+        const mode = Math.trunc(Number(args.newVal))
+        this._state.originMode = (
+          mode >= 0 && mode <= 5 ? mode : 0
+        ) as HatchOriginMode
       } else if (varName === AcDbSystemVariables.HPCOLOR.toLowerCase()) {
         this._state.fillColor = this.normalizeColorString(
           args.newVal,
@@ -357,7 +445,12 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     const ids = new Set([...view.selectionSet.ids, ...this._activeHatchIds])
     return [...ids]
       .map(id => blockTable.getEntityById(id))
-      .filter((entity): entity is AcDbHatch => entity instanceof AcDbHatch)
+      .filter(
+        (entity): entity is AcDbHatch =>
+          entity instanceof AcDbHatch &&
+          // Pick-first may hold locked-layer hatches for viewing only.
+          !AcApLayerService.isEntityOnLockedLayer(db, entity)
+      )
   }
 
   private getFillPatternName() {
@@ -395,6 +488,11 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
   }
 
   private applyStateToSelectedHatches() {
+    // The live HPQUICKPREVIEW hatch must follow every ribbon option change
+    // (island style Normal ↔ Outer keeps the same loops, so the preview's
+    // loop cache would otherwise keep the stale hatch).
+    this.refreshActivePreview()
+
     const docManager = AcApDocManager.instance
     const db = docManager.curDocument?.database
     if (!db) return
@@ -402,13 +500,38 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     const hatches = this.getSelectedHatches()
     if (hatches.length === 0) return
 
-    acapRunDatabaseEdit(db, 'Hatch Properties', () => {
+    this.editHatches(db, 'Hatch Properties', hatches, hatch =>
+      this.applyStateToHatch(hatch)
+    )
+  }
+
+  /**
+   * Edits hatches as one undoable database edit and keeps the view in sync.
+   *
+   * While HATCH runs, its undo transaction is still open, so the database's
+   * modified notification (which redraws the entity) only fires when the
+   * command ends. Session hatches are therefore redrawn here right away so
+   * ribbon option changes show up during Hatch Creation.
+   */
+  private editHatches(
+    db: AcDbDatabase,
+    label: string,
+    hatches: ReadonlyArray<AcDbHatch>,
+    edit: (hatch: AcDbHatch) => void
+  ) {
+    const redrawNow = db.isUndoRecording?.() ?? false
+    const edited: AcDbHatch[] = []
+    acapRunDatabaseEdit(db, label, () => {
       hatches.forEach(hatch => {
         const opened = db.openEntityForWrite(hatch)
-        if (!opened || !(opened instanceof AcDbHatch)) return
-        this.applyStateToHatch(opened)
+        if (!(opened instanceof AcDbHatch)) return
+        edit(opened)
+        edited.push(opened)
       })
     })
+    if (redrawNow && edited.length > 0) {
+      AcApDocManager.instance.curView?.updateEntity(edited)
+    }
   }
 
   private applyStateToHatch(hatch: AcDbHatch) {
@@ -448,6 +571,7 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
         ? this.toAcCmColor(this._state.backgroundColor)
         : undefined
     hatch.transparency = this.createTransparency(opacity)
+    hatch.associative = this._state.associative && hatch.hasAnyPathSourceIds()
   }
 
   setPatternName(value: string) {
@@ -460,6 +584,8 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     sysVarManager.setVar(AcDbSystemVariables.HPNAME, patternName, db)
     if (this._state.fillType === 'pattern') {
       this.applyStateToSelectedHatches()
+    } else {
+      this.refreshActivePreview()
     }
   }
 
@@ -508,8 +634,119 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
   }
 
   setStyle(value: HatchRibbonStyle) {
+    const db = AcApDocManager.instance.curDocument?.database
     this._state.style = value
-    this.applyStateToSelectedHatches()
+    const style = this.keywordToStyle(value)
+    if (db) {
+      const sysVarManager = AcDbSysVarManager.instance()
+      sysVarManager.setVar(AcDbSystemVariables.HPISLANDDETECTIONMODE, 1, db)
+      sysVarManager.setVar(
+        AcDbSystemVariables.HPISLANDDETECTION,
+        this.islandDetectionFromStyle(style),
+        db
+      )
+    }
+    this.refreshActivePreview()
+    // Like AutoCAD's Hatch Editor, change only the island style of the
+    // session / selected hatches: the hatch keeps all its island loops and
+    // the style decides which of them are filled, so the fill updates while
+    // the pattern, scale and colours of an existing hatch stay untouched.
+    const hatches = this.getSelectedHatches()
+    if (!db || hatches.length === 0) return
+    this.editHatches(db, 'Hatch Island Detection', hatches, hatch => {
+      hatch.hatchStyle = style
+    })
+  }
+
+  /**
+   * Applies an explicit hatch origin point (AutoCAD Set Origin).
+   * Sets HPORIGINMODE to 0 and updates HPORIGIN.
+   */
+  applyOriginPoint(point: { x: number; y: number }) {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+
+    const sysVarManager = AcDbSysVarManager.instance()
+    sysVarManager.setVar(AcDbSystemVariables.HPORIGINMODE, 0, db)
+    sysVarManager.setVar(
+      AcDbSystemVariables.HPORIGIN,
+      { x: point.x, y: point.y, z: 0 },
+      db
+    )
+    this._state.originMode = 0
+    this.applyOriginToHatches(point)
+  }
+
+  /**
+   * Sets HPORIGINMODE and refreshes hatch origins from extents or HPORIGIN.
+   */
+  setOriginMode(mode: HatchOriginMode) {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+
+    AcDbSysVarManager.instance().setVar(
+      AcDbSystemVariables.HPORIGINMODE,
+      mode,
+      db
+    )
+    this._state.originMode = mode
+
+    const hatches = this.getEditableHatches()
+    if (hatches.length === 0) return
+
+    this.editHatches(db, 'Hatch Origin', hatches, hatch => {
+      hatch.originPoint =
+        mode === 0
+          ? this.getHatchOriginSysVar(db)
+          : this.originFromExtents(hatch, mode)
+    })
+  }
+
+  /**
+   * Stores the current hatch origin (or HPORIGIN) as the default HPORIGIN.
+   */
+  storeDefaultOrigin() {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+
+    const hatches = this.getEditableHatches()
+    const origin =
+      hatches.length > 0
+        ? {
+            x: hatches[0].originPoint.x,
+            y: hatches[0].originPoint.y
+          }
+        : this.getHatchOriginSysVar(db)
+
+    const sysVarManager = AcDbSysVarManager.instance()
+    sysVarManager.setVar(
+      AcDbSystemVariables.HPORIGIN,
+      { x: origin.x, y: origin.y, z: 0 },
+      db
+    )
+    sysVarManager.setVar(AcDbSystemVariables.HPORIGINMODE, 0, db)
+    this._state.originMode = 0
+  }
+
+  private applyOriginToHatches(point: { x: number; y: number }) {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+    const hatches = this.getEditableHatches()
+    if (hatches.length === 0) return
+
+    this.editHatches(db, 'Hatch Origin', hatches, hatch => {
+      hatch.originPoint = point
+    })
+  }
+
+  /**
+   * Session hatches while HATCH is active; otherwise the current selection.
+   */
+  private getEditableHatches() {
+    if (this._isActive && this.sessionHatches.length > 0) {
+      return [...this.sessionHatches]
+    }
+    return this.getSelectedHatches()
   }
 
   setAssociative(value: boolean) {
@@ -518,6 +755,9 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
 
     const sysVarManager = AcDbSysVarManager.instance()
     sysVarManager.setVar(AcDbSystemVariables.HPASSOC, value ? 1 : 0, db)
+    this._state.associative = value
+    // Re-apply so session / selected hatches pick up the flag when sources exist.
+    this.applyStateToSelectedHatches()
   }
 
   setFillType(value: HatchFillType) {
@@ -620,6 +860,43 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     this.requestAction('selectObjects')
   }
 
+  /**
+   * Starts Remove Boundaries (session hatches while HATCH is active; selected
+   * hatches in Hatch Editor selection context).
+   */
+  requestRemoveBoundaries() {
+    if (this._isActive) {
+      this.requestAction('removeBoundaries')
+      return
+    }
+    void this.runRemoveOutsideCommand()
+  }
+
+  /**
+   * Starts Recreate Boundary on the current hatch selection.
+   *
+   * Disabled during Hatch Creation in the ribbon; selection-context editing
+   * calls this outside the HATCH command.
+   */
+  requestRecreateBoundary() {
+    if (this._isActive) {
+      this.requestAction('recreateBoundary')
+      return
+    }
+    void this.runRecreateOutsideCommand()
+  }
+
+  /**
+   * Starts Set Origin: prompts for a point, then applies it to hatches.
+   */
+  requestSetOrigin() {
+    if (this._isActive) {
+      this.requestAction('setOrigin')
+      return
+    }
+    void this.runSetOriginOutsideCommand()
+  }
+
   close() {
     this.requestAction('close')
   }
@@ -632,24 +909,22 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     this.applyStateToHatch(hatch)
   }
 
+  protected override onSessionHatchCreated(hatch: AcDbHatch) {
+    super.onSessionHatchCreated(hatch)
+    // Track immediately — entityAppended is deferred until the outer command
+    // transaction commits, so mid-session ribbon property edits need this id.
+    this._activeHatchIds.add(hatch.objectId)
+  }
+
+  protected override onSessionHatchRemoved(hatch: AcDbHatch) {
+    this._activeHatchIds.delete(hatch.objectId)
+  }
+
   async execute(context: AcApContext) {
     this.syncStateFromSysVars()
     this._isActive = true
     this._activeHatchIds.clear()
-    // Track session hatches so ESC / 放弃 can discard them at exit, matching
-    // the base AcApHatchCmd session semantics (Enter / Close accepts).
     this.beginSession()
-    const entityAppendedListener = (args: AcDbEntityEventArgs) => {
-      const entities = Array.isArray(args.entity) ? args.entity : [args.entity]
-      for (const entity of entities) {
-        if (entity instanceof AcDbHatch) {
-          this._activeHatchIds.add(entity.objectId)
-        }
-      }
-    }
-    context.doc.database.events.entityAppended.addEventListener(
-      entityAppendedListener
-    )
     try {
       let running = true
       while (running) {
@@ -659,39 +934,24 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
           continue
         }
 
-        const result = await AcApDocManager.instance.editor.getEntity(
-          this.createBoundaryPrompt()
-        )
+        // AutoCAD Hatch Creation defaults to pick-points (with HPQUICKPREVIEW).
+        const outcome = await this.doPickPoints(context)
+        // Ribbon Close / Pick / Select cancel the active prompt via Escape and
+        // queue an action. Prefer that action over treating Escape as discard.
         const actionAfterPrompt = this.consumeQueuedAction()
         if (actionAfterPrompt) {
           running = await this.runRibbonAction(context, actionAfterPrompt)
           continue
         }
 
-        if (result.status === AcEdPromptStatus.OK && result.objectId) {
-          const loops = this.collectLoopsFromIds(context, [result.objectId])
-          if (loops.length) {
-            this.appendHatch(context, loops)
-          }
-          continue
-        }
-
-        if (result.status === AcEdPromptStatus.Keyword) {
-          running = await this.runKeyword(context, result.stringResult ?? '')
-          continue
-        }
-
-        // Enter / None accepts the session hatches; ESC discards them.
-        if (result.status === AcEdPromptStatus.Cancel) {
+        if (outcome === AcApHatchCmd.BRANCH_CANCEL) {
           this.markDiscardSession()
         }
+        // Enter ends Hatch Creation (keeps session hatches); ESC discards above.
         running = false
       }
     } finally {
       this.finishSession(context)
-      context.doc.database.events.entityAppended.removeEventListener(
-        entityAppendedListener
-      )
       this._activeHatchIds.clear()
       this._queuedAction = undefined
       this._isActive = false
@@ -717,68 +977,71 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     context: AcApContext,
     action: HatchRibbonAction
   ) {
+    // Close accepts session hatches (AutoCAD: exit Hatch Creation).
     if (action === 'close') return false
-    const branch =
-      action === 'pickPoints'
-        ? await this.doPickPoints(context)
-        : await this.doSelectObjects(context)
-    // ESC inside the sub-flow discards the session; Enter (done) accepts it
-    // and ends HATCH, same as the base command loop.
-    if (branch === 'cancel') {
-      this.markDiscardSession()
-      return false
-    }
-    if (branch === 'done') return false
-    return true
-  }
-
-  private async runKeyword(
-    context: AcApContext,
-    keyword: string
-  ): Promise<boolean> {
-    if (keyword === 'PickPoints' || keyword === 'SelectObjects') {
-      const branch =
-        keyword === 'PickPoints'
+    if (action === 'pickPoints' || action === 'selectObjects') {
+      const outcome =
+        action === 'pickPoints'
           ? await this.doPickPoints(context)
           : await this.doSelectObjects(context)
-      // Same session semantics as runRibbonAction: ESC discards, Enter accepts.
-      if (branch === 'cancel') {
+      if (outcome === AcApHatchCmd.BRANCH_CANCEL) {
         this.markDiscardSession()
         return false
       }
-      if (branch === 'done') return false
+      // Select-objects Enter accepts the hatch and ends Hatch Creation.
+      return outcome !== AcApHatchCmd.BRANCH_DONE
+    }
+    if (action === 'removeBoundaries') {
+      if (
+        (await this.doRemoveBoundaries(context, this.sessionHatches)) ===
+        AcApHatchCmd.BRANCH_CANCEL
+      ) {
+        this.markDiscardSession()
+        return false
+      }
       return true
-    } else if (keyword === 'Cancel') {
-      this.markDiscardSession()
-      return false
+    }
+    if (action === 'recreateBoundary') {
+      const hatches = this.getSelectedHatches()
+      if (
+        (await this.doRecreateBoundary(context, hatches, {
+          databaseEdit: true
+        })) === AcApHatchCmd.BRANCH_CANCEL
+      ) {
+        this.markDiscardSession()
+        return false
+      }
+      return true
+    }
+    if (action === 'setOrigin') {
+      await this.runSetOriginPrompt()
+      return true
     }
     return true
   }
 
-  private createBoundaryPrompt() {
-    const options = new AcEdPromptEntityOptions(AcApI18n.t('jig.hatch.prompt'))
-    options.allowNone = true
-    options.setRejectMessage(AcApI18n.t('jig.hatch.invalidBoundary'))
-    options.addAllowedClass('Polyline')
-    options.addAllowedClass('Circle')
-    options.addAllowedClass('Arc')
-    options.addAllowedClass('Line')
-    options.keywords.add(
-      AcApI18n.t('jig.hatch.keywords.pick.display'),
-      AcApI18n.t('jig.hatch.keywords.pick.global'),
-      AcApI18n.t('jig.hatch.keywords.pick.local')
-    )
-    options.keywords.add(
-      AcApI18n.t('jig.hatch.keywords.select.display'),
-      AcApI18n.t('jig.hatch.keywords.select.global'),
-      AcApI18n.t('jig.hatch.keywords.select.local')
-    )
-    options.keywords.add(
-      AcApI18n.t('jig.hatch.keywords.cancel.display'),
-      AcApI18n.t('jig.hatch.keywords.cancel.global'),
-      AcApI18n.t('jig.hatch.keywords.cancel.local')
-    )
-    return options
+  private async runRemoveOutsideCommand() {
+    const context = AcApDocManager.instance.context
+    if (!context) return
+    const hatches = this.getSelectedHatches()
+    await this.doRemoveBoundaries(context, hatches, { databaseEdit: true })
+  }
+
+  private async runRecreateOutsideCommand() {
+    const context = AcApDocManager.instance.context
+    if (!context) return
+    const hatches = this.getSelectedHatches()
+    await this.doRecreateBoundary(context, hatches, { databaseEdit: true })
+  }
+
+  private async runSetOriginOutsideCommand() {
+    await this.runSetOriginPrompt()
+  }
+
+  private async runSetOriginPrompt() {
+    const point = await this.promptHatchOriginPoint()
+    if (!point) return
+    this.applyOriginPoint(point)
   }
 
   private cancelActivePrompt() {
