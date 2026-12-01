@@ -66,7 +66,27 @@ export default {
     threePointFirst: '円周上の 1 点目を指定',
     threePointSecond: '円周上の 2 点目を指定',
     threePointThird: '円周上の 3 点目を指定',
+    ttrFirst: '1 つ目の接線対象を選択',
+    ttrSecond: '2 つ目の接線対象を選択',
+    ttrRadius: '円の半径を指定',
+    ttrChoose: 'カーソル移動で接円を切り替え、クリックで確定',
+    ttrNotExist: '円が存在しません: 指定半径で接する円はありません。',
+    ttrReject: '直線、円、弧のいずれかを接線対象として選択してください。',
+    ttrSame: '2 つ目の接線対象は 1 つ目と異なる必要があります。',
+    tttThird: '3 つ目の接線対象を選択',
+    tttSame: 'その対象は既に選択済みです。別の対象を選択してください。',
+    tttNotExist: '円が存在しません: 3 つの対象すべてに接する円はありません。',
     keywords: {
+      ttr: {
+        display: '接線 接線 半径(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: '接線 接線 接線(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
+      },
       threeP: {
         display: '3 点(3P)',
         local: '3 点',
@@ -2315,6 +2335,46 @@ export default {
         display: 'プロパティ(P)',
         local: 'プロパティ',
         global: 'Properties'
+      }
+    }
+  },
+  shademode: {
+    enterOption: 'オプションを入力',
+    keywords: {
+      wireframe2d: {
+        display: '2D ワイヤフレーム(2)',
+        local: '2Dワイヤフレーム',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D ワイヤフレーム(3)',
+        local: '3Dワイヤフレーム',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'グーロー(G)',
+        local: 'グーロー',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'オプションを入力',
+    keywords: {
+      wireframe2d: {
+        display: '2D ワイヤフレーム(2)',
+        local: '2Dワイヤフレーム',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'ワイヤフレーム(W)',
+        local: 'ワイヤフレーム',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'リアリスティック(R)',
+        local: 'リアリスティック',
+        global: 'Realistic'
       }
     }
   },

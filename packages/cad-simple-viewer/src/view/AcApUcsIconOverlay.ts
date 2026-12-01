@@ -130,8 +130,9 @@ export class AcApUcsIconOverlay {
 
   /**
    * When selectable, the icon root receives pointer events for the whole
-   * triad bounding box. The SVG keeps `pointer-events: none` so empty space
-   * inside the box does not fall through to the WebGL canvas.
+   * triad bounding box (hover / left-click select). Wheel and middle-button
+   * are forwarded to the canvas by {@link AcApUcsIconController}. The SVG
+   * keeps `pointer-events: none`.
    */
   setPointerEventsEnabled(enabled: boolean): void {
     this._el.style.pointerEvents = enabled ? 'auto' : 'none'

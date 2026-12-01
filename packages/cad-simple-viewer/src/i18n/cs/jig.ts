@@ -69,7 +69,27 @@ export default {
     threePointFirst: 'Zadejte první bod na kružnici',
     threePointSecond: 'Zadejte druhý bod na kružnici',
     threePointThird: 'Zadejte třetí bod na kružnici',
+    ttrFirst: 'Vyberte první tečný objekt',
+    ttrSecond: 'Vyberte druhý tečný objekt',
+    ttrRadius: 'Zadejte poloměr kružnice',
+    ttrChoose: 'Pohybem kurzoru přepínejte tečné kružnice, kliknutím potvrďte',
+    ttrNotExist: 'Kružnice neexistuje: při zadaném poloměru nelze vést tečnu.',
+    ttrReject: 'Vyberte přímku, kružnici nebo oblouk jako tečný objekt.',
+    ttrSame: 'Druhý tečný objekt musí být odlišný od prvního.',
+    tttThird: 'Vyberte třetí tečný objekt',
+    tttSame: 'Objekt již byl vybrán; vyberte jiný.',
+    tttNotExist: 'Kružnice neexistuje: žádná kružnice tečná ke všem třem objektům.',
     keywords: {
+      ttr: {
+        display: 'Tečna tečna poloměr(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: 'Tečna tečna tečna(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
+      },
       threeP: {
         display: '3B(3P)',
         local: '3B',
@@ -2320,6 +2340,46 @@ export default {
         display: 'Vlastnosti(P)',
         local: 'Vlastnosti',
         global: 'Properties'
+      }
+    }
+  },
+  shademode: {
+    enterOption: 'Zadejte volbu',
+    keywords: {
+      wireframe2d: {
+        display: '2D drátový model(2)',
+        local: '2Ddrátovýmodel',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D drátový model(3)',
+        local: '3Ddrátovýmodel',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'Gouraudovo(G)',
+        local: 'Gouraudovo',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'Zadejte možnost',
+    keywords: {
+      wireframe2d: {
+        display: '2Ddrátovýmodel(2)',
+        local: '2Ddrátovýmodel',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'Drátovýmodel(W)',
+        local: 'Drátovýmodel',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'Realistické(R)',
+        local: 'Realistické',
+        global: 'Realistic'
       }
     }
   },

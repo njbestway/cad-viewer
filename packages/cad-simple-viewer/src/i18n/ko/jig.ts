@@ -67,7 +67,27 @@ export default {
     threePointFirst: '원 위의 첫 번째 점 지정',
     threePointSecond: '원 위의 두 번째 점 지정',
     threePointThird: '원 위의 세 번째 점 지정',
+    ttrFirst: '첫 번째 접선 객체 선택',
+    ttrSecond: '두 번째 접선 객체 선택',
+    ttrRadius: '원의 반지름 지정',
+    ttrChoose: '커서 이동으로 접원을 전환, 클릭으로 확정',
+    ttrNotExist: '원이 존재하지 않습니다: 지정 반지름으로 접하는 원이 없습니다.',
+    ttrReject: '직선, 원, 호 중 접선 객체를 선택하세요.',
+    ttrSame: '두 번째 접선 객체는 첫 번째와 달라야 합니다.',
+    tttThird: '세 번째 접선 객체 선택',
+    tttSame: '이미 선택된 객체입니다. 다른 객체를 선택하세요.',
+    tttNotExist: '원이 존재하지 않습니다: 세 객체 모두에 접하는 원이 없습니다.',
     keywords: {
+      ttr: {
+        display: '접선 접선 반지름(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: '접선 접선 접선(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
+      },
       threeP: {
         display: '3점(3P)',
         local: '3점',
@@ -2304,6 +2324,46 @@ export default {
         display: '특성(P)',
         local: '특성',
         global: 'Properties'
+      }
+    }
+  },
+  shademode: {
+    enterOption: '옵션을 입력하십시오',
+    keywords: {
+      wireframe2d: {
+        display: '2D 와이어프레임(2)',
+        local: '2D와이어프레임',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D 와이어프레임(3)',
+        local: '3D와이어프레임',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: '고라우드(G)',
+        local: '고라우드',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: '옵션을 입력하십시오',
+    keywords: {
+      wireframe2d: {
+        display: '2D 와이어프레임(2)',
+        local: '2D와이어프레임',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: '와이어프레임(W)',
+        local: '와이어프레임',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: '사실적(R)',
+        local: '사실적',
+        global: 'Realistic'
       }
     }
   },

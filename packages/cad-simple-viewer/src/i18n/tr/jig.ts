@@ -69,7 +69,27 @@ export default {
     threePointFirst: 'Çember üzerindeki ilk noktayı belirtin',
     threePointSecond: 'Çember üzerindeki ikinci noktayı belirtin',
     threePointThird: 'Çember üzerindeki üçüncü noktayı belirtin',
+    ttrFirst: 'Birinci teğet nesneyi seçin',
+    ttrSecond: 'İkinci teğet nesneyi seçin',
+    ttrRadius: 'Çemberin yarıçapını belirtin',
+    ttrChoose: 'İmleci hareket ettirerek teğet çemberi değiştirin, kabul için tıklayın',
+    ttrNotExist: 'Çember yok: verilen yarıçapla teğet çember çizilemez.',
+    ttrReject: 'Teğet nesne olarak çizgi, çember veya yay seçin.',
+    ttrSame: 'İkinci teğet nesne birinciden farklı olmalıdır.',
+    tttThird: 'Üçüncü teğet nesneyi seçin',
+    tttSame: 'Nesne zaten seçildi; farklı bir nesne seçin.',
+    tttNotExist: 'Çember yok: üç nesnenin tümüne teğet çember çizilemez.',
     keywords: {
+      ttr: {
+        display: 'Teğet teğet yarıçap(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: 'Teğet teğet teğet(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
+      },
       threeP: {
         display: '3N(3N)',
         local: '3N',
@@ -2428,6 +2448,46 @@ export default {
         display: 'Özellikler(P)',
         local: 'Özellikler',
         global: 'Properties'
+      }
+    }
+  },
+  shademode: {
+    enterOption: 'Seçenek girin',
+    keywords: {
+      wireframe2d: {
+        display: '2B tel kafes(2)',
+        local: '2Btelkafes',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3B tel kafes(3)',
+        local: '3Btelkafes',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'Gouraud(G)',
+        local: 'Gouraud',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'Bir seçenek girin',
+    keywords: {
+      wireframe2d: {
+        display: '2Btelkafes(2)',
+        local: '2Btelkafes',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'Telkafes(W)',
+        local: 'Telkafes',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'Gerçekçi(R)',
+        local: 'Gerçekçi',
+        global: 'Realistic'
       }
     }
   },

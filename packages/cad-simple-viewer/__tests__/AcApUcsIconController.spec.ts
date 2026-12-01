@@ -107,6 +107,7 @@ function createView(
     extras.resolveOverlayGripPoint ??
     jest.fn((cursor: { x: number; y: number }) => cursor)
   const clearOverlayGripOsnap = extras.clearOverlayGripOsnap ?? jest.fn()
+  const canvas = document.createElement('canvas')
   return {
     width: 800,
     height: 600,
@@ -114,6 +115,7 @@ function createView(
     editor: { isActive: false },
     selectionSet: { count: 0, clear: jest.fn() },
     container: document.createElement('div'),
+    canvas,
     worldToScreen: (p: { x: number; y: number }) =>
       new AcGePoint2d(400 + p.x, 300 - p.y),
     canvasToContainer: (p: { x: number; y: number }) =>
@@ -192,6 +194,23 @@ describe('AcApUcsIconController', () => {
     host.remove()
   })
 
+  test('idle selectable enables pointer-events for left-click select', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const view = createView()
+    const overlay = new AcApUcsIconOverlay(host)
+    overlay.update(view)
+
+    const controller = createController(view, overlay, host)
+    controller.sync()
+
+    expect(overlay.element.style.pointerEvents).toBe('auto')
+
+    controller.dispose()
+    overlay.dispose()
+    host.remove()
+  })
+
   test('pointerdown on the icon shows three grip handles', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -258,6 +277,79 @@ describe('AcApUcsIconController', () => {
 
     controller.dispose()
     overlay.dispose()
+    host.remove()
+  })
+
+  test('wheel over the icon forwards to the canvas', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const view = createView()
+    document.body.appendChild(view.canvas)
+    const overlay = new AcApUcsIconOverlay(host)
+    overlay.update(view)
+    const controller = createController(view, overlay, host)
+    controller.sync()
+
+    const seen: WheelEvent[] = []
+    view.canvas.addEventListener('wheel', ev => {
+      seen.push(ev)
+    })
+
+    overlay.element.dispatchEvent(
+      new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 40,
+        clientY: 500,
+        deltaY: -120
+      })
+    )
+
+    expect(seen).toHaveLength(1)
+    expect(seen[0].deltaY).toBe(-120)
+    expect(seen[0].clientX).toBe(40)
+
+    controller.dispose()
+    overlay.dispose()
+    view.canvas.remove()
+    host.remove()
+  })
+
+  test('middle-button on the icon redispatches pointerdown to the canvas', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const view = createView()
+    document.body.appendChild(view.canvas)
+    const overlay = new AcApUcsIconOverlay(host)
+    overlay.update(view)
+    const controller = createController(view, overlay, host)
+    controller.sync()
+
+    const seen: PointerEvent[] = []
+    view.canvas.addEventListener('pointerdown', ev => {
+      seen.push(ev)
+    })
+
+    overlay.element.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        button: 1,
+        buttons: 4,
+        clientX: 40,
+        clientY: 500,
+        pointerId: 1,
+        pointerType: 'mouse'
+      })
+    )
+
+    expect(seen).toHaveLength(1)
+    expect(seen[0].button).toBe(1)
+    expect(controller.isSelected).toBe(false)
+
+    controller.dispose()
+    overlay.dispose()
+    view.canvas.remove()
     host.remove()
   })
 

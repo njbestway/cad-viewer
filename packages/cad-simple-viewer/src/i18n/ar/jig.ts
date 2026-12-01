@@ -70,7 +70,27 @@ export default {
     threePointFirst: 'حدد النقطة الأولى على الدائرة',
     threePointSecond: 'حدد النقطة الثانية على الدائرة',
     threePointThird: 'حدد النقطة الثالثة على الدائرة',
+    ttrFirst: 'حدد الكيان المماس الأول',
+    ttrSecond: 'حدد الكيان المماس الثاني',
+    ttrRadius: 'حدد نصف قطر الدائرة',
+    ttrChoose: 'حرّك المؤشر للتبديل بين الدوائر المماسة، انقر للقبول',
+    ttrNotExist: 'الدائرة غير موجودة: لا توجد دائرة مماسة بنصف القطر المحدد.',
+    ttrReject: 'حدد خطًا أو دائرة أو قوسًا ككيان مماس.',
+    ttrSame: 'يجب أن يختلف الكيان المماس الثاني عن الأول.',
+    tttThird: 'حدد الكيان المماس الثالث',
+    tttSame: 'الكيان محدد مسبقًا؛ اختر كيانًا آخر.',
+    tttNotExist: 'الدائرة غير موجودة: لا توجد دائرة مماسة للكيانات الثلاثة.',
     keywords: {
+      ttr: {
+        display: 'مماس مماس نصف قطر(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: 'مماس مماس مماس(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
+      },
       threeP: {
         display: '3 نقاط(3P)',
         local: '3 نقاط',
@@ -2413,6 +2433,46 @@ export default {
         display: 'خصائص(P)',
         local: 'خصائص',
         global: 'Properties'
+      }
+    }
+  },
+  shademode: {
+    enterOption: 'أدخل خيارًا',
+    keywords: {
+      wireframe2d: {
+        display: 'إطار سلكي ثنائي الأبعاد(2)',
+        local: 'إطارسلكيثنائيالأبعاد',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: 'إطار سلكي ثلاثي الأبعاد(3)',
+        local: 'إطارسلكيثلاثيالأبعاد',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'جورو(G)',
+        local: 'جورو',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'أدخل خيارًا',
+    keywords: {
+      wireframe2d: {
+        display: 'إطار سلكي ثنائي الأبعاد(2)',
+        local: 'إطارسلكيثنائيالأبعاد',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'إطار سلكي(W)',
+        local: 'إطارسلكي',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'واقعي(R)',
+        local: 'واقعي',
+        global: 'Realistic'
       }
     }
   },
