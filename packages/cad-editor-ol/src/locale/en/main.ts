@@ -13,12 +13,6 @@ export default {
     exportSvg: 'Export to SVG'
   },
   ribbon: {
-    chrome: {
-      openOverflowGroups: 'Open overflow groups',
-      openGroupMenu: 'Open group menu',
-      minimize: 'Minimize ribbon',
-      galleryPreviewFallback: 'Preview unavailable'
-    },
     tab: {
       home: 'Home',
       insert: 'Insert',
@@ -309,7 +303,6 @@ export default {
     tooltip: {
       searchConvert: 'Find all copies of the selected objects and convert them into blocks (BSEARCH).',
       detectConvert: 'Find repeated objects anywhere in the drawing and convert them into blocks (BDETECT).',
-      blockEdit: 'Open the selected block definition in the block editor (BEDIT).',
       line: 'Draw a single straight line segment.',
       polyline: 'Draw a connected series of line or arc segments as one object.',
       spline: 'Draw a smooth spline curve through fit or control points.',
@@ -375,7 +368,6 @@ export default {
       quickSelect: 'Open Quick Select to filter and select entities by criteria.',
       find: 'Open the Find palette to search text in the whole drawing or the current layout.',
       countList: 'Open the Count palette to view and manage block counts.',
-      dataExtraction: 'Extract object quantities and properties into a table and export it to Excel or CSV (DATAEXTRACTION).',
       missingResources: 'Open the Missing / External Resources palette for fonts, images, and xrefs.',
       drawingUnits: 'Open Drawing Units to set coordinate formats, precision, and insertion scale.',
       attachDwg: 'Attach a DWG or DXF drawing as an external reference (XATTACH).',
@@ -398,17 +390,12 @@ export default {
       restoreView: 'Restores a named view saved in the drawing.',
       toolbar: 'Shows or hides the toolbars.',
       commandLine: 'Shows or hides the command line.',
+      shortCutToolbar: 'Shows or hides the floating shortcut toolbar.',
+      statusBar: 'Shows or hides the status bar (STATUSBAR).',
       layoutTabs: 'Shows or hides the Model and layout tabs (LAYOUTTAB).',
       propertyColor: 'Set the color for newly created objects or selected entities.',
       propertyLineType: 'Set the line type for newly created objects or selected entities.',
       propertyLineWeight: 'Set the line weight for newly created objects or selected entities.',
-      matchprop: 'Copies properties from a source object to destination objects (MATCHPROP).',
-      purge: 'Removes unused named items such as blocks, layers, linetypes and styles (PURGE).',
-      layerStates: 'Saves and restores named layer states (LAYERSTATE).',
-      selectSimilar: 'Selects all objects of the same type and layer as the selection (SELECTSIMILAR).',
-      centerMark: 'Creates center marks for selected circles and arcs (CENTERMARK).',
-      centerLine: 'Creates a center line between two circles, arcs or parallel lines (CENTERLINE).',
-      activity: 'Opens the Activity Insights timeline of commands and drawing changes.',
       layerAction: {
         off: 'Turns off the selected layer so its objects are hidden without freezing the layer.',
         isolate: 'Shows only the selected layer and hides the others so you can focus on related objects.',
@@ -449,6 +436,15 @@ export default {
         ellipse: 'Create a full ellipse by specifying major and minor axes.',
         arc: 'Create an elliptical arc by specifying ellipse axes and arc limits.'
       },
+      blockEdit: 'Open the selected block definition in the block editor (BEDIT).',
+      dataExtraction: 'Extract object quantities and properties into a table and export it to Excel or CSV (DATAEXTRACTION).',
+      matchprop: 'Copies properties from a source object to destination objects (MATCHPROP).',
+      purge: 'Removes unused named items such as blocks, layers, linetypes and styles (PURGE).',
+      layerStates: 'Saves and restores named layer states (LAYERSTATE).',
+      selectSimilar: 'Selects all objects of the same type and layer as the selection (SELECTSIMILAR).',
+      centerMark: 'Creates center marks for selected circles and arcs (CENTERMARK).',
+      centerLine: 'Creates a center line between two circles, arcs or parallel lines (CENTERLINE).',
+      activity: 'Opens the Activity Insights timeline of commands and drawing changes.',
       ucsWorld: 'Sets the UCS to the world coordinate system.',
       ucsOrigin: 'Defines a new UCS origin.',
       ucsX: 'Rotates the UCS about the X axis.',
@@ -464,7 +460,6 @@ export default {
     command: {
       searchConvert: 'Search and\nConvert',
       detectConvert: 'Detect and\nConvert',
-      blockEdit: 'Block\nEditor',
       line: 'Line',
       polyline: 'Polyline',
       circle: 'Circle',
@@ -531,15 +526,7 @@ export default {
       quickSelect: 'Quick\nSelect',
       find: 'Find',
       countList: 'Count',
-      dataExtraction: 'Data\nExtraction',
       drawingUnits: 'Drawing\nUnits',
-      matchProp: 'Match\nProperties',
-      purge: 'Purge',
-      layerStates: 'Layer\nStates',
-      selectSimilar: 'Select\nSimilar',
-      centerMark: 'Center Mark',
-      centerLine: 'Center Line',
-      activity: 'Activity\nInsights',
       attachDwg: 'Attach\nDWG',
       attachImage: 'Attach\nImage',
       insert: 'Insert',
@@ -559,8 +546,19 @@ export default {
       namedUcs: 'Named\nUCS',
       restoreView: 'Restore\nView',
       toolbar: 'Toolbar',
-      commandLine: 'Command\nLine',
-      layoutTabs: 'Layout\nTabs',
+      commandLine: 'Command Line',
+      shortCutToolbar: 'Shortcut Toolbar',
+      statusBar: 'Status Bar',
+      layoutTabs: 'Layout Tabs',
+      blockEdit: 'Block\nEditor',
+      dataExtraction: 'Data\nExtraction',
+      matchProp: 'Match\nProperties',
+      purge: 'Purge',
+      layerStates: 'Layer\nStates',
+      selectSimilar: 'Select\nSimilar',
+      centerMark: 'Center Mark',
+      centerLine: 'Center Line',
+      activity: 'Activity\nInsights',
       ucsWorld: 'World',
       ucsOrigin: 'Origin',
       ucsX: 'X',
@@ -571,6 +569,12 @@ export default {
       ucsObject: 'Object',
       copy: 'Copy',
       agent: 'CAD\nAgent'
+    },
+    chrome: {
+      openOverflowGroups: 'Open overflow groups',
+      openGroupMenu: 'Open group menu',
+      minimize: 'Minimize ribbon',
+      galleryPreviewFallback: 'Preview unavailable'
     }
   },
   bsearch: {
@@ -969,13 +973,6 @@ export default {
       noDocument: 'Open a drawing to search',
       layoutUnavailable: 'Could not open layout "{layout}"',
       unnamedLayout: '(unnamed layout)',
-      replacePlaceholder: 'Replace with',
-      replaceInput: 'Replacement text',
-      replace: 'Replace',
-      replaceAll: 'Replace All',
-      replaced: '{count} occurrence(s) replaced',
-      replacedAll: '{count} occurrence(s) replaced',
-      replaceSkipped: 'Nothing replaced — the text is read-only or on a locked layer',
       kind: {
         text: 'Text',
         mtext: 'MText',
@@ -984,7 +981,14 @@ export default {
         dimension: 'Dimension',
         leader: 'Leader',
         table: 'Table'
-      }
+      },
+      replacePlaceholder: 'Replace with',
+      replaceInput: 'Replacement text',
+      replace: 'Replace',
+      replaceAll: 'Replace All',
+      replaced: '{count} occurrence(s) replaced',
+      replacedAll: '{count} occurrence(s) replaced',
+      replaceSkipped: 'Nothing replaced — the text is read-only or on a locked layer'
     },
     bdetect: {
       tab: 'Detection',
@@ -1241,24 +1245,6 @@ export default {
   colorDropdown: {
     custom: 'Custom'
   },
-  blockEditBar: {
-    title: 'Block Editor: {name}',
-    hint: 'Edit the working set with normal commands, then save or discard.',
-    save: 'Save and Close',
-    discard: 'Discard and Close',
-    saved: 'Block definition updated with {count} object(s)',
-    discardTitle: 'Discard block edits',
-    discardConfirm: 'Discard all changes made to this block definition?',
-    keepEditing: 'Keep Editing',
-    discarded: 'Block edits discarded'
-  },
-  gripMenu: {
-    stretch: 'Stretch',
-    move: 'Move',
-    rotate: 'Rotate',
-    scale: 'Scale',
-    mirror: 'Mirror'
-  },
   lineTypeSelect: {
     placeholder: 'Linetype'
   },
@@ -1362,5 +1348,23 @@ export default {
       systemError: 'System Error',
       systemInfo: 'System Info'
     }
+  },
+  blockEditBar: {
+    title: 'Block Editor: {name}',
+    hint: 'Edit the working set with normal commands, then save or discard.',
+    save: 'Save and Close',
+    discard: 'Discard and Close',
+    saved: 'Block definition updated with {count} object(s)',
+    discardTitle: 'Discard block edits',
+    discardConfirm: 'Discard all changes made to this block definition?',
+    keepEditing: 'Keep Editing',
+    discarded: 'Block edits discarded'
+  },
+  gripMenu: {
+    stretch: 'Stretch',
+    move: 'Move',
+    rotate: 'Rotate',
+    scale: 'Scale',
+    mirror: 'Mirror'
   }
 }

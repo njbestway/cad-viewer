@@ -81,12 +81,6 @@ export default {
     exportSvg: 'Exportovat do SVG'
   },
   ribbon: {
-    chrome: {
-      openOverflowGroups: 'Otevřít přetečené skupiny',
-      openGroupMenu: 'Otevřít nabídku skupiny',
-      minimize: 'Minimalizovat pás',
-      galleryPreviewFallback: 'Náhled není k dispozici'
-    },
     tab: {
       home: 'Domů',
       insert: 'Vložit',
@@ -377,7 +371,6 @@ export default {
     tooltip: {
       searchConvert: 'Vyhledá všechny kopie vybraných objektů a převede je na bloky (BSEARCH).',
       detectConvert: 'Vyhledá opakující se objekty v celém výkresu a převede je na bloky (BDETECT).',
-      blockEdit: 'Otevře vybranou definici bloku v editoru bloků (BEDIT).',
       line: 'Nakreslí jednu úsečku.',
       polyline: 'Nakreslí spojenou řadu úseček nebo oblouků jako jeden objekt.',
       spline: 'Nakreslí hladkou křivku splajn proložením nebo řídicími body.',
@@ -443,7 +436,6 @@ export default {
       quickSelect: 'Otevře Rychlý výběr pro filtrování a výběr objektů podle kritérií.',
       find: 'Otevře paletu Hledat pro hledání textu v celém výkresu nebo v aktuálním layoutu.',
       countList: 'Otevře paletu Počet pro zobrazení a správu počtu bloků.',
-      dataExtraction: 'Extrahuje množství a vlastnosti objektů do tabulky a exportuje ji do Excelu nebo CSV (DATAEXTRACTION).',
       missingResources: 'Otevře paletu Chybějící / externí zdroje pro fonty, obrázky a externí reference.',
       drawingUnits: 'Otevře Jednotky výkresu pro nastavení formátu souřadnic, přesnosti a měřítka vkládání.',
       attachDwg: 'Připojí výkres DWG nebo DXF jako externí referenci (XATTACH).',
@@ -466,17 +458,12 @@ export default {
       restoreView: 'Obnoví pojmenovaný pohled uložený ve výkresu.',
       toolbar: 'Zobrazí nebo skryje panely nástrojů.',
       commandLine: 'Zobrazí nebo skryje příkazový řádek.',
+      shortCutToolbar: 'Zobrazí nebo skryje plovoucí panel nástrojů zkratek.',
+      statusBar: 'Zobrazí nebo skryje stavový řádek (STATUSBAR).',
       layoutTabs: 'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
       propertyColor: 'Nastaví barvu nových nebo vybraných objektů.',
       propertyLineType: 'Nastaví typ čáry nových nebo vybraných objektů.',
       propertyLineWeight: 'Nastaví tloušťku čáry nových nebo vybraných objektů.',
-      matchprop: 'Kopíruje vlastnosti ze zdrojového objektu na cílové objekty (MATCHPROP).',
-      purge: 'Odstraní nepoužívané pojmenované položky, jako jsou bloky, hladiny, typy čar a styly (PURGE).',
-      layerStates: 'Ukládá a obnovuje pojmenované stavy hladin (LAYERSTATE).',
-      selectSimilar: 'Vybere všechny objekty stejného typu a hladiny jako výběr (SELECTSIMILAR).',
-      centerMark: 'Vytvoří středové značky pro vybrané kružnice a oblouky (CENTERMARK).',
-      centerLine: 'Vytvoří středovou čáru mezi dvěma kružnicemi, oblouky nebo rovnoběžkami (CENTERLINE).',
-      activity: 'Otevře panel Přehled aktivit s časovou osou příkazů a změn výkresu.',
       layerAction: {
         off: 'Vypne vybranou hladinu, takže se její objekty skryjí bez zmrazení hladiny.',
         isolate: 'Zobrazí pouze vybranou hladinu a ostatní skryje, abyste se mohli soustředit na související objekty.',
@@ -517,6 +504,15 @@ export default {
         ellipse: 'Vytvoří celou elipsu zadáním hlavní a vedlejší osy.',
         arc: 'Vytvoří eliptický oblouk zadáním os elipsy a mezí oblouku.'
       },
+      blockEdit: 'Otevře vybranou definici bloku v editoru bloků (BEDIT).',
+      dataExtraction: 'Extrahuje množství a vlastnosti objektů do tabulky a exportuje ji do Excelu nebo CSV (DATAEXTRACTION).',
+      matchprop: 'Kopíruje vlastnosti ze zdrojového objektu na cílové objekty (MATCHPROP).',
+      purge: 'Odstraní nepoužívané pojmenované položky, jako jsou bloky, hladiny, typy čar a styly (PURGE).',
+      layerStates: 'Ukládá a obnovuje pojmenované stavy hladin (LAYERSTATE).',
+      selectSimilar: 'Vybere všechny objekty stejného typu a hladiny jako výběr (SELECTSIMILAR).',
+      centerMark: 'Vytvoří středové značky pro vybrané kružnice a oblouky (CENTERMARK).',
+      centerLine: 'Vytvoří středovou čáru mezi dvěma kružnicemi, oblouky nebo rovnoběžkami (CENTERLINE).',
+      activity: 'Otevře panel Přehled aktivit s časovou osou příkazů a změn výkresu.',
       ucsWorld: 'Nastaví USS na globální souřadnicový systém.',
       ucsOrigin: 'Definuje nový počátek USS.',
       ucsX: 'Otočí USS kolem osy X.',
@@ -532,7 +528,6 @@ export default {
     command: {
       searchConvert: 'Vyhledat a\npřevést',
       detectConvert: 'Detekovat a\npřevést',
-      blockEdit: 'Editor\nbloků',
       line: 'Úsečka',
       polyline: 'Křivka',
       circle: 'Kružnice',
@@ -599,15 +594,7 @@ export default {
       quickSelect: 'Rychlý\nvýběr',
       find: 'Hledat',
       countList: 'Počet',
-      dataExtraction: 'Extrakce\ndat',
       drawingUnits: 'Jednotky\nvýkresu',
-      matchProp: 'Přenést\nvlastnosti',
-      purge: 'Vyčistit',
-      layerStates: 'Stavy\nhladin',
-      selectSimilar: 'Vybrat\npodobné',
-      centerMark: 'Středová značka',
-      centerLine: 'Středová čára',
-      activity: 'Přehled\naktivit',
       attachDwg: 'Připojit\nDWG',
       attachImage: 'Připojit\nobrázek',
       insert: 'Vložit',
@@ -626,9 +613,20 @@ export default {
       ucs: 'USS',
       namedUcs: 'Pojmenované\nUSS',
       restoreView: 'Obnovit\npohled',
-      toolbar: 'Panel\nnástrojů',
-      commandLine: 'Příkazový\nřádek',
-      layoutTabs: 'Karty\nrozvržení',
+      toolbar: 'Panel nástrojů',
+      commandLine: 'Příkazový řádek',
+      shortCutToolbar: 'Panel zkratek',
+      statusBar: 'Stavový řádek',
+      layoutTabs: 'Karty rozvržení',
+      blockEdit: 'Editor\nbloků',
+      dataExtraction: 'Extrakce\ndat',
+      matchProp: 'Přenést\nvlastnosti',
+      purge: 'Vyčistit',
+      layerStates: 'Stavy\nhladin',
+      selectSimilar: 'Vybrat\npodobné',
+      centerMark: 'Středová značka',
+      centerLine: 'Středová čára',
+      activity: 'Přehled\naktivit',
       ucsWorld: 'Globální',
       ucsOrigin: 'Počátek',
       ucsX: 'X',
@@ -639,6 +637,12 @@ export default {
       ucsObject: 'Objekt',
       copy: 'Kopírovat',
       agent: 'CAD\nAgent'
+    },
+    chrome: {
+      openOverflowGroups: 'Otevřít přetečené skupiny',
+      openGroupMenu: 'Otevřít nabídku skupiny',
+      minimize: 'Minimalizovat pás',
+      galleryPreviewFallback: 'Náhled není k dispozici'
     }
   },
   verticalToolbar: {
@@ -970,13 +974,6 @@ export default {
       noDocument: 'Pro hledání otevřete výkres',
       layoutUnavailable: 'Layout „{layout}“ se nepodařilo otevřít',
       unnamedLayout: '(nepojmenovaný layout)',
-      replacePlaceholder: 'Nahradit čím',
-      replaceInput: 'Text náhrady',
-      replace: 'Nahradit',
-      replaceAll: 'Nahradit vše',
-      replaced: 'Nahrazeno {count} výskytů',
-      replacedAll: 'Nahrazeno {count} výskytů',
-      replaceSkipped: 'Nic nenahrazeno — text je jen pro čtení nebo na zamčené hladině',
       kind: {
         text: 'Text',
         mtext: 'Mtext',
@@ -985,7 +982,14 @@ export default {
         dimension: 'Kóta',
         leader: 'Odkaz',
         table: 'Tabulka'
-      }
+      },
+      replacePlaceholder: 'Nahradit čím',
+      replaceInput: 'Text náhrady',
+      replace: 'Nahradit',
+      replaceAll: 'Nahradit vše',
+      replaced: 'Nahrazeno {count} výskytů',
+      replacedAll: 'Nahrazeno {count} výskytů',
+      replaceSkipped: 'Nic nenahrazeno — text je jen pro čtení nebo na zamčené hladině'
     },
     bdetect: {
       tab: 'Detekce',
@@ -1242,24 +1246,6 @@ export default {
   colorDropdown: {
     custom: 'Vlastní'
   },
-  blockEditBar: {
-    title: 'Editor bloků: {name}',
-    hint: 'Upravujte pracovní sadu běžnými příkazy, poté uložte nebo zahoďte.',
-    save: 'Uložit a zavřít',
-    discard: 'Zahodit a zavřít',
-    saved: 'Definice bloku aktualizována, {count} objektů',
-    discardTitle: 'Zahodit úpravy bloku',
-    discardConfirm: 'Zahodit všechny změny této definice bloku?',
-    keepEditing: 'Pokračovat v úpravách',
-    discarded: 'Úpravy bloku zahozeny'
-  },
-  gripMenu: {
-    stretch: 'Protáhnout',
-    move: 'Posunout',
-    rotate: 'Otočit',
-    scale: 'Měřítko',
-    mirror: 'Zrcadlit'
-  },
   lineTypeSelect: {
     placeholder: 'Typ čáry'
   },
@@ -1363,5 +1349,23 @@ export default {
       systemError: 'Systémová chyba',
       systemInfo: 'Systémové informace'
     }
+  },
+  blockEditBar: {
+    title: 'Editor bloků: {name}',
+    hint: 'Upravujte pracovní sadu běžnými příkazy, poté uložte nebo zahoďte.',
+    save: 'Uložit a zavřít',
+    discard: 'Zahodit a zavřít',
+    saved: 'Definice bloku aktualizována, {count} objektů',
+    discardTitle: 'Zahodit úpravy bloku',
+    discardConfirm: 'Zahodit všechny změny této definice bloku?',
+    keepEditing: 'Pokračovat v úpravách',
+    discarded: 'Úpravy bloku zahozeny'
+  },
+  gripMenu: {
+    stretch: 'Protáhnout',
+    move: 'Posunout',
+    rotate: 'Otočit',
+    scale: 'Měřítko',
+    mirror: 'Zrcadlit'
   }
 }
