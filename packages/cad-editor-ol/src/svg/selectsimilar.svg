@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <rect x="2.5" y="2.5" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+  <rect x="11.5" y="2.5" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+  <rect x="2.5" y="11.5" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+  <rect x="11.5" y="11.5" width="6" height="6" rx="1" fill="var(--el-color-primary)" stroke="var(--el-color-primary)" stroke-width="1.5" />
+</svg>

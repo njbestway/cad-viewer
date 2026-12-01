@@ -256,9 +256,17 @@ export default defineConfig(({ command, mode }: ConfigEnv) => {
       // The CAD Script plugin is a workspace package compiled by Vite in dev.
       // The rewritten entries must not be pre-bundled either: their cache goes
       // stale on every checkout rebuild (`504 Outdated Optimize Dep`).
+      // ui-components is aliased to its sources: pre-bundling the entry would
+      // fork its locale module (own globalLocale / injection key) from the
+      // source modules the .vue components import, so provideLocale/setLocale
+      // would never reach the components and the chrome stays English.
       exclude:
         command === 'serve'
-          ? ['@mlightcad/cad-script-plugin', ...local.optimizeDepsExclude]
+          ? [
+              '@mlightcad/cad-script-plugin',
+              '@mlightcad/ui-components',
+              ...local.optimizeDepsExclude
+            ]
           : []
     },
     build: {

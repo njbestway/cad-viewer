@@ -813,5 +813,78 @@ export default {
     textModeVectorHint: '文字转换为线条和填充，与屏幕显示一致，但文件较大',
     yes: '是',
     no: '否'
+  },
+  matchPropDlg: {
+    title: '特性匹配设置',
+    hint: '选择要从源对象复制到目标对象的特性。',
+    color: '颜色',
+    layer: '图层',
+    lineType: '线型',
+    lineWeight: '线宽',
+    linetypeScale: '线型比例',
+    transparency: '透明度',
+    visibility: '可见性'
+  },
+  purgeDlg: {
+    title: '清理',
+    selectAll: '全选',
+    summary: '{count} 个可清理项',
+    refresh: '刷新',
+    empty: '没有可清理的未使用项',
+    purged: '已清理 {count} 项',
+    categories: {
+      blocks: '块',
+      layers: '图层',
+      linetypes: '线型',
+      textStyles: '文字样式',
+      dimStyles: '标注样式'
+    }
+  },
+  layerStatesDlg: {
+    title: '图层状态管理器',
+    namePlaceholder: '新图层状态名称',
+    save: '保存',
+    empty: '暂无已保存的图层状态',
+    layerCount: '{count} 个图层',
+    restore: '恢复',
+    delete: '删除',
+    saved: '已保存图层状态“{name}”',
+    writeRequired: '请以编辑模式打开图纸后恢复图层状态',
+    restored: '已恢复图层状态“{name}”',
+    restoreFailed: '无法恢复——已保存的图层已不存在'
+  },
+  dataExtractionDlg: {
+    title: '数据提取',
+    hint: '提取对象工程量与特性生成表格，并导出为 Excel（.xlsx）或 CSV——全程在浏览器内完成。',
+    scope: '范围',
+    scopeDrawing: '整个图形',
+    scopeSelection: '当前选择集',
+    aggregate: '按类型/图层/块汇总',
+    types: '对象类型',
+    columns: '列',
+    rowCount: '共 {count} 行',
+    exportExcel: '导出 Excel',
+    exportCsv: '导出 CSV',
+    empty: '没有符合当前筛选条件的对象',
+    previewLimit: '预览仅显示前 {count} 行，导出包含全部行。',
+    exported: '已导出 {name}',
+    col: {
+      type: '类型',
+      layer: '图层',
+      blockName: '块名',
+      attributes: '属性',
+      count: '数量',
+      length: '长度',
+      area: '面积',
+      radius: '半径',
+      diameter: '直径',
+      text: '文字',
+      positionX: '位置 X',
+      positionY: '位置 Y',
+      positionZ: '位置 Z',
+      color: '颜色',
+      lineType: '线型',
+      handle: '句柄'
+    }
   }
 }

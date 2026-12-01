@@ -1,5 +1,6 @@
 import { AcApI18n, type AcApLocale } from '@mlightcad/cad-simple-viewer'
 import { AcDbEntity } from '@mlightcad/data-model'
+import { setLocale as setUiComponentsLocale } from '@mlightcad/ui-components'
 import { createI18n } from 'vue-i18n'
 
 import arCommand from './ar/command'
@@ -31,36 +32,74 @@ import zhMain from './zh/main'
  */
 const getInitialLocale = (): AcApLocale => 'zh'
 
+/**
+ * Top-level `toolbar.*` chrome keys resolved at runtime by the shared
+ * AcUiToolbar (collapse toggle / overflow flyout). They live outside the
+ * `main.*` namespace because AcUiToolbar looks them up by bare key.
+ */
+const toolbarMessages = {
+  en: {
+    collapse: 'Collapse toolbar',
+    expand: 'Expand toolbar',
+    moreOverflow: 'More tools'
+  },
+  zh: {
+    collapse: '收起工具栏',
+    expand: '展开工具栏',
+    moreOverflow: '更多工具'
+  },
+  tr: {
+    collapse: 'Araç çubuğunu daralt',
+    expand: 'Araç çubuğunu genişlet',
+    moreOverflow: 'Diğer araçlar'
+  },
+  cs: {
+    collapse: 'Sbalit panel nástrojů',
+    expand: 'Rozbalit panel nástrojů',
+    moreOverflow: 'Další nástroje'
+  },
+  ar: {
+    collapse: 'طي شريط الأدوات',
+    expand: 'توسيع شريط الأدوات',
+    moreOverflow: 'المزيد من الأدوات'
+  }
+}
+
 const messages = {
   en: {
     main: enMain,
     command: enCommand,
     dialog: enDialog,
-    entity: enEntity
+    entity: enEntity,
+    toolbar: toolbarMessages.en
   },
   zh: {
     main: zhMain,
     command: zhCommand,
     dialog: zhDialog,
-    entity: zhEnity
+    entity: zhEnity,
+    toolbar: toolbarMessages.zh
   },
   tr: {
     main: trMain,
     command: trCommand,
     dialog: trDialog,
-    entity: trEntity
+    entity: trEntity,
+    toolbar: toolbarMessages.tr
   },
   cs: {
     main: csMain,
     command: csCommand,
     dialog: csDialog,
-    entity: csEntity
+    entity: csEntity,
+    toolbar: toolbarMessages.cs
   },
   ar: {
     main: arMain,
     command: arCommand,
     dialog: arDialog,
-    entity: arEntity
+    entity: arEntity,
+    toolbar: toolbarMessages.ar
   }
 }
 
@@ -85,13 +124,19 @@ export const i18n = createI18n({
 /**
  * vue-i18n follows {@link AcApI18n} — never the other way around.
  * All locale changes must go through {@link AcApI18n.setCurrentLocale}.
+ * ui-components keeps its own locale for built-in chrome (palette dock menu,
+ * overflow-tabs button), so it must be synced here as well.
  */
 AcApI18n.events.localeChanged.addEventListener(args => {
   i18n.global.locale.value = args.new
+  setUiComponentsLocale(args.new)
 })
 
 // Align the engine with the UI startup locale (no-ops when already equal).
 AcApI18n.setCurrentLocale(initialLocale)
+// setCurrentLocale no-ops when the locale is unchanged, so align the
+// ui-components chrome locale explicitly for the startup locale too.
+setUiComponentsLocale(initialLocale)
 
 export const entityName = (entity: AcDbEntity) => {
   const t = i18n.global.t

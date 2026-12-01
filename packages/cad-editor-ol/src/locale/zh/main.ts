@@ -13,6 +13,12 @@ export default {
     exportSvg: '导出为 SVG'
   },
   ribbon: {
+    chrome: {
+      openOverflowGroups: '打开溢出分组',
+      openGroupMenu: '打开分组菜单',
+      minimize: '最小化功能区',
+      galleryPreviewFallback: '预览不可用'
+    },
     tab: {
       home: '常用',
       insert: '插入',
@@ -245,7 +251,8 @@ export default {
       lengthUnits: '长度单位',
       angleUnits: '角度单位',
       reference: '参照',
-      block: '块'
+      block: '块',
+      data: '数据'
     },
     insertBlock: {
       empty: '没有可用的块',
@@ -302,6 +309,7 @@ export default {
     tooltip: {
       searchConvert: '查找所选对象的所有副本并将其转换为块（BSEARCH）。',
       detectConvert: '在整个图形中查找重复对象并将其转换为块（BDETECT）。',
+      blockEdit: '在块编辑器中打开选中的块定义（BEDIT）。',
       line: '绘制单段直线。',
       polyline: '以一个对象绘制由直线或圆弧组成的连续线段。',
       spline: '通过拟合点或控制点绘制平滑样条曲线。',
@@ -367,6 +375,7 @@ export default {
       quickSelect: '打开快速选择对话框，按条件筛选并选择图元。',
       find: '打开查找面板，在整个图纸或当前布局中搜索文字。',
       countList: '打开计数面板以查看并管理块计数。',
+      dataExtraction: '提取对象工程量与特性生成表格，并导出为 Excel 或 CSV（DATAEXTRACTION）。',
       missingResources: '打开缺失/外部资源面板以处理字体、图片和外部参照。',
       drawingUnits: '打开图形单位对话框，设置坐标格式、精度与插入缩放单位。',
       attachDwg: '将 DWG 或 DXF 图纸作为外部参照附着（XATTACH）。',
@@ -393,6 +402,13 @@ export default {
       propertyColor: '设置新建对象或当前选中对象使用的颜色。',
       propertyLineType: '设置新建对象或当前选中对象使用的线型。',
       propertyLineWeight: '设置新建对象或当前选中对象使用的线宽。',
+      matchprop: '将源对象的特性复制到目标对象（MATCHPROP）。',
+      purge: '清理未使用的命名项，如块、图层、线型和样式（PURGE）。',
+      layerStates: '保存和恢复命名图层状态（LAYERSTATE）。',
+      selectSimilar: '选择与当前选择同类型、同图层的所有对象（SELECTSIMILAR）。',
+      centerMark: '为选中的圆和圆弧创建中心标记（CENTERMARK）。',
+      centerLine: '在两个圆、圆弧或平行线之间创建中心线（CENTERLINE）。',
+      activity: '打开活动见解面板，查看命令与图形修改的时间轴。',
       layerAction: {
         off: '关闭当前选中的图层，使该图层上的对象隐藏，但不会冻结该图层。',
         isolate: '仅显示当前选中的图层，并隐藏其他图层，方便专注处理相关对象。',
@@ -448,6 +464,7 @@ export default {
     command: {
       searchConvert: '搜索并\n转换',
       detectConvert: '检测并\n转换',
+      blockEdit: '块\n编辑器',
       line: '直线',
       polyline: '多段线',
       circle: '圆',
@@ -514,7 +531,15 @@ export default {
       quickSelect: '快速选择',
       find: '查找',
       countList: '计数',
+      dataExtraction: '数据\n提取',
       drawingUnits: '图形单位',
+      matchProp: '特性\n匹配',
+      purge: '清理',
+      layerStates: '图层\n状态',
+      selectSimilar: '选择\n相似',
+      centerMark: '中心标记',
+      centerLine: '中心线',
+      activity: '活动\n见解',
       attachDwg: '附着\nDWG',
       attachImage: '附着\n图像',
       insert: '插入',
@@ -944,6 +969,13 @@ export default {
       noDocument: '请先打开图纸再搜索',
       layoutUnavailable: '无法打开布局“{layout}”',
       unnamedLayout: '（未命名布局）',
+      replacePlaceholder: '替换为',
+      replaceInput: '替换文本',
+      replace: '替换',
+      replaceAll: '全部替换',
+      replaced: '已替换 {count} 处',
+      replacedAll: '已替换 {count} 处',
+      replaceSkipped: '未替换任何内容——文本只读或位于锁定图层',
       kind: {
         text: '文字',
         mtext: '多行文字',
@@ -1187,10 +1219,45 @@ export default {
       autoPlacement: '自动放置',
       repeatPlacement: '重复放置',
       explode: '分解'
+    },
+    activity: {
+      tab: '活动',
+      title: '活动见解',
+      recording: '记录活动',
+      count: '{count} 条事件',
+      clear: '清空',
+      empty: '暂无活动记录',
+      kind: {
+        command: '命令',
+        entityAdded: '新增对象',
+        entityModified: '修改对象',
+        entityErased: '删除对象',
+        layerAdded: '新建图层',
+        layerModified: '图层变更',
+        layerErased: '删除图层'
+      }
     }
   },
   colorDropdown: {
     custom: '自定义'
+  },
+  blockEditBar: {
+    title: '块编辑器：{name}',
+    hint: '用常规命令编辑工作集，然后保存或放弃。',
+    save: '保存并关闭',
+    discard: '放弃并关闭',
+    saved: '块定义已更新，共 {count} 个对象',
+    discardTitle: '放弃块编辑',
+    discardConfirm: '放弃对该块定义的全部修改？',
+    keepEditing: '继续编辑',
+    discarded: '已放弃块编辑'
+  },
+  gripMenu: {
+    stretch: '拉伸',
+    move: '移动',
+    rotate: '旋转',
+    scale: '缩放',
+    mirror: '镜像'
   },
   lineTypeSelect: {
     placeholder: '线型'

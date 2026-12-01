@@ -7,18 +7,25 @@ import {
 import { markRaw } from 'vue'
 
 import {
+  AcApActivityCmd,
   AcApAttDefCmd,
   AcApAttEditCmd,
   AcApBDetectCmd,
+  AcApBeditCmd,
   AcApBSearchCmd,
+  AcApCenterLineCmd,
+  AcApCenterMarkCmd,
   AcApClassicGroupCmd,
   AcApCountListCmd,
+  AcApDataExtractionCmd,
   AcApDimStyleCmd,
   AcApDrawingUnitsCmd,
   AcApFindCmd,
   AcApInsertPaletteCmd,
   AcApLayerStateCmd,
+  AcApLayerStatesCmd,
   AcApMarkupPanelCmd,
+  AcApMatchPropCmd,
   AcApMeasurementPanelCmd,
   AcApMemCmd,
   AcApMissedDataCmd,
@@ -27,8 +34,10 @@ import {
   AcApOpenPerfCmd,
   AcApPointStyleCmd,
   AcApPropertiesCmd,
+  AcApPurgeCmd,
   AcApQSelectCmd,
   AcApSaveDwgCmd,
+  AcApSelectSimilarCmd,
   AcApTextStyleCmd,
   AcApUcsManCmd,
   AcApViewCmd,
@@ -41,17 +50,22 @@ import {
   MlAttEditDlg,
   MlBConvertDlg,
   MlClassicGroupDlg,
+  MlDataExtractionDlg,
   MlDimStyleDlg,
   MlDrawingUnitsDlg,
+  MlLayerStatesDlg,
+  MlMatchPropDlg,
   MlMLeaderStyleDlg,
   MlNewViewDlg,
   MlPointStyleDlg,
+  MlPurgeDlg,
   MlQuickSelectDlg,
   MlTextStyleDlg,
   MlUcsManagerDlg,
   MlViewManagerDlg
 } from '../component'
 import { useDialogManager } from '../composable'
+import { startActivityRecording } from '../composable/useActivity'
 import { i18n } from '../locale'
 import { store } from './store'
 
@@ -236,6 +250,65 @@ export const registerCmds = () => {
       'bdetect',
       new AcApBDetectCmd()
     )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'matchprop',
+      'matchprop',
+      new AcApMatchPropCmd(),
+      'ma'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'purge',
+      'purge',
+      new AcApPurgeCmd(),
+      'pu'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'layerstate',
+      'layerstate',
+      new AcApLayerStatesCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'selectsimilar',
+      'selectsimilar',
+      new AcApSelectSimilarCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'centermark',
+      'centermark',
+      new AcApCenterMarkCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'centerline',
+      'centerline',
+      new AcApCenterLineCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'activityinsights',
+      'activityinsights',
+      new AcApActivityCmd(),
+      'activity'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'dataextraction',
+      'dataextraction',
+      new AcApDataExtractionCmd(),
+      'dx'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'bedit',
+      'bedit',
+      new AcApBeditCmd(),
+      'be'
+    )
     isCommandRegistered = true
   }
 }
@@ -309,6 +382,26 @@ export const registerDialogs = () => {
       component: markRaw(MlUcsManagerDlg),
       props: {}
     })
+    registerDialog({
+      name: 'MatchPropDlg',
+      component: markRaw(MlMatchPropDlg),
+      props: {}
+    })
+    registerDialog({
+      name: 'PurgeDlg',
+      component: markRaw(MlPurgeDlg),
+      props: {}
+    })
+    registerDialog({
+      name: 'LayerStatesDlg',
+      component: markRaw(MlLayerStatesDlg),
+      props: {}
+    })
+    registerDialog({
+      name: 'DataExtractionDlg',
+      component: markRaw(MlDataExtractionDlg),
+      props: {}
+    })
     isDialogRegistered = true
   }
 }
@@ -370,6 +463,9 @@ export const registerLazyPlugins = () => {
   }
 
   const pluginManager = AcApDocManager.instance.pluginManager
+
+  // Activity Insights records from app start, not from first palette open.
+  startActivityRecording(AcApDocManager.instance)
 
   if (!isScriptIntegrationStarted) {
     isScriptIntegrationStarted = true

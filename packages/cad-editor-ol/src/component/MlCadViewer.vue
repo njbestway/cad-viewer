@@ -126,7 +126,12 @@ import {
 import { LocaleProp } from '../locale'
 import { resolveOpenFileErrorToastMessage } from '../util/openFileErrorMessage'
 import { MlDialogManager, MlFontFileReader } from './common'
-import { MlEntityInfo, MlToolBars } from './layout'
+import {
+  MlBlockEditBar,
+  MlEntityInfo,
+  MlGripMenu,
+  MlToolBars
+} from './layout'
 import { MlNotificationCenter } from './notification'
 import { MlPaletteManager } from './palette'
 import { MlRibbonCommands } from './ribbon'
@@ -694,6 +699,12 @@ const closeNotificationCenter = () => {
             v-if="editorRef && showNotificationCenter"
             @close="closeNotificationCenter"
           />
+
+          <!-- Block editor session bar (BEDIT working set) -->
+          <ml-block-edit-bar v-if="editorRef" />
+
+          <!-- Multi-functional grip hover menu -->
+          <ml-grip-menu v-if="editorRef" />
         </main>
 
         <!-- Footer section with command line and status information -->

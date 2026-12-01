@@ -70,6 +70,12 @@
           <ml-memory-profile />
         </div>
         <div
+          v-else-if="store.dialogs.activePaletteTab === 'activity'"
+          class="ml-activity-palette-wrapper"
+        >
+          <ml-activity-palette />
+        </div>
+        <div
           v-else-if="store.dialogs.activePaletteTab === 'openFileProfile'"
           class="ml-open-file-profile-wrapper"
         >
@@ -138,6 +144,7 @@ import { toolPaletteTabName, toolPaletteTitle } from '../../locale'
 import {
   type MlEntityPropertyUpdate,
   mlResolvePropertyEditTargets} from './entityPropertyEdit'
+import MlActivityPalette from './MlActivityPalette.vue'
 import MlBDetectPalette from './MlBDetectPalette.vue'
 import MlBlocksPalette from './MlBlocksPalette.vue'
 import MlBSearchPalette from './MlBSearchPalette.vue'
@@ -257,7 +264,8 @@ const baseTabNames = [
   'measurements',
   'blocks',
   'missingResources',
-  'memoryProfile'
+  'memoryProfile',
+  'activity'
 ] as const
 const tabNames = computed((): readonly string[] => {
   const names: string[] = [...baseTabNames]
@@ -550,6 +558,15 @@ function handleUpdateProperty(update: MlEntityPropertyUpdate) {
 }
 
 .ml-memory-profile-wrapper {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-activity-palette-wrapper {
   overflow: hidden;
   width: 100%;
   height: 100%;

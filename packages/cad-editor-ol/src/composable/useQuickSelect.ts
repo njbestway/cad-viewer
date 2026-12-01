@@ -192,6 +192,20 @@ function buildSelectionFilter(
 }
 
 /**
+ * Builds the SELECTSIMILAR filter for a seed entity: same object type and
+ * layer (AutoCAD's default SELECTSIMILAR settings), reusing the same
+ * {@link AcEdSelectionFilter} predicate engine as Quick Select.
+ */
+export function buildSimilarSelectionFilter(
+  entity: AcDbEntity
+): AcEdSelectionFilter {
+  return new AcEdSelectionFilter([
+    { code: AcDbDxfCode.Start, value: entity.type },
+    { code: AcDbDxfCode.LayerName, value: entity.layer }
+  ])
+}
+
+/**
  * Collects source items for current Quick Select run.
  *
  * Behavior:

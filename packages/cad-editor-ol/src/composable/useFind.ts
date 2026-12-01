@@ -4,8 +4,17 @@ import {
   type AcApFindScope,
   acapFindText,
   type AcApFindViewInsets,
-  acapNavigateToFindHit
+  AcApLayerService,
+  acapNavigateToFindHit,
+  acapRunServiceEdit,
+  AcEdOpenMode
 } from '@mlightcad/cad-simple-viewer'
+import {
+  AcDbBlockReference,
+  type AcDbDatabase,
+  type AcDbEntity,
+  AcDbMText,
+  AcDbText} from '@mlightcad/data-model'
 import { computed, ref, shallowRef } from 'vue'
 
 /**
@@ -22,6 +31,40 @@ export function findLayoutDisplayName(
 
 /** Search state shown by the Find palette. */
 export type MlFindState = 'idle' | 'done' | 'no-document'
+
+/** Hit kinds whose text can be written back directly (FIND replace). */
+const REPLACEABLE_KINDS = new Set<AcApFindLayoutHit['kind']>([
+  'text',
+  'mtext',
+  'attribute'
+])
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Resolves the writable text entity behind a hit: top-level TEXT/MTEXT by
+ * id, attributes through their owning INSERT. Nested block/dimension/table
+ * text is read-only and yields `undefined`.
+ */
+function resolveReplaceTarget(
+  db: AcDbDatabase,
+  hit: AcApFindLayoutHit
+): AcDbEntity | undefined {
+  if (!REPLACEABLE_KINDS.has(hit.kind)) return undefined
+  const direct = db.tables.blockTable.getEntityById(hit.textEntityId)
+  if (direct) return direct
+  if (hit.kind === 'attribute') {
+    const owner = db.tables.blockTable.getEntityById(hit.entityId)
+    if (owner instanceof AcDbBlockReference) {
+      for (const attribute of owner.attributeIterator()) {
+        if (attribute.objectId === hit.textEntityId) return attribute
+      }
+    }
+  }
+  return undefined
+}
 
 /**
  * State and actions of the Find palette (FIND).
@@ -46,6 +89,7 @@ export function useFind(
   } = {}
 ) {
   const query = ref('')
+  const replaceWith = ref('')
   const matchCase = ref(false)
   const currentLayoutOnly = ref(false)
   const hits = shallowRef<AcApFindLayoutHit[]>([])
@@ -179,8 +223,91 @@ export function useFind(
     await navigateTo(next)
   }
 
+  /** Number of hits whose text can be replaced (TEXT/MTEXT/attributes). */
+  const replaceableCount = computed(
+    () => hits.value.filter(hit => REPLACEABLE_KINDS.has(hit.kind)).length
+  )
+
+  /** True when the active document allows write-back (replace). */
+  const canReplace = computed(() => {
+    const doc = editor.curDocument
+    return !!doc && doc.openMode >= AcEdOpenMode.Write
+  })
+
+  /**
+   * Replaces every query occurrence inside one hit's text entity.
+   * Returns the number of replacements (0 when read-only or not writable).
+   */
+  function replaceInHit(hit: AcApFindLayoutHit): number {
+    const db = editor.curDocument?.database
+    if (!db || !canReplace.value || !query.value) return 0
+    const existing = resolveReplaceTarget(db, hit)
+    if (!existing || AcApLayerService.isEntityOnLockedLayer(db, existing)) {
+      return 0
+    }
+    const pattern = new RegExp(
+      escapeRegExp(query.value),
+      matchCase.value ? 'g' : 'gi'
+    )
+    return acapRunServiceEdit(db, 'FIND', () => {
+      const target = db.openEntityForWrite(existing)
+      if (!target) return 0
+      if (target instanceof AcDbMText) {
+        const matches = target.contents.match(pattern)
+        if (!matches) return 0
+        target.contents = target.contents.replace(pattern, replaceWith.value)
+        return matches.length
+      }
+      if (target instanceof AcDbText) {
+        const matches = target.textString.match(pattern)
+        if (!matches) return 0
+        target.textString = target.textString.replace(pattern, replaceWith.value)
+        return matches.length
+      }
+      return 0
+    })
+  }
+
+  /**
+   * Replaces the text of one hit (defaults to the active one), refreshes the
+   * results and steps to the next remaining hit. Returns replacements made.
+   */
+  const replaceOne = async (index = activeIndex.value): Promise<number> => {
+    const hit = hits.value[index]
+    if (!hit) return 0
+    const count = replaceInHit(hit)
+    if (count > 0) {
+      search()
+      if (hits.value.length > 0) {
+        await navigateTo(Math.min(index, hits.value.length - 1))
+      }
+    }
+    return count
+  }
+
+  /**
+   * Replaces the query in every replaceable hit as one undoable edit, then
+   * refreshes the results. Returns the number of text entities updated.
+   */
+  const replaceAll = (): number => {
+    const db = editor.curDocument?.database
+    if (!db || !canReplace.value || !query.value) return 0
+    const seen = new Set<string>()
+    let count = 0
+    acapRunServiceEdit(db, 'FIND', () => {
+      for (const hit of hits.value) {
+        if (seen.has(hit.textEntityId)) continue
+        seen.add(hit.textEntityId)
+        if (replaceInHit(hit) > 0) count++
+      }
+    })
+    if (count > 0) search()
+    return count
+  }
+
   return {
     query,
+    replaceWith,
     matchCase,
     currentLayoutOnly,
     scope,
@@ -189,12 +316,16 @@ export function useFind(
     state,
     activeIndex,
     layoutCount,
+    replaceableCount,
+    canReplace,
     unavailableLayout,
     layoutUnavailable,
     search,
     refresh,
     submit,
-    navigateTo
+    navigateTo,
+    replaceOne,
+    replaceAll
   }
 }
 

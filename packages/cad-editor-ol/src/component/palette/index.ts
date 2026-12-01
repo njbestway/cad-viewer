@@ -1,3 +1,4 @@
+export { default as MlActivityPalette } from './MlActivityPalette.vue'
 export { default as MlBlocksPalette } from './MlBlocksPalette.vue'
 export { default as MlCountList } from './MlCountList.vue'
 export { default as MlDesignReviewPalette } from './MlDesignReviewPalette.vue'

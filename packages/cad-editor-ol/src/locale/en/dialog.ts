@@ -813,5 +813,78 @@ export default {
     textModeVectorHint: 'Convert text to lines and fills, matching the screen, but the file is larger',
     yes: 'Yes',
     no: 'No'
+  },
+  matchPropDlg: {
+    title: 'Match Properties Settings',
+    hint: 'Choose which properties to copy from the source object to the destination objects.',
+    color: 'Color',
+    layer: 'Layer',
+    lineType: 'Linetype',
+    lineWeight: 'Lineweight',
+    linetypeScale: 'Linetype scale',
+    transparency: 'Transparency',
+    visibility: 'Visibility'
+  },
+  purgeDlg: {
+    title: 'Purge',
+    selectAll: 'Select all',
+    summary: '{count} purgeable items',
+    refresh: 'Refresh',
+    empty: 'No unused items found',
+    purged: '{count} item(s) purged',
+    categories: {
+      blocks: 'Blocks',
+      layers: 'Layers',
+      linetypes: 'Linetypes',
+      textStyles: 'Text styles',
+      dimStyles: 'Dimension styles'
+    }
+  },
+  layerStatesDlg: {
+    title: 'Layer States Manager',
+    namePlaceholder: 'New layer state name',
+    save: 'Save',
+    empty: 'No saved layer states',
+    layerCount: '{count} layers',
+    restore: 'Restore',
+    delete: 'Delete',
+    saved: 'Layer state "{name}" saved',
+    writeRequired: 'Open the drawing in edit mode to restore layer states',
+    restored: 'Layer state "{name}" restored',
+    restoreFailed: 'Nothing to restore — the saved layers no longer exist'
+  },
+  dataExtractionDlg: {
+    title: 'Data Extraction',
+    hint: 'Extract object quantities and properties into a table, then export it to Excel (.xlsx) or CSV — entirely in the browser.',
+    scope: 'Scope',
+    scopeDrawing: 'Entire drawing',
+    scopeSelection: 'Current selection',
+    aggregate: 'Aggregate by type / layer / block',
+    types: 'Object types',
+    columns: 'Columns',
+    rowCount: '{count} row(s)',
+    exportExcel: 'Export Excel',
+    exportCsv: 'Export CSV',
+    empty: 'No objects match the current filters',
+    previewLimit: 'Preview shows the first {count} rows; the export contains all rows.',
+    exported: 'Exported {name}',
+    col: {
+      type: 'Type',
+      layer: 'Layer',
+      blockName: 'Block name',
+      attributes: 'Attributes',
+      count: 'Count',
+      length: 'Length',
+      area: 'Area',
+      radius: 'Radius',
+      diameter: 'Diameter',
+      text: 'Text',
+      positionX: 'Position X',
+      positionY: 'Position Y',
+      positionZ: 'Position Z',
+      color: 'Color',
+      lineType: 'Linetype',
+      handle: 'Handle'
+    }
   }
 }

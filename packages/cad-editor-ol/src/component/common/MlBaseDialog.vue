@@ -62,8 +62,6 @@ import { ElButton, ElConfigProvider, ElIcon } from 'element-plus'
 import { type Component, computed, nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { mlightcad } from '../../svg'
-
 const { t } = useI18n()
 
 const props = defineProps({
@@ -89,7 +87,9 @@ const emits = defineEmits([
   'opened'
 ])
 
-const computedIcon = computed<Component>(() => props.icon ?? mlightcad)
+// No brand icon by default: the product chrome stays icon-free unless a
+// caller explicitly passes one.
+const computedIcon = computed<Component | null>(() => props.icon)
 
 const widthStyle = computed(() =>
   typeof props.width === 'number' ? `${props.width}px` : props.width

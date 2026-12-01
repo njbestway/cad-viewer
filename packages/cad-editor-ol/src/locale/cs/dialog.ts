@@ -813,5 +813,78 @@ export default {
     textModeVectorHint: 'Převede text na čáry a výplně podle obrazovky, ale soubor je větší',
     yes: 'Ano',
     no: 'Ne'
+  },
+  matchPropDlg: {
+    title: 'Nastavení přenosu vlastností',
+    hint: 'Vyberte, které vlastnosti se mají kopírovat ze zdrojového objektu na cílové objekty.',
+    color: 'Barva',
+    layer: 'Hladina',
+    lineType: 'Typ čáry',
+    lineWeight: 'Tloušťka čáry',
+    linetypeScale: 'Měřítko typu čáry',
+    transparency: 'Průhlednost',
+    visibility: 'Viditelnost'
+  },
+  purgeDlg: {
+    title: 'Vyčistit',
+    selectAll: 'Vybrat vše',
+    summary: '{count} položek k vyčištění',
+    refresh: 'Obnovit',
+    empty: 'Žádné nepoužívané položky',
+    purged: 'Vyčištěno {count} položek',
+    categories: {
+      blocks: 'Bloky',
+      layers: 'Hladiny',
+      linetypes: 'Typy čar',
+      textStyles: 'Textové styly',
+      dimStyles: 'Styly kót'
+    }
+  },
+  layerStatesDlg: {
+    title: 'Správce stavů hladin',
+    namePlaceholder: 'Název nového stavu hladin',
+    save: 'Uložit',
+    empty: 'Žádné uložené stavy hladin',
+    layerCount: '{count} hladin',
+    restore: 'Obnovit',
+    delete: 'Smazat',
+    saved: 'Stav hladin „{name}“ uložen',
+    writeRequired: 'Pro obnovení stavů hladin otevřete výkres v režimu úprav',
+    restored: 'Stav hladin „{name}“ obnoven',
+    restoreFailed: 'Nelze obnovit — uložené hladiny již neexistují'
+  },
+  dataExtractionDlg: {
+    title: 'Extrakce dat',
+    hint: 'Extrahuje množství a vlastnosti objektů do tabulky a exportuje ji do Excelu (.xlsx) nebo CSV — zcela v prohlížeči.',
+    scope: 'Rozsah',
+    scopeDrawing: 'Celý výkres',
+    scopeSelection: 'Aktuální výběr',
+    aggregate: 'Sloučit podle typu / hladiny / bloku',
+    types: 'Typy objektů',
+    columns: 'Sloupce',
+    rowCount: '{count} řádků',
+    exportExcel: 'Exportovat Excel',
+    exportCsv: 'Exportovat CSV',
+    empty: 'Žádné objekty neodpovídají aktuálním filtrům',
+    previewLimit: 'Náhled zobrazuje prvních {count} řádků; export obsahuje všechny řádky.',
+    exported: 'Exportováno: {name}',
+    col: {
+      type: 'Typ',
+      layer: 'Hladina',
+      blockName: 'Název bloku',
+      attributes: 'Atributy',
+      count: 'Počet',
+      length: 'Délka',
+      area: 'Plocha',
+      radius: 'Poloměr',
+      diameter: 'Průměr',
+      text: 'Text',
+      positionX: 'Pozice X',
+      positionY: 'Pozice Y',
+      positionZ: 'Pozice Z',
+      color: 'Barva',
+      lineType: 'Typ čáry',
+      handle: 'Identifikátor'
+    }
   }
 }

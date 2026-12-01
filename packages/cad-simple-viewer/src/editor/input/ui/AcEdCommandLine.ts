@@ -151,6 +151,12 @@ export class AcEdCommandLine {
     this.textInput.placeholder = this.isPromptActive
       ? ''
       : this.localize('main.commandLine.placeholder')
+    // An empty input cannot own a suggestion list. Session start/teardown
+    // (onStart/cleanup) route through here, so this also guarantees the
+    // popup never outlives the prompt that produced it.
+    if (this.isCmdPopupOpen) {
+      this.updatePopups({ showCmd: false, showMsg: this.isMsgPanelOpen })
+    }
   }
 
   focusInput() {
@@ -840,6 +846,10 @@ export class AcEdCommandLine {
           'warning'
         )
       }
+      // Enter dismisses the suggestion list even when the session keeps
+      // prompting (invalid input); an accepted value already closed it via
+      // cleanup, so this is idempotent.
+      this.updatePopups({ showCmd: false, showMsg: this.isMsgPanelOpen })
       return
     }
 
@@ -1043,6 +1053,9 @@ export class AcEdCommandLine {
       this.recentMessages.length = 0
       this.renderRecentMessages()
       this.showRecentPanel()
+      // Programmatic starts (grip menu, shortcuts, agents) never produce an
+      // outside click, so dismiss any lingering autocomplete/history popup.
+      this.updatePopups({ showCmd: false, showMsg: false })
     }
     this._onCommandEnded = () => {
       this.scheduleRecentAutoHide()

@@ -13,6 +13,12 @@ export default {
     exportSvg: 'SVG\'e Dışa Aktar'
   },
   ribbon: {
+    chrome: {
+      openOverflowGroups: 'Taşan grupları aç',
+      openGroupMenu: 'Grup menüsünü aç',
+      minimize: 'Şeridi simge durumuna küçült',
+      galleryPreviewFallback: 'Önizleme kullanılamıyor'
+    },
     tab: {
       home: 'Ana Sayfa',
       insert: 'Ekle',
@@ -245,7 +251,8 @@ export default {
       lengthUnits: 'Uzunluk Birimleri',
       angleUnits: 'Açı Birimleri',
       reference: 'Referans',
-      block: 'Blok'
+      block: 'Blok',
+      data: 'Veri'
     },
     insertBlock: {
       empty: 'Kullanılabilir blok yok',
@@ -302,6 +309,7 @@ export default {
     tooltip: {
       searchConvert: 'Seçili nesnelerin tüm kopyalarını bulur ve bloklara dönüştürür (BSEARCH).',
       detectConvert: 'Çizimin her yerindeki yinelenen nesneleri bulur ve bloklara dönüştürür (BDETECT).',
+      blockEdit: 'Seçilen blok tanımını blok düzenleyicide açar (BEDIT).',
       line: 'Tek bir düz çizgi parçası çizin.',
       polyline: 'Bağlı bir dizi çizgi veya yay parçasını tek bir nesne olarak çizin.',
       spline: 'Uyum veya kontrol noktaları üzerinden düzgün bir spline eğrisi çizin.',
@@ -367,6 +375,7 @@ export default {
       quickSelect: 'Ölçütlere göre varlıkları filtrelemek ve seçmek için Hızlı Seçimi açın.',
       find: 'Tüm çizimde veya geçerli yerleşimde metin aramak için Bul paletini açın.',
       countList: 'Blok sayılarını görüntülemek ve yönetmek için Sayım paletini açın.',
+      dataExtraction: 'Nesne miktarlarını ve özelliklerini bir tabloya çıkarır ve Excel veya CSV olarak dışa aktarır (DATAEXTRACTION).',
       missingResources: 'Yazı tipleri, görseller ve xref’ler için Eksik / Harici Kaynaklar paletini açın.',
       drawingUnits: 'Koordinat biçimlerini, hassasiyeti ve ekleme ölçeğini ayarlamak için Çizim Birimlerini açın.',
       attachDwg: 'Bir DWG veya DXF çizimini harici referans olarak ekleyin (XATTACH).',
@@ -393,6 +402,13 @@ export default {
       propertyColor: 'Yeni oluşturulan nesneler veya seçili varlıklar için rengi ayarlayın.',
       propertyLineType: 'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi tipini ayarlayın.',
       propertyLineWeight: 'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi kalınlığını ayarlayın.',
+      matchprop: 'Özellikleri kaynak nesneden hedef nesnelere kopyalar (MATCHPROP).',
+      purge: 'Bloklar, katmanlar, çizgi tipleri ve stiller gibi kullanılmayan adlandırılmış öğeleri kaldırır (PURGE).',
+      layerStates: 'Adlandırılmış katman durumlarını kaydeder ve geri yükler (LAYERSTATE).',
+      selectSimilar: 'Seçimle aynı tür ve katmandaki tüm nesneleri seçer (SELECTSIMILAR).',
+      centerMark: 'Seçilen daireler ve yaylar için merkez işaretleri oluşturur (CENTERMARK).',
+      centerLine: 'İki daire, yay veya paralel çizgi arasında merkez çizgisi oluşturur (CENTERLINE).',
+      activity: 'Komutların ve çizim değişikliklerinin zaman çizelgesini gösteren Etkinlik Öngörüleri panelini açar.',
       layerAction: {
         off: 'Seçili katmanı kapatarak katmanı dondurmadan nesnelerini gizler.',
         isolate: 'Yalnızca seçili katmanı gösterir ve diğerlerini gizleyerek ilgili nesnelere odaklanmanızı sağlar.',
@@ -448,6 +464,7 @@ export default {
     command: {
       searchConvert: 'Ara ve\nDönüştür',
       detectConvert: 'Algıla ve\nDönüştür',
+      blockEdit: 'Blok\nDüzenleyici',
       line: 'Çizgi',
       polyline: 'Çoklu Çizgi',
       circle: 'Daire',
@@ -514,7 +531,15 @@ export default {
       quickSelect: 'Hızlı\nSeçim',
       find: 'Bul',
       countList: 'Sayım',
+      dataExtraction: 'Veri\nÇıkarma',
       drawingUnits: 'Çizim\nBirimleri',
+      matchProp: 'Özellik\nEşleştir',
+      purge: 'Temizle',
+      layerStates: 'Katman\nDurumları',
+      selectSimilar: 'Benzer\nSeç',
+      centerMark: 'Merkez İşareti',
+      centerLine: 'Merkez Çizgisi',
+      activity: 'Etkinlik\nÖngörüleri',
       attachDwg: 'DWG\nEkle',
       attachImage: 'Görüntü\nEkle',
       insert: 'Ekle',
@@ -944,6 +969,13 @@ export default {
       noDocument: 'Aramak için bir çizim açın',
       layoutUnavailable: '"{layout}" yerleşimi açılamadı',
       unnamedLayout: '(adsız yerleşim)',
+      replacePlaceholder: 'Şununla değiştir',
+      replaceInput: 'Değiştirme metni',
+      replace: 'Değiştir',
+      replaceAll: 'Tümünü Değiştir',
+      replaced: '{count} eşleşme değiştirildi',
+      replacedAll: '{count} eşleşme değiştirildi',
+      replaceSkipped: 'Hiçbir şey değiştirilmedi — metin salt okunur veya kilitli katmanda',
       kind: {
         text: 'Metin',
         mtext: 'Çok satırlı metin',
@@ -1187,10 +1219,45 @@ export default {
       autoPlacement: 'Otomatik Yerleştirme',
       repeatPlacement: 'Yerleştirmeyi Tekrarla',
       explode: 'Patlat'
+    },
+    activity: {
+      tab: 'Etkinlik',
+      title: 'Etkinlik Öngörüleri',
+      recording: 'Etkinliği kaydet',
+      count: '{count} olay',
+      clear: 'Temizle',
+      empty: 'Henüz kaydedilmiş etkinlik yok',
+      kind: {
+        command: 'Komut',
+        entityAdded: 'Eklenen nesneler',
+        entityModified: 'Değiştirilen nesneler',
+        entityErased: 'Silinen nesneler',
+        layerAdded: 'Katman oluşturuldu',
+        layerModified: 'Katman değişti',
+        layerErased: 'Katman silindi'
+      }
     }
   },
   colorDropdown: {
     custom: 'Özel'
+  },
+  blockEditBar: {
+    title: 'Blok Düzenleyici: {name}',
+    hint: 'Çalışma kümesini normal komutlarla düzenleyin, sonra kaydedin veya atın.',
+    save: 'Kaydet ve Kapat',
+    discard: 'At ve Kapat',
+    saved: 'Blok tanımı {count} nesneyle güncellendi',
+    discardTitle: 'Blok düzenlemelerini at',
+    discardConfirm: 'Bu blok tanımındaki tüm değişiklikler atılsın mı?',
+    keepEditing: 'Düzenlemeye Devam Et',
+    discarded: 'Blok düzenlemeleri atıldı'
+  },
+  gripMenu: {
+    stretch: 'Uzat',
+    move: 'Taşı',
+    rotate: 'Döndür',
+    scale: 'Ölçekle',
+    mirror: 'Aynala'
   },
   lineTypeSelect: {
     placeholder: 'Çizgi Tipi'

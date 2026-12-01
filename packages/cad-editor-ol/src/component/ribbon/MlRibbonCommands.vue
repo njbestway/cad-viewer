@@ -106,6 +106,7 @@ import {
 } from '../../composable/namedViewsRevision'
 import { getDwgSaveJournal } from '../../save'
 import {
+  activity,
   arcCenterStartAngle,
   arcCenterStartEnd,
   arcCenterStartLength,
@@ -119,7 +120,10 @@ import {
   attachDwg,
   attachImage,
   bdetect,
+  bedit,
   bsearch,
+  centerline,
+  centermark,
   chamfer,
   circleCenterDiameter,
   circleCenterRadius,
@@ -130,6 +134,7 @@ import {
   commandLine,
   copyBase,
   countlist,
+  dataextraction,
   defineAttribute,
   dimAligned,
   dimAngular,
@@ -160,11 +165,13 @@ import {
   layerOff,
   layerOn,
   layerPrevious,
+  layerstates,
   layerUnfreeze,
   layerUnisolate,
   layerUnlock,
   layoutTabs,
   line,
+  matchprop,
   mirror,
   mleader,
   mleaderAdd,
@@ -183,11 +190,13 @@ import {
   polygon,
   polyline,
   properties,
+  purge,
   qselect,
   ray,
   rect,
   revFreeDraw,
   scale,
+  selectsimilar,
   setting,
   splineFitPoints,
   stretch,
@@ -1372,6 +1381,7 @@ const buildBaseTabs = (
     properties: t('main.ribbon.tooltip.properties'),
     quickSelect: t('main.ribbon.tooltip.quickSelect'),
     countList: t('main.ribbon.tooltip.countList'),
+    dataExtraction: t('main.ribbon.tooltip.dataExtraction'),
     find: t('main.ribbon.tooltip.find'),
     drawingUnits: t('main.ribbon.tooltip.drawingUnits'),
     attachDwg: t('main.ribbon.tooltip.attachDwg'),
@@ -1381,6 +1391,7 @@ const buildBaseTabs = (
     defineAttribute: t('main.ribbon.tooltip.defineAttribute'),
     searchConvert: t('main.ribbon.tooltip.searchConvert'),
     detectConvert: t('main.ribbon.tooltip.detectConvert'),
+    blockEdit: t('main.ribbon.tooltip.blockEdit'),
     pan: t('main.ribbon.tooltip.pan'),
     zoom: t('main.ribbon.tooltip.zoom'),
     zoomExtents: t('main.ribbon.tooltip.zoomExtents'),
@@ -1390,7 +1401,14 @@ const buildBaseTabs = (
     zoomSmart: t('main.ribbon.tooltip.zoomSmart'),
     propertyColor: t('main.ribbon.tooltip.propertyColor'),
     propertyLineType: t('main.ribbon.tooltip.propertyLineType'),
-    propertyLineWeight: t('main.ribbon.tooltip.propertyLineWeight')
+    propertyLineWeight: t('main.ribbon.tooltip.propertyLineWeight'),
+    matchprop: t('main.ribbon.tooltip.matchprop'),
+    purge: t('main.ribbon.tooltip.purge'),
+    layerStates: t('main.ribbon.tooltip.layerStates'),
+    selectSimilar: t('main.ribbon.tooltip.selectSimilar'),
+    centerMark: t('main.ribbon.tooltip.centerMark'),
+    centerLine: t('main.ribbon.tooltip.centerLine'),
+    activity: t('main.ribbon.tooltip.activity')
   }
   const ribbonDropdownOptionTooltips = {
     circleCenterRadius: t('main.ribbon.tooltip.circleOption.centerRadius'),
@@ -2436,6 +2454,18 @@ const buildBaseTabs = (
                   tooltip: verticalToolbarDescriptions.layer,
                   size: 'large',
                   props: { icon: layer }
+                },
+                {
+                  id: 'cmd-layerstate',
+                  type: 'button',
+                  label: t('main.ribbon.command.layerStates'),
+                  tooltip: ribbonTooltips.layerStates,
+                  size: 'large',
+                  props: {
+                    icon: layerstates,
+                    labelWrapLines: 2,
+                    labelWrapWidth: 'max-content'
+                  }
                 }
               ]
             },
@@ -2568,6 +2598,18 @@ const buildBaseTabs = (
                   tooltip: ribbonTooltips.properties,
                   size: 'large',
                   props: { icon: properties }
+                },
+                {
+                  id: 'cmd-matchprop',
+                  type: 'button',
+                  label: t('main.ribbon.command.matchProp'),
+                  tooltip: ribbonTooltips.matchprop,
+                  size: 'large',
+                  props: {
+                    icon: matchprop,
+                    labelWrapLines: 2,
+                    labelWrapWidth: 'max-content'
+                  }
                 }
               ]
             },
@@ -2841,6 +2883,29 @@ const buildBaseTabs = (
                   }
                 }
               ]
+            },
+            {
+              id: 'home-annotation-center',
+              layout: 'column',
+              rows: 3,
+              items: [
+                {
+                  id: 'cmd-centermark',
+                  type: 'button',
+                  label: t('main.ribbon.command.centerMark'),
+                  tooltip: ribbonTooltips.centerMark,
+                  size: 'small',
+                  props: { icon: centermark }
+                },
+                {
+                  id: 'cmd-centerline',
+                  type: 'button',
+                  label: t('main.ribbon.command.centerLine'),
+                  tooltip: ribbonTooltips.centerLine,
+                  size: 'small',
+                  props: { icon: centerline }
+                }
+              ]
             }
           ]
         },
@@ -2897,6 +2962,30 @@ const buildBaseTabs = (
                   size: 'large',
                   props: {
                     icon: setting,
+                    labelWrapLines: 2,
+                    labelWrapWidth: 'max-content'
+                  }
+                },
+                {
+                  id: 'cmd-selectsimilar',
+                  type: 'button',
+                  label: t('main.ribbon.command.selectSimilar'),
+                  tooltip: ribbonTooltips.selectSimilar,
+                  size: 'large',
+                  props: {
+                    icon: selectsimilar,
+                    labelWrapLines: 2,
+                    labelWrapWidth: 'max-content'
+                  }
+                },
+                {
+                  id: 'cmd-purge',
+                  type: 'button',
+                  label: t('main.ribbon.command.purge'),
+                  tooltip: ribbonTooltips.purge,
+                  size: 'large',
+                  props: {
+                    icon: purge,
                     labelWrapLines: 2,
                     labelWrapWidth: 'max-content'
                   }
@@ -3057,6 +3146,43 @@ const buildBaseTabs = (
                   size: 'large',
                   props: {
                     icon: bdetect,
+                    labelWrapLines: 2,
+                    labelWrapWidth: 'max-content'
+                  }
+                },
+                {
+                  id: 'cmd-bedit',
+                  type: 'button',
+                  label: t('main.ribbon.command.blockEdit'),
+                  tooltip: ribbonTooltips.blockEdit,
+                  size: 'large',
+                  props: {
+                    icon: bedit,
+                    labelWrapLines: 2,
+                    labelWrapWidth: 'max-content'
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'insert-data',
+          title: t('main.ribbon.group.data'),
+          orientation: 'row',
+          collections: [
+            {
+              id: 'insert-data-main',
+              layout: 'row',
+              items: [
+                {
+                  id: 'cmd-dataextraction',
+                  type: 'button',
+                  label: t('main.ribbon.command.dataExtraction'),
+                  tooltip: ribbonTooltips.dataExtraction,
+                  size: 'large',
+                  props: {
+                    icon: dataextraction,
                     labelWrapLines: 2,
                     labelWrapWidth: 'max-content'
                   }
@@ -3461,6 +3587,18 @@ const buildBaseTabs = (
                   labelWrapLines: 2,
                   labelWrapWidth: 'max-content'
                 }
+              },
+              {
+                id: 'cmd-activity',
+                type: 'button',
+                label: t('main.ribbon.command.activity'),
+                tooltip: ribbonTooltips.activity,
+                size: 'large',
+                props: {
+                  icon: activity,
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
               }
             ]
           }
@@ -3625,12 +3763,21 @@ const ribbonData = computed(() => {
   commandByItemId.set('cmd-find', 'find')
   commandByItemId.set('cmd-countlist', 'countlist')
   commandByItemId.set('cmd-drawing-units', 'units')
+  commandByItemId.set('cmd-matchprop', 'matchprop')
+  commandByItemId.set('cmd-purge', 'purge')
+  commandByItemId.set('cmd-layerstate', 'layerstate')
+  commandByItemId.set('cmd-selectsimilar', 'selectsimilar')
+  commandByItemId.set('cmd-centermark', 'centermark')
+  commandByItemId.set('cmd-centerline', 'centerline')
+  commandByItemId.set('cmd-activity', 'activityinsights')
   commandByItemId.set('cmd-xattach', 'xattach')
   commandByItemId.set('cmd-imageattach', 'imageattach')
   commandByItemId.set('cmd-attedit', 'attedit')
   commandByItemId.set('cmd-attdef', 'attdef')
   commandByItemId.set('cmd-bsearch', 'bsearch')
   commandByItemId.set('cmd-bdetect', 'bdetect')
+  commandByItemId.set('cmd-bedit', 'bedit')
+  commandByItemId.set('cmd-dataextraction', 'dataextraction')
   commandByItemId.set('cmd-tool-markup-panel', 'markuppanel')
   commandByItemId.set('cmd-tool-markup-text', 'markuptext')
   commandByItemId.set('cmd-tool-markup-cloud', 'markupcloud')
@@ -3804,7 +3951,11 @@ const fileMenuItems = computed<FileMenuItemModel[]>(() => {
 const ribbonTexts = computed<RibbonLocaleTexts>(() => {
   locale.value
   return {
-    fileMenuLabel: t('main.toolPalette.missingResources.file')
+    fileMenuLabel: t('main.toolPalette.missingResources.file'),
+    overflowTriggerAriaLabel: t('main.ribbon.chrome.openOverflowGroups'),
+    groupOverflowTriggerAriaLabel: t('main.ribbon.chrome.openGroupMenu'),
+    minimizeTooltip: t('main.ribbon.chrome.minimize'),
+    galleryPreviewFallback: t('main.ribbon.chrome.galleryPreviewFallback')
   }
 })
 

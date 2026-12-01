@@ -813,5 +813,78 @@ export default {
     textModeVectorHint: 'Metni çizgi ve dolguya dönüştürür, ekrana uygun, ancak dosya daha büyük',
     yes: 'Evet',
     no: 'Hayır'
+  },
+  matchPropDlg: {
+    title: 'Özellik Eşleştirme Ayarları',
+    hint: 'Kaynak nesneden hedef nesnelere hangi özelliklerin kopyalanacağını seçin.',
+    color: 'Renk',
+    layer: 'Katman',
+    lineType: 'Çizgi Tipi',
+    lineWeight: 'Çizgi Kalınlığı',
+    linetypeScale: 'Çizgi tipi ölçeği',
+    transparency: 'Saydamlık',
+    visibility: 'Görünürlük'
+  },
+  purgeDlg: {
+    title: 'Temizle',
+    selectAll: 'Tümünü seç',
+    summary: '{count} temizlenebilir öğe',
+    refresh: 'Yenile',
+    empty: 'Kullanılmayan öğe bulunamadı',
+    purged: '{count} öğe temizlendi',
+    categories: {
+      blocks: 'Bloklar',
+      layers: 'Katmanlar',
+      linetypes: 'Çizgi Tipleri',
+      textStyles: 'Metin Stilleri',
+      dimStyles: 'Ölçü Stilleri'
+    }
+  },
+  layerStatesDlg: {
+    title: 'Katman Durumları Yöneticisi',
+    namePlaceholder: 'Yeni katman durumu adı',
+    save: 'Kaydet',
+    empty: 'Kaydedilmiş katman durumu yok',
+    layerCount: '{count} katman',
+    restore: 'Geri Yükle',
+    delete: 'Sil',
+    saved: '"{name}" katman durumu kaydedildi',
+    writeRequired: 'Katman durumlarını geri yüklemek için çizimi düzenleme modunda açın',
+    restored: '"{name}" katman durumu geri yüklendi',
+    restoreFailed: 'Geri yüklenemiyor — kaydedilen katmanlar artık mevcut değil'
+  },
+  dataExtractionDlg: {
+    title: 'Veri Çıkarma',
+    hint: 'Nesne miktarlarını ve özelliklerini bir tabloya çıkarır, ardından Excel (.xlsx) veya CSV olarak dışa aktarır — tamamen tarayıcıda.',
+    scope: 'Kapsam',
+    scopeDrawing: 'Tüm çizim',
+    scopeSelection: 'Geçerli seçim',
+    aggregate: 'Tür / katman / bloğa göre toplulaştır',
+    types: 'Nesne türleri',
+    columns: 'Sütunlar',
+    rowCount: '{count} satır',
+    exportExcel: 'Excel Olarak Dışa Aktar',
+    exportCsv: 'CSV Olarak Dışa Aktar',
+    empty: 'Geçerli filtrelerle eşleşen nesne yok',
+    previewLimit: 'Önizleme ilk {count} satırı gösterir; dışa aktarma tüm satırları içerir.',
+    exported: '{name} dışa aktarıldı',
+    col: {
+      type: 'Tür',
+      layer: 'Katman',
+      blockName: 'Blok adı',
+      attributes: 'Öznitelikler',
+      count: 'Sayı',
+      length: 'Uzunluk',
+      area: 'Alan',
+      radius: 'Yarıçap',
+      diameter: 'Çap',
+      text: 'Metin',
+      positionX: 'Konum X',
+      positionY: 'Konum Y',
+      positionZ: 'Konum Z',
+      color: 'Renk',
+      lineType: 'Çizgi Tipi',
+      handle: 'Tanıtıcı'
+    }
   }
 }

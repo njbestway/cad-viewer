@@ -23,6 +23,36 @@
       </el-button>
     </div>
 
+    <div class="ml-find-form ml-find-replace">
+      <el-input
+        v-model="find.replaceWith.value"
+        clearable
+        size="small"
+        class="ml-find-input"
+        data-testid="find-replace-input"
+        :placeholder="t('main.toolPalette.find.replacePlaceholder')"
+        :aria-label="t('main.toolPalette.find.replaceInput')"
+        @keydown.enter.prevent="onReplaceOne"
+        @keyup.stop
+      />
+      <el-button
+        size="small"
+        data-testid="find-replace-button"
+        :disabled="find.hits.value.length === 0 || !find.canReplace.value"
+        @click="onReplaceOne"
+      >
+        {{ t('main.toolPalette.find.replace') }}
+      </el-button>
+      <el-button
+        size="small"
+        data-testid="find-replace-all-button"
+        :disabled="find.replaceableCount.value === 0 || !find.canReplace.value"
+        @click="onReplaceAll"
+      >
+        {{ t('main.toolPalette.find.replaceAll') }}
+      </el-button>
+    </div>
+
     <div class="ml-find-options">
       <el-checkbox
         v-model="find.matchCase.value"
@@ -88,7 +118,7 @@ import {
   acapFindExcerpt,
   type AcApFindLayoutHit
 } from '@mlightcad/cad-simple-viewer'
-import { ElButton, ElCheckbox, ElInput } from 'element-plus'
+import { ElButton, ElCheckbox, ElInput, ElMessage } from 'element-plus'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -194,6 +224,31 @@ const onEnter = (event: Event | KeyboardEvent) => {
 const onFindClick = async () => {
   find.search()
   if (find.hits.value.length > 0) await find.navigateTo(0)
+}
+
+/** Replace button: rewrite the active hit (or the first one) and step on. */
+const onReplaceOne = async () => {
+  const index = find.activeIndex.value >= 0 ? find.activeIndex.value : 0
+  const count = await find.replaceOne(index)
+  ElMessage({
+    message:
+      count > 0
+        ? t('main.toolPalette.find.replaced', { count })
+        : t('main.toolPalette.find.replaceSkipped'),
+    type: count > 0 ? 'success' : 'warning'
+  })
+}
+
+/** Replace All button: one undoable edit across every replaceable hit. */
+const onReplaceAll = () => {
+  const count = find.replaceAll()
+  ElMessage({
+    message:
+      count > 0
+        ? t('main.toolPalette.find.replacedAll', { count })
+        : t('main.toolPalette.find.replaceSkipped'),
+    type: count > 0 ? 'success' : 'warning'
+  })
 }
 
 const focusInput = async () => {
