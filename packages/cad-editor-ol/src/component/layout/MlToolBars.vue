@@ -378,6 +378,11 @@ const ensureToolbar = () => {
       if (isDocumentOpening.value || !command) return
       if (command === 'switchbg' && readingModeEnabled.value) return
       AcApDocManager.instance.sendStringToExecute(command)
+      // Return keyboard focus to the drawing area (AutoCAD behavior). The
+      // toolbar host sits outside the view container, so without this the
+      // clicked button keeps focus and document-level shortcuts guarded by
+      // isShortcutEventInsideViewer (e.g. Esc leaving PAN) never fire.
+      AcApDocManager.instance.curView?.container.focus({ preventScroll: true })
     }
   })
   unbindDoc = acapBindToolbarDocState(toolbar)

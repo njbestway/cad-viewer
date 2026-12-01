@@ -636,6 +636,9 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     this.syncStateFromSysVars()
     this._isActive = true
     this._activeHatchIds.clear()
+    // Track session hatches so ESC / 放弃 can discard them at exit, matching
+    // the base AcApHatchCmd session semantics (Enter / Close accepts).
+    this.beginSession()
     const entityAppendedListener = (args: AcDbEntityEventArgs) => {
       const entities = Array.isArray(args.entity) ? args.entity : [args.entity]
       for (const entity of entities) {
@@ -678,9 +681,14 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
           continue
         }
 
+        // Enter / None accepts the session hatches; ESC discards them.
+        if (result.status === AcEdPromptStatus.Cancel) {
+          this.markDiscardSession()
+        }
         running = false
       }
     } finally {
+      this.finishSession(context)
       context.doc.database.events.entityAppended.removeEventListener(
         entityAppendedListener
       )
@@ -710,11 +718,17 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     action: HatchRibbonAction
   ) {
     if (action === 'close') return false
-    if (action === 'pickPoints') {
-      await this.doPickPoints(context)
-    } else {
-      await this.doSelectObjects(context)
+    const branch =
+      action === 'pickPoints'
+        ? await this.doPickPoints(context)
+        : await this.doSelectObjects(context)
+    // ESC inside the sub-flow discards the session; Enter (done) accepts it
+    // and ends HATCH, same as the base command loop.
+    if (branch === 'cancel') {
+      this.markDiscardSession()
+      return false
     }
+    if (branch === 'done') return false
     return true
   }
 
@@ -722,13 +736,20 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     context: AcApContext,
     keyword: string
   ): Promise<boolean> {
-    if (keyword === 'PickPoints') {
-      await this.doPickPoints(context)
-      return true
-    } else if (keyword === 'SelectObjects') {
-      await this.doSelectObjects(context)
+    if (keyword === 'PickPoints' || keyword === 'SelectObjects') {
+      const branch =
+        keyword === 'PickPoints'
+          ? await this.doPickPoints(context)
+          : await this.doSelectObjects(context)
+      // Same session semantics as runRibbonAction: ESC discards, Enter accepts.
+      if (branch === 'cancel') {
+        this.markDiscardSession()
+        return false
+      }
+      if (branch === 'done') return false
       return true
     } else if (keyword === 'Cancel') {
+      this.markDiscardSession()
       return false
     }
     return true

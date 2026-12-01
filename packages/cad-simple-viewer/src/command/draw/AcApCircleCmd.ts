@@ -12,6 +12,7 @@ import {
   AcEdOpenMode,
   AcEdPreviewJig,
   AcEdPromptDistanceOptions,
+  AcEdPromptEntityOptions,
   AcEdPromptPointOptions,
   AcEdPromptPointResult,
   AcEdPromptState,
@@ -20,13 +21,23 @@ import {
   AcEdPromptStatus
 } from '../../editor/index.js'
 import { AcApI18n } from '../../i18n/index.js'
+import {
+  acapPickTtrByCursor,
+  acapPickTtrByPickPoints,
+  acapPickTttByPickPoints,
+  acapSolveTtrCircle,
+  acapSolveTttCircle,
+  type AcApTtrSolution,
+  type AcApTtrTarget,
+  acapTtrTargetFromEntity
+} from './AcApCircleTtr.js'
 
 interface CircleDefinition {
   center: AcGePoint3dLike
   radius: number
 }
 
-type CircleKeywordKey = 'threeP' | 'twoP' | 'diameter'
+type CircleKeywordKey = 'threeP' | 'twoP' | 'diameter' | 'ttr' | 'ttt'
 
 function createFallbackCircle(point: AcGePoint3dLike): CircleDefinition {
   return {
@@ -98,15 +109,29 @@ export class AcApCircleJig extends AcEdPreviewJig<number> {
    * Transient circle entity reused during radius preview.
    */
   private _circle: AcDbCircle
+  /**
+   * Factor converting the prompt's dynamic value into a preview radius.
+   */
+  private _radiusScale: number
 
   /**
    * Creates a circle jig.
    *
    * @param view - The associated view
+   * @param center - Circle center point.
+   * @param radiusScale - Multiplier applied to the dynamic value before it is
+   * used as the preview radius. Defaults to 1 (radius prompts); diameter
+   * prompts pass 0.5 so the preview edge stays midway between the center and
+   * the cursor, matching AutoCAD's diameter rubber-band semantics.
    */
-  constructor(view: AcEdBaseView, center: AcGePoint3dLike) {
+  constructor(
+    view: AcEdBaseView,
+    center: AcGePoint3dLike,
+    radiusScale: number = 1
+  ) {
     super(view)
     this._circle = new AcDbCircle(center, 0)
+    this._radiusScale = radiusScale
   }
 
   /**
@@ -122,7 +147,7 @@ export class AcApCircleJig extends AcEdPreviewJig<number> {
    * @param radius - Dynamic radius value from prompt input.
    */
   update(radius: number) {
-    this._circle.radius = radius
+    this._circle.radius = radius * this._radiusScale
   }
 }
 
@@ -172,6 +197,112 @@ class AcApCircleDynamicJig extends AcEdPreviewJig<AcGePoint3dLike> {
     const definition = this._builder(point)
     if (!definition) return
     applyCircleDefinition(this._circle, definition)
+  }
+}
+
+/**
+ * Live tangent-circle preview while the TTR radius prompt is open. The
+ * pick-point scoring keeps the preview deterministic; the two-solution
+ * mouse switch happens in the follow-up pick prompt instead.
+ */
+class AcApTtrRadiusJig extends AcEdPreviewJig<number> {
+  /**
+   * Transient circle entity reused during radius preview.
+   */
+  private _circle: AcDbCircle
+
+  /**
+   * Creates the TTR radius preview jig.
+   *
+   * @param view - The associated view
+   * @param target1 - First tangent target.
+   * @param target2 - Second tangent target.
+   * @param pick1 - Cursor point used to pick the first target.
+   * @param pick2 - Cursor point used to pick the second target.
+   */
+  constructor(
+    view: AcEdBaseView,
+    private target1: AcApTtrTarget,
+    private target2: AcApTtrTarget,
+    private pick1?: AcGePoint3dLike,
+    private pick2?: AcGePoint3dLike
+  ) {
+    super(view)
+    this._circle = new AcDbCircle(pick1 ?? { x: 0, y: 0, z: 0 }, 1e-6)
+  }
+
+  /**
+   * Gets transient circle entity displayed by the jig.
+   */
+  get entity(): AcDbCircle {
+    return this._circle
+  }
+
+  /**
+   * Recomputes the tangent circle for the dynamic radius.
+   *
+   * @param radius - Dynamic radius value from prompt input.
+   */
+  update(radius: number) {
+    const solutions = acapSolveTtrCircle(
+      this.target1,
+      this.target2,
+      radius,
+      this.pick1
+    )
+    if (!solutions.length) {
+      this._circle.radius = 1e-6
+      return
+    }
+    const solution =
+      solutions.length === 1
+        ? solutions[0]
+        : acapPickTtrByPickPoints(solutions, this.pick1, this.pick2)
+    this._circle.center = solution.center
+    this._circle.radius = solution.radius
+  }
+}
+
+/**
+ * Preview jig for the two-solution TTR case: the displayed circle follows
+ * whichever candidate center is nearest to the cursor.
+ */
+class AcApTtrSwitchJig extends AcEdPreviewJig<AcGePoint3dLike> {
+  /**
+   * Transient circle entity reused across cursor updates.
+   */
+  private _circle: AcDbCircle
+
+  /**
+   * Creates the switch preview jig.
+   *
+   * @param view - The associated view
+   * @param solutions - The two tangent circle candidates.
+   */
+  constructor(
+    view: AcEdBaseView,
+    private solutions: AcApTtrSolution[]
+  ) {
+    super(view)
+    this._circle = new AcDbCircle(solutions[0].center, solutions[0].radius)
+  }
+
+  /**
+   * Gets transient circle entity displayed by the jig.
+   */
+  get entity(): AcDbCircle {
+    return this._circle
+  }
+
+  /**
+   * Switches the preview to the candidate nearest the cursor.
+   *
+   * @param point - Current cursor/input point.
+   */
+  update(point: AcGePoint3dLike) {
+    const solution = acapPickTtrByCursor(this.solutions, point)
+    this._circle.center = solution.center
+    this._circle.radius = solution.radius
   }
 }
 
@@ -234,6 +365,8 @@ export class AcApCircleCmd extends AcEdCommand {
         )
         addKeyword(prompt, 'threeP')
         addKeyword(prompt, 'twoP')
+        addKeyword(prompt, 'ttr')
+        addKeyword(prompt, 'ttt')
         return prompt
       }
 
@@ -260,6 +393,14 @@ export class AcApCircleCmd extends AcEdCommand {
         if (keyword === '2P') {
           this.machine.setState(new TwoPointFirstState(this.cmd, this.machine))
           return 'continue'
+        }
+        if (keyword === 'Ttr') {
+          circle = await this.cmd.runTtrFlow(context)
+          return 'finish'
+        }
+        if (keyword === 'Ttt') {
+          circle = await this.cmd.runTttFlow(context)
+          return 'finish'
         }
         return 'finish'
       }
@@ -573,12 +714,203 @@ export class AcApCircleCmd extends AcEdCommand {
     diameterPrompt.useBasePoint = true
     diameterPrompt.useDashedLine = true
     diameterPrompt.basePoint = new AcGePoint3d(center)
-    diameterPrompt.jig = new AcApCircleJig(context.view, center)
+    // The cursor distance is the diameter: preview half of it as the radius
+    // so the circle edge lies midway to the cursor (AutoCAD semantics).
+    diameterPrompt.jig = new AcApCircleJig(context.view, center, 0.5)
     const diameterResult =
       await AcApDocManager.instance.editor.getDistance(diameterPrompt)
     if (diameterResult.status !== AcEdPromptStatus.OK) return undefined
     const radius = (diameterResult.value ?? 0) / 2
     return createCircleFromCenterRadius(center, radius)
+  }
+
+  /**
+   * Runs the tangent-tangent-radius workflow:
+   * pick two tangent entities -> radius -> resolve candidate circles.
+   *
+   * Zero candidates reports "circle does not exist"; one draws immediately;
+   * two enters a cursor-proximity switch preview; more than two are
+   * disambiguated by the pick points (first target's touch point wins).
+   *
+   * @param context - Current application/document context.
+   * @returns Resolved circle definition, or `undefined` on cancel/invalid.
+   */
+  private async runTtrFlow(context: AcApContext) {
+    const first = await this.promptTtrTarget(context, 'jig.circle.ttrFirst')
+    if (!first) return undefined
+    const second = await this.promptTtrTarget(
+      context,
+      'jig.circle.ttrSecond',
+      [first.objectId]
+    )
+    if (!second) return undefined
+
+    const radiusPrompt = new AcEdPromptDistanceOptions(
+      AcApI18n.t('jig.circle.ttrRadius')
+    )
+    radiusPrompt.allowZero = false
+    radiusPrompt.useBasePoint = true
+    radiusPrompt.useDashedLine = true
+    radiusPrompt.basePoint = new AcGePoint3d(second.pick)
+    radiusPrompt.jig = new AcApTtrRadiusJig(
+      context.view,
+      first.target,
+      second.target,
+      first.pick,
+      second.pick
+    )
+    const radiusResult =
+      await AcApDocManager.instance.editor.getDistance(radiusPrompt)
+    if (radiusResult.status !== AcEdPromptStatus.OK) return undefined
+    const radius = radiusResult.value ?? 0
+
+    const solutions = acapSolveTtrCircle(
+      first.target,
+      second.target,
+      radius,
+      first.pick
+    )
+    if (!solutions.length) {
+      this.showMessage(AcApI18n.t('jig.circle.ttrNotExist'), 'warning')
+      return undefined
+    }
+    if (solutions.length === 1) {
+      return toCircleDefinition(
+        AcGeCircArc2d.tryCreateCircle(solutions[0].center, radius)
+      )
+    }
+    if (solutions.length === 2) {
+      const choosePrompt = new AcEdPromptPointOptions(
+        AcApI18n.t('jig.circle.ttrChoose')
+      )
+      choosePrompt.jig = new AcApTtrSwitchJig(context.view, solutions)
+      const chooseResult =
+        await AcApDocManager.instance.editor.getPoint(choosePrompt)
+      if (chooseResult.status !== AcEdPromptStatus.OK) return undefined
+      const chosen = acapPickTtrByCursor(solutions, chooseResult.value!)
+      return toCircleDefinition(
+        AcGeCircArc2d.tryCreateCircle(chosen.center, radius)
+      )
+    }
+    const chosen = acapPickTtrByPickPoints(solutions, first.pick, second.pick)
+    return toCircleDefinition(
+      AcGeCircArc2d.tryCreateCircle(chosen.center, radius)
+    )
+  }
+
+  /**
+   * Runs the tangent-tangent-tangent workflow: pick three tangent entities
+   * and resolve the circle tangent to all of them (no radius input).
+   *
+   * Zero candidates reports "circle does not exist"; one draws immediately;
+   * two enters a cursor-proximity switch preview; more than two are
+   * disambiguated by the pick points (first target's touch point wins).
+   *
+   * @param context - Current application/document context.
+   * @returns Resolved circle definition, or `undefined` on cancel/invalid.
+   */
+  private async runTttFlow(context: AcApContext) {
+    const first = await this.promptTtrTarget(context, 'jig.circle.ttrFirst')
+    if (!first) return undefined
+    const second = await this.promptTtrTarget(
+      context,
+      'jig.circle.ttrSecond',
+      [first.objectId],
+      'jig.circle.tttSame'
+    )
+    if (!second) return undefined
+    const third = await this.promptTtrTarget(
+      context,
+      'jig.circle.tttThird',
+      [first.objectId, second.objectId],
+      'jig.circle.tttSame'
+    )
+    if (!third) return undefined
+
+    const solutions = acapSolveTttCircle(
+      first.target,
+      second.target,
+      third.target,
+      first.pick
+    )
+    if (!solutions.length) {
+      this.showMessage(AcApI18n.t('jig.circle.tttNotExist'), 'warning')
+      return undefined
+    }
+    if (solutions.length === 1) {
+      return toCircleDefinition(
+        AcGeCircArc2d.tryCreateCircle(solutions[0].center, solutions[0].radius)
+      )
+    }
+    if (solutions.length === 2) {
+      const choosePrompt = new AcEdPromptPointOptions(
+        AcApI18n.t('jig.circle.ttrChoose')
+      )
+      choosePrompt.jig = new AcApTtrSwitchJig(context.view, solutions)
+      const chooseResult =
+        await AcApDocManager.instance.editor.getPoint(choosePrompt)
+      if (chooseResult.status !== AcEdPromptStatus.OK) return undefined
+      const chosen = acapPickTtrByCursor(solutions, chooseResult.value!)
+      return toCircleDefinition(
+        AcGeCircArc2d.tryCreateCircle(chosen.center, chosen.radius)
+      )
+    }
+    const chosen = acapPickTttByPickPoints(
+      solutions,
+      first.pick,
+      second.pick,
+      third.pick
+    )
+    return toCircleDefinition(
+      AcGeCircArc2d.tryCreateCircle(chosen.center, chosen.radius)
+    )
+  }
+
+  /**
+   * Prompts one tangent entity (line / circle / arc) and converts it into a
+   * solver target together with the cursor pick point.
+   *
+   * @param context - Current application/document context.
+   * @param messageKey - i18n key of the prompt message.
+   * @param excludeIds - Entity ids rejected as duplicate picks.
+   * @param sameKey - i18n key of the duplicate-pick warning.
+   * @returns Target plus pick point, or `undefined` on cancel/invalid pick.
+   */
+  private async promptTtrTarget(
+    context: AcApContext,
+    messageKey: string,
+    excludeIds: string[] = [],
+    sameKey: string = 'jig.circle.ttrSame'
+  ): Promise<
+    | { target: AcApTtrTarget; pick: AcGePoint3dLike; objectId: string }
+    | undefined
+  > {
+    const options = new AcEdPromptEntityOptions(AcApI18n.t(messageKey))
+    options.addAllowedClass('Line')
+    options.addAllowedClass('Circle')
+    options.addAllowedClass('Arc')
+    options.setRejectMessage(AcApI18n.t('jig.circle.ttrReject'))
+    const result = await AcApDocManager.instance.editor.getEntity(options)
+    if (result.status !== AcEdPromptStatus.OK || !result.objectId) {
+      return undefined
+    }
+    if (excludeIds.includes(result.objectId)) {
+      this.showMessage(AcApI18n.t(sameKey), 'warning')
+      return undefined
+    }
+    const entity = context.doc.database.tables.blockTable.getEntityById(
+      result.objectId
+    )
+    const target = acapTtrTargetFromEntity(entity)
+    if (!target) {
+      this.showMessage(AcApI18n.t('jig.circle.ttrReject'), 'warning')
+      return undefined
+    }
+    return {
+      target,
+      pick: result.pickedPoint ?? { x: 0, y: 0, z: 0 },
+      objectId: result.objectId
+    }
   }
 
   /**

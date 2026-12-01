@@ -70,6 +70,16 @@ export default {
     threePointFirst: 'Specify first point on circle',
     threePointSecond: 'Specify second point on circle',
     threePointThird: 'Specify third point on circle',
+    ttrFirst: 'Select first tangent entity',
+    ttrSecond: 'Select second tangent entity',
+    ttrRadius: 'Specify radius of circle',
+    ttrChoose: 'Move cursor to switch tangent circle, click to accept',
+    ttrNotExist: 'Circle does not exist: no tangent circle with the given radius.',
+    ttrReject: 'Select a line, circle or arc as tangent entity.',
+    ttrSame: 'The second tangent entity must differ from the first.',
+    tttThird: 'Select third tangent entity',
+    tttSame: 'Entity already selected; pick a different one.',
+    tttNotExist: 'Circle does not exist: no circle tangent to all three entities.',
     keywords: {
       threeP: {
         display: '3P(3P)',
@@ -85,6 +95,16 @@ export default {
         display: 'Diameter(D)',
         local: 'Diameter',
         global: 'Diameter'
+      },
+      ttr: {
+        display: 'Tan tan radius(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: 'Tan tan tan(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
       }
     }
   },

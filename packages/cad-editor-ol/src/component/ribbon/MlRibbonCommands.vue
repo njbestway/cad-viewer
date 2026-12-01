@@ -3398,11 +3398,13 @@ const ribbonData = computed(() => {
   commandByItemId.set('cmd-revcloud', 'revcloud')
   commandByItemId.set('cmd-circle', 'circle')
   commandByItemId.set('circle-center-radius', 'circle')
-  commandByItemId.set('circle-center-diameter', 'circle\\nDiameter')
+  // AutoCAD macro `circle \ _diameter`: the backslash pauses for the center
+  // pick so Diameter lands on the radius prompt, not the center prompt.
+  commandByItemId.set('circle-center-diameter', 'circle\n\\\nDiameter')
   commandByItemId.set('circle-2-point', 'circle\\n2P')
   commandByItemId.set('circle-3-point', 'circle\\n3P')
-  commandByItemId.set('circle-tan-tan-radius', 'circle')
-  commandByItemId.set('circle-tan-tan-tan', 'circle')
+  commandByItemId.set('circle-tan-tan-radius', 'circle\\nTtr')
+  commandByItemId.set('circle-tan-tan-tan', 'circle\\nTtt')
   commandByItemId.set('cmd-arc', 'arc')
   commandByItemId.set('arc-3-point', 'arc\\n3 Point')
   commandByItemId.set('arc-start-center-end', 'arc\\nStart Center End')
@@ -3719,6 +3721,10 @@ const handleRibbonItemClick = (payload: {
   const command = ribbonData.value.commandByItemId.get(payload.itemId)
   if (!command) return
   AcApDocManager.instance.sendStringToExecute(command)
+  // Same focus return as the vertical toolbar: ribbon buttons live outside
+  // the view container, so Esc / global shortcuts must not stay captured by
+  // the clicked button (e.g. Esc leaving PAN after clicking 平移).
+  AcApDocManager.instance.curView?.container.focus({ preventScroll: true })
 }
 
 const handleHeaderSave = () => {

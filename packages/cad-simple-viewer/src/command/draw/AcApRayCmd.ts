@@ -95,6 +95,10 @@ export class AcApRayCmd extends AcEdCommand {
       ray.basePoint = new AcGePoint3d(startPoint)
       ray.unitDir = unitDir
       db.tables.blockTable.modelSpace.appendEntity(ray)
+      // The scene's entityAppended notify is deferred until the command's
+      // undo transaction commits, so publish immediately to keep the ray
+      // visible while RAY keeps prompting for more through points.
+      context.view.addEntity(ray)
     }
   }
 }

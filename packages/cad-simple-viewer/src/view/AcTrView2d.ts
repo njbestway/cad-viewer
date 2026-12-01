@@ -73,6 +73,7 @@ import {
   AcEdBaseView,
   AcEdCalculateSizeCallback,
   acedCollectViewportBoxSelectionIds,
+  AcEdCommandEventArgs,
   AcEdConditionWaiter,
   AcEdCorsorType,
   AcEdGripManager,
@@ -704,7 +705,7 @@ export class AcTrView2d extends AcEdBaseView {
   private _onLayoutSwitched?: (args: {
     layout: AcDbLayout & { database?: object }
   }) => void
-  private _onCommandWillStartHitTest?: () => void
+  private _onCommandWillStartHitTest?: (args: AcEdCommandEventArgs) => void
   private _onCommandEndedHitTest?: () => void
   /** Transient reading mode forces black linework on a white canvas. */
   private readonly _readingMode = new AcApReadingModeState({
@@ -1404,9 +1405,20 @@ export class AcTrView2d extends AcEdBaseView {
     // This method is called after camera and render are created.
     // Children class can override this method to add its own logic
     this.setCursor(AcEdCorsorType.Crosshair)
-    this._onCommandWillStartHitTest = () => {
+    this._onCommandWillStartHitTest = args => {
       this.htmlTransientManager.setHitTestEnabled(false)
       this._ucsIconController?.clearSelection()
+      // Starting any command except PAN itself leaves the transient pan tool
+      // and restores the selection cursor (AutoCAD behavior). Without this a
+      // drawing command launched from the ribbon keeps the grab cursor and
+      // left-drag keeps panning instead of picking points.
+      if (
+        this.mode === AcEdViewMode.PAN &&
+        args.command.globalName.toLowerCase() !== 'pan'
+      ) {
+        this.mode = AcEdViewMode.SELECTION
+        this.setCursor(AcEdCorsorType.Crosshair)
+      }
     }
     this._onCommandEndedHitTest = () => {
       this.htmlTransientManager.setHitTestEnabled(true)

@@ -1217,9 +1217,14 @@ export class AcEdInputManager {
     options: AcEdPromptDistanceOptions
   ): Promise<AcEdPromptDoubleResult> {
     const handler = new AcEdDistanceHandler(options)
-    const scriptedValue = this.tryGetScriptedNumber(handler, options)
-    if (scriptedValue != null) {
-      return new AcEdPromptDoubleResult(AcEdPromptStatus.OK, scriptedValue)
+    const scripted = this.tryGetScriptedNumberMapped(
+      handler,
+      options,
+      status => new AcEdPromptDoubleResult(status)
+    )
+    if (scripted.result) return scripted.result
+    if (scripted.value != null) {
+      return new AcEdPromptDoubleResult(AcEdPromptStatus.OK, scripted.value)
     }
 
     const basePoint = this.resolveDistanceBasePoint(options)
@@ -1256,9 +1261,14 @@ export class AcEdInputManager {
     options: AcEdPromptAngleOptions
   ): Promise<AcEdPromptDoubleResult> {
     const handler = new AcEdAngleHandler(options)
-    const scriptedValue = this.tryGetScriptedNumber(handler, options)
-    if (scriptedValue != null) {
-      return new AcEdPromptDoubleResult(AcEdPromptStatus.OK, scriptedValue)
+    const scripted = this.tryGetScriptedNumberMapped(
+      handler,
+      options,
+      status => new AcEdPromptDoubleResult(status)
+    )
+    if (scripted.result) return scripted.result
+    if (scripted.value != null) {
+      return new AcEdPromptDoubleResult(AcEdPromptStatus.OK, scripted.value)
     }
 
     const basePoint =
@@ -1323,9 +1333,14 @@ export class AcEdInputManager {
     options: AcEdPromptDoubleOptions
   ): Promise<AcEdPromptDoubleResult> {
     const handler = new AcEdDoubleHandler(options)
-    const scriptedValue = this.tryGetScriptedNumber(handler, options)
-    if (scriptedValue != null) {
-      return new AcEdPromptDoubleResult(AcEdPromptStatus.OK, scriptedValue)
+    const scripted = this.tryGetScriptedNumberMapped(
+      handler,
+      options,
+      status => new AcEdPromptDoubleResult(status)
+    )
+    if (scripted.result) return scripted.result
+    if (scripted.value != null) {
+      return new AcEdPromptDoubleResult(AcEdPromptStatus.OK, scripted.value)
     }
 
     return this.executePrompt(
@@ -1347,12 +1362,14 @@ export class AcEdInputManager {
   async getInteger(
     options: AcEdPromptIntegerOptions
   ): Promise<AcEdPromptIntegerResult> {
-    const scriptedValue = this.tryGetScriptedNumber(
+    const scripted = this.tryGetScriptedNumberMapped(
       new AcEdIntegerHandler(options),
-      options
+      options,
+      status => new AcEdPromptIntegerResult(status)
     )
-    if (scriptedValue != null) {
-      return new AcEdPromptIntegerResult(AcEdPromptStatus.OK, scriptedValue)
+    if (scripted.result) return scripted.result
+    if (scripted.value != null) {
+      return new AcEdPromptIntegerResult(AcEdPromptStatus.OK, scripted.value)
     }
 
     return this.executePrompt(
@@ -1900,6 +1917,19 @@ export class AcEdInputManager {
             this._commandLine.setPrompt(options.getDisplayMessage())
           }
           let settled = false
+          /**
+           * Entity currently hover-highlighted as a pick candidate. The
+           * view-level hover controller is suspended during input
+           * acquisition, so the prompt itself must give AutoCAD-style
+           * feedback about which entity a click would select.
+           */
+          let hoveredId: string | null = null
+          const setPickHover = (id: string | null) => {
+            if (hoveredId === id) return
+            if (hoveredId) this.view.onUnhover(hoveredId)
+            hoveredId = id
+            if (id) this.view.onHover(id)
+          }
           const rejector = (err?: Error) => {
             cleanup()
             reject(err ?? new Error('cancelled'))
@@ -1909,6 +1939,7 @@ export class AcEdInputManager {
             settled = true
             this.active = false
             this.entitySelectionActive = false
+            setPickHover(null)
             if (this._activeRejector === rejector) {
               this._activeRejector = null
             }
@@ -1918,6 +1949,7 @@ export class AcEdInputManager {
             document.removeEventListener('keyup', modifierHandler)
             this.view.canvas.removeEventListener('mousedown', mouseDownHandler)
             this.view.canvas.removeEventListener('mousemove', mouseMoveHandler)
+            this.view.canvas.removeEventListener('mouseleave', mouseLeaveHandler)
             this.view.canvas.removeEventListener('click', clickHandler)
             this.view.canvas.removeEventListener(
               'contextmenu',
@@ -1985,11 +2017,12 @@ export class AcEdInputManager {
           }
 
           /**
-           * Hover → drive COMMANDPREVIEW-style result jigs when attached.
-           * Clears the preview when the cursor is not over a valid candidate.
+           * Hover → highlight the valid pick candidate and drive
+           * COMMANDPREVIEW-style result jigs when attached. Clears both
+           * when the cursor is not over a valid candidate.
            */
           const mouseMoveHandler = (e: MouseEvent) => {
-            if (!options.jig || settled) return
+            if (settled) return
             this.updateModifierStateFromEvent(e)
             const pos = this.view.screenToWorld(
               this.view.viewportToCanvas({ x: e.clientX, y: e.clientY })
@@ -1997,6 +2030,7 @@ export class AcEdInputManager {
             const pickedPointSample = { x: pos.x, y: pos.y, z: 0 }
             const picked = this.view.pick(pos, undefined, true)
             if (picked.length === 0) {
+              setPickHover(null)
               refreshHoverJig({ pickedPoint: pickedPointSample })
               return
             }
@@ -2007,14 +2041,19 @@ export class AcEdInputManager {
                 this.isEntityOnLockedLayer(entity)) ||
               !this.isEntityClassAllowed(entity, options)
             ) {
+              setPickHover(null)
               refreshHoverJig({ pickedPoint: pickedPointSample })
               return
             }
+            setPickHover(picked[0].id)
             refreshHoverJig({
               objectId: picked[0].id,
               pickedPoint: pickedPointSample
             })
           }
+
+          /** Leaving the canvas drops the candidate highlight. */
+          const mouseLeaveHandler = () => setPickHover(null)
 
           /** Mouse click → try select entity */
           const clickHandler = (e: MouseEvent) => {
@@ -2090,8 +2129,9 @@ export class AcEdInputManager {
           if (options.jig) {
             document.addEventListener('keydown', modifierHandler)
             document.addEventListener('keyup', modifierHandler)
-            this.view.canvas.addEventListener('mousemove', mouseMoveHandler)
           }
+          this.view.canvas.addEventListener('mousemove', mouseMoveHandler)
+          this.view.canvas.addEventListener('mouseleave', mouseLeaveHandler)
           this.view.canvas.addEventListener('mousedown', mouseDownHandler)
           this.view.canvas.addEventListener('click', clickHandler)
           this.view.canvas.addEventListener('contextmenu', contextMenuHandler)
@@ -2570,6 +2610,9 @@ export class AcEdInputManager {
   ): AcGePoint3dLike | undefined {
     const token = this.dequeueScriptInput()
     if (token === undefined) return undefined
+    // AutoCAD macro backslash: pause for one interactive input; the queued
+    // tokens resume at the next prompt (e.g. circle \ Diameter).
+    if (token.trim() === '\\') return undefined
 
     const trimmed = token.trim()
     if (!trimmed && options.allowNone) {
@@ -2623,6 +2666,8 @@ export class AcEdInputManager {
   ): T | undefined {
     const token = this.dequeueScriptInput()
     if (token === undefined) return undefined
+    // AutoCAD macro backslash pause (see tryGetScriptedPoint).
+    if (token.trim() === '\\') return undefined
 
     const trimmed = token.trim()
     if (
@@ -2669,6 +2714,31 @@ export class AcEdInputManager {
     options?: AcEdPromptOptions<unknown>
   ): number | undefined {
     return this.tryGetScriptedValue(handler, options)
+  }
+
+  /**
+   * Consumes one scripted numeric token with the same control-flow error
+   * mapping executePrompt applies to the interactive path. Without it a
+   * scripted keyword (e.g. the Diameter token of the `circle \ Diameter`
+   * ribbon macro) escapes as a raw rejection and silently kills the command.
+   *
+   * @param handler - Numeric handler used to parse the queued token
+   * @param options - Prompt options carrying the keyword set
+   * @param create - Factory creating a result from a mapped prompt status
+   * @returns Parsed value, or a mapped result for keyword/none/cancel tokens
+   */
+  private tryGetScriptedNumberMapped<R extends AcEdPromptResult>(
+    handler: AcEdNumericalHandler | AcEdAngleHandler,
+    options: AcEdPromptOptions<unknown> | undefined,
+    create: (status: AcEdPromptStatus) => R
+  ): { value?: number; result?: R } {
+    try {
+      return { value: this.tryGetScriptedNumber(handler, options) }
+    } catch (error) {
+      const mapped = this.mapPromptErrorToResult(error, create)
+      if (mapped) return { result: mapped }
+      throw error
+    }
   }
 
   /**

@@ -64,6 +64,16 @@ export default {
     threePointFirst: '指定圆上的第一个点',
     threePointSecond: '指定圆上的第二个点',
     threePointThird: '指定圆上的第三个点',
+    ttrFirst: '指定第一个相切图元',
+    ttrSecond: '指定第二个相切图元',
+    ttrRadius: '指定圆的半径',
+    ttrChoose: '移动鼠标切换相切圆，单击确认',
+    ttrNotExist: '圆不存在：给定半径无法与两个图元相切。',
+    ttrReject: '请选择直线、圆或圆弧作为相切图元。',
+    ttrSame: '第二个相切图元不能与第一个相同。',
+    tttThird: '指定第三个相切图元',
+    tttSame: '该图元已被选择，请选择其他图元。',
+    tttNotExist: '圆不存在：无法绘制与三个图元均相切的圆。',
     keywords: {
       threeP: {
         display: '三点(3P)',
@@ -79,6 +89,16 @@ export default {
         display: '直径(D)',
         local: '直径',
         global: 'Diameter'
+      },
+      ttr: {
+        display: '相切、相切、半径(TTR)',
+        local: 'TTR',
+        global: 'Ttr'
+      },
+      ttt: {
+        display: '相切、相切、相切(TTT)',
+        local: 'TTT',
+        global: 'Ttt'
       }
     }
   },
