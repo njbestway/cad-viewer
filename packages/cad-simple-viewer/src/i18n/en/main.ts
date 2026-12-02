@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: 'Specify the first corner or',
-    secondCorner: 'Specify the second corner or'
+    secondCorner: 'Specify the second corner or',
+    selection: {
+      found: '{count} found',
+      noPrevious: 'No previous selection set',
+      noLast: 'No last entity found',
+      nothingToUndo: 'Nothing to undo',
+      addMode: 'Add mode: picks add to the selection',
+      removeMode: 'Remove mode: picks remove from the selection'
+    }
   },
   message: {
     onLockedLayer: 'on a locked layer.',

@@ -1,13 +1,15 @@
 import { AcApDocManager, AcApSettingManager } from '../../../app/index.js'
 import { AcApI18n } from '../../../i18n/index.js'
 import { ML_UI_Z_COMMAND_LINE } from '../../global/AcEdUiLayout.js'
-import { AcEdPromptKeywordOptions } from '../prompt/index.js'
+import { type AcEdKeyword,AcEdPromptKeywordOptions } from '../prompt/index.js'
 import {
   AcEdCommandLineSessionControl,
   AcEdKeywordSession,
   AcEdPromptInputMode,
   AcEdPromptInputResult,
-  AcEdPromptInputSession
+  AcEdPromptInputSession,
+  AcEdSelectionSession,
+  AcEdSelectionSessionResult
 } from '../session/index.js'
 import { AcEdMessageType } from './AcEdMessageType.js'
 
@@ -220,6 +222,36 @@ export class AcEdCommandLine {
     allowTyping: boolean = true
   ): Promise<string> {
     const session = new AcEdKeywordSession(this, options, allowTyping)
+    this.activeSession = session
+    this.spaceInsertsText = false
+    try {
+      return await session.start()
+    } finally {
+      this.activeSession = undefined
+    }
+  }
+
+  /**
+   * Runs a selection-input session for the interactive "Select objects:" prompt.
+   *
+   * Built-in selection keywords (ALL/Previous/…) are applied through
+   * `onBuiltinKeyword` and keep the prompt alive; command-registered keywords
+   * finish the session and bubble out as a `keyword` result. Empty Enter accepts
+   * the current selection (`ok`); Escape cancels.
+   */
+  async getSelectionInput(
+    options: AcEdPromptKeywordOptions,
+    onBuiltinKeyword: (globalName: string) => void,
+    isBuiltinKeyword: (keyword: AcEdKeyword) => boolean,
+    allowTyping: boolean = true
+  ): Promise<AcEdSelectionSessionResult> {
+    const session = new AcEdSelectionSession(
+      this,
+      options,
+      onBuiltinKeyword,
+      isBuiltinKeyword,
+      allowTyping
+    )
     this.activeSession = session
     this.spaceInsertsText = false
     try {

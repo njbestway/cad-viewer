@@ -1335,6 +1335,67 @@ export abstract class AcEdBaseView {
   }
 
   /**
+   * Snapshot of the last accepted selection set, restored by the AutoCAD
+   * `Previous` (P) selection keyword.
+   */
+  private _previousSelectionIds: AcDbObjectId[] = []
+
+  /**
+   * The previous selection set ids (AutoCAD `Previous`); empty when none.
+   */
+  get previousSelectionIds(): readonly AcDbObjectId[] {
+    return this._previousSelectionIds
+  }
+
+  /**
+   * Captures the current selection set as the `Previous` snapshot. Selection
+   * prompts call this when they accept so a later prompt can restore it.
+   */
+  rememberSelectionAsPrevious(): void {
+    this._previousSelectionIds = [...this._selectionSet.ids]
+  }
+
+  /**
+   * Collects every selectable entity id in the active layout for the AutoCAD
+   * `ALL` selection keyword.
+   *
+   * Reuses the layout-aware spatial query (including paper-space viewport
+   * drill-through) over the drawing extents, padded slightly so entities lying
+   * exactly on the extents boundary are not dropped by crossing refinement.
+   */
+  collectAllSelectionIds(): AcDbObjectId[] {
+    const extents = this.getDrawingExtents()
+    if (!extents) return []
+    const spanX = extents.max.x - extents.min.x || 1
+    const spanY = extents.max.y - extents.min.y || 1
+    const pad = Math.max(spanX, spanY) * 1e-6 + 1e-9
+    const box = new AcGeBox2d()
+      .expandByPoint({ x: extents.min.x - pad, y: extents.min.y - pad })
+      .expandByPoint({ x: extents.max.x + pad, y: extents.max.y + pad })
+    return this.collectSelectionIdsForBox(box, 'crossing')
+  }
+
+  /**
+   * The last created entity id in the active space, for the AutoCAD `Last` (L)
+   * selection keyword. Iterates the current space block table record and takes
+   * the final entity (append order ≈ creation order).
+   */
+  getLastCreatedEntityId(): AcDbObjectId | undefined {
+    const db = AcApDocManager.tryGetInstance?.()?.curDocument?.database
+    if (!db) return undefined
+    const spaceId = db.currentSpaceId
+    const btr = spaceId
+      ? db.tables.blockTable.getIdAt(spaceId)
+      : db.tables.blockTable.modelSpace
+    if (!btr?.newIterator) return undefined
+    let last: AcDbObjectId | undefined
+    for (const entity of btr.newIterator()) {
+      last = entity.objectId
+    }
+    return last
+  }
+
+  /**
    * Whether CAD entities can be selected and hover-highlighted.
    *
    * Markup / review overlays are unaffected. Default is `true`.

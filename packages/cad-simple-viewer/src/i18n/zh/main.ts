@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: '指定第一个角点或',
-    secondCorner: '指定第二个角点或'
+    secondCorner: '指定第二个角点或',
+    selection: {
+      found: '找到 {count} 个',
+      noPrevious: '没有上一个选择集',
+      noLast: '未找到最后创建的实体',
+      nothingToUndo: '没有可放弃的操作',
+      addMode: '添加模式：拾取将加入选择集',
+      removeMode: '删除模式：拾取将从选择集移除'
+    }
   },
   message: {
     onLockedLayer: '个对象位于锁定的图层上。',

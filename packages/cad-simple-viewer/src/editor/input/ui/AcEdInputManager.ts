@@ -31,17 +31,18 @@ import { AcEdPointInputContext } from '../handler/AcEdInputHandler.js'
 import { AcEdKeywordHandler } from '../handler/AcEdKeywordHandler.js'
 import {
   AcEdAngleHandler,
+  acedAppendSelectionKeywords,
   AcEdDistanceHandler,
   AcEdDoubleHandler,
   AcEdInputHandler,
   AcEdIntegerHandler,
   AcEdNumericalHandler,
   AcEdPointHandler,
-  AcEdStringHandler
-} from '../handler/index.js'
+  AcEdStringHandler} from '../handler/index.js'
 import { AcEdMarkerManager } from '../marker/index.js'
 import {
   type AcEdEntityHoverSample,
+  type AcEdKeyword,
   AcEdPromptAngleOptions,
   AcEdPromptBoxOptions,
   AcEdPromptBoxResult,
@@ -64,6 +65,7 @@ import {
   AcEdPromptStringOptions
 } from '../prompt/index.js'
 import { AcEdPromptInputMode } from '../session/AcEdPromptInputSession.js'
+import type { AcEdSelectionSessionResult } from '../session/index.js'
 import { AcEdCommandLine } from './AcEdCommandLine.js'
 import { AcEdEntityPickCancelChrome } from './AcEdEntityPickCancelChrome.js'
 import { AcEdFloatingInput } from './AcEdFloatingInput.js'
@@ -717,6 +719,23 @@ export class AcEdInputManager {
     })
 
     return keywordOptions
+  }
+
+  /**
+   * Builds the merged keyword options for an interactive selection prompt:
+   * command-registered keywords (visible) followed by the hidden built-in
+   * AutoCAD selection keywords (ALL/Previous/…). Command keywords come first so
+   * they win any alias collision in {@link AcEdKeywordCollection.findByName}.
+   */
+  private buildSelectionKeywordOptions(options: AcEdPromptSelectionOptions): {
+    keywordOptions: AcEdPromptKeywordOptions
+    builtinKeywords: Set<AcEdKeyword>
+  } {
+    const keywordOptions = this.buildKeywordOptions(options)
+    const builtinKeywords = new Set(
+      acedAppendSelectionKeywords(keywordOptions.keywords)
+    )
+    return { keywordOptions, builtinKeywords }
   }
 
   /**
@@ -1549,10 +1568,23 @@ export class AcEdInputManager {
           this.view.allowGroupSelection = options.allowGroupSelection
           this.view.allowAssociativeHatchSelection =
             options.allowAssociativeHatchSelection
-          const keywordSession = this.startKeywordSession(options, true)
-          if (!keywordSession) {
-            this._commandLine.setPrompt(options.getDisplayMessage())
-          }
+          // Mutable selection-prompt mode state driven by built-in keywords
+          // (Add/Remove/Window/Crossing/Box/Auto/Single). Defaults preserve the
+          // legacy behavior so prompts without typed keywords are unchanged.
+          let pickAction: 'add' | 'remove' = 'add'
+          let modeOverride: 'window' | 'crossing' | null = null
+          let singleOnly = options.singleOnly
+          const undoStack: string[][] = []
+
+          const { keywordOptions: selectionKeywords, builtinKeywords } =
+            this.buildSelectionKeywordOptions(options)
+          const selectionSessionPromise: Promise<AcEdSelectionSessionResult> =
+            this._commandLine.getSelectionInput(
+              selectionKeywords,
+              globalName => applyBuiltinKeyword(globalName),
+              keyword => builtinKeywords.has(keyword),
+              true
+            )
 
           const floatingMessage = new AcEdFloatingMessage(this.view, {
             parent: this.view.canvas,
@@ -1565,6 +1597,103 @@ export class AcEdInputManager {
           let previewEl: HTMLDivElement | null = null
           let lastDragEvent: MouseEvent | null = null
           let disposeGesture: (() => void) | null = null
+
+          /** Re-syncs the local set from the view after a built-in operation. */
+          const syncSelected = () => {
+            selected.clear()
+            for (const id of this.view.selectionSet.ids) selected.add(id)
+          }
+          const showSelectionFeedback = (key: string, count?: number) => {
+            const template = AcApI18n.t(key)
+            this._commandLine.showMessage(
+              count === undefined
+                ? template
+                : template.replace('{count}', String(count)),
+              'info'
+            )
+          }
+          /**
+           * Applies a built-in AutoCAD selection keyword internally. The prompt
+           * stays alive (the session re-renders); none of these bubble to the
+           * command as a Keyword result.
+           */
+          const applyBuiltinKeyword = (globalName: string) => {
+            switch (globalName) {
+              case 'ALL':
+                undoStack.push([...selected])
+                this.view.applySelection(
+                  this.view.collectAllSelectionIds(),
+                  'add'
+                )
+                syncSelected()
+                showSelectionFeedback(
+                  'main.inputManager.selection.found',
+                  selected.size
+                )
+                break
+              case 'Previous': {
+                const prev = [...this.view.previousSelectionIds]
+                if (prev.length === 0) {
+                  showSelectionFeedback(
+                    'main.inputManager.selection.noPrevious'
+                  )
+                  break
+                }
+                undoStack.push([...selected])
+                this.view.applySelection(prev, 'replace')
+                syncSelected()
+                showSelectionFeedback(
+                  'main.inputManager.selection.found',
+                  selected.size
+                )
+                break
+              }
+              case 'Last': {
+                const id = this.view.getLastCreatedEntityId()
+                if (!id) {
+                  showSelectionFeedback('main.inputManager.selection.noLast')
+                  break
+                }
+                undoStack.push([...selected])
+                this.view.applySelection([id], 'add')
+                syncSelected()
+                break
+              }
+              case 'Undo': {
+                const snap = undoStack.pop()
+                if (!snap) {
+                  showSelectionFeedback(
+                    'main.inputManager.selection.nothingToUndo'
+                  )
+                  break
+                }
+                this.view.applySelection(snap, 'replace')
+                syncSelected()
+                break
+              }
+              case 'Add':
+                pickAction = 'add'
+                showSelectionFeedback('main.inputManager.selection.addMode')
+                break
+              case 'Remove':
+                pickAction = 'remove'
+                showSelectionFeedback('main.inputManager.selection.removeMode')
+                break
+              case 'SIngle':
+                singleOnly = true
+                break
+              case 'Window':
+                modeOverride = 'window'
+                break
+              case 'Crossing':
+                modeOverride = 'crossing'
+                break
+              case 'Box':
+              case 'AUto':
+                modeOverride = null
+                break
+            }
+          }
 
           const updateSelectionPreview = (
             clientX: number,
@@ -1585,7 +1714,8 @@ export class AcEdInputManager {
             const top = Math.min(p1.y, p2.y)
             const width = Math.abs(p1.x - p2.x)
             const height = Math.abs(p1.y - p2.y)
-            const mode = this.view.getSelectionMode(startCanvas, curCanvas)
+            const mode =
+              modeOverride ?? this.view.getSelectionMode(startCanvas, curCanvas)
             const style = this.view.getSelectionPreviewStyle(mode, action)
 
             Object.assign(previewEl.style, {
@@ -1604,7 +1734,7 @@ export class AcEdInputManager {
               updateSelectionPreview(
                 lastDragEvent.clientX,
                 lastDragEvent.clientY,
-                this.view.getSelectionActionFromEvent(lastDragEvent, 'add')
+                this.view.getSelectionActionFromEvent(lastDragEvent, pickAction)
               )
             }
           }
@@ -1624,7 +1754,7 @@ export class AcEdInputManager {
             }
             floatingMessage?.dispose()
             previewEl?.remove()
-            keywordSession?.cancel()
+            this._commandLine.cancelActiveSession()
             this._commandLine.clear()
             this.endMobilePrompt()
             disposeGesture?.()
@@ -1646,28 +1776,40 @@ export class AcEdInputManager {
           }
           this._activeRejector = rejector
 
+          /**
+           * Accepts the current selection set: cleans up, snapshots it as the
+           * AutoCAD `Previous` set, and resolves. Shared by every OK path
+           * (Enter/Space, right-click Enter, session ok, singleOnly auto-finish,
+           * mobile confirm, scripted empty token) so `P` restores the same set
+           * regardless of how the prompt was accepted.
+           */
+          const acceptSelection = () => {
+            cleanup()
+            this.view.rememberSelectionAsPrevious()
+            resolve([...selected])
+          }
+
           this.beginMobilePrompt({
             prompt: options.getDisplayMessage(),
             keywords: this.mobileKeywordChips(options),
             allowNone: true,
             showMetrics: false,
-            onConfirm: () => {
-              cleanup()
-              resolve([...selected])
-            },
+            onConfirm: () => acceptSelection(),
             onCancel: () => rejector(),
             onKeyword: globalName => {
               rejector(new AcEdKeywordInputError(globalName))
             }
           })
 
-          keywordSession?.promise.then(keyword => {
+          selectionSessionPromise.then(result => {
             if (settled) return
-            if (!keyword) {
+            if (result.type === 'keyword') {
+              rejector(new AcEdKeywordInputError(result.keyword))
+            } else if (result.type === 'cancel') {
               rejector()
-              return
+            } else {
+              acceptSelection()
             }
-            rejector(new AcEdKeywordInputError(keyword))
           })
 
           /** ---------- Keyboard ---------- */
@@ -1680,8 +1822,7 @@ export class AcEdInputManager {
 
             if (acedIsConfirmKey(e)) {
               if (e.key === ' ') e.preventDefault()
-              cleanup()
-              resolve([...selected])
+              acceptSelection()
             }
           }
 
@@ -1701,6 +1842,7 @@ export class AcEdInputManager {
             action: 'add' | 'replace' | 'remove',
             isClick: boolean
           ) => {
+            const before = [...selected]
             if (isClick) {
               const picked = this.view.pick(endWcs)
               if (picked.length > 0) {
@@ -1712,7 +1854,8 @@ export class AcEdInputManager {
               const box = new AcGeBox2d()
                 .expandByPoint(startWcs)
                 .expandByPoint(endWcs)
-              const mode = this.view.getSelectionMode(startCanvas, endCanvas)
+              const mode =
+                modeOverride ?? this.view.getSelectionMode(startCanvas, endCanvas)
               this.view.selectByBoxWithMode(box, mode, action)
             }
 
@@ -1721,13 +1864,21 @@ export class AcEdInputManager {
               selected.add(id)
             }
 
+            // Only record an undo snapshot when the selection actually changed,
+            // so `U` never pops a no-op (e.g. clicking empty space in Add mode).
             if (
-              options.singleOnly &&
+              before.length !== selected.size ||
+              before.some(id => !selected.has(id))
+            ) {
+              undoStack.push(before)
+            }
+
+            if (
+              singleOnly &&
               action !== 'remove' &&
               selected.size > 0
             ) {
-              cleanup()
-              resolve([...selected])
+              acceptSelection()
             }
           }
 
@@ -1771,8 +1922,7 @@ export class AcEdInputManager {
             if (e.button === 2) {
               if (this.shouldUseRightClickEnter()) {
                 e.preventDefault()
-                cleanup()
-                resolve([...selected])
+                acceptSelection()
               }
               return
             }
@@ -1801,7 +1951,7 @@ export class AcEdInputManager {
             updateSelectionPreview(
               e.clientX,
               e.clientY,
-              this.view.getSelectionActionFromEvent(e, 'add')
+              this.view.getSelectionActionFromEvent(e, pickAction)
             )
           }
 
@@ -1823,7 +1973,7 @@ export class AcEdInputManager {
             const endCanvas = clientToCanvas(e.clientX, e.clientY)
             const endWcs = this.view.screenToWorld(endCanvas)
             const isClick = this.view.isSelectionClick(startCanvas, endCanvas)
-            const action = this.view.getSelectionActionFromEvent(e, 'add')
+            const action = this.view.getSelectionActionFromEvent(e, pickAction)
             previewEl?.remove()
             previewEl = null
             lastDragEvent = null
@@ -1856,14 +2006,14 @@ export class AcEdInputManager {
               previewEl?.remove()
               previewEl = null
               lastDragEvent = null
-              applySelectionAt(endCanvas, endWcs, 'add', !moved)
+              applySelectionAt(endCanvas, endWcs, pickAction, !moved)
               startWcs = null
               startCanvas = null
             },
             onTap: (clientX, clientY) => {
               const endCanvas = clientToCanvas(clientX, clientY)
               const endWcs = this.view.screenToWorld(endCanvas)
-              applySelectionAt(endCanvas, endWcs, 'add', true)
+              applySelectionAt(endCanvas, endWcs, pickAction, true)
             },
             onAbort: () => {
               clearBoxPreview()
@@ -1875,6 +2025,35 @@ export class AcEdInputManager {
           this.view.canvas.addEventListener('contextmenu', contextMenuHandler)
           this.view.events.viewChanged.addEventListener(onViewChanged)
           this.view.events.viewResize.addEventListener(onViewChanged)
+
+          // Consume queued scripted tokens (sendStringToExecute / .scr macros)
+          // so a selection keyword such as `all` is applied here instead of
+          // falling through to idle command dispatch. Built-in keywords keep the
+          // prompt alive; an empty token accepts the current set; a command
+          // keyword bubbles out through the same control-flow error mapping the
+          // numeric getters use (avoiding a silent command termination).
+          while (this.hasScriptInputs()) {
+            const token = this.dequeueScriptInput()
+            if (token === undefined) break
+            const trimmed = token.trim()
+            // AutoCAD macro backslash: pause for one interactive input.
+            if (trimmed === '\\') break
+            if (!trimmed) {
+              acceptSelection()
+              return
+            }
+            const kw = selectionKeywords.keywords.findByName(trimmed)
+            if (kw && builtinKeywords.has(kw)) {
+              applyBuiltinKeyword(kw.globalName)
+              continue
+            }
+            if (kw) {
+              rejector(new AcEdKeywordInputError(kw.globalName))
+              return
+            }
+            rejector(new Error(`Invalid selection input '${token}'`))
+            return
+          }
         }),
       value =>
         new AcEdPromptSelectionResult(

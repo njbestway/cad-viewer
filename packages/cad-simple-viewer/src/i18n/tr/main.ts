@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: 'İlk köşeyi belirtin veya',
-    secondCorner: 'İkinci köşeyi belirtin veya'
+    secondCorner: 'İkinci köşeyi belirtin veya',
+    selection: {
+      found: '{count} bulundu',
+      noPrevious: 'Önceki seçim kümesi yok',
+      noLast: 'Son oluşturulan nesne bulunamadı',
+      nothingToUndo: 'Geri alınacak işlem yok',
+      addMode: 'Ekleme modu: seçimler seçim kümesine eklenir',
+      removeMode: 'Çıkarma modu: seçimler seçim kümesinden çıkarılır'
+    }
   },
   message: {
     onLockedLayer: 'kilitli katmandaydı.',

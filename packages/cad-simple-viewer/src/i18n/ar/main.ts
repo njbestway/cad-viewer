@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: 'حدد الركن الأول أو',
-    secondCorner: 'حدد الركن الثاني أو'
+    secondCorner: 'حدد الركن الثاني أو',
+    selection: {
+      found: 'تم العثور على {count}',
+      noPrevious: 'لا توجد مجموعة تحديد سابقة',
+      noLast: 'لم يتم العثور على آخر كيان',
+      nothingToUndo: 'لا يوجد ما يمكن التراجع عنه',
+      addMode: 'وضع الإضافة: تُضاف الاختيارات إلى مجموعة التحديد',
+      removeMode: 'وضع الإزالة: تُزال الاختيارات من مجموعة التحديد'
+    }
   },
   message: {
     onLockedLayer: 'على طبقة مقفلة.',

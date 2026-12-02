@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: '一方のコーナーを指定 または',
-    secondCorner: 'もう一方のコーナーを指定 または'
+    secondCorner: 'もう一方のコーナーを指定 または',
+    selection: {
+      found: '{count} 個見つかりました',
+      noPrevious: '前の選択セットがありません',
+      noLast: '最後に作成された図形が見つかりません',
+      nothingToUndo: '元に戻す操作がありません',
+      addMode: '追加モード：ピックで選択セットに追加します',
+      removeMode: '削除モード：ピックで選択セットから削除します'
+    }
   },
   message: {
     onLockedLayer: 'ロックされた画層上にあります。',

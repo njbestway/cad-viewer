@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: 'Zadejte první roh nebo',
-    secondCorner: 'Zadejte druhý roh nebo'
+    secondCorner: 'Zadejte druhý roh nebo',
+    selection: {
+      found: 'Nalezeno: {count}',
+      noPrevious: 'Žádná předchozí sada výběru',
+      noLast: 'Poslední vytvořený objekt nenalezen',
+      nothingToUndo: 'Nic k vrácení zpět',
+      addMode: 'Režim přidání: výběry se přidají do sady',
+      removeMode: 'Režim odebrání: výběry se odeberou ze sady'
+    }
   },
   message: {
     onLockedLayer: 'na uzamčené hladině.',

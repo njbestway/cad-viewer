@@ -30,7 +30,15 @@ export default {
   },
   inputManager: {
     firstCorner: '첫 번째 구석 지정 또는',
-    secondCorner: '두 번째 구석 지정 또는'
+    secondCorner: '두 번째 구석 지정 또는',
+    selection: {
+      found: '{count}개 찾음',
+      noPrevious: '이전 선택 집합이 없습니다',
+      noLast: '마지막으로 생성된 객체를 찾을 수 없습니다',
+      nothingToUndo: '실행 취소할 작업이 없습니다',
+      addMode: '추가 모드: 피킹으로 선택 집합에 추가합니다',
+      removeMode: '제거 모드: 피킹으로 선택 집합에서 제거합니다'
+    }
   },
   message: {
     onLockedLayer: '개 객체가 잠긴 도면층에 있습니다.',
