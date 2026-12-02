@@ -17,6 +17,7 @@ import {
   AcDbSysVarManager,
   AcDbText,
   AcDbViewport,
+  AcDbViewportTableRecord,
   AcDbXline,
   AcGeBox2d,
   AcGeBox3d,
@@ -64,7 +65,10 @@ import {
   isModelSpaceDatabase,
   readLayoutBackgroundColor
 } from '../editor/global/AcEdUiColor.js'
-import { ML_UI_Z_CANVAS_HTML_OVERLAY } from '../editor/global/AcEdUiLayout.js'
+import {
+  acedIsHandheldDevice,
+  ML_UI_Z_CANVAS_HTML_OVERLAY
+} from '../editor/global/AcEdUiLayout.js'
 import {
   type AcEdGripViewportCandidate,
   acedPickViewportForModelExtents
@@ -101,6 +105,7 @@ import {
   acedNeedsCrossingGeometryRefine
 } from '../editor/view/AcEdSelectionBoxIntersect.js'
 import { isEffectiveSpatialQueryHit } from '../editor/view/AcEdSpatialQueryResult.js'
+import { AcApI18n } from '../i18n/AcApI18n.js'
 import {
   type AcApUcsChangedEventArgs,
   AcApUcsService
@@ -124,6 +129,11 @@ import {
 } from './AcApReadingMode.js'
 import { AcApUcsIconController } from './AcApUcsIconController.js'
 import { AcApUcsIconOverlay } from './AcApUcsIconOverlay.js'
+import {
+  AcApViewCubeCompassController,
+  type AcApViewCubeSetOrientationOptions
+} from './AcApViewCubeCompassController.js'
+import { AcApViewCubeCompassOverlay } from './AcApViewCubeCompassOverlay.js'
 import {
   trySelectReviewOverlay,
   trySelectReviewOverlaysByBox
@@ -359,6 +369,18 @@ export class AcTrView2d extends AcEdBaseView {
   private _ucsIconOverlay: AcApUcsIconOverlay | null = null
   /** Hover / select / grip-edit for a selectable UCS icon. */
   private _ucsIconController: AcApUcsIconController | null = null
+  /** AutoCAD-style ViewCube compass (TOP stub + N/E/S/W ring). */
+  private _viewCubeCompassOverlay: AcApViewCubeCompassOverlay | null = null
+  /** Pointer / twist interaction for the ViewCube compass. */
+  private _viewCubeCompassController: AcApViewCubeCompassController | null =
+    null
+  /**
+   * Orbit pivot locked for the duration of a ViewCube drag / animation so
+   * selection-center does not jump mid-gesture.
+   */
+  private _viewCubeGesturePivot: { x: number; y: number; z: number } | null =
+    null
+  private _onViewCubeLocaleChanged?: () => void
   private _onUcsChanged?: (args: AcApUcsChangedEventArgs) => void
   /**
    * Block table record ids of layouts whose entities are currently being
@@ -1002,6 +1024,9 @@ export class AcTrView2d extends AcEdBaseView {
       if (args.key == 'isShowStats') {
         this.toggleStatsVisibility(this._stats, args.value as boolean)
       }
+      if (args.key === 'isShowViewCubeCompass') {
+        this._viewCubeCompassController?.sync()
+      }
     }
     AcApSettingManager.instance.events.modified.addEventListener(
       this._onSettingsModified
@@ -1354,6 +1379,33 @@ export class AcTrView2d extends AcEdBaseView {
           AcApDocManager.tryGetInstance()?.curDocument?.database
       }
     )
+    this._viewCubeCompassOverlay = new AcApViewCubeCompassOverlay(container)
+    this._viewCubeCompassController = new AcApViewCubeCompassController(
+      this._viewCubeCompassOverlay,
+      {
+        getViewOrientation: () => this.getViewCubeOrientation(),
+        setViewOrientation: (orientation, options) =>
+          this.applyViewCubeOrientation(orientation, options),
+        isModelSpace: () => this.isModelSpaceLayout(),
+        // Desktop-only chrome: hide on handheld devices even when preferred.
+        // Uses device heuristics, not viewport width, so narrowing a desktop
+        // window does not hide the compass.
+        isCompassEnabled: () =>
+          AcApSettingManager.instance.isShowViewCubeCompass &&
+          !acedIsHandheldDevice(),
+        getWidth: () => this.width,
+        getCanvas: () => this.canvas,
+        getDatabase: () =>
+          this._renderer.context.database ??
+          AcApDocManager.tryGetInstance()?.curDocument?.database
+      }
+    )
+    this._onViewCubeLocaleChanged = () => {
+      this._viewCubeCompassController?.refreshLabels()
+    }
+    AcApI18n.events.localeChanged.addEventListener(
+      this._onViewCubeLocaleChanged
+    )
     this._onUcsChanged = (args: AcApUcsChangedEventArgs) => {
       // Prefer the database bound to this canvas — not curDocument — so
       // compare / overlay views only follow UCS changes for their drawing.
@@ -1374,6 +1426,7 @@ export class AcTrView2d extends AcEdBaseView {
       }
       this._ucsIconOverlay?.update(this)
       this._ucsIconController?.sync()
+      this._viewCubeCompassController?.sync()
       this._isDirty = true
     }
     AcApUcsService.events.ucsChanged.addEventListener(this._onUcsChanged)
@@ -2330,6 +2383,143 @@ export class AcTrView2d extends AcEdBaseView {
       return this.activeLayoutBtrId === this.modelSpaceBtrId
     }
     return isModelSpaceDatabase(database)
+  }
+
+  /**
+   * Reads the active layout camera orientation for the ViewCube overlay.
+   */
+  private getViewCubeOrientation() {
+    const layoutView = this._layoutViewManager?.activeLayoutView
+    if (!layoutView) {
+      return {
+        directionFromTarget: { x: 0, y: 0, z: 1 },
+        up: { x: 0, y: 1, z: 0 }
+      }
+    }
+    const o = layoutView.getViewOrientation()
+    return {
+      directionFromTarget: {
+        x: o.directionFromTarget.x,
+        y: o.directionFromTarget.y,
+        z: o.directionFromTarget.z
+      },
+      up: { x: o.up.x, y: o.up.y, z: o.up.z }
+    }
+  }
+
+  /**
+   * Orbit pivot for ViewCube reorientation: selection extents center when
+   * something is selected, otherwise the current orbit target (view center).
+   */
+  private getViewCubeOrbitPivot(): { x: number; y: number; z: number } {
+    const layoutView = this._layoutViewManager?.activeLayoutView
+    const target = this.resolveOrbitTarget(layoutView)
+    const ids = this.selectionSet.ids
+    if (ids.length === 0) return target
+
+    const db = this._renderer.context.database
+    if (!db) return target
+
+    let minX = Infinity
+    let minY = Infinity
+    let minZ = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    let maxZ = -Infinity
+    let any = false
+    for (const id of ids) {
+      const entity = db.tables.blockTable.getEntityById(id)
+      if (!entity) continue
+      try {
+        const box = entity.geometricExtents
+        if (!box || box.isEmpty()) continue
+        any = true
+        minX = Math.min(minX, box.min.x)
+        minY = Math.min(minY, box.min.y)
+        minZ = Math.min(minZ, box.min.z ?? 0)
+        maxX = Math.max(maxX, box.max.x)
+        maxY = Math.max(maxY, box.max.y)
+        maxZ = Math.max(maxZ, box.max.z ?? 0)
+      } catch {
+        // Some entity types may throw while extents are unavailable.
+      }
+    }
+    if (!any) return target
+    return {
+      x: (minX + maxX) / 2,
+      y: (minY + maxY) / 2,
+      z: (minZ + maxZ) / 2
+    }
+  }
+
+  private resolveOrbitTarget(
+    layoutView: AcTrLayoutView | null | undefined
+  ): { x: number; y: number; z: number } {
+    if (!layoutView) {
+      return { x: 0, y: 0, z: 0 }
+    }
+    const target = layoutView.orbitTarget
+    return { x: target.x, y: target.y, z: target.z }
+  }
+
+  /**
+   * Applies a ViewCube orientation to the active layout camera. Plan-view
+   * twist is mirrored onto the active model-space VPORT only when
+   * {@link AcApViewCubeSetOrientationOptions.persistVportTwist} is set
+   * (gesture / animation end), not on every drag frame.
+   */
+  private applyViewCubeOrientation(
+    orientation: {
+      directionFromTarget: { x: number; y: number; z: number }
+      up: { x: number; y: number; z: number }
+    },
+    options?: AcApViewCubeSetOrientationOptions
+  ) {
+    const layoutView = this._layoutViewManager?.activeLayoutView
+    if (!layoutView) return
+
+    if (!options?.continueGesture || !this._viewCubeGesturePivot) {
+      this._viewCubeGesturePivot = this.getViewCubeOrbitPivot()
+    }
+    const pivot = this._viewCubeGesturePivot
+    layoutView.setViewOrientation(
+      {
+        directionFromTarget: new THREE.Vector3(
+          orientation.directionFromTarget.x,
+          orientation.directionFromTarget.y,
+          orientation.directionFromTarget.z
+        ),
+        up: new THREE.Vector3(
+          orientation.up.x,
+          orientation.up.y,
+          orientation.up.z
+        )
+      },
+      pivot
+    )
+
+    if (!options?.continueGesture) {
+      this._viewCubeGesturePivot = null
+    }
+
+    // Persist plan twist for UCS follow / PLAN round-trip — once per gesture.
+    if (
+      options?.persistVportTwist &&
+      layoutView.isPlanView() &&
+      this.activeLayoutBtrId === this.modelSpaceBtrId
+    ) {
+      const angle = layoutView.viewTwistAngle
+      const db = this._renderer.context.database
+      const vport = db?.tables.viewportTable.getActiveVport()
+      if (db && vport) {
+        const opened =
+          db.openObjectForWrite<AcDbViewportTableRecord>(vport.objectId) ??
+          vport
+        opened.viewTwistAngle = angle
+      }
+    }
+    this._isDirty = true
+    this.events.viewChanged.dispatch()
   }
 
   /**
@@ -5252,6 +5442,16 @@ export class AcTrView2d extends AcEdBaseView {
     this._ucsIconController = null
     this._ucsIconOverlay?.dispose()
     this._ucsIconOverlay = null
+    if (this._onViewCubeLocaleChanged) {
+      AcApI18n.events.localeChanged.removeEventListener(
+        this._onViewCubeLocaleChanged
+      )
+      this._onViewCubeLocaleChanged = undefined
+    }
+    this._viewCubeCompassController?.dispose()
+    this._viewCubeCompassController = null
+    this._viewCubeCompassOverlay?.dispose()
+    this._viewCubeCompassOverlay = null
     if (this._onCommandWillStartHitTest) {
       this.editor.events.commandWillStart.removeEventListener(
         this._onCommandWillStartHitTest
@@ -5358,6 +5558,7 @@ export class AcTrView2d extends AcEdBaseView {
     })
     this._ucsIconOverlay?.update(this)
     this._ucsIconController?.sync()
+    this._viewCubeCompassController?.sync()
 
     const stillLoading = this._numOfEntitiesToProcess > 0
     const sceneBusy = stillLoading || this._pendingGeometryJobs > 0

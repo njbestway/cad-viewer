@@ -251,5 +251,22 @@ export default {
       find: 'Find',
       measurements: 'Measurements'
     }
+  },
+  viewCube: {
+    top: 'TOP',
+    bottom: 'BOTTOM',
+    front: 'FRONT',
+    back: 'BACK',
+    left: 'LEFT',
+    right: 'RIGHT',
+    compassAria: 'ViewCube compass',
+    home: 'Home view',
+    setHome: 'Set Current View as Home',
+    rollCw: 'Roll view clockwise',
+    rollCcw: 'Roll view counterclockwise',
+    ucsMenu: 'UCS menu',
+    ucsWorld: 'World',
+    ucsPrevious: 'Previous',
+    ucsUnnamed: 'Unnamed'
   }
 }

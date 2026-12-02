@@ -249,5 +249,22 @@ export default {
       find: 'بحث',
       measurements: 'القياسات'
     }
+  },
+  viewCube: {
+    top: 'أعلى',
+    bottom: 'أسفل',
+    front: 'أمام',
+    back: 'خلف',
+    left: 'يسار',
+    right: 'يمين',
+    compassAria: 'بوصلة ViewCube',
+    home: 'العرض الرئيسي',
+    setHome: 'تعيين العرض الحالي كرئيسي',
+    rollCw: 'تدوير العرض باتجاه عقارب الساعة',
+    rollCcw: 'تدوير العرض عكس عقارب الساعة',
+    ucsMenu: 'قائمة UCS',
+    ucsWorld: 'العالم',
+    ucsPrevious: 'السابق',
+    ucsUnnamed: 'بدون اسم'
   }
 }

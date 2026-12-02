@@ -250,5 +250,22 @@ export default {
       find: 'Bul',
       measurements: 'Ölçümler'
     }
+  },
+  viewCube: {
+    top: 'ÜST',
+    bottom: 'ALT',
+    front: 'ÖN',
+    back: 'ARKA',
+    left: 'SOL',
+    right: 'SAĞ',
+    compassAria: 'ViewCube pusulası',
+    home: 'Ana görünüm',
+    setHome: 'Geçerli görünümü ana görünüm yap',
+    rollCw: 'Görünümü saat yönünde döndür',
+    rollCcw: 'Görünümü saat yönünün tersine döndür',
+    ucsMenu: 'UCS menüsü',
+    ucsWorld: 'Dünya',
+    ucsPrevious: 'Önceki',
+    ucsUnnamed: 'Adsız'
   }
 }

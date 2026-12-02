@@ -31,7 +31,6 @@ import {
   acapSetCommandLineVisible,
   acapSetMeasurementDrawColor,
   acapSetMeasurementTextHeight,
-  acapSetShortCutToolbarVisible,
   AcApSettingManager,
   AcApUcsService,
   type AcEdCommandEventArgs,
@@ -202,7 +201,6 @@ import {
   revFreeDraw,
   scale,
   setting,
-  shortCutToolbar,
   splineFitPoints,
   statusBar,
   stretch,
@@ -212,6 +210,7 @@ import {
   ucs,
   ucsIcon,
   ungroup,
+  viewCubeCompass,
   viewManager,
   xline
 } from '../../svg'
@@ -1358,9 +1357,9 @@ const buildBaseTabs = (
   ucsIconVisible: boolean,
   toolbarVisible: boolean,
   commandLineVisible: boolean,
-  shortCutToolbarVisible: boolean,
   statusBarVisible: boolean,
   layoutTabVisible: boolean,
+  viewCubeCompassVisible: boolean,
   namedViewNames: string[] = []
 ): RibbonTabModel[] => {
   const ribbonTooltips = {
@@ -1452,9 +1451,9 @@ const buildBaseTabs = (
     restoreView: t('main.ribbon.tooltip.restoreView'),
     toolbar: t('main.ribbon.tooltip.toolbar'),
     commandLine: t('main.ribbon.tooltip.commandLine'),
-    shortCutToolbar: t('main.ribbon.tooltip.shortCutToolbar'),
     statusBar: t('main.ribbon.tooltip.statusBar'),
     layoutTabs: t('main.ribbon.tooltip.layoutTabs'),
+    viewCubeCompass: t('main.ribbon.tooltip.viewCubeCompass'),
     propertyColor: t('main.ribbon.tooltip.propertyColor'),
     propertyLineType: t('main.ribbon.tooltip.propertyLineType'),
     propertyLineWeight: t('main.ribbon.tooltip.propertyLineWeight')
@@ -3436,19 +3435,19 @@ const buildBaseTabs = (
                 }
               },
               {
-                id: 'cmd-toggle-shortcut-toolbar',
+                id: 'cmd-toggle-viewcube-compass',
                 type: 'toggle',
-                label: t('main.ribbon.command.shortCutToolbar'),
-                tooltip: ribbonTooltips.shortCutToolbar,
+                label: t('main.ribbon.command.viewCubeCompass'),
+                tooltip: ribbonTooltips.viewCubeCompass,
                 size: 'small',
                 props: {
-                  modelValue: shortCutToolbarVisible,
-                  activeIcon: shortCutToolbar,
-                  inactiveIcon: shortCutToolbar,
-                  activeLabel: t('main.ribbon.command.shortCutToolbar'),
-                  inactiveLabel: t('main.ribbon.command.shortCutToolbar'),
-                  activeValue: 'cmd-toggle-shortcut-toolbar',
-                  inactiveValue: 'cmd-toggle-shortcut-toolbar'
+                  modelValue: viewCubeCompassVisible,
+                  activeIcon: viewCubeCompass,
+                  inactiveIcon: viewCubeCompass,
+                  activeLabel: t('main.ribbon.command.viewCubeCompass'),
+                  inactiveLabel: t('main.ribbon.command.viewCubeCompass'),
+                  activeValue: 'cmd-toggle-viewcube-compass',
+                  inactiveValue: 'cmd-toggle-viewcube-compass'
                 }
               }
             ]
@@ -3484,7 +3483,7 @@ const ribbonData = computed(() => {
   const ucsIconVisible = isUcsIconVisible.value
   const toolbarVisible = features.isShowToolbar
   const commandLineVisible = features.isShowCommandLine
-  const shortCutToolbarVisible = features.isShowShortCutToolbar
+  const viewCubeCompassVisible = features.isShowViewCubeCompass
   const statusBarVisible = isStatusBarVisible.value
   const layoutTabVisible = isLayoutTabVisible.value
   // Rebuild when compact viewport disables the command-line toggle.
@@ -3678,9 +3677,9 @@ const ribbonData = computed(() => {
     ucsIconVisible,
     toolbarVisible,
     commandLineVisible,
-    shortCutToolbarVisible,
     statusBarVisible,
     layoutTabVisible,
+    viewCubeCompassVisible,
     namedViewNames
   )
   const pluginRibbon = mlApplyPluginRibbon(tabs)
@@ -3818,10 +3817,10 @@ const handleRibbonItemClick = (payload: {
     acapSetCommandLineVisible(next)
     return
   }
-  if (payload.itemId === 'cmd-toggle-shortcut-toolbar') {
-    const next = !features.isShowShortCutToolbar
-    features.isShowShortCutToolbar = next
-    acapSetShortCutToolbarVisible(next)
+  if (payload.itemId === 'cmd-toggle-viewcube-compass') {
+    const next = !features.isShowViewCubeCompass
+    features.isShowViewCubeCompass = next
+    AcApSettingManager.instance.isShowViewCubeCompass = next
     return
   }
   if (payload.itemId === 'cmd-toggle-status-bar') {

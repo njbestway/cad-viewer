@@ -413,10 +413,10 @@ export default {
       restoreView: 'Restores a named view saved in the drawing.',
       toolbar: 'Shows or hides the toolbars.',
       commandLine: 'Shows or hides the command line.',
-      shortCutToolbar: 'Shows or hides the floating shortcut toolbar.',
       statusBar: 'Shows or hides the status bar (STATUSBAR).',
       layoutTabs:
         'Shows or hides the Model and layout tabs (LAYOUTTAB).',
+      viewCubeCompass: 'Shows or hides the ViewCube compass.',
       propertyColor:
         'Set the color for newly created objects or selected entities.',
       propertyLineType:
@@ -576,9 +576,9 @@ export default {
       restoreView: 'Restore\nView',
       toolbar: 'Toolbar',
       commandLine: 'Command Line',
-      shortCutToolbar: 'Shortcut Toolbar',
       statusBar: 'Status Bar',
-      layoutTabs: 'Layout Tabs'
+      layoutTabs: 'Layout Tabs',
+      viewCubeCompass: 'Compass'
     }
   },
   bsearch: {

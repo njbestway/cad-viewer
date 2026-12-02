@@ -251,5 +251,22 @@ export default {
       find: '찾기',
       measurements: '측정'
     }
+  },
+  viewCube: {
+    top: '위',
+    bottom: '아래',
+    front: '앞',
+    back: '뒤',
+    left: '왼쪽',
+    right: '오른쪽',
+    compassAria: 'ViewCube 나침반',
+    home: '홈 뷰',
+    setHome: '현재 뷰를 홈으로 설정',
+    rollCw: '뷰 시계 방향 회전',
+    rollCcw: '뷰 반시계 방향 회전',
+    ucsMenu: 'UCS 메뉴',
+    ucsWorld: '월드',
+    ucsPrevious: '이전',
+    ucsUnnamed: '이름 없음'
   }
 }

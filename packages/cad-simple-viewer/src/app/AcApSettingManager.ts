@@ -41,8 +41,19 @@ export interface AcApSettings {
   isShowRibbon: boolean
   /** Whether the toolbar is visible */
   isShowToolbar: boolean
-  /** Whether the floating shortcut toolbar (undo/redo/erase) is visible */
+  /**
+   * Whether the floating shortcut toolbar (undo/redo/erase) is preferred.
+   * Displayed only on handheld devices; desktop browsers ignore this flag
+   * regardless of viewport width.
+   */
   isShowShortCutToolbar: boolean
+  /**
+   * Whether the ViewCube compass overlay is preferred in model space
+   * (AutoCAD-style NAVVCUBE / Show Compass preference). Displayed only on
+   * desktop browsers; handheld devices ignore this flag regardless of
+   * viewport width.
+   */
+  isShowViewCubeCompass: boolean
   /** Whether performance statistics are displayed */
   isShowStats: boolean
   /** Font mapping configuration for text rendering */
@@ -100,6 +111,7 @@ const DEFAULT_VALUES: AcApSettings = {
   isShowRibbon: true,
   isShowToolbar: true,
   isShowShortCutToolbar: true,
+  isShowViewCubeCompass: true,
   isShowStats: false,
   fontMapping: {},
   osnapModes: acdbOsnapModesToMask([
@@ -567,21 +579,39 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
   }
 
   /**
-   * Gets whether the floating shortcut toolbar is visible.
+   * Gets the shortcut-toolbar preference (honored only on handheld devices).
    *
-   * @returns True if the shortcut toolbar should be shown
+   * @returns True if the shortcut toolbar preference is on
    */
   get isShowShortCutToolbar() {
     return this.get('isShowShortCutToolbar')
   }
 
   /**
-   * Sets whether the floating shortcut toolbar is visible.
+   * Sets the shortcut-toolbar preference (honored only on handheld devices).
    *
-   * @param value - True to show the shortcut toolbar
+   * @param value - True to prefer showing the shortcut toolbar on handhelds
    */
   set isShowShortCutToolbar(value: boolean) {
     this.set('isShowShortCutToolbar', value)
+  }
+
+  /**
+   * Gets the ViewCube compass preference (honored only on desktop browsers).
+   *
+   * @returns True if the compass preference is on
+   */
+  get isShowViewCubeCompass() {
+    return this.get('isShowViewCubeCompass')
+  }
+
+  /**
+   * Sets the ViewCube compass preference (honored only on desktop browsers).
+   *
+   * @param value - True to prefer showing the compass on desktop
+   */
+  set isShowViewCubeCompass(value: boolean) {
+    this.set('isShowViewCubeCompass', value)
   }
 
   /**
