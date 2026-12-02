@@ -1,5 +1,5 @@
 ---
-title: "Birden Fazla Depo Değişikliğiyle Hata Ayıklama"
+title: 'Birden Fazla Depo Değişikliğiyle Hata Ayıklama'
 ---
 
 # Birden Fazla Depo Değişikliğiyle Hata Ayıklama
@@ -25,19 +25,21 @@ Geliştirme sırasında, `cad-viewer` içinde hemen düzeltilmesi ve test edilme
 
 ## Fork bağımlılıkları: `sync-forks` ile işlenmiş tüketim
 
-Üç bağımlılık, tek doğruluk kaynağı olarak **njbestway GitHub fork'larından** tüketilir. Bu, işlenmiş (commit edilmiş) ekip genelinde bir mekanizmadır; geçici bir hata ayıklama override'ı değildir:
+Dört bağımlılık, tek doğruluk kaynağı olarak **njbestway GitHub fork'larından** tüketilir. Bu, işlenmiş (commit edilmiş) ekip genelinde bir mekanizmadır; geçici bir hata ayıklama override'ı değildir:
 
 - `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (`njbestway/mtext-parser`'ın derlenmiş aynası)
 - `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (`njbestway/mtext-renderer`'ın derlenmiş aynası)
 - `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (`njbestway/realdwg-web`'den önceden derlenmiş tarball)
+- `acadrust` (Rust crate) → `packages/acad-rust-converter/rust/Cargo.toml` içindeki cargo git bağımlılığı (`branch = "main"`), `rust/Cargo.lock` SHA'sı ile sabitlenir — `.forks/` aynası yoktur, cargo kendi checkout'ını yönetir
 
 Nasıl çalışır:
 
-- `vendor/forks.json` (işlenmiş) her fork'un repo/branch/commit bilgisini sabitler.
+- `vendor/forks.json` (işlenmiş) her fork'un repo/branch/commit bilgisini sabitler (iki tür: `kind: "pnpm"` aynaları ve `kind: "cargo"` git bağımlılıkları).
 - `tools/sync-forks.mjs`, gitignore edilen `.forks/` aynalarını klonlar/günceller, derler ve data-model tarball'ını yeniler. `.forks/` dizinini asla elle düzenlemeyin — betiğe aittir.
+- `acadrust` için senkronizasyon, uzak `main`'i `Cargo.lock` SHA'sı ile karşılaştırır ve ilerlemişse `cargo update -p acadrust` çalıştırır; wasm/dist yeniden derlemesi normal converter derlemesinde gerçekleşir (`Cargo.lock` onun nx inputs'ları içindedir). `scripts/build-wasm.mjs` ve CI rust işi `--locked` geçirir, böylece derleme fork'u asla sessizce yeniden çözümlemez — önce `pnpm sync:forks` (veya `cargo update -p acadrust`) ile lock'u yenileyin.
 - Ekip iş akışı: yerel fork geliştirme deponuzu düzenleyin → `origin`'e push edin → `cad-viewer` içinde `pnpm sync:forks` çalıştırın.
-- `pnpm build` senkronizasyonu otomatik çalıştırır (`prebuild` kancası): `git ls-remote` ile manifesti karşılaştırır; bir fork ilerlemişse çeker, yeniden derler, yeniden paketler ve paketlemeden önce manifesti/override'ları günceller. Çevrimdışıysa uyarır ve mevcut aynalara geri döner.
-- `pnpm sync:forks:check` yalnızca geride kalınıp kalınmadığını bildirir (gerideyse exit 1). CI, `pnpm install --frozen-lockfile` öncesinde `node tools/sync-forks.mjs --frozen --strict` çalıştırır; böylece derlemeler sabitlenmiş SHA'lardan birebir yeniden üretilir.
+- `pnpm build` senkronizasyonu otomatik çalıştırır (`prebuild` kancası): `git ls-remote` ile manifesti karşılaştırır; bir fork ilerlemişse çeker, yeniden derler, yeniden paketler ve paketlemeden önce manifesti/override'ları günceller. Çevrimdışıysa uyarır ve mevcut aynalara/lock'a geri döner.
+- `pnpm sync:forks:check` yalnızca geride kalınıp kalınmadığını bildirir (gerideyse exit 1). CI, `pnpm install --frozen-lockfile` öncesinde `node tools/sync-forks.mjs --frozen --strict` çalıştırır; böylece derlemeler sabitlenmiş SHA'lardan birebir yeniden üretilir. Frozen modda cargo girdisi salt dosya denetimidir (lock SHA == manifest) — CI'daki sync adımı Rust araç zinciri kurulumundan önce çalışır.
 - Bir fork paket sürümünü yükselttiğinde, `packages/*/package.json` içindeki tüketici spec'leri de buna göre yükseltilmelidir; betik tam listeyi yazdırır.
 
 Aşağıda açıklanan kardeş depolara yönelik geçici `file:` override'ları yalnızca kısa vadeli yerel hata ayıklama içindir — asla işlenmemelidir.
@@ -247,13 +249,13 @@ Kardeş depolara yönelik geçici `file:` override'ları **yalnızca geliştiric
 
 ## Karşılaştırma: `pnpm link` ile pnpm overrides kullanan Yerel Yol
 
-| Yön               | pnpm link | pnpm overrides ile yerel yol |
-| ---------------- | --------- | ------------------------------- |
-| Kurulum karmaşıklığı | Yüksek     | Düşük                           |
-| Açıklık          | Örtük     | Açık                            |
-| Geri alınması kolay   | ❌         | ✅                               |
-| CI'ya uygun       | ❌         | ❌ (yalnızca geliştirme)          |
-| Ekip dostu       | ❌         | ✅                               |
+| Yön                  | pnpm link | pnpm overrides ile yerel yol |
+| -------------------- | --------- | ---------------------------- |
+| Kurulum karmaşıklığı | Yüksek    | Düşük                        |
+| Açıklık              | Örtük     | Açık                         |
+| Geri alınması kolay  | ❌        | ✅                           |
+| CI'ya uygun          | ❌        | ❌ (yalnızca geliştirme)     |
+| Ekip dostu           | ❌        | ✅                           |
 
 ## Özet
 

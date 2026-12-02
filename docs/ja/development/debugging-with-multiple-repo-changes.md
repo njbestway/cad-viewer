@@ -1,5 +1,5 @@
 ---
-title: "複数リポジトリでのデバッグ"
+title: '複数リポジトリでのデバッグ'
 ---
 
 # 複数リポジトリでのデバッグ
@@ -25,19 +25,21 @@ title: "複数リポジトリでのデバッグ"
 
 ## Fork 依存関係：`sync-forks` によるコミット済み消費
 
-3 つの依存関係は **njbestway GitHub フォーク**を単一の信頼できる情報源として消費されます。これはコミット済みのチーム共通の仕組みであり、一時的なデバッグ用オーバーライドではありません：
+4 つの依存関係は **njbestway GitHub フォーク**を単一の信頼できる情報源として消費されます。これはコミット済みのチーム共通の仕組みであり、一時的なデバッグ用オーバーライドではありません：
 
 - `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser`（`njbestway/mtext-parser` のビルドミラー）
 - `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer`（`njbestway/mtext-renderer` のビルドミラー）
 - `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz`（`njbestway/realdwg-web` 由来のプリビルド tarball）
+- `acadrust`（Rust crate）→ `packages/acad-rust-converter/rust/Cargo.toml` の cargo git 依存（`branch = "main"`）。`rust/Cargo.lock` の SHA で固定——`.forks/` ミラーはなく、cargo が自身のチェックアウトを管理します
 
 仕組み：
 
-- `vendor/forks.json`（コミット済み）が各フォークの repo/branch/commit を固定します。
+- `vendor/forks.json`（コミット済み）が各フォークの repo/branch/commit を固定します（`kind: "pnpm"` ミラーと `kind: "cargo"` git 依存の 2 種類）。
 - `tools/sync-forks.mjs` が gitignore された `.forks/` ミラーをクローン/更新してビルドし、data-model の tarball も更新します。`.forks/` を手動で編集しないでください——スクリプトが所有しています。
+- `acadrust` については、同期がリモート `main` を `Cargo.lock` の SHA と比較し、進んでいれば `cargo update -p acadrust` を実行します。wasm/dist の再ビルドは通常の converter ビルドで行われます（`Cargo.lock` はその nx inputs に含まれます）。`scripts/build-wasm.mjs` と CI の rust ジョブは `--locked` を渡すため、ビルドがフォークを暗黙に再解決することはありません——先に `pnpm sync:forks`（または `cargo update -p acadrust`）で lock を更新してください。
 - チームのワークフロー：ローカルのフォーク開発リポジトリを修正 → `origin` に push → `cad-viewer` で `pnpm sync:forks` を実行。
-- `pnpm build` は同期を自動実行します（`prebuild` フック）：`git ls-remote` でマニフェストと比較し、フォークに更新があれば取得・再ビルド・再パッケージしてマニフェスト/オーバーライドを更新してからビルドします。オフライン時は警告して既存のミラーにフォールバックします。
-- `pnpm sync:forks:check` は遅れているかどうかの報告のみ（遅れている場合は exit 1）。CI は `pnpm install --frozen-lockfile` の前に `node tools/sync-forks.mjs --frozen --strict` を実行し、固定 SHA から厳密にビルドを再現します。
+- `pnpm build` は同期を自動実行します（`prebuild` フック）：`git ls-remote` でマニフェストと比較し、フォークに更新があれば取得・再ビルド・再パッケージしてマニフェスト/オーバーライドを更新してからビルドします。オフライン時は警告して既存のミラー/lock にフォールバックします。
+- `pnpm sync:forks:check` は遅れているかどうかの報告のみ（遅れている場合は exit 1）。CI は `pnpm install --frozen-lockfile` の前に `node tools/sync-forks.mjs --frozen --strict` を実行し、固定 SHA から厳密にビルドを再現します。frozen モードの cargo エントリは純粋なファイル検査（lock SHA == マニフェスト）です——CI の sync ステップは Rust ツールチェーンのインストール前に実行されるためです。
 - フォークがパッケージバージョンを上げた場合、`packages/*/package.json` の消費側 spec も合わせて bump する必要があります。スクリプトが正確な一覧を出力します。
 
 以下の兄弟リポジトリへの一時的な `file:` オーバーライドは短期間のローカルデバッグ専用であり、コミットしてはなりません。
@@ -247,13 +249,13 @@ pnpm sync:versions:check
 
 ## 比較：`pnpm link` と pnpm overrides によるローカルパス
 
-| 項目 | pnpm link | pnpm overrides によるローカルパス |
-| ---------------- | --------- | ------------------------------- |
-| セットアップの複雑さ | 高い      | 低い                             |
-| 明示性 | 暗黙的  | 明示的                        |
-| 元に戻しやすさ   | ❌         | ✅                               |
-| CI 安全性          | ❌         | ❌（開発専用）                    |
-| チームにとっての使いやすさ    | ❌         | ✅                               |
+| 項目                       | pnpm link | pnpm overrides によるローカルパス |
+| -------------------------- | --------- | --------------------------------- |
+| セットアップの複雑さ       | 高い      | 低い                              |
+| 明示性                     | 暗黙的    | 明示的                            |
+| 元に戻しやすさ             | ❌        | ✅                                |
+| CI 安全性                  | ❌        | ❌（開発専用）                    |
+| チームにとっての使いやすさ | ❌        | ✅                                |
 
 ## まとめ
 

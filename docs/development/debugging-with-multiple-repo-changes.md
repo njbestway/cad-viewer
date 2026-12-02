@@ -1,5 +1,5 @@
 ---
-title: "Debugging with Multiple Repo Changes"
+title: 'Debugging with Multiple Repo Changes'
 ---
 
 # Debugging with Multiple Repo Changes
@@ -25,19 +25,21 @@ During development, bugs may exist in `realdwg-web` or `mtext-renderer` that mus
 
 ## Fork dependencies: committed consumption via `sync-forks`
 
-Three dependencies are consumed from the **njbestway GitHub forks** as the single source of truth. This is a committed, team-wide mechanism — not a temporary debug override:
+Four dependencies are consumed from the **njbestway GitHub forks** as the single source of truth. This is a committed, team-wide mechanism — not a temporary debug override:
 
 - `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (built mirror of `njbestway/mtext-parser`)
 - `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (built mirror of `njbestway/mtext-renderer`)
 - `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (prebuilt tarball from `njbestway/realdwg-web`)
+- `acadrust` (Rust crate) → cargo git dependency in `packages/acad-rust-converter/rust/Cargo.toml` (`branch = "main"`), pinned by the `rust/Cargo.lock` SHA — no `.forks/` mirror, cargo manages its own checkout
 
 How it works:
 
-- `vendor/forks.json` (committed) pins each fork's repo/branch/commit.
+- `vendor/forks.json` (committed) pins each fork's repo/branch/commit (`kind: "pnpm"` mirrors vs `kind: "cargo"` git dependencies).
 - `tools/sync-forks.mjs` clones/updates the gitignored `.forks/` mirrors, builds them, and refreshes the data-model tarball. Never hand-edit `.forks/` — it is script-owned.
+- For `acadrust`, sync compares remote `main` against the `Cargo.lock` SHA and runs `cargo update -p acadrust` when it moved ahead; the wasm/dist rebuild happens in the normal converter build (`Cargo.lock` is inside its nx inputs). `scripts/build-wasm.mjs` and the CI rust job pass `--locked`, so a build never silently re-resolves the fork — refresh the lock through `pnpm sync:forks` (or `cargo update -p acadrust`) first.
 - Team workflow: edit your local fork dev repo → push to `origin` → run `pnpm sync:forks` in `cad-viewer`.
-- `pnpm build` runs the sync automatically (`prebuild` hook): it compares `git ls-remote` against the manifest and, if a fork has moved ahead, pulls, rebuilds, repacks, and updates the manifest/overrides before packaging. Offline it warns and falls back to the existing mirrors.
-- `pnpm sync:forks:check` only reports drift (exit 1 when behind). CI runs `node tools/sync-forks.mjs --frozen --strict` before `pnpm install --frozen-lockfile`, so builds reproduce exactly from the pinned SHAs.
+- `pnpm build` runs the sync automatically (`prebuild` hook): it compares `git ls-remote` against the manifest and, if a fork has moved ahead, pulls, rebuilds, repacks, and updates the manifest/overrides before packaging. Offline it warns and falls back to the existing mirrors/lock.
+- `pnpm sync:forks:check` only reports drift (exit 1 when behind). CI runs `node tools/sync-forks.mjs --frozen --strict` before `pnpm install --frozen-lockfile`, so builds reproduce exactly from the pinned SHAs. In frozen mode the cargo entry is a pure file check (lock SHA == manifest) — the CI sync step runs before the Rust toolchain is installed.
 - When a fork bumps its package version, the consumer specs in `packages/*/package.json` must be bumped to match; the script prints the exact list.
 
 The temporary sibling-repo `file:` overrides described below remain available for short-term local debugging only — they must never be committed.
@@ -248,12 +250,12 @@ Before committing:
 ## Comparison: `pnpm link` vs Local Path with pnpm overrides
 
 | Aspect           | pnpm link | Local path with pnpm overrides |
-| ---------------- | --------- | ------------------------------- |
-| Setup complexity | High      | Low                             |
-| Explicitness     | Implicit  | Explicit                        |
-| Easy to revert   | ❌         | ✅                               |
-| CI-safe          | ❌         | ❌ (dev-only)                    |
-| Team-friendly    | ❌         | ✅                               |
+| ---------------- | --------- | ------------------------------ |
+| Setup complexity | High      | Low                            |
+| Explicitness     | Implicit  | Explicit                       |
+| Easy to revert   | ❌        | ✅                             |
+| CI-safe          | ❌        | ❌ (dev-only)                  |
+| Team-friendly    | ❌        | ✅                             |
 
 ## Summary
 
@@ -268,5 +270,3 @@ It is:
 - Applies to all packages in the monorepo
 
 When you are done debugging—or before any release—restore semver overrides, run **`pnpm sync:versions`**, and commit the synced `package.json` files.
-
-

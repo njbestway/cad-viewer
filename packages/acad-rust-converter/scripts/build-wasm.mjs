@@ -81,11 +81,15 @@ function run(command, args, label) {
   }
 }
 
-// 1. Compile the crate to wasm32.
+// 1. Compile the crate to wasm32. --locked: Cargo.lock is the committed pin
+// for the acadrust git fork (vendor/forks.json mirrors it); a lock that needs
+// re-resolution must go through `cargo update -p acadrust` / sync:forks first,
+// never silently drift inside a build.
 run(
   process.env.CARGO_BIN ?? 'cargo',
   [
     'build',
+    '--locked',
     '--release',
     '--target',
     target,
@@ -102,13 +106,7 @@ if (!existsSync(builtWasm)) {
 // 2. Generate the ESM (--target web) glue + optimized wasm.
 run(
   process.env.WASM_BINDGEN_BIN ?? 'wasm-bindgen',
-  [
-    builtWasm,
-    '--target',
-    'web',
-    '--out-dir',
-    outDir
-  ],
+  [builtWasm, '--target', 'web', '--out-dir', outDir],
   'wasm-bindgen'
 )
 
@@ -120,6 +118,4 @@ for (const artifact of [glue, wasm]) {
   }
 }
 
-console.log(
-  `[acad-rust-converter] WASM ready:\n  ${glue}\n  ${wasm}`
-)
+console.log(`[acad-rust-converter] WASM ready:\n  ${glue}\n  ${wasm}`)

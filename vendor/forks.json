@@ -1,20 +1,30 @@
 {
   "mtext-parser": {
+    "kind": "pnpm",
     "repo": "https://github.com/njbestway/mtext-parser.git",
     "branch": "main",
     "commit": "ffc9f36dd5e590dbb1e8316da27adb2fe333e2bf",
     "pkgPath": "."
   },
   "mtext-renderer": {
+    "kind": "pnpm",
     "repo": "https://github.com/njbestway/mtext-renderer.git",
     "branch": "main",
     "commit": "7a6cf8b04f6e0c01aed214d00f6a4561ac55bcdd",
     "pkgPath": "packages/mtext-renderer"
   },
   "realdwg-web": {
+    "kind": "pnpm",
     "repo": "https://github.com/njbestway/realdwg-web.git",
     "branch": "main",
     "commit": "58cddef03f27ec50d72209bdf71267bd4b5c4dd8",
     "pkgPath": "packages/data-model"
+  },
+  "acadrust": {
+    "kind": "cargo",
+    "repo": "https://github.com/njbestway/acadrust.git",
+    "branch": "main",
+    "commit": "6769d4e7ccfbbfcc96c8842a348201a7242e88a7",
+    "crateDir": "packages/acad-rust-converter/rust"
   }
 }

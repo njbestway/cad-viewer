@@ -1,5 +1,5 @@
 ---
-title: "Ladění se změnami ve více repozitářích"
+title: 'Ladění se změnami ve více repozitářích'
 ---
 
 # Ladění se změnami ve více repozitářích
@@ -25,19 +25,21 @@ Během vývoje mohou existovat chyby v `realdwg-web` nebo `mtext-renderer`, kter
 
 ## Fork závislosti: commitnutá konzumace přes `sync-forks`
 
-Tři závislosti se konzumují z **GitHub forků njbestway** jako jediného zdroje pravdy. Jde o commitnutý týmový mechanismus, nikoli o dočasný ladicí override:
+Čtyři závislosti se konzumují z **GitHub forků njbestway** jako jediného zdroje pravdy. Jde o commitnutý týmový mechanismus, nikoli o dočasný ladicí override:
 
 - `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (sestavené zrcadlo `njbestway/mtext-parser`)
 - `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (sestavené zrcadlo `njbestway/mtext-renderer`)
 - `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (předsestavený tarball z `njbestway/realdwg-web`)
+- `acadrust` (Rust crate) → cargo git závislost v `packages/acad-rust-converter/rust/Cargo.toml` (`branch = "main"`), připnutá SHA v `rust/Cargo.lock` — bez zrcadla `.forks/`, cargo spravuje vlastní checkout
 
 Jak to funguje:
 
-- `vendor/forks.json` (commitnutý) připíná repo/branch/commit každého forku.
+- `vendor/forks.json` (commitnutý) připíná repo/branch/commit každého forku (dva druhy: zrcadla `kind: "pnpm"` a git závislosti `kind: "cargo"`).
 - `tools/sync-forks.mjs` klonuje/aktualizuje gitignoreovaná zrcadla `.forks/`, sestavuje je a obnovuje tarball data-model. Nikdy neupravujte `.forks/` ručně — vlastní jej skript.
+- U `acadrust` synchronizace porovná vzdálený `main` se SHA v `Cargo.lock`, a pokud se posunul, spustí `cargo update -p acadrust`; znovusestavení wasm/dist proběhne v běžném sestavení converteru (`Cargo.lock` je v jeho nx inputs). `scripts/build-wasm.mjs` i rust úloha v CI předávají `--locked`, takže sestavení nikdy tiše nepřehodnotí fork — nejprve obnovte lock přes `pnpm sync:forks` (nebo `cargo update -p acadrust`).
 - Týmový postup: upravte lokální vývojový repo forku → pushněte do `origin` → spusťte `pnpm sync:forks` v `cad-viewer`.
-- `pnpm build` spouští synchronizaci automaticky (háček `prebuild`): porovná `git ls-remote` s manifestem, a pokud se fork posunul, stáhne změny, znovu sestaví, přebalí a aktualizuje manifest/overrides před sestavením. Offline upozorní a použije stávající zrcadla.
-- `pnpm sync:forks:check` pouze hlásí zpoždění (exit 1 při zpoždění). CI spouští `node tools/sync-forks.mjs --frozen --strict` před `pnpm install --frozen-lockfile`, takže sestavení přesně reprodukuje připnuté SHA.
+- `pnpm build` spouští synchronizaci automaticky (háček `prebuild`): porovná `git ls-remote` s manifestem, a pokud se fork posunul, stáhne změny, znovu sestaví, přebalí a aktualizuje manifest/overrides před sestavením. Offline upozorní a použije stávající zrcadla/lock.
+- `pnpm sync:forks:check` pouze hlásí zpoždění (exit 1 při zpoždění). CI spouští `node tools/sync-forks.mjs --frozen --strict` před `pnpm install --frozen-lockfile`, takže sestavení přesně reprodukuje připnuté SHA. Ve frozen režimu je cargo položka čistě souborová kontrola (SHA locku == manifest) — krok sync v CI běží před instalací Rust toolchainu.
 - Když fork zvýší verzi balíčku, musí se odpovídajícím způsobem zvýšit i specifikace konzumentů v `packages/*/package.json`; skript vypíše přesný seznam.
 
 Dočasné `file:` overrides mířící na sourozenecké repozitáře popsané níže slouží pouze ke krátkodobému lokálnímu ladění — nikdy se nesmí commitnout.
@@ -247,13 +249,13 @@ Před commitnutím:
 
 ## Srovnání: `pnpm link` vs lokální cesta s pnpm overrides
 
-| Aspekt           | pnpm link | Lokální cesta s pnpm overrides |
-| ---------------- | --------- | ------------------------------- |
-| Složitost nastavení | Vysoká      | Nízká                             |
-| Explicitnost     | Implicitní  | Explicitní                        |
-| Snadný návrat    | ❌         | ✅                               |
-| Bezpečné pro CI  | ❌         | ❌ (pouze pro vývoj)                    |
-| Vhodné pro tým   | ❌         | ✅                               |
+| Aspekt              | pnpm link  | Lokální cesta s pnpm overrides |
+| ------------------- | ---------- | ------------------------------ |
+| Složitost nastavení | Vysoká     | Nízká                          |
+| Explicitnost        | Implicitní | Explicitní                     |
+| Snadný návrat       | ❌         | ✅                             |
+| Bezpečné pro CI     | ❌         | ❌ (pouze pro vývoj)           |
+| Vhodné pro tým      | ❌         | ✅                             |
 
 ## Shrnutí
 

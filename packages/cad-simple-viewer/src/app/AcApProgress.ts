@@ -1,5 +1,3 @@
-import { acapCreateMlightcadIcon } from './AcApBrand.js'
-
 /**
  * Configuration options for {@link AcApProgress}.
  */
@@ -52,8 +50,7 @@ export interface AcApProgressOptions {
   message?: string
 
   /**
-   * Whether to show the mlightcad icon inside the spinner ring and the
-   * brand wordmark beneath it.
+   * Whether to show the BestWay brand text inside the spinner ring.
    * @defaultValue `true`
    */
   showBrand?: boolean
@@ -67,7 +64,7 @@ export interface AcApProgressOptions {
  * - Auto-injects required CSS once per document
  * - Shows/hides without removing DOM
  * - Dynamically update message text
- * - Optional mlightcad icon centered inside the spinner ring
+ * - Optional BestWay brand text centered inside the spinner ring
  * - Safe for multiple instances
  *
  * @example
@@ -257,11 +254,12 @@ export class AcApProgress {
     stage.appendChild(spinner)
 
     if (this.options.showBrand) {
-      const icon = acapCreateMlightcadIcon({
-        className: 'ml-ccl-spinner-icon',
-        size: '60%'
-      })
-      stage.appendChild(icon)
+      const brand = document.createElement('span')
+      brand.className = 'ml-ccl-spinner-brand'
+      brand.textContent = 'BestWay'
+      // Scale with the configured ring size (any CSS length unit).
+      brand.style.setProperty('--ml-ccl-ring-size', this.options.size)
+      stage.appendChild(brand)
 
       const message = document.createElement('div')
       message.className = 'ml-ccl-message'
@@ -344,20 +342,18 @@ export class AcApProgress {
     box-sizing: border-box;
   }
 
-  .ml-ccl-spinner-icon {
+  .ml-ccl-spinner-brand {
     position: absolute;
     inset: 0;
-    margin: auto;
-    display: inline-flex;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--ml-ccl-ring-size, 72px) * 0.19);
+    font-weight: 600;
+    white-space: nowrap;
     color: var(--ml-ui-accent, #0b84ff);
     pointer-events: none;
     user-select: none;
-  }
-
-  .ml-ccl-spinner-icon svg {
-    width: 100%;
-    height: 100%;
-    display: block;
   }
 
   .ml-ccl-message {

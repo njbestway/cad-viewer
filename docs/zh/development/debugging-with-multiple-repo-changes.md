@@ -1,5 +1,5 @@
 ---
-title: "多仓库联合调试"
+title: '多仓库联合调试'
 ---
 
 # 多仓库联合调试
@@ -25,19 +25,21 @@ title: "多仓库联合调试"
 
 ## Fork 依赖：经 `sync-forks` 的提交式消费
 
-三个依赖以 **njbestway GitHub fork** 为单一事实源消费。这是已提交的团队统一机制，而非临时调试 override：
+四个依赖以 **njbestway GitHub fork** 为单一事实源消费。这是已提交的团队统一机制，而非临时调试 override：
 
 - `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser`（`njbestway/mtext-parser` 的构建镜像）
 - `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer`（`njbestway/mtext-renderer` 的构建镜像）
 - `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz`（来自 `njbestway/realdwg-web` 的预编译 tar 包）
+- `acadrust`（Rust crate）→ `packages/acad-rust-converter/rust/Cargo.toml` 中的 cargo git 依赖（`branch = "main"`），由 `rust/Cargo.lock` 的 SHA 钉扎——无 `.forks/` 镜像，cargo 自管检出
 
 工作方式：
 
-- `vendor/forks.json`（提交）钉扎每个 fork 的 repo/branch/commit。
+- `vendor/forks.json`（提交）钉扎每个 fork 的 repo/branch/commit（`kind: "pnpm"` 镜像与 `kind: "cargo"` git 依赖两类）。
 - `tools/sync-forks.mjs` 克隆/更新 gitignored 的 `.forks/` 镜像并构建，同时刷新 data-model tar 包。切勿手改 `.forks/`——它归脚本所有。
+- 对 `acadrust`，同步用远程 `main` 对比 `Cargo.lock` SHA，前进则执行 `cargo update -p acadrust`；wasm/dist 由正常的 converter 构建重建（`Cargo.lock` 在其 nx inputs 内）。`scripts/build-wasm.mjs` 与 CI rust job 均带 `--locked`，构建绝不会静默重解析 fork——须先经 `pnpm sync:forks`（或 `cargo update -p acadrust`）刷新 lock。
 - 团队工作流：修改本机 fork 开发仓库 → push 到 `origin` → 在 `cad-viewer` 运行 `pnpm sync:forks`。
-- `pnpm build` 会自动执行同步（`prebuild` 钩子）：用 `git ls-remote` 对比清单，fork 有更新则拉取、重建、重打包并更新清单/override 后再打包；离线时告警并降级使用现有镜像。
-- `pnpm sync:forks:check` 只报告是否落后（落后 exit 1）。CI 在 `pnpm install --frozen-lockfile` 前运行 `node tools/sync-forks.mjs --frozen --strict`，确保构建严格按钉扎 SHA 复现。
+- `pnpm build` 会自动执行同步（`prebuild` 钩子）：用 `git ls-remote` 对比清单，fork 有更新则拉取、重建、重打包并更新清单/override 后再打包；离线时告警并降级使用现有镜像/lock。
+- `pnpm sync:forks:check` 只报告是否落后（落后 exit 1）。CI 在 `pnpm install --frozen-lockfile` 前运行 `node tools/sync-forks.mjs --frozen --strict`，确保构建严格按钉扎 SHA 复现。frozen 模式下 cargo 条目是纯文件校验（lock SHA == 清单）——CI 的 sync 步先于 Rust 工具链安装。
 - fork 升级包版本时，`packages/*/package.json` 中的消费方 spec 必须跟随 bump；脚本会打印确切清单。
 
 下文的临时兄弟仓库 `file:` overrides 仅用于短期本机调试，绝不能提交。
@@ -247,13 +249,13 @@ pnpm sync:versions:check
 
 ## 对比：`pnpm link` 与 pnpm overrides 本地路径
 
-| 方面             | pnpm link | 使用 pnpm overrides 的本地路径 |
-| ---------------- | --------- | ------------------------------- |
-| 设置复杂度       | 高        | 低                              |
-| 明确性           | 隐式      | 显式                            |
-| 易于回滚         | ❌         | ✅                               |
-| CI 安全          | ❌         | ❌（仅开发用）                   |
-| 对团队友好       | ❌         | ✅                               |
+| 方面       | pnpm link | 使用 pnpm overrides 的本地路径 |
+| ---------- | --------- | ------------------------------ |
+| 设置复杂度 | 高        | 低                             |
+| 明确性     | 隐式      | 显式                           |
+| 易于回滚   | ❌        | ✅                             |
+| CI 安全    | ❌        | ❌（仅开发用）                 |
+| 对团队友好 | ❌        | ✅                             |
 
 ## 总结
 

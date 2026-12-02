@@ -40,15 +40,19 @@ dumper = ["dep:anyhow"]
 # because its memmap2/rayon dependencies are gated behind
 # cfg(not(target_arch = "wasm32")).
 #
-# Route-B incremental DWG patch save pins the njbestway fork branch
-# route-b-fidelity, based on the v0.6.8 tag (byte-identical to crates.io 0.6.8)
-# plus a scoped fix to prepare_database_references: the unconditional repair
-# pass no longer mutates unedited records that still carry raw_record (Table
-# empty-block_name desync, hatch associativity drop, boundary reactor synthesis),
-# restoring verbatim byte fidelity for untouched entities. Fork main is avoided
-# because its merged upstream carries an unrelated TABLE round-trip regression.
-# MPL-2.0 file-level copyleft: the modified fork source is published on that branch.
-acadrust = { git = "https://github.com/njbestway/acadrust", branch = "route-b-fidelity", features = ["serde"] }
+# Route-B incremental DWG patch save consumes the njbestway fork main branch,
+# which carries the scoped prepare_database_references fix: the unconditional
+# repair pass no longer mutates unedited records that still carry raw_record
+# (Table empty-block_name desync, hatch associativity drop, boundary reactor
+# synthesis), restoring verbatim byte fidelity for untouched entities. It also
+# carries the LTYPE single-pass fix: a re-encoded linetype writes each dash
+# segment once, so a save that re-encodes linetypes reads back instead of
+# truncating the record stream (type_code=57).
+# Reproducibility: Cargo.lock pins the exact fork SHA; vendor/forks.json
+# mirrors it and tools/sync-forks.mjs aligns both with remote main before
+# build (cargo update -p acadrust). MPL-2.0 file-level copyleft: the modified
+# fork source is published on njbestway/acadrust main.
+acadrust = { git = "https://github.com/njbestway/acadrust", branch = "main", features = ["serde"] }
 # Needed directly (not just transitively via `acadrust`'s `serde` feature) to
 # name the `serde::Serialize` trait bound in `to_json`'s generic signature;
 # `derive` lets the batched-block reply serialize a plain struct instead of an

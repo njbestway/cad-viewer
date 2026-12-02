@@ -1,5 +1,5 @@
 ---
-title: "다중 저장소 디버깅"
+title: '다중 저장소 디버깅'
 ---
 
 # 다중 저장소 디버깅
@@ -25,19 +25,21 @@ title: "다중 저장소 디버깅"
 
 ## Fork 의존성: `sync-forks`를 통한 커밋된 소비
 
-세 가지 의존성은 **njbestway GitHub 포크**를 단일 진실 공급원으로 소비됩니다. 이는 커밋된 팀 공통 메커니즘이며 임시 디버그 override가 아닙니다:
+네 가지 의존성은 **njbestway GitHub 포크**를 단일 진실 공급원으로 소비됩니다. 이는 커밋된 팀 공통 메커니즘이며 임시 디버그 override가 아닙니다:
 
 - `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (`njbestway/mtext-parser`의 빌드 미러)
 - `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (`njbestway/mtext-renderer`의 빌드 미러)
 - `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (`njbestway/realdwg-web`에서 만든 사전 컴파일 tarball)
+- `acadrust` (Rust crate) → `packages/acad-rust-converter/rust/Cargo.toml`의 cargo git 의존성(`branch = "main"`). `rust/Cargo.lock`의 SHA로 고정 — `.forks/` 미러 없이 cargo가 자체 체크 아웃을 관리합니다
 
 작동 방식:
 
-- `vendor/forks.json`(커밋됨)이 각 포크의 repo/branch/commit을 고정합니다.
+- `vendor/forks.json`(커밋됨)이 각 포크의 repo/branch/commit을 고정합니다(`kind: "pnpm"` 미러와 `kind: "cargo"` git 의존성 두 종류).
 - `tools/sync-forks.mjs`가 gitignore된 `.forks/` 미러를 클론/업데이트하고 빌드하며 data-model tarball도 갱신합니다. `.forks/`를 수동으로 편집하지 마십시오 — 스크립트가 소유합니다.
+- `acadrust`의 경우 동기화가 원격 `main`을 `Cargo.lock` SHA와 비교하여 앞서 있으면 `cargo update -p acadrust`를 실행합니다. wasm/dist 재빌드는 일반 converter 빌드에서 이루어집니다(`Cargo.lock`이 해당 nx inputs에 포함됨). `scripts/build-wasm.mjs`와 CI rust 잡은 `--locked`를 전달하므로 빌드가 포크를 암묵적으로 재해석하는 일은 없습니다 — 먼저 `pnpm sync:forks`(또는 `cargo update -p acadrust`)로 lock을 갱신하십시오.
 - 팀 워크플로: 로컬 포크 개발 저장소 수정 → `origin`에 push → `cad-viewer`에서 `pnpm sync:forks` 실행.
-- `pnpm build`는 동기화를 자동 실행합니다(`prebuild` 훅): `git ls-remote`로 매니페스트와 비교하여 포크에 업데이트가 있으면 가져와 다시 빌드·재패키징하고 매니페스트/override를 갱신한 후 패키징합니다. 오프라인에서는 경고 후 기존 미러로 폴백합니다.
-- `pnpm sync:forks:check`는 뒤처짐 여부만 보고합니다(뒤처지면 exit 1). CI는 `pnpm install --frozen-lockfile` 전에 `node tools/sync-forks.mjs --frozen --strict`를 실행하여 고정된 SHA에서 빌드를 엄격히 재현합니다.
+- `pnpm build`는 동기화를 자동 실행합니다(`prebuild` 훅): `git ls-remote`로 매니페스트와 비교하여 포크에 업데이트가 있으면 가져와 다시 빌드·재패키징하고 매니페스트/override를 갱신한 후 패키징합니다. 오프라인에서는 경고 후 기존 미러/lock으로 폴백합니다.
+- `pnpm sync:forks:check`는 뒤처짐 여부만 보고합니다(뒤처지면 exit 1). CI는 `pnpm install --frozen-lockfile` 전에 `node tools/sync-forks.mjs --frozen --strict`를 실행하여 고정된 SHA에서 빌드를 엄격히 재현합니다. frozen 모드에서 cargo 항목은 순수 파일 검사(lock SHA == 매니페스트)입니다 — CI의 sync 단계가 Rust 툴체인 설치보다 먼저 실행되기 때문입니다.
 - 포크가 패키지 버전을 올리면 `packages/*/package.json`의 소비자 spec도 함께 bump해야 합니다. 스크립트가 정확한 목록을 출력합니다.
 
 아래의 형제 저장소를 가리키는 임시 `file:` override는 단기 로컬 디버깅 전용이며 절대 커밋해서는 안 됩니다.
@@ -247,13 +249,13 @@ pnpm sync:versions:check
 
 ## 비교: `pnpm link` vs pnpm overrides를 사용한 로컬 경로
 
-| 측면           | pnpm link | pnpm overrides를 사용한 로컬 경로 |
-| -------------- | --------- | ------------------------------- |
-| 설정 복잡도     | 높음      | 낮음                             |
-| 명시성         | 암시적    | 명시적                           |
-| 되돌리기 용이성 | ❌         | ✅                               |
-| CI 안전성      | ❌         | ❌ (개발 전용)                    |
-| 팀 친화성      | ❌         | ✅                               |
+| 측면            | pnpm link | pnpm overrides를 사용한 로컬 경로 |
+| --------------- | --------- | --------------------------------- |
+| 설정 복잡도     | 높음      | 낮음                              |
+| 명시성          | 암시적    | 명시적                            |
+| 되돌리기 용이성 | ❌        | ✅                                |
+| CI 안전성       | ❌        | ❌ (개발 전용)                    |
+| 팀 친화성       | ❌        | ✅                                |
 
 ## 요약
 

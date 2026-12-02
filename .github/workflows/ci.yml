@@ -38,7 +38,7 @@ jobs:
           workspaces: packages/acad-rust-converter/rust
 
       - name: cargo test
-        run: cargo test --tests
+        run: cargo test --tests --locked
 
   build:
     runs-on: ubuntu-latest

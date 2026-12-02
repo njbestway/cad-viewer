@@ -168,6 +168,20 @@ class FixtureClient implements AcadRustDocumentClient {
     }))
   }
 
+  // Route-B write-side API: the parity harness only exercises the read/mapping
+  // path, so these stay unreachable stubs (fail loudly if a test ever calls them).
+  async patchSave(_data: ArrayBuffer, _changesJson: string): Promise<any> {
+    throw new Error('FixtureClient does not implement patchSave')
+  }
+
+  async patchAudit(_data: ArrayBuffer, _changesJson: string): Promise<any> {
+    throw new Error('FixtureClient does not implement patchAudit')
+  }
+
+  async entityJson(_handle: number, _dwgHandle: number): Promise<any> {
+    throw new Error('FixtureClient does not implement entityJson')
+  }
+
    async close(_handle: number): Promise<void> {
     this.closed++
   }

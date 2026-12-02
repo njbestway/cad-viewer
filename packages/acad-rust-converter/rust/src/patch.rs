@@ -6,7 +6,8 @@
 //! the P0 matrix validated must be the exact code the browser runs, so a
 //! native-only fix can never silently diverge from the wasm path (plan R5).
 //!
-//! Mechanism (acadrust 0.6.8 + the route-b-fidelity fork fix): reading a DWG
+//! Mechanism (acadrust fork main, formerly the route-b-fidelity branch fix
+//! now merged into njbestway/acadrust main): reading a DWG
 //! retains every unedited entity's verbatim record bytes in
 //! `EntityCommon::raw_record`; `DwgWriter` re-frames those bytes untouched and
 //! only re-serializes records whose `raw_record` was cleared. `get_entity_mut`,

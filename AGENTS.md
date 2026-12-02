@@ -44,13 +44,17 @@ Published `@mlightcad/*` dependencies live in sibling repositories of this one, 
 - `../mtext-renderer`, `../mtext-parser`, `../mtext-input-box`, `../shx-parser` -> text/SHX stack
 - `../ribbon`, `../ui-components` -> editor UI building blocks
 
-Three dependencies are consumed from the **njbestway GitHub forks** as the single source of truth, pinned by `vendor/forks.json` (repo/branch/commit) and provisioned by `tools/sync-forks.mjs` into the gitignored `.forks/` mirrors:
+Four dependencies are consumed from the **njbestway GitHub forks** as the single source of truth, pinned by `vendor/forks.json` (repo/branch/commit) and aligned by `tools/sync-forks.mjs`. Three are pnpm packages provisioned into the gitignored `.forks/` mirrors:
 
 - `@mlightcad/mtext-parser` -> `file:./.forks/mtext-parser`
 - `@mlightcad/mtext-renderer` -> `file:./.forks/mtext-renderer/packages/mtext-renderer`
 - `@mlightcad/data-model` -> `file:./vendor/njbestway-data-model-<ver>.tgz` (prebuilt tarball refreshed by the same script)
 
-Workflow: edit the local fork dev repo -> push to `origin` -> `pnpm sync:forks` pulls, rebuilds, and updates the manifest. `pnpm build` runs the sync automatically via `prebuild` (remote updates are picked up before packaging); CI uses `--frozen --strict` for reproducibility. Never hand-edit `.forks/` — it is script-owned. Read fork sources under `.forks/` (or the sibling dev repos) when behavior matters.
+The fourth is a **cargo git dependency** (`kind: "cargo"`, no mirror — cargo manages its own checkout):
+
+- `acadrust` -> `packages/acad-rust-converter/rust/Cargo.toml` `git + branch = "main"`; the exact fork SHA is pinned by `rust/Cargo.lock` (mirrored in `vendor/forks.json`). When remote main moves ahead, sync runs `cargo update -p acadrust`; the wasm/dist rebuild happens in the normal converter build (`Cargo.lock` is inside its nx inputs). `scripts/build-wasm.mjs` and the CI rust job use `--locked` so a build can never silently re-resolve the fork.
+
+Workflow: edit the local fork dev repo -> push to `origin` -> `pnpm sync:forks` pulls, rebuilds, and updates the manifest (for `acadrust`: refreshes `Cargo.lock`). `pnpm build` runs the sync automatically via `prebuild` (remote updates are picked up before packaging); CI uses `--frozen --strict` for reproducibility (cargo entries are verified as pure file checks — lock SHA == manifest — because the CI sync step runs before the Rust toolchain is installed). Never hand-edit `.forks/` — it is script-owned. Read fork sources under `.forks/` (or the sibling dev repos) when behavior matters.
 
 Always read the actual source when a dependency's behavior matters; do not infer signatures from this repo's imports alone.
 

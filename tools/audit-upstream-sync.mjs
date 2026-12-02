@@ -7,7 +7,9 @@
  *         （历史事故：CLI / cad-simple-viewer-demo / cad-diff-viewer-example
  *         的 @njbestway/acad-rust-converter 依赖被静默删除）。
  *         校验 EXPECTED_DEPS 基线 + pnpm-workspace.yaml fork overrides +
- *         vendor tarball 存在性，并列出相对 HEAD 变更的 manifest 供人工复核。
+ *         vendor tarball 存在性 + acadrust cargo git 钉扎（Cargo.toml branch /
+ *         Cargo.lock SHA ↔ vendor/forks.json），并列出相对 HEAD 变更的
+ *         manifest 供人工复核。
  *
  *   [2/3] i18n 完整性门禁
  *         jest test/i18n/localeCompleteness.spec.ts（上游 v1.8.1 起要求
@@ -48,12 +50,15 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const EXPECTED_DEPS = {
   'cad-simple-viewer-cli': { '@njbestway/acad-rust-converter': '0.1.0' },
   'cad-simple-viewer-demo': { '@njbestway/acad-rust-converter': 'workspace:*' },
-  'cad-diff-viewer-example': { '@njbestway/acad-rust-converter': 'workspace:*' },
+  'cad-diff-viewer-example': {
+    '@njbestway/acad-rust-converter': 'workspace:*'
+  },
   'cad-editor-ol': { '@njbestway/acad-rust-converter': 'workspace:*' }
 }
 /** pnpm-workspace.yaml 必须保留的 fork overrides（值为正则或精确串） */
 const EXPECTED_OVERRIDES = {
-  '@mlightcad/data-model': /^file:\.\/vendor\/njbestway-data-model-[\d.]+\.tgz$/,
+  '@mlightcad/data-model':
+    /^file:\.\/vendor\/njbestway-data-model-[\d.]+\.tgz$/,
   '@mlightcad/mtext-parser': 'file:./.forks/mtext-parser',
   '@mlightcad/mtext-renderer':
     'file:./.forks/mtext-renderer/packages/mtext-renderer',
@@ -99,7 +104,9 @@ function step1() {
     for (const [name, spec] of Object.entries(deps)) {
       if (all[name] === spec) ok(`${pkg}: ${name}@${spec}`)
       else if (all[name] === undefined)
-        bad(`${pkg}: 缺失 ${name}（应为 '${spec}'）——疑似自动合并吞行，手动补回`)
+        bad(
+          `${pkg}: 缺失 ${name}（应为 '${spec}'）——疑似自动合并吞行，手动补回`
+        )
       else bad(`${pkg}: ${name}  specifier '${all[name]}' ≠ 期望 '${spec}'`)
     }
   }
@@ -111,7 +118,8 @@ function step1() {
     const pass =
       expect instanceof RegExp ? expect.test(actual ?? '') : actual === expect
     if (pass) ok(`override ${name}: ${actual}`)
-    else bad(`pnpm-workspace.yaml override ${name}: '${actual}' 不满足 ${expect}`)
+    else
+      bad(`pnpm-workspace.yaml override ${name}: '${actual}' 不满足 ${expect}`)
   }
   const dm = overrides['@mlightcad/data-model'] ?? ''
   if (dm.startsWith('file:./')) {
@@ -121,15 +129,58 @@ function step1() {
   }
 
   // 1c. 在树 converter 源码包
-  const convPkg = path.join(rootDir, 'packages/acad-rust-converter/package.json')
+  const convPkg = path.join(
+    rootDir,
+    'packages/acad-rust-converter/package.json'
+  )
   if (fs.existsSync(convPkg) && readJson(convPkg).private === true)
     ok('packages/acad-rust-converter 在树且 private')
   else bad('packages/acad-rust-converter 缺失或非 private')
 
+  // 1c2. acadrust cargo git 钉扎：Cargo.toml branch ↔ 清单，Cargo.lock SHA ↔ 清单
+  const forks = readJson(path.join(rootDir, 'vendor/forks.json'))
+  for (const [name, entry] of Object.entries(forks)) {
+    if (entry.kind !== 'cargo') continue
+    const crateDir = path.join(rootDir, entry.crateDir)
+    const toml = fs.readFileSync(path.join(crateDir, 'Cargo.toml'), 'utf8')
+    const dep = toml.match(
+      new RegExp(`^${name} = \\{ git = "([^"]+)", branch = "([^"]+)"`, 'm')
+    )
+    const wantRepo = entry.repo.replace(/\.git$/, '')
+    if (!dep) bad(`Cargo.toml 缺失 ${name} git+branch 依赖行`)
+    else if (dep[1] !== wantRepo || dep[2] !== entry.branch)
+      bad(
+        `Cargo.toml ${name} git='${dep[1]}' branch='${dep[2]}' ≠ 清单 ${wantRepo}#${entry.branch}`
+      )
+    else ok(`Cargo.toml ${name}: ${dep[1]}#${dep[2]}`)
+    const lock = fs.readFileSync(path.join(crateDir, 'Cargo.lock'), 'utf8')
+    const pin = lock.match(
+      new RegExp(
+        `\\[\\[package\\]\\]\\nname = "${name}"\\nversion = "[^"]+"\\nsource = "git\\+([^#]+)#([0-9a-f]{40})"`
+      )
+    )
+    if (!pin) bad(`Cargo.lock 未找到 ${name} 的 git 钉扎`)
+    else if (
+      pin[1] !== `${wantRepo}?branch=${entry.branch}` ||
+      pin[2] !== entry.commit
+    )
+      bad(
+        `Cargo.lock ${name} '${pin[1]}#${pin[2].slice(0, 7)}' ≠ 清单 '${wantRepo}?branch=${entry.branch}#${entry.commit.slice(0, 7)}'`
+      )
+    else ok(`Cargo.lock ${name} 钉扎 ${pin[2].slice(0, 7)} 与清单一致`)
+  }
+
   // 1d. 信息性：相对 HEAD 变更的 manifest（人工复核自动合并结果）
   const diff = spawnSync(
     'git',
-    ['diff', '--name-only', 'HEAD', '--', '*package.json', 'pnpm-workspace.yaml'],
+    [
+      'diff',
+      '--name-only',
+      'HEAD',
+      '--',
+      '*package.json',
+      'pnpm-workspace.yaml'
+    ],
     { cwd: rootDir, encoding: 'utf8' }
   )
   const changed = (diff.stdout ?? '').trim().split('\n').filter(Boolean)
@@ -148,7 +199,10 @@ function step1() {
   for (const dir of fs.readdirSync(pkgsDir)) {
     const mf = path.join(pkgsDir, dir, 'package.json')
     if (!fs.existsSync(mf)) continue
-    const all = { ...readJson(mf).dependencies, ...readJson(mf).devDependencies }
+    const all = {
+      ...readJson(mf).dependencies,
+      ...readJson(mf).devDependencies
+    }
     for (const [name, spec] of Object.entries(all)) {
       if (/@njbestway\//.test(name) && !registered.has(`${dir}/${name}`))
         console.log(`  info 未登记 fork 依赖: ${dir}: ${name}@${spec}`)
@@ -192,14 +246,18 @@ function step3() {
     } else {
       console.log('  warn 主仓 .forks 镜像缺失，先运行 pnpm sync:forks')
     }
-    console.log('  pnpm install --frozen-lockfile --lockfile-only（导出目录）...')
+    console.log(
+      '  pnpm install --frozen-lockfile --lockfile-only（导出目录）...'
+    )
     const r = spawnSync(
       'pnpm',
       ['install', '--frozen-lockfile', '--lockfile-only'],
       { cwd: tmp, shell: true, stdio: 'inherit', timeout: 1200000 }
     )
     if (r.status !== 0)
-      failures.push('干净导出 frozen 校验失败（锁与 manifest 不一致，见上方输出）')
+      failures.push(
+        '干净导出 frozen 校验失败（锁与 manifest 不一致，见上方输出）'
+      )
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }

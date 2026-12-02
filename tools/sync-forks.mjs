@@ -1,23 +1,31 @@
 #!/usr/bin/env node
 /**
- * Fork dependency sync —— 三个 njbestway fork 的单一事实源对齐工具。
+ * Fork dependency sync —— 四个 njbestway fork 的单一事实源对齐工具。
  *
- * 消费形式（见 pnpm-workspace.yaml overrides）：
+ * 消费形式：
+ *   pnpm 镜像（见 pnpm-workspace.yaml overrides）：
  *   - @mlightcad/mtext-parser   → file:./.forks/mtext-parser（镜像构建产物）
  *   - @mlightcad/mtext-renderer → file:./.forks/mtext-renderer/packages/mtext-renderer
  *   - @mlightcad/data-model     → file:./vendor/njbestway-data-model-<ver>.tgz（预编译 tar 包）
+ *   cargo git 依赖（kind: "cargo"，无镜像）：
+ *   - acadrust → packages/acad-rust-converter/rust/Cargo.toml git+branch，
+ *     钉扎事实源 = rust/Cargo.lock 解析 SHA（cargo 自管 CARGO_HOME/git checkout）。
+ *     远程前进 → cargo update -p acadrust 刷新 lock；wasm/dist 由后续 nx build
+ *     重建（Cargo.lock 在 converter 的 nx inputs 内，lock 变更即缓存失效）。
  *
  * 镜像目录 .forks/ 为 gitignored、脚本所有（只读消费，勿手改）；
  * vendor/forks.json 提交每个 fork 的 repo/branch/commit 钉扎清单。
  *
  * 模式：
  *   默认（prebuild 钩子）  git ls-remote 对比清单；远程有更新 → 拉取、重建、
- *                          重打包 data-model、更新清单/override。凡本次发生
- *                          重建/重打包（或上次 install 失败残留）即自动重装。
- *                          离线时告警降级用现有镜像（--strict 则失败）。
+ *                          重打包 data-model、cargo update、更新清单/override。
+ *                          凡本次发生重建/重打包（或上次 install 失败残留）即自动重装。
+ *                          离线时告警降级用现有镜像/lock（--strict 则失败）。
  *   --check                只报告是否落后（落后 exit 1），不改任何文件；
  *                          CI/frozen 环境下同样执行远程对比。
- *   --frozen               严格按清单 SHA 检出并构建，禁止自动 bump（CI 用）。
+ *   --frozen               pnpm 条目严格按清单 SHA 检出并构建；cargo 条目只校验
+ *                          lock SHA == 清单（纯文件检查，不调 cargo，CI 的 sync 步
+ *                          先于 Rust 工具链安装）。禁止自动 bump（CI 用）。
  *   --strict               ls-remote 失败即 exit 1（仅作用于远程对比路径；
  *                          frozen 下离线由 clone/fetch 失败兜底）。
  *   CI=true 环境自动等同 --frozen（发布可复现，远端漂移不悄悄进产物）。
@@ -100,6 +108,102 @@ function lsRemoteSha(repo, branch) {
   if (r.status !== 0) return null
   const sha = (r.stdout ?? '').trim().split(/\s+/)[0]
   return /^[0-9a-f]{40}$/.test(sha) ? sha : null
+}
+
+/**
+ * cargo git 依赖的钉扎事实源：Cargo.lock 中该 crate 的 git source SHA。
+ * 同时返回 source URL（含 ?branch=），供清单 repo/branch 一致性校验。
+ */
+function cargoLockPin(crateDir, crateName) {
+  const lock = fs.readFileSync(path.join(crateDir, 'Cargo.lock'), 'utf8')
+  const re = new RegExp(
+    `\\[\\[package\\]\\]\\nname = "${crateName}"\\nversion = "[^"]+"\\nsource = "git\\+([^#]+)#([0-9a-f]{40})"`
+  )
+  const m = lock.match(re)
+  if (!m) throw new Error(`Cargo.lock 未找到 ${crateName} 的 git 钉扎`)
+  return { url: m[1], sha: m[2] }
+}
+
+/**
+ * kind: "cargo" 条目（acadrust）：不建镜像，钉扎 = Cargo.lock SHA。
+ * 默认模式远程前进时 cargo update -p 刷新 lock（wasm/dist 由后续 nx build
+ * 重建，无需在此编译，也无需 pnpm install：converter 是 workspace:* 直链）。
+ */
+function syncCargoFork(name, entry) {
+  const crateDir = path.join(rootDir, entry.crateDir)
+  const pin = cargoLockPin(crateDir, name)
+  const wantUrl = `${entry.repo.replace(/\.git$/, '')}?branch=${entry.branch}`
+  if (pin.url !== wantUrl) {
+    failures.push(
+      `${name}: Cargo.lock source '${pin.url}' ≠ 清单 '${wantUrl}'（分支/仓库漂移）`
+    )
+    return
+  }
+  const short = sha => sha.slice(0, 7)
+
+  if (checkOnly) {
+    let behind = false
+    let remoteVerified = false
+    const remoteSha = lsRemoteSha(entry.repo, entry.branch)
+    if (remoteSha === null) {
+      if (strict) failures.push(`${name}: ls-remote 失败（--strict）`)
+      else console.log('  warn 远程不可达，跳过远程对比（离线模式）')
+    } else if (remoteSha !== pin.sha) {
+      failures.push(
+        `${name}: 远程 ${entry.branch} 已前进 ${short(pin.sha)} -> ${short(remoteSha)}`
+      )
+      behind = true
+    } else {
+      remoteVerified = true
+    }
+    if (pin.sha !== entry.commit) {
+      failures.push(
+        `${name}: Cargo.lock ${short(pin.sha)} ≠ 清单 ${short(entry.commit)}`
+      )
+      behind = true
+    }
+    if (!behind) {
+      console.log(
+        `  lock 与清单${remoteVerified ? '/远程' : '（远程未校验）'}一致 (${short(pin.sha)})`
+      )
+    }
+    return
+  }
+
+  if (frozen) {
+    // 纯文件校验：CI 的 sync 步先于 Rust 工具链安装，不能调 cargo。
+    if (pin.sha !== entry.commit) {
+      failures.push(
+        `${name}: frozen 校验失败 lock ${short(pin.sha)} ≠ 清单 ${short(entry.commit)}`
+      )
+    } else {
+      console.log(`  frozen 校验通过 (${short(pin.sha)})`)
+    }
+    return
+  }
+
+  let targetSha = pin.sha
+  const remoteSha = lsRemoteSha(entry.repo, entry.branch)
+  if (remoteSha === null) {
+    if (strict) {
+      failures.push(`${name}: ls-remote 失败（--strict）`)
+      return
+    }
+    console.log('  warn 远程不可达，沿用 Cargo.lock 钉扎（离线模式）')
+  } else if (remoteSha !== pin.sha) {
+    console.log(
+      `  远程更新: ${short(pin.sha)} -> ${short(remoteSha)}，cargo update -p ${name}`
+    )
+    run('cargo', ['update', '-p', name], crateDir)
+    targetSha = cargoLockPin(crateDir, name).sha
+  } else {
+    console.log(`  lock 与远程一致 (${short(targetSha)})`)
+  }
+  if (targetSha !== entry.commit) {
+    entry.commit = targetSha
+    manifestChanged = true
+    console.log(`  清单钉扎更新: ${short(entry.commit)}`)
+  }
 }
 
 function statePath(name) {
@@ -305,6 +409,14 @@ const mirrorVersions = {}
 
 for (const [name, entry] of Object.entries(manifest)) {
   console.log(`[fork] ${name}`)
+  if (entry.kind === 'cargo') {
+    try {
+      syncCargoFork(name, entry)
+    } catch (e) {
+      failures.push(`${name}: ${e.message}`)
+    }
+    continue
+  }
   const recipe = BUILD_RECIPES[name]
   let targetSha = entry.commit
   if (!frozen || checkOnly) {
