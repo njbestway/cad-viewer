@@ -2034,6 +2034,11 @@ export class AcTrBatchedGroup extends THREE.Group {
    * @param raycaster Input raycaster to check intersection
    */
   isIntersectWith(objectId: string, raycaster: THREE.Raycaster) {
+    // Layer off/frozen hides this whole group. THREE raycasters do not skip
+    // invisible objects, so gate here to keep hidden entities unpickable.
+    if (!this.visible) {
+      return false
+    }
     const intersects: THREE.Intersection[] = []
     let hit = false
     this.forEachEntitySlot(objectId, item => {

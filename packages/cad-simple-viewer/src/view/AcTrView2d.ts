@@ -3536,6 +3536,7 @@ export class AcTrView2d extends AcEdBaseView {
     // spatial-index probe both use. This keeps the hit area visually
     // consistent across viewports at different zoom levels.
     const paperHalfRadius = (paperBox.size.width + paperBox.size.height) / 4
+    const database = AcApDocManager.tryGetInstance()?.curDocument?.database
 
     for (const vpView of viewports) {
       const modelPt = vpView.paperPointToModel(paperPoint)
@@ -3548,9 +3549,17 @@ export class AcTrView2d extends AcEdBaseView {
       ])
 
       const vpRaycaster = vpView.resetRaycaster(modelPt, modelRadius)
+      const frozenLayers = vpView.viewport.frozenLayers
       const modelHits = modelLayout.search(modelBox)
       modelHits.forEach(item => {
         if (!isEffectiveSpatialQueryHit(item)) return
+        // VPLAYER-frozen layers are not drawn through this viewport; mirror
+        // the box-selection drill-through filter so clicks agree with drags.
+        if (frozenLayers?.length) {
+          const layerName = database?.tables.blockTable.getEntityById(item.id)
+            ?.layer
+          if (layerName != null && frozenLayers.includes(layerName)) return
+        }
         if (modelLayout.isIntersectWith(item.id, vpRaycaster)) {
           results.push({ ...item, viewportId: vpView.viewport.id })
         }

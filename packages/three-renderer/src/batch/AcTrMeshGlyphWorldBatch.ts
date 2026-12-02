@@ -312,7 +312,7 @@ export class AcTrMeshGlyphWorldBatch {
     }
     let anyVisible = false
     for (const slot of slots) {
-      if (!slot.hiddenSaved) {
+      if (!slot.hiddenSaved && this.isSlotChainVisible(slot.mesh)) {
         anyVisible = true
         break
       }
@@ -345,12 +345,29 @@ export class AcTrMeshGlyphWorldBatch {
         continue
       }
       const slots = this._slotsByObjectId.get(objectId)
-      if (!slots?.length || slots.every(s => !!s.hiddenSaved)) {
+      if (
+        !slots?.length ||
+        slots.every(s => !!s.hiddenSaved || !this.isSlotChainVisible(s.mesh))
+      ) {
         continue
       }
       ids.push(objectId)
     }
     return ids
+  }
+
+  /**
+   * Layer off/frozen hides the InstancedMesh's ancestor chain. THREE ray tests
+   * ignore `visible`, so pick queries must walk the chain themselves to keep
+   * glyphs on hidden layers unpickable.
+   */
+  private isSlotChainVisible(mesh: THREE.Object3D): boolean {
+    let node: THREE.Object3D | null = mesh
+    while (node) {
+      if (!node.visible) return false
+      node = node.parent
+    }
+    return true
   }
 
   /** Snapshot of world pick boxes after the latest flush (for spatial-index sync). */

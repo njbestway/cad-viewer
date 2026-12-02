@@ -132,6 +132,13 @@ export class AcTrLayout {
    * HTML export reparents those fragments onto the INSERT layer.
    */
   private _insertLayerByObjectId: Map<AcDbObjectId, string>
+  /**
+   * Entity ids hidden at entity level via {@link setEntityVisible} while
+   * their layer groups may still be visible (session object hiding,
+   * `entity.visibility`). Lets {@link search} skip the visibility scan when
+   * nothing in this layout is hidden.
+   */
+  private _sceneHiddenObjectIds = new Set<AcDbObjectId>()
   /** The flag indicating whether the layout is loaded/activated */
   private _isLoaded: boolean
   /**
@@ -440,6 +447,7 @@ export class AcTrLayout {
     this._depthMax = -Infinity
     this._extentExcludedObjectIds.clear()
     this._insertLayerByObjectId.clear()
+    this._sceneHiddenObjectIds.clear()
     this._spatialIndex.clear()
     return this
   }
@@ -525,7 +533,11 @@ export class AcTrLayout {
     const layers = this.getLayersByObjectId(objectId)
     for (let index = 0; index < layers.length; ++index) {
       const layer = layers[index]
-      if (layer && layer.isIntersectWith(objectId, raycaster)) return true
+      // Off/frozen layer groups are not drawn, so they must not be pickable
+      // either — THREE raycasters do not skip invisible objects on their own.
+      if (layer && layer.visible && layer.isIntersectWith(objectId, raycaster)) {
+        return true
+      }
     }
     // Mesh-glyph InstancedMeshes live under layer groups but are not registered
     // in BatchedGroup entity slots — test them after the batch path misses.
@@ -639,6 +651,7 @@ export class AcTrLayout {
       this._spatialIndex.removeById(objectId)
       this._extentExcludedObjectIds.delete(objectId)
       this._insertLayerByObjectId.delete(objectId)
+      this._sceneHiddenObjectIds.delete(objectId)
       this.invalidateBox()
     }
     return result
@@ -688,6 +701,7 @@ export class AcTrLayout {
     for (const id of removed) {
       this._extentExcludedObjectIds.delete(id)
       this._insertLayerByObjectId.delete(id)
+      this._sceneHiddenObjectIds.delete(id)
     }
     this.invalidateBox()
     return removed
@@ -879,6 +893,11 @@ export class AcTrLayout {
       }
     }
     if (updated) {
+      if (visible) {
+        this._sceneHiddenObjectIds.delete(objectId)
+      } else {
+        this._sceneHiddenObjectIds.add(objectId)
+      }
       this.invalidateBox()
     }
     return updated
@@ -1338,7 +1357,7 @@ export class AcTrLayout {
    * @returns Return query results containing entity IDs and their bounds
    */
   search(box: AcGeBox2d | AcGeBox3d, options?: AcTrSpatialSearchOptions) {
-    return this._spatialIndex.search(
+    const hits = this._spatialIndex.search(
       {
         minX: box.min.x,
         minY: box.min.y,
@@ -1346,6 +1365,47 @@ export class AcTrLayout {
         maxY: box.max.y
       },
       options
+    )
+    return this.filterHiddenSpatialHits(hits)
+  }
+
+  /**
+   * Drops spatial hits that are not drawable in this layout.
+   *
+   * The spatial index keeps every registered entity regardless of layer
+   * off/frozen state or entity-level hiding, because toggling visibility must
+   * stay O(1) without reindexing. Selection-style queries therefore filter
+   * here so hidden entities cannot be box-selected where they are invisible.
+   * The scan is skipped entirely while nothing is hidden (the common case).
+   */
+  private filterHiddenSpatialHits<T extends AcEdSpatialQueryResultItem>(
+    hits: T[]
+  ): T[] {
+    if (hits.length === 0) return hits
+    let anyHidden = this._sceneHiddenObjectIds.size > 0
+    if (!anyHidden) {
+      for (const layer of this._layers.values()) {
+        if (!layer.visible) {
+          anyHidden = true
+          break
+        }
+      }
+    }
+    if (!anyHidden) return hits
+    return hits.filter(hit => this.isEntityEffectivelyVisible(hit.id))
+  }
+
+  /**
+   * Whether one entity is currently drawable: at least one owning layer group
+   * is visible and the entity is not hidden inside that group. Ids unknown to
+   * every layer group stay selectable (anonymous spatial children, deferred
+   * registrations) so the filter never drops geometry it cannot attribute.
+   */
+  private isEntityEffectivelyVisible(objectId: AcDbObjectId): boolean {
+    const layers = this.getLayersByObjectId(objectId)
+    if (layers.length === 0) return true
+    return layers.some(
+      layer => layer.visible && layer.getEntityVisible(objectId) !== false
     )
   }
 
