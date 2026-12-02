@@ -51,7 +51,7 @@
     "@mlightcad/cad-script-plugin": "workspace:*",
     "@mlightcad/cad-simple-viewer": "workspace:*",
     "@mlightcad/data-model": "1.15.22",
-    "@mlightcad/ribbon": "0.1.17",
+    "@mlightcad/ribbon": "0.1.19",
     "@mlightcad/three-renderer": "workspace:*",
     "@mlightcad/three-viewcube": "0.0.9",
     "@mlightcad/ui-components": "0.1.14",

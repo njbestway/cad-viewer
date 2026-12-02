@@ -14,11 +14,10 @@
  *         en/ar/cs/zh/ja/ko/tr 七语种键齐平；本地新增键必须七语种同步补齐）。
  *
  *   [3/3] 干净导出 frozen 校验
- *         本地工作区含 gitignored 的 mtext-parser/mtext-renderer junction，
- *         会被 pnpm-workspace.yaml 的 packages/* 当作 workspace 项目，导致
- *         原地 --frozen-lockfile 必然 ERR_PNPM_OUTDATED_LOCKFILE（环境噪声）。
- *         正确终验：git checkout-index 干净导出（仅跟踪文件，无 junction）
- *         后在导出目录跑 pnpm install --frozen-lockfile --lockfile-only。
+ *         git checkout-index 干净导出（仅跟踪文件）后在导出目录跑
+ *         pnpm install --frozen-lockfile --lockfile-only。
+ *         mtext fork 依赖现为 file:./.forks/ 镜像 override：导出目录内
+ *         先建 .forks junction 指向主仓镜像（避免重复克隆构建）再校验。
  *         注意：checkout-index 导出的是 INDEX（暂存态）——审计前先 git add。
  *
  * 用法：
@@ -55,6 +54,9 @@ const EXPECTED_DEPS = {
 /** pnpm-workspace.yaml 必须保留的 fork overrides（值为正则或精确串） */
 const EXPECTED_OVERRIDES = {
   '@mlightcad/data-model': /^file:\.\/vendor\/njbestway-data-model-[\d.]+\.tgz$/,
+  '@mlightcad/mtext-parser': 'file:./.forks/mtext-parser',
+  '@mlightcad/mtext-renderer':
+    'file:./.forks/mtext-renderer/packages/mtext-renderer',
   '@njbestway/acad-rust-converter': 'workspace:*'
 }
 
@@ -181,6 +183,15 @@ function step3() {
     return ['checkout-index 失败: ' + (co.stderr ?? '').trim()]
   }
   try {
+    // file: 镜像 override 要求 .forks 目录存在；junction 复用主仓已构建
+    // 镜像，避免在导出目录重复克隆/构建。
+    const forksSrc = path.join(rootDir, '.forks')
+    const forksDst = path.join(tmp, '.forks')
+    if (fs.existsSync(forksSrc)) {
+      fs.symlinkSync(forksSrc, forksDst, 'junction')
+    } else {
+      console.log('  warn 主仓 .forks 镜像缺失，先运行 pnpm sync:forks')
+    }
     console.log('  pnpm install --frozen-lockfile --lockfile-only（导出目录）...')
     const r = spawnSync(
       'pnpm',

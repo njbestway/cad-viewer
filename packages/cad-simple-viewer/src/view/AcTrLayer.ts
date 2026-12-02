@@ -2,12 +2,12 @@ import { AcDbObjectId, AcGiSubEntityTraits } from '@mlightcad/data-model'
 import {
   AcTrBatchedGroup,
   AcTrBatchedGroupStats,
+  type AcTrBatchSlotLifecycleTotals,
   AcTrDirectEntityMeta,
   AcTrEntity,
   AcTrPreviewSubsetOptions,
   AcTrRenderer,
-  AcTrStyleManager,
-  type AcTrBatchSlotLifecycleTotals
+  AcTrStyleManager
 } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'

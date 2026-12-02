@@ -23,6 +23,25 @@ title: "Birden Fazla Depo Değişikliğiyle Hata Ayıklama"
 
 Geliştirme sırasında, `cad-viewer` içinde hemen düzeltilmesi ve test edilmesi gereken hatalar `realdwg-web` veya `mtext-renderer` içinde bulunabilir.
 
+## Fork bağımlılıkları: `sync-forks` ile işlenmiş tüketim
+
+Üç bağımlılık, tek doğruluk kaynağı olarak **njbestway GitHub fork'larından** tüketilir. Bu, işlenmiş (commit edilmiş) ekip genelinde bir mekanizmadır; geçici bir hata ayıklama override'ı değildir:
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (`njbestway/mtext-parser`'ın derlenmiş aynası)
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (`njbestway/mtext-renderer`'ın derlenmiş aynası)
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (`njbestway/realdwg-web`'den önceden derlenmiş tarball)
+
+Nasıl çalışır:
+
+- `vendor/forks.json` (işlenmiş) her fork'un repo/branch/commit bilgisini sabitler.
+- `tools/sync-forks.mjs`, gitignore edilen `.forks/` aynalarını klonlar/günceller, derler ve data-model tarball'ını yeniler. `.forks/` dizinini asla elle düzenlemeyin — betiğe aittir.
+- Ekip iş akışı: yerel fork geliştirme deponuzu düzenleyin → `origin`'e push edin → `cad-viewer` içinde `pnpm sync:forks` çalıştırın.
+- `pnpm build` senkronizasyonu otomatik çalıştırır (`prebuild` kancası): `git ls-remote` ile manifesti karşılaştırır; bir fork ilerlemişse çeker, yeniden derler, yeniden paketler ve paketlemeden önce manifesti/override'ları günceller. Çevrimdışıysa uyarır ve mevcut aynalara geri döner.
+- `pnpm sync:forks:check` yalnızca geride kalınıp kalınmadığını bildirir (gerideyse exit 1). CI, `pnpm install --frozen-lockfile` öncesinde `node tools/sync-forks.mjs --frozen --strict` çalıştırır; böylece derlemeler sabitlenmiş SHA'lardan birebir yeniden üretilir.
+- Bir fork paket sürümünü yükselttiğinde, `packages/*/package.json` içindeki tüketici spec'leri de buna göre yükseltilmelidir; betik tam listeyi yazdırır.
+
+Aşağıda açıklanan kardeş depolara yönelik geçici `file:` override'ları yalnızca kısa vadeli yerel hata ayıklama içindir — asla işlenmemelidir.
+
 ## `pnpm link` ile ilgili sorun
 
 Birden fazla monorepo arasında `pnpm link` kullanmak birkaç soruna yol açar:
@@ -160,7 +179,7 @@ Bağlama, yayımlama veya yeniden yükleme gerekmez.
 
 Hata ayıklama tamamlandıktan sonra:
 
-1. `cad-viewer/pnpm-workspace.yaml` içindeki semver override'larını geri yükleyin (tüm `file:` yollarını kaldırın).
+1. `cad-viewer/pnpm-workspace.yaml` içindeki işlenmiş override'ları geri yükleyin (kardeş depolara yönelik geçici `file:` yollarını kaldırın; resmi `file:./.forks/…` ve `file:./vendor/…` fork override'larını koruyun).
 2. Bağımlılık sürümlerini çalışma alanı paketlerine senkronize edin:
 
 ```
@@ -210,11 +229,11 @@ Harici bir bağımlılığı yükseltirken tipik iş akışı:
 
 ### Yerel Yolları İşlemeyin
 
-Yerel `file:` override'ları **yalnızca geliştirici içindir**.
+Kardeş depolara yönelik geçici `file:` override'ları **yalnızca geliştirici içindir**.
 
 İşlemeden önce:
 
-- `pnpm-workspace.yaml` dosyasının `file:` yolları **içermediğinden** emin olun
+- `pnpm-workspace.yaml` dosyasının kardeş depolara yönelik geçici `file:` yolları **içermediğinden** emin olun (işlenmiş `file:./.forks/…` / `file:./vendor/…` fork override'ları resmi istisnadır)
 - Her `package.json` dosyasının yayımlanmış semver override'larıyla eşleşmesi için `pnpm sync:versions` çalıştırın
 - PR'lar ve sürümler için yayımlanmış sürümleri kullanın
 

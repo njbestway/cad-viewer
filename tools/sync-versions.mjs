@@ -99,9 +99,10 @@ async function findWorkspacePackageNames(rootPkg) {
   const entries = await readdir(packagesDir, { withFileTypes: true });
 
   for (const entry of entries) {
-    // Include junctioned workspace packages (e.g. packages/mtext-renderer,
-    // a junction to the linked mtext-renderer repo) so `workspace:*` specs
-    // pointing at them are treated as workspace refs, not version drift.
+    // Include symlinked workspace packages so `workspace:*` specs pointing
+    // at them are treated as workspace refs, not version drift. Fork deps
+    // (mtext-parser / mtext-renderer) are consumed via `.forks/` mirrors +
+    // file: overrides now, but the branch stays harmless for any local link.
     if (!entry.isDirectory() && !entry.isSymbolicLink()) continue;
     const pkgPath = path.join(packagesDir, entry.name, 'package.json');
     try {
@@ -196,8 +197,9 @@ async function syncPackage(
     let hadProcessingErrors = false;
 
     for (const entry of packageDirs) {
-      // Junctions (e.g. packages/mtext-renderer) are skipped on purpose: the
-      // linked fork repo owns that package.json, never rewrite it from here.
+      // Symlinks under packages/* are skipped on purpose: an externally
+      // owned package.json (e.g. a temporary local fork link) must never be
+      // rewritten from here. Fork mirrors live in gitignored `.forks/`.
       if (!entry.isDirectory()) continue;
       const packageFilePath = path.join(packagesDir, entry.name, 'package.json');
       try {

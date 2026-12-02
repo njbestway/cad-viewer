@@ -1,0 +1,20 @@
+{
+  "mtext-parser": {
+    "repo": "https://github.com/njbestway/mtext-parser.git",
+    "branch": "main",
+    "commit": "ffc9f36dd5e590dbb1e8316da27adb2fe333e2bf",
+    "pkgPath": "."
+  },
+  "mtext-renderer": {
+    "repo": "https://github.com/njbestway/mtext-renderer.git",
+    "branch": "main",
+    "commit": "7a6cf8b04f6e0c01aed214d00f6a4561ac55bcdd",
+    "pkgPath": "packages/mtext-renderer"
+  },
+  "realdwg-web": {
+    "repo": "https://github.com/njbestway/realdwg-web.git",
+    "branch": "main",
+    "commit": "58cddef03f27ec50d72209bdf71267bd4b5c4dd8",
+    "pkgPath": "packages/data-model"
+  }
+}

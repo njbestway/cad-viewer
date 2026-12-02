@@ -10,8 +10,8 @@ overrides:
   '@mlightcad/libredwg-converter': 3.16.10
   '@mlightcad/libredwg-web': 0.9.6
   '@mlightcad/mtext-input-box': 0.3.10
-  '@mlightcad/mtext-parser': 1.5.7
-  '@mlightcad/mtext-renderer': 0.13.10
+  '@mlightcad/mtext-parser': file:./.forks/mtext-parser
+  '@mlightcad/mtext-renderer': file:./.forks/mtext-renderer/packages/mtext-renderer
   '@mlightcad/ribbon': 0.1.19
   '@mlightcad/ui-components': 0.1.14
   '@types/three': ^0.186.0
@@ -157,6 +157,9 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
     devDependencies:
       '@mlightcad/cad-html-plugin':
         specifier: workspace:*
@@ -170,9 +173,6 @@ importers:
       '@mlightcad/cad-simple-viewer':
         specifier: workspace:*
         version: link:../cad-simple-viewer
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -269,11 +269,11 @@ importers:
         specifier: 3.16.10
         version: 3.16.10(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.10.tgz)
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -450,11 +450,11 @@ importers:
         specifier: 3.16.10
         version: 3.16.10(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.10.tgz)
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -633,9 +633,12 @@ importers:
       '@mlightcad/libredwg-web':
         specifier: 0.9.6
         version: 0.9.6
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -739,11 +742,11 @@ importers:
         specifier: 3.16.10
         version: 3.16.10(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.10.tgz)
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -807,10 +810,10 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
-    devDependencies:
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
+    devDependencies:
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -833,11 +836,11 @@ importers:
         specifier: 0.9.6
         version: 0.9.6
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -863,6 +866,9 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
     devDependencies:
       '@mlightcad/cad-pdf-core':
         specifier: workspace:*
@@ -870,9 +876,6 @@ importers:
       '@mlightcad/cad-simple-viewer':
         specifier: workspace:*
         version: link:../cad-simple-viewer
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -891,6 +894,9 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       acorn:
         specifier: ^8.15.0
         version: 8.16.0
@@ -898,9 +904,6 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
     devDependencies:
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -959,16 +962,16 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
+      '@mlightcad/mtext-renderer':
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
     devDependencies:
       '@mlightcad/mtext-input-box':
         specifier: 0.3.10
-        version: 0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
-      '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        version: 0.3.10(@mlightcad/mtext-parser@file:.forks/mtext-parser)(@mlightcad/mtext-renderer@file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1))(three@0.186.1)
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -1018,11 +1021,11 @@ importers:
         specifier: 3.16.10
         version: 3.16.10(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.10.tgz)
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -1100,11 +1103,11 @@ importers:
         specifier: 3.16.10
         version: 3.16.10(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.10.tgz)
       '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -1152,22 +1155,25 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
+      '@mlightcad/mtext-renderer':
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
     devDependencies:
       '@mlightcad/cad-simple-viewer':
         specifier: workspace:*
         version: link:../cad-simple-viewer
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
-      '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
 
   packages/pdf-renderer:
     dependencies:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
       '@pdf-lib/fontkit':
         specifier: ^1.1.1
         version: 1.1.1
@@ -1178,9 +1184,6 @@ importers:
         specifier: ^1.17.1
         version: 1.17.1
     devDependencies:
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
       '@types/pako':
         specifier: ^1.0.7
         version: 1.0.7
@@ -1190,16 +1193,16 @@ importers:
       '@mlightcad/data-model':
         specifier: file:../../vendor/njbestway-data-model-1.16.10.tgz
         version: file:vendor/njbestway-data-model-1.16.10.tgz
+      '@mlightcad/mtext-parser':
+        specifier: file:../../.forks/mtext-parser
+        version: file:.forks/mtext-parser
+      '@mlightcad/mtext-renderer':
+        specifier: file:../../.forks/mtext-renderer/packages/mtext-renderer
+        version: file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@velipso/polybool':
         specifier: ^1.1.1
         version: 1.1.1
     devDependencies:
-      '@mlightcad/mtext-parser':
-        specifier: 1.5.7
-        version: 1.5.7
-      '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@types/three':
         specifier: ^0.186.0
         version: 0.186.0
@@ -2851,18 +2854,19 @@ packages:
 
   '@mlightcad/mtext-input-box@0.3.10':
     resolution: {integrity: sha512-utfFYTiafCn1gVB9vL8pZtVX0DuxkLVx/F0Wtao8L67B/5LPsP7pxTdb8gD9LrBE3U2GwlK9VY0Wwqe3zzuf/Q==}
+    version: 0.3.10
     peerDependencies:
-      '@mlightcad/mtext-parser': 1.5.7
-      '@mlightcad/mtext-renderer': 0.13.10
+      '@mlightcad/mtext-parser': ^1.5.7
+      '@mlightcad/mtext-renderer': ^0.13.10
       three: ^0.186.1
 
-  '@mlightcad/mtext-parser@1.5.7':
-    resolution: {integrity: sha512-CoXa04hITe1WA8F7bg1na5wSsbTmAbjOt9CQNHbjT48tFyR4hkqcXKX0nln3Szwxm9v7IsTK6vNFvtVd5FHjzg==}
+  '@mlightcad/mtext-parser@file:.forks/mtext-parser':
+    resolution: {directory: .forks/mtext-parser, type: directory}
 
-  '@mlightcad/mtext-renderer@0.13.10':
-    resolution: {integrity: sha512-UO2Ij1i8RnUMmMENiHtXOXZfELNWIbtOgnjYZ8lflxGWHtiDGHhDZ9S3cQRIlcJxvaPJBHuDbSUTFMel7vLYcw==}
+  '@mlightcad/mtext-renderer@file:.forks/mtext-renderer/packages/mtext-renderer':
+    resolution: {directory: .forks/mtext-renderer/packages/mtext-renderer, type: directory}
     peerDependencies:
-      '@mlightcad/mtext-parser': 1.5.7
+      '@mlightcad/mtext-parser': ^1.5.8
       three: ^0.186.1
 
   '@mlightcad/ribbon@0.1.19':
@@ -2872,8 +2876,8 @@ packages:
       element-plus: ^2.13.4
       vue: ^3.4.21
 
-  '@mlightcad/shx-parser@1.4.5':
-    resolution: {integrity: sha512-wFY0X7vnuq1IYdP6JRggb7LHcKho1P8zmcWGtXa6XYthwyKZCUoZCswTXr7J26pbzyhBB7KsiCcCL48iwIevdQ==}
+  '@mlightcad/shx-parser@1.4.6':
+    resolution: {integrity: sha512-zwLVdRAUIH+Ud4/r695XhdRYLoPKhek0wXp/Cc+sDotXAHtDQFb5JcDqrmREtAW8viNPPgP6Y/LB00VjxR77AQ==}
 
   '@mlightcad/text-box-cursor@0.1.1':
     resolution: {integrity: sha512-Q3uLz+FXG6mLInq/Q1jUNdyjGFdMWZduWA2WO6d+jUqFbWeh4xsn5M/HY+vy1Rs0bvLWZvdRgJeEFVe6nhIihQ==}
@@ -9564,19 +9568,19 @@ snapshots:
 
   '@mlightcad/libredwg-web@0.9.6': {}
 
-  '@mlightcad/mtext-input-box@0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)':
+  '@mlightcad/mtext-input-box@0.3.10(@mlightcad/mtext-parser@file:.forks/mtext-parser)(@mlightcad/mtext-renderer@file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1))(three@0.186.1)':
     dependencies:
-      '@mlightcad/mtext-parser': 1.5.7
-      '@mlightcad/mtext-renderer': 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+      '@mlightcad/mtext-parser': file:.forks/mtext-parser
+      '@mlightcad/mtext-renderer': file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)
       '@mlightcad/text-box-cursor': 0.1.1(three@0.186.1)
       three: 0.186.1
 
-  '@mlightcad/mtext-parser@1.5.7': {}
+  '@mlightcad/mtext-parser@file:.forks/mtext-parser': {}
 
-  '@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)':
+  '@mlightcad/mtext-renderer@file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1)':
     dependencies:
-      '@mlightcad/mtext-parser': 1.5.7
-      '@mlightcad/shx-parser': 1.4.5
+      '@mlightcad/mtext-parser': file:.forks/mtext-parser
+      '@mlightcad/shx-parser': 1.4.6
       iconv-lite: 0.7.3
       idb: 8.0.4
       opentype.js: 2.0.0
@@ -9588,7 +9592,7 @@ snapshots:
       element-plus: 2.13.6(typescript@5.9.3)(vue@3.5.31(typescript@5.9.3))
       vue: 3.5.31(typescript@5.9.3)
 
-  '@mlightcad/shx-parser@1.4.5': {}
+  '@mlightcad/shx-parser@1.4.6': {}
 
   '@mlightcad/text-box-cursor@0.1.1(three@0.186.1)':
     dependencies:

@@ -46,11 +46,11 @@
   },
   "devDependencies": {
     "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/mtext-parser": "1.5.7",
+    "@mlightcad/mtext-parser": "1.5.8",
     "@types/pako": "^1.0.7"
   },
   "peerDependencies": {
     "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/mtext-parser": "1.5.7"
+    "@mlightcad/mtext-parser": "1.5.8"
   }
 }

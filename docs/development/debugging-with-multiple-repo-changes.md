@@ -23,6 +23,25 @@ Example dependency chain:
 
 During development, bugs may exist in `realdwg-web` or `mtext-renderer` that must be fixed and tested immediately inside `cad-viewer`.
 
+## Fork dependencies: committed consumption via `sync-forks`
+
+Three dependencies are consumed from the **njbestway GitHub forks** as the single source of truth. This is a committed, team-wide mechanism — not a temporary debug override:
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (built mirror of `njbestway/mtext-parser`)
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (built mirror of `njbestway/mtext-renderer`)
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (prebuilt tarball from `njbestway/realdwg-web`)
+
+How it works:
+
+- `vendor/forks.json` (committed) pins each fork's repo/branch/commit.
+- `tools/sync-forks.mjs` clones/updates the gitignored `.forks/` mirrors, builds them, and refreshes the data-model tarball. Never hand-edit `.forks/` — it is script-owned.
+- Team workflow: edit your local fork dev repo → push to `origin` → run `pnpm sync:forks` in `cad-viewer`.
+- `pnpm build` runs the sync automatically (`prebuild` hook): it compares `git ls-remote` against the manifest and, if a fork has moved ahead, pulls, rebuilds, repacks, and updates the manifest/overrides before packaging. Offline it warns and falls back to the existing mirrors.
+- `pnpm sync:forks:check` only reports drift (exit 1 when behind). CI runs `node tools/sync-forks.mjs --frozen --strict` before `pnpm install --frozen-lockfile`, so builds reproduce exactly from the pinned SHAs.
+- When a fork bumps its package version, the consumer specs in `packages/*/package.json` must be bumped to match; the script prints the exact list.
+
+The temporary sibling-repo `file:` overrides described below remain available for short-term local debugging only — they must never be committed.
+
 ## Problem with `pnpm link`
 
 Using `pnpm link` across multiple monorepos introduces several issues:
@@ -160,7 +179,7 @@ No linking, no publishing, no reinstall needed.
 
 After debugging is complete:
 
-1. Restore semver overrides in `cad-viewer/pnpm-workspace.yaml` (remove all `file:` paths).
+1. Restore the committed overrides in `cad-viewer/pnpm-workspace.yaml` (remove temporary sibling-repo `file:` paths; keep the sanctioned `file:./.forks/…` and `file:./vendor/…` fork overrides).
 2. Sync dependency versions into workspace packages:
 
 ```
@@ -210,11 +229,11 @@ Typical workflow when bumping an external dependency:
 
 ### Do NOT Commit Local Paths
 
-Local `file:` overrides are **developer-only**.
+Temporary sibling-repo `file:` overrides are **developer-only**.
 
 Before committing:
 
-- Ensure `pnpm-workspace.yaml` does **not** contain `file:` paths
+- Ensure `pnpm-workspace.yaml` contains no temporary sibling-repo `file:` paths (the committed `file:./.forks/…` / `file:./vendor/…` fork overrides are the sanctioned exception)
 - Run `pnpm sync:versions` so every `package.json` matches the published semver overrides
 - Use published versions for PRs and releases
 

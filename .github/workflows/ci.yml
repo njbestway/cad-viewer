@@ -67,6 +67,19 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: pnpm sync:versions:check
 
+      # Fork deps (mtext-parser / mtext-renderer / data-model) are consumed
+      # from gitignored .forks/ mirrors pinned by vendor/forks.json; they must
+      # exist before install so the file: overrides resolve. --frozen --strict
+      # keeps CI reproducible (no silent bump to remote HEAD).
+      - name: Cache fork mirrors (.forks)
+        uses: actions/cache@v4
+        with:
+          path: .forks
+          key: forks-${{ runner.os }}-${{ hashFiles('vendor/forks.json') }}
+
+      - name: Sync fork mirrors (pinned SHAs)
+        run: node tools/sync-forks.mjs --frozen --strict
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -239,6 +252,16 @@ jobs:
 
       - name: Upgrade npm for Trusted Publishing
         run: npm install -g npm@latest
+
+      # Same fork-mirror provisioning as the build job (see comment there).
+      - name: Cache fork mirrors (.forks)
+        uses: actions/cache@v4
+        with:
+          path: .forks
+          key: forks-${{ runner.os }}-${{ hashFiles('vendor/forks.json') }}
+
+      - name: Sync fork mirrors (pinned SHAs)
+        run: node tools/sync-forks.mjs --frozen --strict
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

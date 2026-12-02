@@ -1,7 +1,7 @@
 import {
   AcTrBatchGeometryFlags,
   isBatchGeometryActive
-} from './AcTrBatchedGeometryInfo'
+} from './AcTrBatchedGeometryInfo.js'
 
 /**
  * Phase 2.11 Task B1 — packed-slot lifecycle counters for one batched container.
@@ -135,11 +135,13 @@ export function rebuildAvailableGeometryIds<T extends { flags: number }>(
  * @param availableGeometryIds - Current free list.
  * @returns The metric record, with gauges computed from the slot table.
  */
-export function collectSlotLifecycleMetrics<T extends {
-  flags: number
-  boundingBox?: unknown
-  hiddenDrawSnapshot?: unknown
-}>(
+export function collectSlotLifecycleMetrics<
+  T extends {
+    flags: number
+    boundingBox?: unknown
+    hiddenDrawSnapshot?: unknown
+  }
+>(
   counters: AcTrBatchSlotLifecycleCounters,
   geometryInfo: readonly T[],
   availableGeometryIds: readonly number[]

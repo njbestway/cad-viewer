@@ -44,6 +44,14 @@ Published `@mlightcad/*` dependencies live in sibling repositories of this one, 
 - `../mtext-renderer`, `../mtext-parser`, `../mtext-input-box`, `../shx-parser` -> text/SHX stack
 - `../ribbon`, `../ui-components` -> editor UI building blocks
 
+Three dependencies are consumed from the **njbestway GitHub forks** as the single source of truth, pinned by `vendor/forks.json` (repo/branch/commit) and provisioned by `tools/sync-forks.mjs` into the gitignored `.forks/` mirrors:
+
+- `@mlightcad/mtext-parser` -> `file:./.forks/mtext-parser`
+- `@mlightcad/mtext-renderer` -> `file:./.forks/mtext-renderer/packages/mtext-renderer`
+- `@mlightcad/data-model` -> `file:./vendor/njbestway-data-model-<ver>.tgz` (prebuilt tarball refreshed by the same script)
+
+Workflow: edit the local fork dev repo -> push to `origin` -> `pnpm sync:forks` pulls, rebuilds, and updates the manifest. `pnpm build` runs the sync automatically via `prebuild` (remote updates are picked up before packaging); CI uses `--frozen --strict` for reproducibility. Never hand-edit `.forks/` — it is script-owned. Read fork sources under `.forks/` (or the sibling dev repos) when behavior matters.
+
 Always read the actual source when a dependency's behavior matters; do not infer signatures from this repo's imports alone.
 
 ## Code conventions
@@ -93,6 +101,6 @@ The full recipe for a new CAD command lives in `packages/cad-simple-viewer/src/c
 ## Other constraints
 
 - Client secrets/config reach the build through `VITE_*` env vars (CI injects secrets/vars). **Never export empty `VITE_*` values** — Vite treats them as set and will not fall back to `.env`.
-- Cross-repo debugging (`realdwg-web`, `mtext-renderer`) uses temporary `file:` overrides in `pnpm-workspace.yaml`, not `pnpm link`; revert before committing. See `docs/development/debugging-with-multiple-repo-changes.md`.
+- Cross-repo debugging (`realdwg-web`, `mtext-renderer`) uses temporary `file:` overrides in `pnpm-workspace.yaml`, not `pnpm link`; revert before committing (the committed `file:./.forks/…` and `file:./vendor/…` overrides are the sanctioned fork consumption, not local debug paths). See `docs/development/debugging-with-multiple-repo-changes.md`.
 - Docs: development guides live in `docs/development/` (English) plus `docs/{zh,ja,ko,ar,cs,tr}/`; new dev docs should be added to the translations too. **After a large module split/move or a user-facing public API change, update the upgrade guide** (`docs/development/upgrade-guide.md` and every locale under `docs/{zh,ja,ko,ar,cs,tr}/development/upgrade-guide.md`): state which release the change lands in, what consumers must migrate, and keep related development guides / package READMEs in sync with the new names and package layout.
 - `dist/`, `lib/`, `public/` are build output — never edit by hand.

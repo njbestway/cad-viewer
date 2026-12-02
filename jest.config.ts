@@ -45,11 +45,16 @@ const config: Config = {
     '/__tests__/simple-ui/helpers/',
     // Gitignored benchmark scratch output (stale spec copies, not sources).
     '/.bench-out/',
+    // Script-managed fork mirrors (tools/sync-forks.mjs): their test suites
+    // belong to the fork repos, not to this workspace's Jest run.
+    '/.forks/',
     // Replays native-dumper fixtures (__tests__/fixtures/sample-drawing) that
     // are not committed; regenerate offline via rust dump_fixture before
     // re-enabling this spec.
     'acad-rust-converter/__tests__/AcDbAcadRustNativeConverter\\.parity\\.spec\\.ts'
   ],
+  // Keep fork mirrors out of the haste map too (duplicate package names).
+  modulePathIgnorePatterns: ['/.forks/'],
   moduleNameMapper: {
     // Published packages use Node-ESM `.js` specifiers; map them back to `.ts`.
     '^(\\.{1,2}/.*)\\.js$': '$1',

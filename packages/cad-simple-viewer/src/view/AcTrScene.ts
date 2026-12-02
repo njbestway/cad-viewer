@@ -1,17 +1,17 @@
 import { AcDbObjectId, AcGeBox2d, AcGeBox3d, log } from '@mlightcad/data-model'
 import {
+  type AcTrBatchSlotLifecycleTotals,
   AcTrDirectEntityMeta,
   AcTrEntity,
   AcTrEntityPreview,
   AcTrHtmlTransientManager,
   AcTrMTextRenderer,
   AcTrPreviewOverlayManager,
-  addSlotLifecycleMetrics,
-  createSlotLifecycleTotals,
-  type AcTrBatchSlotLifecycleTotals,
   type AcTrSharedBatchEntry,
   type AcTrSharedBatchLifecycleMetrics,
-  AcTrTransientManager
+  AcTrTransientManager,
+  addSlotLifecycleMetrics,
+  createSlotLifecycleTotals
 } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
 

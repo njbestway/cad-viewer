@@ -57,7 +57,7 @@ import {
   type AcTrBatchSlotLifecycleTotals,
   addSlotLifecycleMetrics,
   createSlotLifecycleTotals
-} from './AcTrBatchSlotLifecycleMetrics'
+} from './AcTrBatchSlotLifecycleMetrics.js'
 import {
   AcTrSharedGeometryBatch,
   type AcTrSharedGeometryKind
@@ -3173,7 +3173,10 @@ export class AcTrBatchedGroup extends THREE.Group {
     if (!this._sharedBatchDiagnostics) return
     this._sharedBatchCreateLog.push({ key, reason, objectId: '', batchId })
     if (this._sharedBatchCreateLog.length > 200) {
-      this._sharedBatchCreateLog.splice(0, this._sharedBatchCreateLog.length - 200)
+      this._sharedBatchCreateLog.splice(
+        0,
+        this._sharedBatchCreateLog.length - 200
+      )
     }
   }
 
@@ -3331,7 +3334,10 @@ export class AcTrBatchedGroup extends THREE.Group {
       const emptyFor = now - emptiedAt
       if (emptyFor < grace) {
         result.deferred++
-        result.retryInMs = Math.max(result.retryInMs, Math.ceil(grace - emptyFor))
+        result.retryInMs = Math.max(
+          result.retryInMs,
+          Math.ceil(grace - emptyFor)
+        )
         continue
       }
       this._emptySharedBatches.delete(batch)
@@ -3382,7 +3388,6 @@ export class AcTrBatchedGroup extends THREE.Group {
     geometry?.dispose()
     return 1
   }
-
 
   /**
    * Points a shared-geometry batch at a replacement layer material.

@@ -19,7 +19,7 @@ import {
   collectSlotLifecycleMetrics,
   createSlotLifecycleCounters,
   releaseSlotMetadata
-} from './AcTrBatchSlotLifecycleMetrics'
+} from './AcTrBatchSlotLifecycleMetrics.js'
 import {
   type AcTrBatchDrawVisibilityInfo,
   applyBatchSlotDrawVisibility
@@ -260,7 +260,9 @@ export function reserveGeometryId<T extends { slotGeneration?: number }>(
 
   if (availableGeometryIds.length > 0) {
     geometryId = availableGeometryIds.pop() as number
-    geometryInfo.slotGeneration = nextSlotGeneration(geometryInfoList[geometryId])
+    geometryInfo.slotGeneration = nextSlotGeneration(
+      geometryInfoList[geometryId]
+    )
     geometryInfoList[geometryId] = geometryInfo
     if (counters) {
       counters.reusedSlots++
@@ -1082,9 +1084,7 @@ export function createAcTrBatchedMixin<
      * @returns `target`, or `null` when no aggregate could be computed.
      * @internal
      */
-    computeAggregateBoundingSphere(
-      target: THREE.Sphere
-    ): THREE.Sphere | null {
+    computeAggregateBoundingSphere(target: THREE.Sphere): THREE.Sphere | null {
       return computeBoundingSphere(
         target,
         this._geometryInfo,

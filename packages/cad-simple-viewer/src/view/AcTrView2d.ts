@@ -28,10 +28,12 @@ import {
   AcGiMTextAttachmentPoint,
   AcGiViewport,
   log,
-  TEMP_OBJECT_ID_PREFIX} from '@mlightcad/data-model'
+  TEMP_OBJECT_ID_PREFIX
+} from '@mlightcad/data-model'
 import { AcDbSystemVariables } from '@mlightcad/data-model'
 import { FontManager } from '@mlightcad/mtext-renderer'
 import {
+  type AcTrBatchSlotLifecycleTotals,
   AcTrEntity,
   AcTrGlyphEntity,
   AcTrGroup,
@@ -40,13 +42,12 @@ import {
   AcTrMTextRenderer,
   AcTrRenderer,
   AcTrShape,
-  AcTrViewportView,
-  hasPendingComplexLineTypeGlyphs,
-  setAcTrDrawOrderZAllocator,
-  type AcTrBatchSlotLifecycleTotals,
   type AcTrSharedBatchEntry,
   type AcTrSharedBatchLifecycleMetrics,
-  type AcTrSharedBatchSweepResult
+  type AcTrSharedBatchSweepResult,
+  AcTrViewportView,
+  hasPendingComplexLineTypeGlyphs,
+  setAcTrDrawOrderZAllocator
 } from '@mlightcad/three-renderer'
 import { AcTrMatrixUtil } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
@@ -134,23 +135,23 @@ import {
   createConvertPending,
   hasPendingActiveOwner
 } from './AcTrConvertQueue.js'
+import type {
+  AcTrConvertSchedulerOptions,
+  AcTrConvertSchedulerStats
+} from './AcTrConvertScheduler.js'
+import {
+  ACTR_CONVERT_SCHEDULER_DEFAULT,
+  AcTrConvertScheduler
+} from './AcTrConvertScheduler.js'
 import {
   shouldExtendBboxForDirectEntity,
   tryBuildDirectEntityMeta
 } from './AcTrDirectBatch.js'
 import { AcTrEntityDisplayController } from './AcTrEntityDisplayController.js'
 import {
-  ACTR_CONVERT_SCHEDULER_DEFAULT,
-  AcTrConvertScheduler
-} from './AcTrConvertScheduler'
-import type {
-  AcTrConvertSchedulerOptions,
-  AcTrConvertSchedulerStats
-} from './AcTrConvertScheduler'
-import {
   AC_TR_ENTITY_UPDATE_SLICE_MAX,
   AcTrEntityUpdateQueue
-} from './AcTrEntityUpdateQueue'
+} from './AcTrEntityUpdateQueue.js'
 import {
   assertAcTrGroupWcsBboxesConsistent,
   unionGroupWcsChildBoxes
@@ -1683,7 +1684,10 @@ export class AcTrView2d extends AcEdBaseView {
    * duration; disabled, nothing changes at all.
    */
   get convertSchedulerOptions(): AcTrConvertSchedulerOptions {
-    return { enabled: this._convertScheduler.enabled, budgetMs: this._convertScheduler.budgetMs }
+    return {
+      enabled: this._convertScheduler.enabled,
+      budgetMs: this._convertScheduler.budgetMs
+    }
   }
 
   /**
@@ -1955,9 +1959,7 @@ export class AcTrView2d extends AcEdBaseView {
    *   {@link AcTrBatchedGroup.SHARED_BATCH_EMPTY_GRACE_MS}; tests use `0` for
    *   immediate reclamation.
    */
-  sweepEmptySharedBatches(
-    graceMs?: number
-  ): AcTrSharedBatchSweepResult {
+  sweepEmptySharedBatches(graceMs?: number): AcTrSharedBatchSweepResult {
     const result = this._scene.sweepEmptySharedBatches(graceMs)
     if (result.retryInMs > 0) this.scheduleSharedBatchSweep(result.retryInMs)
     return result
@@ -3933,7 +3935,11 @@ export class AcTrView2d extends AcEdBaseView {
     // The registry probe is the expensive half (one Map lookup per entity), so
     // keep it for the commit edge: an object that is gone by then would append
     // a drawable nobody can ever erase again.
-    if (stage === 'commit' && entity && !this.isEntityStillInDatabase(entity, objectId)) {
+    if (
+      stage === 'commit' &&
+      entity &&
+      !this.isEntityStillInDatabase(entity, objectId)
+    ) {
       this._staleConvertRejections.notInDatabase++
       return false
     }
@@ -3951,7 +3957,10 @@ export class AcTrView2d extends AcEdBaseView {
    */
   setConvertDebugHook(
     hook:
-      | ((stage: AcTrConvertDebugStage, objectId: string) => void | Promise<void>)
+      | ((
+          stage: AcTrConvertDebugStage,
+          objectId: string
+        ) => void | Promise<void>)
       | null
   ) {
     this._convertDebugHook = hook ?? undefined
@@ -4164,7 +4173,8 @@ export class AcTrView2d extends AcEdBaseView {
         if (!objectId || seen.has(objectId)) continue
         seen.add(objectId)
         objectIds.push(item.objectId)
-        if (this.selectionSet.has(item.objectId)) selectedIds.push(item.objectId)
+        if (this.selectionSet.has(item.objectId))
+          selectedIds.push(item.objectId)
         // Erased while the id was still queued: converting it would append ghost
         // geometry for a database object that no longer exists.
         if (this._erasedConvertObjectIds.has(objectId)) continue
@@ -6426,7 +6436,13 @@ export class AcTrView2d extends AcEdBaseView {
             // An ERASE / MOVE / document swap may have landed while the test
             // thread was paused between claim and geometry.
             if (
-              !this.isConvertCurrent(entity, objectId, convertGen, epoch, 'claimed')
+              !this.isConvertCurrent(
+                entity,
+                objectId,
+                convertGen,
+                epoch,
+                'claimed'
+              )
             ) {
               this._claimedConvertObjectIds.delete(objectId)
               continue
@@ -6445,7 +6461,13 @@ export class AcTrView2d extends AcEdBaseView {
               await this.runConvertDebugHook('beforeCommit', objectId)
             }
             if (
-              !this.isConvertCurrent(entity, objectId, convertGen, epoch, 'commit')
+              !this.isConvertCurrent(
+                entity,
+                objectId,
+                convertGen,
+                epoch,
+                'commit'
+              )
             ) {
               superseded = true
             } else {

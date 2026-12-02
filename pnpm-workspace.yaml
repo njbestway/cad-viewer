@@ -9,16 +9,23 @@ allowBuilds:
   unrs-resolver: true
   vue-demi: true
 overrides:
-  # data-model is a locally maintained fork (realdwg-web, adds the dwgHandle
-  # field used by Route-B DWG patch-save); it is NOT published to npm. The
-  # committed dependency is the vendored tarball snapshot below. To refresh:
-  # rebuild the fork, re-pack, replace vendor/*.tgz and bump this entry.
-  # For local fork iteration you may temporarily switch this line to a path
-  # override ('../../../realdwg-web/packages/data-model', resolved from each
-  # importer dir) — do not commit that machine-specific form or its lockfile.
-  # NOTE: this override is intentionally workspace-wide: data-model is a shared
-  # peer of every @mlightcad package and a second copy would split the single
-  # workingDatabase / instanceof identity. Keep it until upstream absorbs dwgHandle.
+  # Fork dependencies are consumed from the njbestway GitHub forks via
+  # tools/sync-forks.mjs (single source of truth = the remote fork branch,
+  # pinned by the committed vendor/forks.json SHA manifest):
+  #   - mtext-parser / mtext-renderer: file: links into the gitignored
+  #     .forks/ mirrors built by the sync script.
+  #   - data-model: prebuilt vendored tarball, repacked by the same script
+  #     (internal package name MUST stay @mlightcad/data-model — upstream
+  #     cad-pdf-exporter/cad-html-exporter resolvePackageRoot checks it).
+  # `pnpm build` checks the remotes first (prebuild hook); CI runs the sync
+  # with --frozen --strict. Workflow: edit the fork dev repo -> push origin
+  # -> pnpm sync:forks. For temporary local iteration you may point an
+  # override at a sibling checkout path — never commit that form or its
+  # lockfile.
+  # NOTE: the data-model override is intentionally workspace-wide: data-model
+  # is a shared peer of every @mlightcad package and a second copy would split
+  # the single workingDatabase / instanceof identity. Keep until upstream
+  # absorbs dwgHandle.
   '@mlightcad/data-model': 'file:./vendor/njbestway-data-model-1.16.10.tgz'
   # acad-rust-converter is back in the workspace (packages/acad-rust-converter)
   # and marked private: it is never published from this repo (npm 0.1.0 from the
@@ -29,8 +36,8 @@ overrides:
   '@mlightcad/libredwg-converter': '3.16.10'
   '@mlightcad/libredwg-web': '0.9.6'
   '@mlightcad/mtext-input-box': '0.3.10'
-  '@mlightcad/mtext-parser': '1.5.7'
-  '@mlightcad/mtext-renderer': '0.13.10'
+  '@mlightcad/mtext-parser': 'file:./.forks/mtext-parser'
+  '@mlightcad/mtext-renderer': 'file:./.forks/mtext-renderer/packages/mtext-renderer'
   '@mlightcad/ribbon': '0.1.19'
   '@mlightcad/ui-components': '0.1.14'
   '@types/three': '^0.186.0'

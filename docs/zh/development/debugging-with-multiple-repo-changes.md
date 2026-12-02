@@ -23,6 +23,25 @@ title: "多仓库联合调试"
 
 在开发过程中，`realdwg-web` 或 `mtext-renderer` 中可能存在必须立即在 `cad-viewer` 内修复并测试的缺陷。
 
+## Fork 依赖：经 `sync-forks` 的提交式消费
+
+三个依赖以 **njbestway GitHub fork** 为单一事实源消费。这是已提交的团队统一机制，而非临时调试 override：
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser`（`njbestway/mtext-parser` 的构建镜像）
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer`（`njbestway/mtext-renderer` 的构建镜像）
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz`（来自 `njbestway/realdwg-web` 的预编译 tar 包）
+
+工作方式：
+
+- `vendor/forks.json`（提交）钉扎每个 fork 的 repo/branch/commit。
+- `tools/sync-forks.mjs` 克隆/更新 gitignored 的 `.forks/` 镜像并构建，同时刷新 data-model tar 包。切勿手改 `.forks/`——它归脚本所有。
+- 团队工作流：修改本机 fork 开发仓库 → push 到 `origin` → 在 `cad-viewer` 运行 `pnpm sync:forks`。
+- `pnpm build` 会自动执行同步（`prebuild` 钩子）：用 `git ls-remote` 对比清单，fork 有更新则拉取、重建、重打包并更新清单/override 后再打包；离线时告警并降级使用现有镜像。
+- `pnpm sync:forks:check` 只报告是否落后（落后 exit 1）。CI 在 `pnpm install --frozen-lockfile` 前运行 `node tools/sync-forks.mjs --frozen --strict`，确保构建严格按钉扎 SHA 复现。
+- fork 升级包版本时，`packages/*/package.json` 中的消费方 spec 必须跟随 bump；脚本会打印确切清单。
+
+下文的临时兄弟仓库 `file:` overrides 仅用于短期本机调试，绝不能提交。
+
 ## `pnpm link` 的问题
 
 跨多个 monorepo 使用 `pnpm link` 会带来若干问题：
@@ -160,7 +179,7 @@ pnpm dev
 
 调试完成后：
 
-1. 恢复 `cad-viewer/pnpm-workspace.yaml` 中的 semver overrides（移除所有 `file:` 路径）。
+1. 恢复 `cad-viewer/pnpm-workspace.yaml` 中已提交的 overrides（移除临时指向兄弟仓库的 `file:` 路径；保留正式的 `file:./.forks/…` 与 `file:./vendor/…` fork overrides）。
 2. 将依赖版本同步到工作区包：
 
 ```
@@ -210,11 +229,11 @@ pnpm sync:versions:check
 
 ### 不要提交本地路径
 
-本地 `file:` overrides 仅限**开发者本人使用**。
+临时指向兄弟仓库的 `file:` overrides 仅限**开发者本人使用**。
 
 提交之前：
 
-- 确保 `pnpm-workspace.yaml` **不**包含 `file:` 路径
+- 确保 `pnpm-workspace.yaml` 不含临时指向兄弟仓库的 `file:` 路径（已提交的 `file:./.forks/…` / `file:./vendor/…` fork overrides 是正式例外）
 - 运行 `pnpm sync:versions`，使每个 `package.json` 与已发布的 semver overrides 匹配
 - PR 和发布使用已发布的版本
 

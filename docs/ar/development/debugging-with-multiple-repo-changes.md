@@ -23,6 +23,25 @@ title: "تصحيح الأخطاء مع تغييرات متعددة للمستو�
 
 أثناء التطوير، قد توجد أخطاء في `realdwg-web` أو `mtext-renderer` ويجب إصلاحها واختبارها فورًا داخل `cad-viewer`.
 
+## اعتماديات Fork: الاستهلاك الملتزم به عبر `sync-forks`
+
+تُستهلك ثلاث اعتماديات من **forks njbestway على GitHub** باعتبارها مصدر الحقيقة الوحيد. هذه آلية ملتزم بها على مستوى الفريق وليست تجاوزًا مؤقتًا للتصحيح:
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (مرآة مبنية من `njbestway/mtext-parser`)
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (مرآة مبنية من `njbestway/mtext-renderer`)
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (حزمة tar مبنية مسبقًا من `njbestway/realdwg-web`)
+
+كيف تعمل:
+
+- يثبّت `vendor/forks.json` (ملتزم به) repo/branch/commit لكل fork.
+- يقوم `tools/sync-forks.mjs` باستنساخ/تحديث مرايا `.forks/` المتجاهلة من git وبناءها، ويحدّث حزمة tar الخاصة بـ data-model. لا تعدّل `.forks/` يدويًا — فهي مملوكة للسكربت.
+- سير عمل الفريق: عدّل مستودع تطوير fork المحلي → ادفع إلى `origin` → شغّل `pnpm sync:forks` في `cad-viewer`.
+- يشغّل `pnpm build` المزامنة تلقائيًا (خطاف `prebuild`): يقارن `git ls-remote` بالبيان، وإذا تقدّم أي fork فإنه يسحب ويعيد البناء وإعادة التحزيم ويحدّث البيان/التجاوزات قبل التحزيم. في وضع عدم الاتصال يحذّر ويعود إلى المرايا الحالية.
+- يكتفي `pnpm sync:forks:check` بالإبلاغ عن التأخر (exit 1 عند التأخر). يشغّل CI الأمر `node tools/sync-forks.mjs --frozen --strict` قبل `pnpm install --frozen-lockfile` لضمان إعادة إنتاج البناء بدقة من SHAs المثبتة.
+- عندما يرفع fork إصدار حزمته، يجب رفع مواصفات المستهلك في `packages/*/package.json` لتطابقه؛ يطبع السكربت القائمة الدقيقة.
+
+تجاوزات `file:` المؤقتة التي تشير إلى المستودعات الشقيقة المذكورة أدناه مخصصة للتصحيح المحلي قصير المدى فقط — ويجب ألا تُلتزم أبدًا.
+
 ## مشكلة `pnpm link`
 
 يؤدي استخدام `pnpm link` عبر عدة مستودعات أحادية (monorepos) إلى عدة مشكلات:
@@ -160,7 +179,7 @@ pnpm dev
 
 بعد اكتمال التصحيح:
 
-1. استعد تجاوزات semver في `cad-viewer/pnpm-workspace.yaml` (أزل جميع مسارات `file:`).
+1. استعد التجاوزات الملتزم بها في `cad-viewer/pnpm-workspace.yaml` (أزل مسارات `file:` المؤقتة التي تشير إلى المستودعات الشقيقة؛ وأبقِ تجاوزات fork الرسمية `file:./.forks/…` و`file:./vendor/…`).
 2. زامن إصدارات الاعتماديات في حزم مساحة العمل:
 
 ```
@@ -210,11 +229,11 @@ pnpm sync:versions:check
 
 ### لا تلتزم بالمسارات المحلية
 
-تجاوزات `file:` المحلية **للمطورين فقط**.
+تجاوزات `file:` المؤقتة التي تشير إلى المستودعات الشقيقة **للمطورين فقط**.
 
 قبل الالتزام:
 
-- تأكد من أن `pnpm-workspace.yaml` **لا** يحتوي على مسارات `file:`
+- تأكد من أن `pnpm-workspace.yaml` لا يحتوي على مسارات `file:` مؤقتة تشير إلى المستودعات الشقيقة (تجاوزات fork الملتزم بها `file:./.forks/…` / `file:./vendor/…` هي الاستثناء الرسمي)
 - شغّل `pnpm sync:versions` حتى يطابق كل `package.json` تجاوزات semver المنشورة
 - استخدم الإصدارات المنشورة في PRs والإصدارات
 

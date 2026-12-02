@@ -23,6 +23,25 @@ Příklad řetězce závislostí:
 
 Během vývoje mohou existovat chyby v `realdwg-web` nebo `mtext-renderer`, které je nutné okamžitě opravit a otestovat uvnitř `cad-viewer`.
 
+## Fork závislosti: commitnutá konzumace přes `sync-forks`
+
+Tři závislosti se konzumují z **GitHub forků njbestway** jako jediného zdroje pravdy. Jde o commitnutý týmový mechanismus, nikoli o dočasný ladicí override:
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (sestavené zrcadlo `njbestway/mtext-parser`)
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (sestavené zrcadlo `njbestway/mtext-renderer`)
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (předsestavený tarball z `njbestway/realdwg-web`)
+
+Jak to funguje:
+
+- `vendor/forks.json` (commitnutý) připíná repo/branch/commit každého forku.
+- `tools/sync-forks.mjs` klonuje/aktualizuje gitignoreovaná zrcadla `.forks/`, sestavuje je a obnovuje tarball data-model. Nikdy neupravujte `.forks/` ručně — vlastní jej skript.
+- Týmový postup: upravte lokální vývojový repo forku → pushněte do `origin` → spusťte `pnpm sync:forks` v `cad-viewer`.
+- `pnpm build` spouští synchronizaci automaticky (háček `prebuild`): porovná `git ls-remote` s manifestem, a pokud se fork posunul, stáhne změny, znovu sestaví, přebalí a aktualizuje manifest/overrides před sestavením. Offline upozorní a použije stávající zrcadla.
+- `pnpm sync:forks:check` pouze hlásí zpoždění (exit 1 při zpoždění). CI spouští `node tools/sync-forks.mjs --frozen --strict` před `pnpm install --frozen-lockfile`, takže sestavení přesně reprodukuje připnuté SHA.
+- Když fork zvýší verzi balíčku, musí se odpovídajícím způsobem zvýšit i specifikace konzumentů v `packages/*/package.json`; skript vypíše přesný seznam.
+
+Dočasné `file:` overrides mířící na sourozenecké repozitáře popsané níže slouží pouze ke krátkodobému lokálnímu ladění — nikdy se nesmí commitnout.
+
 ## Problém s `pnpm link`
 
 Používání `pnpm link` napříč více monorepozitáři přináší několik problémů:
@@ -160,7 +179,7 @@ Nyní můžete:
 
 Po dokončení ladění:
 
-1. Obnovte semver overrides v `cad-viewer/pnpm-workspace.yaml` (odeberte všechny cesty `file:`).
+1. Obnovte commitnuté overrides v `cad-viewer/pnpm-workspace.yaml` (odeberte dočasné cesty `file:` mířící na sourozenecké repozitáře; ponechte oficiální fork overrides `file:./.forks/…` a `file:./vendor/…`).
 2. Synchronizujte verze závislostí do balíčků workspace:
 
 ```
@@ -210,11 +229,11 @@ Typický pracovní postup při navýšení externí závislosti:
 
 ### Nekomitujte lokální cesty
 
-Lokální overrides `file:` jsou **pouze pro vývojáře**.
+Dočasné overrides `file:` mířící na sourozenecké repozitáře jsou **pouze pro vývojáře**.
 
 Před commitnutím:
 
-- Ujistěte se, že `pnpm-workspace.yaml` **neobsahuje** cesty `file:`
+- Ujistěte se, že `pnpm-workspace.yaml` **neobsahuje** dočasné cesty `file:` mířící na sourozenecké repozitáře (commitnuté fork overrides `file:./.forks/…` / `file:./vendor/…` jsou oficiální výjimka)
 - Spusťte `pnpm sync:versions`, aby každý `package.json` odpovídal publikovaným semver overrides
 - Pro PR a vydání používejte publikované verze
 

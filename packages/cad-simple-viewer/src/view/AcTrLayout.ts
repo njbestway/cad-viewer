@@ -1,16 +1,16 @@
 import { AcDbObjectId, AcGeBox2d, AcGeBox3d } from '@mlightcad/data-model'
 import {
+  type AcTrBatchSlotLifecycleTotals,
   AcTrCamera,
   AcTrDirectEntityMeta,
   AcTrEntity,
   AcTrEntityPreview,
   AcTrGroup,
   AcTrMTextRenderer,
-  addSlotLifecycleMetrics,
-  createSlotLifecycleTotals,
-  type AcTrBatchSlotLifecycleTotals,
   type AcTrSharedBatchEntry,
   type AcTrSharedBatchLifecycleMetrics,
+  addSlotLifecycleMetrics,
+  createSlotLifecycleTotals,
   disposePreviewSubset
 } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
@@ -265,10 +265,7 @@ export class AcTrLayout {
     // half-sane box cannot leave min>max / empty depthRange.
     const minZ = wcsBbox.min.z
     const maxZ = wcsBbox.max.z
-    if (
-      !AcTrCamera.isUsableDepthZ(minZ) ||
-      !AcTrCamera.isUsableDepthZ(maxZ)
-    ) {
+    if (!AcTrCamera.isUsableDepthZ(minZ) || !AcTrCamera.isUsableDepthZ(maxZ)) {
       return
     }
     this._depthMin = Math.min(this._depthMin, minZ)

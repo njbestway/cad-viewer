@@ -23,6 +23,25 @@ title: "다중 저장소 디버깅"
 
 개발 중에는 `cad-viewer` 내부에서 즉시 수정하고 테스트해야 하는 버그가 `realdwg-web`이나 `mtext-renderer`에 존재할 수 있습니다.
 
+## Fork 의존성: `sync-forks`를 통한 커밋된 소비
+
+세 가지 의존성은 **njbestway GitHub 포크**를 단일 진실 공급원으로 소비됩니다. 이는 커밋된 팀 공통 메커니즘이며 임시 디버그 override가 아닙니다:
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser` (`njbestway/mtext-parser`의 빌드 미러)
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer` (`njbestway/mtext-renderer`의 빌드 미러)
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz` (`njbestway/realdwg-web`에서 만든 사전 컴파일 tarball)
+
+작동 방식:
+
+- `vendor/forks.json`(커밋됨)이 각 포크의 repo/branch/commit을 고정합니다.
+- `tools/sync-forks.mjs`가 gitignore된 `.forks/` 미러를 클론/업데이트하고 빌드하며 data-model tarball도 갱신합니다. `.forks/`를 수동으로 편집하지 마십시오 — 스크립트가 소유합니다.
+- 팀 워크플로: 로컬 포크 개발 저장소 수정 → `origin`에 push → `cad-viewer`에서 `pnpm sync:forks` 실행.
+- `pnpm build`는 동기화를 자동 실행합니다(`prebuild` 훅): `git ls-remote`로 매니페스트와 비교하여 포크에 업데이트가 있으면 가져와 다시 빌드·재패키징하고 매니페스트/override를 갱신한 후 패키징합니다. 오프라인에서는 경고 후 기존 미러로 폴백합니다.
+- `pnpm sync:forks:check`는 뒤처짐 여부만 보고합니다(뒤처지면 exit 1). CI는 `pnpm install --frozen-lockfile` 전에 `node tools/sync-forks.mjs --frozen --strict`를 실행하여 고정된 SHA에서 빌드를 엄격히 재현합니다.
+- 포크가 패키지 버전을 올리면 `packages/*/package.json`의 소비자 spec도 함께 bump해야 합니다. 스크립트가 정확한 목록을 출력합니다.
+
+아래의 형제 저장소를 가리키는 임시 `file:` override는 단기 로컬 디버깅 전용이며 절대 커밋해서는 안 됩니다.
+
 ## `pnpm link`의 문제
 
 여러 모노레포에 걸쳐 `pnpm link`를 사용하면 여러 문제가 발생합니다:
@@ -160,7 +179,7 @@ pnpm dev
 
 디버깅이 끝난 후:
 
-1. `cad-viewer/pnpm-workspace.yaml`의 semver override를 복원합니다(모든 `file:` 경로 제거).
+1. `cad-viewer/pnpm-workspace.yaml`의 커밋된 override를 복원합니다(형제 저장소를 가리키는 임시 `file:` 경로 제거; 공식 `file:./.forks/…` 및 `file:./vendor/…` 포크 override는 유지).
 2. 의존성 버전을 워크스페이스 패키지로 동기화합니다:
 
 ```
@@ -210,11 +229,11 @@ pnpm sync:versions:check
 
 ### 로컬 경로를 커밋하지 마십시오
 
-로컬 `file:` override는 **개발자 전용**입니다.
+형제 저장소를 가리키는 임시 `file:` override는 **개발자 전용**입니다.
 
 커밋하기 전에:
 
-- `pnpm-workspace.yaml`에 `file:` 경로가 **없는지** 확인합니다
+- `pnpm-workspace.yaml`에 형제 저장소를 가리키는 임시 `file:` 경로가 **없는지** 확인합니다(커밋된 `file:./.forks/…` / `file:./vendor/…` 포크 override는 공식 예외)
 - `pnpm sync:versions`를 실행하여 모든 `package.json`이 게시된 semver override와 일치하도록 합니다
 - PR과 릴리스에는 게시된 버전을 사용합니다
 

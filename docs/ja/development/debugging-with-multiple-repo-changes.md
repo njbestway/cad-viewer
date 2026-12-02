@@ -23,6 +23,25 @@ title: "複数リポジトリでのデバッグ"
 
 開発中、`realdwg-web` や `mtext-renderer` にバグが存在し、それを `cad-viewer` 内で即座に修正してテストする必要がある場合があります。
 
+## Fork 依存関係：`sync-forks` によるコミット済み消費
+
+3 つの依存関係は **njbestway GitHub フォーク**を単一の信頼できる情報源として消費されます。これはコミット済みのチーム共通の仕組みであり、一時的なデバッグ用オーバーライドではありません：
+
+- `@mlightcad/mtext-parser` → `file:./.forks/mtext-parser`（`njbestway/mtext-parser` のビルドミラー）
+- `@mlightcad/mtext-renderer` → `file:./.forks/mtext-renderer/packages/mtext-renderer`（`njbestway/mtext-renderer` のビルドミラー）
+- `@mlightcad/data-model` → `file:./vendor/njbestway-data-model-<ver>.tgz`（`njbestway/realdwg-web` 由来のプリビルド tarball）
+
+仕組み：
+
+- `vendor/forks.json`（コミット済み）が各フォークの repo/branch/commit を固定します。
+- `tools/sync-forks.mjs` が gitignore された `.forks/` ミラーをクローン/更新してビルドし、data-model の tarball も更新します。`.forks/` を手動で編集しないでください——スクリプトが所有しています。
+- チームのワークフロー：ローカルのフォーク開発リポジトリを修正 → `origin` に push → `cad-viewer` で `pnpm sync:forks` を実行。
+- `pnpm build` は同期を自動実行します（`prebuild` フック）：`git ls-remote` でマニフェストと比較し、フォークに更新があれば取得・再ビルド・再パッケージしてマニフェスト/オーバーライドを更新してからビルドします。オフライン時は警告して既存のミラーにフォールバックします。
+- `pnpm sync:forks:check` は遅れているかどうかの報告のみ（遅れている場合は exit 1）。CI は `pnpm install --frozen-lockfile` の前に `node tools/sync-forks.mjs --frozen --strict` を実行し、固定 SHA から厳密にビルドを再現します。
+- フォークがパッケージバージョンを上げた場合、`packages/*/package.json` の消費側 spec も合わせて bump する必要があります。スクリプトが正確な一覧を出力します。
+
+以下の兄弟リポジトリへの一時的な `file:` オーバーライドは短期間のローカルデバッグ専用であり、コミットしてはなりません。
+
 ## `pnpm link` の問題
 
 複数のモノレポ間で `pnpm link` を使用すると、いくつかの問題が発生します。
@@ -160,7 +179,7 @@ pnpm dev
 
 デバッグが完了したら：
 
-1. `cad-viewer/pnpm-workspace.yaml` の semver オーバーライドを復元します（すべての `file:` パスを削除します）。
+1. `cad-viewer/pnpm-workspace.yaml` のコミット済みオーバーライドを復元します（兄弟リポジトリを指す一時的な `file:` パスを削除し、正式な `file:./.forks/…` と `file:./vendor/…` のフォークオーバーライドは保持します）。
 2. 依存関係のバージョンをワークスペースのパッケージに同期します。
 
 ```
@@ -210,11 +229,11 @@ pnpm sync:versions:check
 
 ### ローカルパスをコミットしない
 
-ローカルの `file:` オーバーライドは**開発者専用**です。
+兄弟リポジトリを指す一時的な `file:` オーバーライドは**開発者専用**です。
 
 コミットする前に：
 
-- `pnpm-workspace.yaml` に `file:` パスが含まれて**いない**ことを確認する
+- `pnpm-workspace.yaml` に兄弟リポジトリを指す一時的な `file:` パスが含まれていないことを確認する（コミット済みの `file:./.forks/…` / `file:./vendor/…` フォークオーバーライドは正式な例外）
 - `pnpm sync:versions` を実行して、すべての `package.json` が公開された semver オーバーライドと一致するようにする
 - PR とリリースには公開済みのバージョンを使用する
 

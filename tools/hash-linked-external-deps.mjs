@@ -1,7 +1,8 @@
 /**
- * Nx runtime input fingerprint for pnpm-linked packages that live outside this
- * workspace (see `pnpm-workspace.yaml` overrides → sibling checkouts such as
- * `realdwg-web` / `mtext-input-box`).
+ * Nx runtime input fingerprint for pnpm-linked packages that are not normal
+ * registry installs: sibling checkouts (see `pnpm-workspace.yaml` overrides,
+ * e.g. `realdwg-web` / `mtext-input-box`) and the script-managed fork mirrors
+ * under `.forks/` (see `tools/sync-forks.mjs` + `vendor/forks.json`).
  *
  * Without this, editing/rebuilding a path-overridden package does not change
  * any Nx file `inputs` hash, so `pnpm build` / `pnpm preview` restore stale
@@ -157,6 +158,28 @@ function isOutsideWorkspace(root) {
   )
 }
 
+/**
+ * True when `root` is a fork-mirror install: either the gitignored `.forks/`
+ * mirror itself (path overrides / junctions) or pnpm's hard-linked copy of a
+ * `file:` dependency under `.pnpm/<name>@file+…` (mirrors and the vendored
+ * data-model tarball). Both are external, script-owned artifacts — not Nx
+ * inputs — so their lib/dist must be fingerprinted for cache invalidation.
+ *
+ * @param {string} root Absolute package root.
+ * @returns {boolean}
+ */
+function isForkMirror(root) {
+  const normalizedRoot = root.replace(/\\/g, '/').toLowerCase()
+  const normalizedForks = join(workspaceRoot, '.forks')
+    .replace(/\\/g, '/')
+    .toLowerCase()
+  if (normalizedRoot.startsWith(`${normalizedForks}/`)) return true
+  return (
+    normalizedRoot.includes('/node_modules/.pnpm/') &&
+    normalizedRoot.includes('@file+')
+  )
+}
+
 const linkedNames = [
   ...new Set([...readPathOverridePackageNames(), ...FALLBACK_LINKED_PACKAGES])
 ].sort()
@@ -173,8 +196,9 @@ for (const packageName of linkedNames) {
 
   // Version-pinned registry installs live under the workspace store; skip so
   // normal dependency bumps still go through pnpm-lock.yaml / package.json.
-  // Path overrides resolve to sibling repos outside the workspace.
-  if (!isOutsideWorkspace(root)) {
+  // Path overrides resolve to sibling repos or `.forks/` mirrors — both need
+  // artifact fingerprinting so mirror rebuilds invalidate the Nx cache.
+  if (!isOutsideWorkspace(root) && !isForkMirror(root)) {
     hash.update(`in-workspace:${packageName}\n`)
     continue
   }
