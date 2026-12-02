@@ -90,6 +90,107 @@ export default {
       created: 'Merkez çizgisi oluşturuldu',
       invalid: 'Seçim iki daire/yay veya iki paralel çizgi olmalıdır'
     },
+    break: {
+      description: 'Nesneyi iki noktada böler ve aradaki parçayı kaldırır',
+      writeRequired: 'BREAK kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Bölünecek nesneyi seçin: ',
+      invalidCurve: 'Seçilen nesne bölünebilir bir eğri değil',
+      lockedLayer: 'Nesne kilitli bir katmanda',
+      promptSecond: 'İkinci bölme noktasını belirtin veya',
+      firstPoint: 'İlk nokta',
+      promptFirst: 'İlk bölme noktasını belirtin: ',
+      promptSecondPoint: 'İkinci bölme noktasını belirtin: ',
+      done: 'Nesne bölündü',
+      noop: 'Bölme noktaları nesnenin hiçbir parçasını kaldırmıyor'
+    },
+    lengthen: {
+      description: 'Nesnelerin uzunluğunu ve yayların iç açısını değiştirir',
+      writeRequired: 'LENGTHEN kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Bir nesne seçin veya',
+      promptSelectObject: 'Uzatılacak nesneyi seçin: ',
+      invalidCurve: 'Seçilen nesne uzatılabilir bir eğri değil',
+      lockedLayer: 'Nesne kilitli bir katmanda',
+      closedCurve: 'Kapalı nesneler uzatılamaz',
+      modeDelta: 'Fark',
+      modePercent: 'Yüzde',
+      modeTotal: 'Toplam',
+      promptDelta: 'Fark uzunluğunu girin: ',
+      promptPercent: 'Yüzde uzunluğunu girin: ',
+      promptTotal: 'Toplam uzunluğu belirtin: ',
+      done: 'Nesne uzatıldı',
+      failed: 'Nesne istenen değere uzatılamıyor'
+    },
+    divide: {
+      description: 'Nesne boyunca eşit aralıklarla nokta nesneleri yerleştirir',
+      writeRequired: 'DIVIDE kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Bölünecek nesneyi seçin: ',
+      invalidCurve: 'Seçilen nesne bir eğri değil',
+      lockedLayer: 'Nesne kilitli bir katmanda',
+      promptSegments: 'Parça sayısını girin: ',
+      done: '{count} nokta yerleştirildi'
+    },
+    measure: {
+      description: 'Nesne boyunca ölçülen aralıklarla nokta nesneleri yerleştirir',
+      writeRequired: 'MEASURE kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Ölçülecek nesneyi seçin: ',
+      invalidCurve: 'Seçilen nesne bir eğri değil',
+      lockedLayer: 'Nesne kilitli bir katmanda',
+      promptDistance: 'Parça uzunluğunu belirtin: ',
+      tooMany: 'Parça uzunluğu çok fazla nokta oluşturur',
+      done: '{count} nokta yerleştirildi'
+    },
+    align: {
+      description: 'Nesneleri 2B ortamında diğer nesnelerle hizalar',
+      writeRequired: 'ALIGN kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Nesneleri seçin: ',
+      promptSrc1: 'İlk kaynak noktayı belirtin: ',
+      promptDst1: 'İlk hedef noktayı belirtin: ',
+      promptSrc2: 'İkinci kaynak noktayı belirtin veya devam etmek için ENTER tuşuna basın: ',
+      promptDst2: 'İkinci hedef noktayı belirtin: ',
+      promptScale: 'Nesneler hizalama noktalarına göre ölçeklensin mi?',
+      yes: 'Evet',
+      no: 'Hayır',
+      done: 'Nesneler hizalandı',
+      degenerate: 'Kaynak noktalar çakışmamalıdır'
+    },
+    filter: {
+      description: 'Nesneleri birden çok özellik koşuluna göre filtreleyerek seçim kümesi oluşturur'
+    },
+    addselected: {
+      description: 'Seçili nesneyle aynı tür ve katmanda yeni bir nesne oluşturur',
+      writeRequired: 'ADDSELECTED kullanmak için çizimi düzenleme modunda açın',
+      prompt: 'Kaynak nesneyi seçin: ',
+      unsupported: '"{type}" türündeki nesneler ADDSELECTED ile oluşturulamaz'
+    },
+    draworder: {
+      description: 'Nesnelerin görüntü sırasını değiştirir; diğer nesnelerin önüne veya arkasına taşır',
+      writeRequired: 'DRAWORDER kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Nesneleri seçin: ',
+      promptMode: 'Nesne sıralama seçeneğini girin',
+      front: 'Öne',
+      back: 'Arkaya',
+      above: 'Nesnenin üstüne',
+      under: 'Nesnenin altına',
+      promptReference: 'Referans nesneyi seçin: ',
+      done: '{count} nesnenin çizim sırası değiştirildi'
+    },
+    boundary: {
+      description: 'Bir iç noktayı çevreleyen sınırdan kapalı çoklu çizgi oluşturur',
+      writeRequired: 'BOUNDARY kullanmak için çizimi düzenleme modunda açın',
+      promptPoint: 'İç noktayı belirtin: ',
+      noBoundary: 'Seçilen noktanın çevresinde sınır bulunamadı',
+      done: '{count} sınır çoklu çizgisi oluşturuldu'
+    },
+    overkill: {
+      description: 'Yinelenen veya tamamen çakışan nesneleri siler',
+      writeRequired: 'OVERKILL kullanmak için çizimi düzenleme modunda açın',
+      promptSelect: 'Nesneleri seçin: ',
+      none: 'Yinelenen nesne bulunamadı',
+      done: '{count} yinelenen nesne silindi'
+    },
+    quickproperties: {
+      description: 'Geçerli seçim için kompakt yüzen özellik panelini açıp kapatır'
+    },
     activityinsights: {
       description: 'Komutların ve çizim değişikliklerinin zaman çizelgesini gösteren Etkinlik Öngörüleri panelini açar'
     },

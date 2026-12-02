@@ -464,6 +464,15 @@ export default {
     aciTabTitle: 'Index barvy',
     rgbTabTitle: 'Skutečná barva'
   },
+  filterDlg: {
+    title: 'Filtry výběru objektů',
+    combine: 'Kombinace podmínek',
+    and: 'Všechny (AND)',
+    or: 'Libovolná (OR)',
+    addCondition: 'Přidat podmínku',
+    removeCondition: 'Odebrat podmínku',
+    conditionRequired: 'Vyplňte hodnotu alespoň jedné podmínky'
+  },
   quickSelectDlg: {
     title: 'Rychlý výběr',
     applyTo: 'Použít na',

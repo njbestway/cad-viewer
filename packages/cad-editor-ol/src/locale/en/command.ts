@@ -90,6 +90,107 @@ export default {
       created: 'Center line created',
       invalid: 'The selection must be two circles/arcs or two parallel lines'
     },
+    break: {
+      description: 'Breaks an object at two points, removing the portion between them',
+      writeRequired: 'Open the drawing in edit mode to use BREAK',
+      promptSelect: 'Select object to break: ',
+      invalidCurve: 'The selected object is not a breakable curve',
+      lockedLayer: 'The object is on a locked layer',
+      promptSecond: 'Specify second break point or',
+      firstPoint: 'First point',
+      promptFirst: 'Specify first break point: ',
+      promptSecondPoint: 'Specify second break point: ',
+      done: 'Object broken',
+      noop: 'The break points do not remove any portion of the object'
+    },
+    lengthen: {
+      description: 'Changes the length of objects and the included angle of arcs',
+      writeRequired: 'Open the drawing in edit mode to use LENGTHEN',
+      promptSelect: 'Select an object or',
+      promptSelectObject: 'Select an object to lengthen: ',
+      invalidCurve: 'The selected object is not a lengthenable curve',
+      lockedLayer: 'The object is on a locked layer',
+      closedCurve: 'Closed objects cannot be lengthened',
+      modeDelta: 'DElta',
+      modePercent: 'Percent',
+      modeTotal: 'Total',
+      promptDelta: 'Enter delta length: ',
+      promptPercent: 'Enter percentage length: ',
+      promptTotal: 'Specify total length: ',
+      done: 'Object lengthened',
+      failed: 'The object cannot be lengthened to the requested value'
+    },
+    divide: {
+      description: 'Places point objects at equal intervals along an object',
+      writeRequired: 'Open the drawing in edit mode to use DIVIDE',
+      promptSelect: 'Select object to divide: ',
+      invalidCurve: 'The selected object is not a curve',
+      lockedLayer: 'The object is on a locked layer',
+      promptSegments: 'Enter number of segments: ',
+      done: '{count} point(s) placed'
+    },
+    measure: {
+      description: 'Places point objects at measured intervals along an object',
+      writeRequired: 'Open the drawing in edit mode to use MEASURE',
+      promptSelect: 'Select object to measure: ',
+      invalidCurve: 'The selected object is not a curve',
+      lockedLayer: 'The object is on a locked layer',
+      promptDistance: 'Specify length of segment: ',
+      tooMany: 'The segment length would create too many points',
+      done: '{count} point(s) placed'
+    },
+    align: {
+      description: 'Aligns objects with other objects in 2D',
+      writeRequired: 'Open the drawing in edit mode to use ALIGN',
+      promptSelect: 'Select objects: ',
+      promptSrc1: 'Specify first source point: ',
+      promptDst1: 'Specify first destination point: ',
+      promptSrc2: 'Specify second source point or press ENTER to continue: ',
+      promptDst2: 'Specify second destination point: ',
+      promptScale: 'Scale objects based on alignment points?',
+      yes: 'Yes',
+      no: 'No',
+      done: 'Objects aligned',
+      degenerate: 'The source points must not coincide'
+    },
+    filter: {
+      description: 'Filters objects by multiple property conditions to create a selection set'
+    },
+    addselected: {
+      description: 'Creates a new object of the same type and layer as the selected object',
+      writeRequired: 'Open the drawing in edit mode to use ADDSELECTED',
+      prompt: 'Select source object: ',
+      unsupported: 'Objects of type "{type}" cannot be created with ADDSELECTED'
+    },
+    draworder: {
+      description: 'Changes the display order of objects, moving them in front of or behind other objects',
+      writeRequired: 'Open the drawing in edit mode to use DRAWORDER',
+      promptSelect: 'Select objects: ',
+      promptMode: 'Enter object ordering option',
+      front: 'Front',
+      back: 'Back',
+      above: 'Above object',
+      under: 'Under object',
+      promptReference: 'Select reference object: ',
+      done: 'Draw order changed for {count} object(s)'
+    },
+    boundary: {
+      description: 'Creates a closed polyline from the boundary enclosing an internal point',
+      writeRequired: 'Open the drawing in edit mode to use BOUNDARY',
+      promptPoint: 'Specify internal point: ',
+      noBoundary: 'No boundary could be found around the picked point',
+      done: '{count} boundary polyline(s) created'
+    },
+    overkill: {
+      description: 'Deletes duplicate or fully overlapping objects',
+      writeRequired: 'Open the drawing in edit mode to use OVERKILL',
+      promptSelect: 'Select objects: ',
+      none: 'No duplicate objects found',
+      done: '{count} duplicate object(s) deleted'
+    },
+    quickproperties: {
+      description: 'Toggles the compact floating properties panel for the current selection'
+    },
     activityinsights: {
       description: 'Opens the Activity Insights palette with a timeline of commands and drawing changes'
     },

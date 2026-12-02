@@ -107,6 +107,8 @@ import {
 import { getDwgSaveJournal } from '../../save'
 import {
   activity,
+  addselected,
+  align,
   arcCenterStartAngle,
   arcCenterStartEnd,
   arcCenterStartLength,
@@ -121,6 +123,8 @@ import {
   attachImage,
   bdetect,
   bedit,
+  boundary,
+  break as breakIcon,
   bsearch,
   centerline,
   centermark,
@@ -146,12 +150,15 @@ import {
   dimOrdinate,
   dimRadius,
   dimStyle,
+  divide,
+  draworder,
   editAttribute,
   ellipseArc,
   ellipseCenter,
   explode,
   extend,
   fillet,
+  filter,
   find,
   group,
   groupEdit,
@@ -170,8 +177,10 @@ import {
   layerUnisolate,
   layerUnlock,
   layoutTabs,
+  lengthen,
   line,
   matchprop,
+  measure,
   mirror,
   mleader,
   mleaderAdd,
@@ -184,6 +193,7 @@ import {
   namedUcs,
   newView,
   offset,
+  overkill,
   pasteBlock,
   pasteClip,
   pasteOrig,
@@ -192,6 +202,7 @@ import {
   properties,
   purge,
   qselect,
+  quickproperties,
   ray,
   rect,
   revFreeDraw,
@@ -1332,6 +1343,11 @@ const buildBaseTabs = (
     chamfer: t('main.ribbon.tooltip.chamfer'),
     mirror: t('main.ribbon.tooltip.mirror'),
     explode: t('main.ribbon.tooltip.explode'),
+    break: t('main.ribbon.tooltip.break'),
+    lengthen: t('main.ribbon.tooltip.lengthen'),
+    divide: t('main.ribbon.tooltip.divide'),
+    measure: t('main.ribbon.tooltip.measure'),
+    align: t('main.ribbon.tooltip.align'),
     group: t('main.ribbon.tooltip.group'),
     ungroup: t('main.ribbon.tooltip.ungroup'),
     groupEdit: t('main.ribbon.tooltip.groupEdit'),
@@ -1408,7 +1424,13 @@ const buildBaseTabs = (
     selectSimilar: t('main.ribbon.tooltip.selectSimilar'),
     centerMark: t('main.ribbon.tooltip.centerMark'),
     centerLine: t('main.ribbon.tooltip.centerLine'),
-    activity: t('main.ribbon.tooltip.activity')
+    activity: t('main.ribbon.tooltip.activity'),
+    filter: t('main.ribbon.tooltip.filter'),
+    addSelected: t('main.ribbon.tooltip.addSelected'),
+    drawOrder: t('main.ribbon.tooltip.drawOrder'),
+    boundary: t('main.ribbon.tooltip.boundary'),
+    overkill: t('main.ribbon.tooltip.overkill'),
+    quickProperties: t('main.ribbon.tooltip.quickProperties')
   }
   const ribbonDropdownOptionTooltips = {
     circleCenterRadius: t('main.ribbon.tooltip.circleOption.centerRadius'),
@@ -2232,12 +2254,28 @@ const buildBaseTabs = (
                 },
                 {
                   id: 'cmd-hatch',
-                  type: 'button',
+                  type: 'dropdown',
                   label: t('main.ribbon.command.hatch'),
                   tooltip: ribbonTooltips.hatch,
                   hideLabel: true,
                   size: 'small',
-                  props: { icon: hatch }
+                  props: {
+                    icon: hatch,
+                    options: [
+                      {
+                        value: 'hatch',
+                        label: t('main.ribbon.command.hatch'),
+                        tooltip: ribbonTooltips.hatch,
+                        icon: hatch
+                      },
+                      {
+                        value: 'boundary',
+                        label: t('main.ribbon.command.boundary'),
+                        tooltip: ribbonTooltips.boundary,
+                        icon: boundary
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -2433,6 +2471,102 @@ const buildBaseTabs = (
                   tooltip: ribbonTooltips.offset,
                   size: 'small',
                   props: { icon: offset }
+                }
+              ]
+            },
+            {
+              id: 'home-modify-more',
+              layout: 'column',
+              rows: 3,
+              items: [
+                {
+                  id: 'cmd-break-lengthen',
+                  type: 'dropdown',
+                  label: t('main.ribbon.command.break'),
+                  tooltip: ribbonTooltips.break,
+                  size: 'small',
+                  props: {
+                    icon: breakIcon,
+                    syncLabelWithSelection: true,
+                    options: [
+                      {
+                        value: 'break',
+                        label: t('main.ribbon.command.break'),
+                        tooltip: ribbonTooltips.break,
+                        icon: breakIcon
+                      },
+                      {
+                        value: 'lengthen',
+                        label: t('main.ribbon.command.lengthen'),
+                        tooltip: ribbonTooltips.lengthen,
+                        icon: lengthen
+                      }
+                    ]
+                  }
+                },
+                {
+                  id: 'cmd-divide-measure',
+                  type: 'dropdown',
+                  label: t('main.ribbon.command.divide'),
+                  tooltip: ribbonTooltips.divide,
+                  size: 'small',
+                  props: {
+                    icon: divide,
+                    syncLabelWithSelection: true,
+                    options: [
+                      {
+                        value: 'divide',
+                        label: t('main.ribbon.command.divide'),
+                        tooltip: ribbonTooltips.divide,
+                        icon: divide
+                      },
+                      {
+                        value: 'measure',
+                        label: t('main.ribbon.command.measure'),
+                        tooltip: ribbonTooltips.measure,
+                        icon: measure
+                      }
+                    ]
+                  }
+                },
+                {
+                  id: 'cmd-align',
+                  type: 'button',
+                  label: t('main.ribbon.command.align'),
+                  tooltip: ribbonTooltips.align,
+                  size: 'small',
+                  props: { icon: align }
+                }
+              ]
+            },
+            {
+              id: 'home-modify-order',
+              layout: 'column',
+              rows: 3,
+              items: [
+                {
+                  id: 'cmd-draworder',
+                  type: 'button',
+                  label: t('main.ribbon.command.drawOrder'),
+                  tooltip: ribbonTooltips.drawOrder,
+                  size: 'small',
+                  props: { icon: draworder }
+                },
+                {
+                  id: 'cmd-overkill',
+                  type: 'button',
+                  label: t('main.ribbon.command.overkill'),
+                  tooltip: ribbonTooltips.overkill,
+                  size: 'small',
+                  props: { icon: overkill }
+                },
+                {
+                  id: 'cmd-addselected',
+                  type: 'button',
+                  label: t('main.ribbon.command.addSelected'),
+                  tooltip: ribbonTooltips.addSelected,
+                  size: 'small',
+                  props: { icon: addselected }
                 }
               ]
             }
@@ -2989,6 +3123,29 @@ const buildBaseTabs = (
                     labelWrapLines: 2,
                     labelWrapWidth: 'max-content'
                   }
+                }
+              ]
+            },
+            {
+              id: 'home-utilities-filter',
+              layout: 'column',
+              rows: 3,
+              items: [
+                {
+                  id: 'cmd-filter',
+                  type: 'button',
+                  label: t('main.ribbon.command.filter'),
+                  tooltip: ribbonTooltips.filter,
+                  size: 'small',
+                  props: { icon: filter }
+                },
+                {
+                  id: 'cmd-quickproperties',
+                  type: 'button',
+                  label: t('main.ribbon.command.quickProperties'),
+                  tooltip: ribbonTooltips.quickProperties,
+                  size: 'small',
+                  props: { icon: quickproperties }
                 }
               ]
             }
@@ -3691,6 +3848,13 @@ const ribbonData = computed(() => {
   commandByItemId.set('cmd-point', 'point')
   commandByItemId.set('cmd-ray', 'ray')
   commandByItemId.set('cmd-hatch', 'hatch')
+  commandByItemId.set('hatch', 'hatch')
+  commandByItemId.set('boundary', 'boundary')
+  commandByItemId.set('cmd-draworder', 'draworder')
+  commandByItemId.set('cmd-overkill', 'overkill')
+  commandByItemId.set('cmd-addselected', 'addselected')
+  commandByItemId.set('cmd-filter', 'filter')
+  commandByItemId.set('cmd-quickproperties', 'quickproperties')
   commandByItemId.set('cmd-mtext', 'mtext')
   commandByItemId.set('cmd-mline', 'mline')
   commandByItemId.set('cmd-xline', 'xline')
@@ -3714,6 +3878,13 @@ const ribbonData = computed(() => {
   commandByItemId.set('cmd-join', 'join')
   commandByItemId.set('cmd-stretch', 'stretch')
   commandByItemId.set('cmd-explode', 'explode')
+  commandByItemId.set('cmd-break-lengthen', 'break')
+  commandByItemId.set('break', 'break')
+  commandByItemId.set('lengthen', 'lengthen')
+  commandByItemId.set('cmd-divide-measure', 'divide')
+  commandByItemId.set('divide', 'divide')
+  commandByItemId.set('measure', 'measure')
+  commandByItemId.set('cmd-align', 'align')
   commandByItemId.set('array-rectangular', 'arrayrect')
   commandByItemId.set('array-polar', 'arraypolar')
   commandByItemId.set('array-path', 'arraypath')

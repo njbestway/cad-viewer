@@ -82,6 +82,12 @@ export default {
     },
     command: {
       ...enMain.ribbon.command,
+      filter: 'تصفية',
+      addSelected: 'إضافة\nالمحدد',
+      drawOrder: 'ترتيب\nالرسم',
+      boundary: 'حدود',
+      overkill: 'إزالة التكرار',
+      quickProperties: 'خصائص\nسريعة',
       searchConvert: 'بحث\nوتحويل',
       detectConvert: 'اكتشاف\nوتحويل',
       ucs: 'UCS',
@@ -155,6 +161,10 @@ export default {
       copy: 'نسخ',
       erase: 'حذف',
       offset: 'إزاحة',
+      break: 'كسر',
+      lengthen: 'إطالة',
+      measure: 'قياس',
+      align: 'محاذاة',
       undo: 'تراجع',
       redo: 'إعادة',
       properties: 'الخصائص',
@@ -442,6 +452,12 @@ export default {
 
     tooltip: {
       ...enMain.ribbon.tooltip,
+      filter: 'تصفية العناصر وفق عدة شروط خصائص (FILTER).',
+      addSelected: 'إنشاء عنصر جديد من نفس نوع وطبقة العنصر المحدد (ADDSELECTED).',
+      drawOrder: 'تغيير ترتيب عرض العناصر (DRAWORDER).',
+      boundary: 'إنشاء خط متعدد مغلق من حدود مغلقة (BOUNDARY).',
+      overkill: 'حذف العناصر المكررة أو المتطابقة تماماً (OVERKILL).',
+      quickProperties: 'تبديل لوحة الخصائص العائمة المدمجة (QUICKPROPERTIES).',
       searchConvert: 'ابحث عن جميع نسخ الكائنات المحددة وحوّلها إلى كتل (BSEARCH).',
       detectConvert: 'ابحث عن الكائنات المتكررة في أي مكان من الرسم وحوّلها إلى كتل (BDETECT).',
       ucs: 'تعيين نقطة الأصل واتجاه نظام إحداثيات المستخدم الحالي.',
@@ -486,6 +502,11 @@ export default {
       chamfer: 'يقوم بشطبة حواف الكائنات.',
       mirror: 'إنشاء نسخة معكوسة من الكائنات المحددة.',
       explode: 'تفجير كائن مركب إلى الكائنات المكونة له.',
+      break: 'يكسر الكائن عند نقطتين ويزيل الجزء الواقع بينهما (BREAK).',
+      lengthen: 'يغيّر أطوال الكائنات والزاوية المحصورة للأقواس (LENGTHEN).',
+      divide: 'يضع كائنات نقطية على مسافات متساوية على طول الكائن (DIVIDE).',
+      measure: 'يضع كائنات نقطية على مسافات مقاسة على طول الكائن (MEASURE).',
+      align: 'يحاذي الكائنات مع كائنات أخرى في ثنائي الأبعاد (ALIGN).',
       group: 'أنشئ مجموعة من الكائنات المحددة (GROUP).',
       ungroup: 'فجّر تعريف المجموعة (UNGROUP).',
       groupEdit: 'أضف أعضاء المجموعة أو أزلهم أو أعد تسمية المجموعة (GROUPEDIT).',
@@ -1146,6 +1167,11 @@ export default {
   toolPalette: {
     ...enMain.toolPalette,
 
+    quickProperties: {
+      title: 'الخصائص السريعة',
+      noSelection: 'لم يتم تحديد أي عنصر'
+    },
+
     entityProperties: {
       ...enMain.toolPalette.entityProperties,
 
@@ -1281,7 +1307,15 @@ export default {
         dimension: 'بُعد',
         leader: 'خط إشارة',
         table: 'جدول'
-      }
+      },
+      replacePlaceholder: 'استبدال بـ',
+      replaceInput: 'نص الاستبدال',
+      replace: 'استبدال',
+      replaceAll: 'استبدال الكل',
+      replaced: 'تم استبدال {count} موضع',
+      replacedAll: 'تم استبدال {count} موضع',
+      replaceSkipped:
+        'لم يتم استبدال أي شيء — النص للقراءة فقط أو على طبقة مقفلة'
     },
     bdetect: {
       tab: 'الاكتشاف',

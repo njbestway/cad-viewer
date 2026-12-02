@@ -69,6 +69,15 @@ export default {
     aciTabTitle: 'Renk Dizini',
     rgbTabTitle: 'Gerçek Renk'
   },
+  filterDlg: {
+    title: 'Nesne Seçim Filtreleri',
+    combine: 'Koşulları birleştir',
+    and: 'Tümü (AND)',
+    or: 'Herhangi biri (OR)',
+    addCondition: 'Koşul ekle',
+    removeCondition: 'Koşulu kaldır',
+    conditionRequired: 'En az bir koşul için değer girin'
+  },
   quickSelectDlg: {
     title: 'Hızlı Seçim',
     applyTo: 'Uygulanacak yer',

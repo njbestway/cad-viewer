@@ -8,10 +8,14 @@ import { markRaw } from 'vue'
 
 import {
   AcApActivityCmd,
+  AcApAddSelectedCmd,
+  AcApAlignCmd,
   AcApAttDefCmd,
   AcApAttEditCmd,
   AcApBDetectCmd,
   AcApBeditCmd,
+  AcApBoundaryCmd,
+  AcApBreakCmd,
   AcApBSearchCmd,
   AcApCenterLineCmd,
   AcApCenterMarkCmd,
@@ -19,23 +23,30 @@ import {
   AcApCountListCmd,
   AcApDataExtractionCmd,
   AcApDimStyleCmd,
+  AcApDivideCmd,
   AcApDrawingUnitsCmd,
+  AcApDrawOrderCmd,
+  AcApFilterCmd,
   AcApFindCmd,
   AcApInsertPaletteCmd,
   AcApLayerStateCmd,
   AcApLayerStatesCmd,
+  AcApLengthenCmd,
   AcApMarkupPanelCmd,
   AcApMatchPropCmd,
+  AcApMeasureCmd,
   AcApMeasurementPanelCmd,
   AcApMemCmd,
   AcApMissedDataCmd,
   AcApMLeaderStyleCmd,
   AcApNewViewCmd,
   AcApOpenPerfCmd,
+  AcApOverkillCmd,
   AcApPointStyleCmd,
   AcApPropertiesCmd,
   AcApPurgeCmd,
   AcApQSelectCmd,
+  AcApQuickPropertiesCmd,
   AcApSaveDwgCmd,
   AcApSelectSimilarCmd,
   AcApTextStyleCmd,
@@ -53,6 +64,7 @@ import {
   MlDataExtractionDlg,
   MlDimStyleDlg,
   MlDrawingUnitsDlg,
+  MlFilterDlg,
   MlLayerStatesDlg,
   MlMatchPropDlg,
   MlMLeaderStyleDlg,
@@ -278,6 +290,46 @@ export const registerCmds = () => {
     )
     register.addCommand(
       AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'filter',
+      'filter',
+      new AcApFilterCmd(),
+      'fi'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'addselected',
+      'addselected',
+      new AcApAddSelectedCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'draworder',
+      'draworder',
+      new AcApDrawOrderCmd(),
+      'dr'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'boundary',
+      'boundary',
+      new AcApBoundaryCmd(),
+      'bo'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'overkill',
+      'overkill',
+      new AcApOverkillCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'quickproperties',
+      'quickproperties',
+      new AcApQuickPropertiesCmd(),
+      'qp'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
       'centermark',
       'centermark',
       new AcApCenterMarkCmd()
@@ -287,6 +339,41 @@ export const registerCmds = () => {
       'centerline',
       'centerline',
       new AcApCenterLineCmd()
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'break',
+      'break',
+      new AcApBreakCmd(),
+      'br'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'lengthen',
+      'lengthen',
+      new AcApLengthenCmd(),
+      'len'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'divide',
+      'divide',
+      new AcApDivideCmd(),
+      'div'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'measure',
+      'measure',
+      new AcApMeasureCmd(),
+      'me'
+    )
+    register.addCommand(
+      AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
+      'align',
+      'align',
+      new AcApAlignCmd(),
+      'al'
     )
     register.addCommand(
       AcEdCommandStack.SYSTEMT_COMMAND_GROUP_NAME,
@@ -325,6 +412,11 @@ export const registerDialogs = () => {
     registerDialog({
       name: 'QuickSelectDlg',
       component: markRaw(MlQuickSelectDlg),
+      props: {}
+    })
+    registerDialog({
+      name: 'FilterDlg',
+      component: markRaw(MlFilterDlg),
       props: {}
     })
     registerDialog({

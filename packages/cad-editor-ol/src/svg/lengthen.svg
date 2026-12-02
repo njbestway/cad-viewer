@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- AutoCAD-style LENGTHEN: a line extended to the right; the added span
+       is highlighted and an arrow shows the growth direction -->
+  <!-- Original span -->
+  <path
+    d="M3 15H13"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  />
+  <!-- Added span -->
+  <path
+    d="M13 15H19"
+    stroke="var(--el-color-primary)"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  />
+  <!-- Original end mark -->
+  <path
+    d="M13 11.5V18.5"
+    stroke="currentColor"
+    stroke-width="1.2"
+    stroke-linecap="round"
+    opacity="0.6"
+  />
+  <!-- Growth arrow -->
+  <path
+    d="M16 8H21M21 8L18.5 5.5M21 8L18.5 10.5"
+    stroke="var(--el-color-primary)"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

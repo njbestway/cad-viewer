@@ -69,6 +69,15 @@ export default {
     aciTabTitle: 'Color Index',
     rgbTabTitle: 'True Color'
   },
+  filterDlg: {
+    title: 'Object Selection Filters',
+    combine: 'Combine conditions',
+    and: 'Match all (AND)',
+    or: 'Match any (OR)',
+    addCondition: 'Add condition',
+    removeCondition: 'Remove condition',
+    conditionRequired: 'Fill in a value for at least one condition'
+  },
   quickSelectDlg: {
     title: 'Quick Select',
     applyTo: 'Apply to',

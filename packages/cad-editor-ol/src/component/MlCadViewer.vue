@@ -133,7 +133,7 @@ import {
   MlToolBars
 } from './layout'
 import { MlNotificationCenter } from './notification'
-import { MlPaletteManager } from './palette'
+import { MlPaletteManager, MlQuickProperties } from './palette'
 import { MlRibbonCommands } from './ribbon'
 import { MlStatusBar } from './statusBar'
 
@@ -690,6 +690,9 @@ const closeNotificationCenter = () => {
 
           <!-- Layer manager palette and entity properties palette for controlling entity visibility and properties -->
           <ml-palette-manager v-if="editorRef" :editor="editor" />
+
+          <!-- QUICKPROPERTIES compact floating panel for the current selection -->
+          <ml-quick-properties v-if="editorRef" />
 
           <!-- Dialog manager for modal dialogs and settings -->
           <ml-dialog-manager v-if="editorRef" />

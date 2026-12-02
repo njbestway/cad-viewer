@@ -69,6 +69,15 @@ export default {
     aciTabTitle: '颜色索引',
     rgbTabTitle: '真彩色'
   },
+  filterDlg: {
+    title: '对象选择过滤器',
+    combine: '条件组合方式',
+    and: '全部满足 (AND)',
+    or: '任一满足 (OR)',
+    addCondition: '添加条件',
+    removeCondition: '删除条件',
+    conditionRequired: '请至少为一个条件填写值'
+  },
   quickSelectDlg: {
     title: '快速选择',
     applyTo: '应用到',

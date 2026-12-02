@@ -90,6 +90,107 @@ export default {
       created: 'Středová čára vytvořena',
       invalid: 'Výběr musí obsahovat dvě kružnice/oblouky nebo dvě rovnoběžky'
     },
+    break: {
+      description: 'Rozdělí objekt ve dvou bodech a odstraní část mezi nimi',
+      writeRequired: 'Pro použití BREAK otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekt k rozdělení: ',
+      invalidCurve: 'Vybraný objekt není dělitelná křivka',
+      lockedLayer: 'Objekt leží na uzamčené hladině',
+      promptSecond: 'Zadejte druhý bod rozdělení nebo',
+      firstPoint: 'První bod',
+      promptFirst: 'Zadejte první bod rozdělení: ',
+      promptSecondPoint: 'Zadejte druhý bod rozdělení: ',
+      done: 'Objekt rozdělen',
+      noop: 'Body rozdělení neodstraní žádnou část objektu'
+    },
+    lengthen: {
+      description: 'Mění délku objektů a vrcholový úhel oblouků',
+      writeRequired: 'Pro použití LENGTHEN otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekt nebo',
+      promptSelectObject: 'Vyberte objekt k prodloužení: ',
+      invalidCurve: 'Vybraný objekt není prodloužitelná křivka',
+      lockedLayer: 'Objekt leží na uzamčené hladině',
+      closedCurve: 'Uzavřené objekty nelze prodloužit',
+      modeDelta: 'Přírůstek',
+      modePercent: 'Procento',
+      modeTotal: 'Celkem',
+      promptDelta: 'Zadejte přírůstek délky: ',
+      promptPercent: 'Zadejte délku v procentech: ',
+      promptTotal: 'Zadejte celkovou délku: ',
+      done: 'Objekt prodloužen',
+      failed: 'Objekt nelze prodloužit na požadovanou hodnotu'
+    },
+    divide: {
+      description: 'Rozmístí bodové objekty v rovnoměrných rozestupech podél objektu',
+      writeRequired: 'Pro použití DIVIDE otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekt k dělení: ',
+      invalidCurve: 'Vybraný objekt není křivka',
+      lockedLayer: 'Objekt leží na uzamčené hladině',
+      promptSegments: 'Zadejte počet úseků: ',
+      done: 'Umístěno {count} bodů'
+    },
+    measure: {
+      description: 'Rozmístí bodové objekty v zadaných rozestupech podél objektu',
+      writeRequired: 'Pro použití MEASURE otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekt k odměření: ',
+      invalidCurve: 'Vybraný objekt není křivka',
+      lockedLayer: 'Objekt leží na uzamčené hladině',
+      promptDistance: 'Zadejte délku úseku: ',
+      tooMany: 'Délka úseku by vytvořila příliš mnoho bodů',
+      done: 'Umístěno {count} bodů'
+    },
+    align: {
+      description: 'Zarovná objekty s jinými objekty ve 2D',
+      writeRequired: 'Pro použití ALIGN otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekty: ',
+      promptSrc1: 'Zadejte první zdrojový bod: ',
+      promptDst1: 'Zadejte první cílový bod: ',
+      promptSrc2: 'Zadejte druhý zdrojový bod nebo stiskněte ENTER: ',
+      promptDst2: 'Zadejte druhý cílový bod: ',
+      promptScale: 'Měnit měřítko objektů podle bodů zarovnání?',
+      yes: 'Ano',
+      no: 'Ne',
+      done: 'Objekty zarovnány',
+      degenerate: 'Zdrojové body nesmí splývat'
+    },
+    filter: {
+      description: 'Filtruje objekty podle více podmínek vlastností a vytváří sadu výběru'
+    },
+    addselected: {
+      description: 'Vytvoří nový objekt stejného typu a hladiny jako vybraný objekt',
+      writeRequired: 'Pro použití ADDSELECTED otevřete výkres v režimu úprav',
+      prompt: 'Vyberte zdrojový objekt: ',
+      unsupported: 'Objekty typu „{type}“ nelze pomocí ADDSELECTED vytvořit'
+    },
+    draworder: {
+      description: 'Změní pořadí zobrazení objektů – přesune je před nebo za jiné objekty',
+      writeRequired: 'Pro použití DRAWORDER otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekty: ',
+      promptMode: 'Zadejte možnost řazení objektů',
+      front: 'Dopředu',
+      back: 'Dozadu',
+      above: 'Nad objekt',
+      under: 'Pod objekt',
+      promptReference: 'Vyberte referenční objekt: ',
+      done: 'Pořadí kreslení změněno pro {count} objektů'
+    },
+    boundary: {
+      description: 'Vytvoří uzavřenou křivku z hranice obklopující vnitřní bod',
+      writeRequired: 'Pro použití BOUNDARY otevřete výkres v režimu úprav',
+      promptPoint: 'Zadejte vnitřní bod: ',
+      noBoundary: 'Kolem zadaného bodu nebyla nalezena žádná hranice',
+      done: 'Vytvořeno {count} hraničních křivek'
+    },
+    overkill: {
+      description: 'Odstraní duplicitní nebo zcela se překrývající objekty',
+      writeRequired: 'Pro použití OVERKILL otevřete výkres v režimu úprav',
+      promptSelect: 'Vyberte objekty: ',
+      none: 'Nebyly nalezeny žádné duplicitní objekty',
+      done: 'Odstraněno {count} duplicitních objektů'
+    },
+    quickproperties: {
+      description: 'Přepíná kompaktní plovoucí panel vlastností pro aktuální výběr'
+    },
     activityinsights: {
       description: 'Otevře panel Přehled aktivit s časovou osou příkazů a změn výkresu'
     },

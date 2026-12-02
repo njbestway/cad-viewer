@@ -80,7 +80,7 @@ export interface MlQuickSelectResult {
  * Internal source item for filtering.
  * Keeps both objectId and entity to avoid repeated lookups.
  */
-interface MlQuickSelectSourceItem {
+export interface MlQuickSelectSourceItem {
   id: AcDbObjectId
   entity: AcDbEntity
 }
@@ -161,7 +161,7 @@ function toOperatorToken(operator: MlQuickSelectOperator): string {
   }
 }
 
-function buildSelectionFilter(
+export function buildSelectionFilter(
   criteria: Pick<
     MlQuickSelectCriteria,
     'objectType' | 'property' | 'operator' | 'value'
@@ -213,7 +213,7 @@ export function buildSimilarSelectionFilter(
  * 2. entireDrawing: iterate all entities in model space
  * 3. Return normalized { id, entity } items for reuse in filter/statistics
  */
-function collectSourceItems(
+export function collectSourceItems(
   applyTo: MlQuickSelectApplyTo
 ): MlQuickSelectSourceItem[] {
   const doc = AcApDocManager.instance.curDocument

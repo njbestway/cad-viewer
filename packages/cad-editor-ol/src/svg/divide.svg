@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- AutoCAD-style DIVIDE: a line split into equal parts by point markers -->
+  <path
+    d="M2.5 14H21.5"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  />
+  <!-- Equal-division point markers (PDMODE cross style) -->
+  <path
+    d="M8.8 11.8V16.2M6.6 14H11"
+    stroke="var(--el-color-primary)"
+    stroke-width="1.4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M15.2 11.8V16.2M13 14H17.4"
+    stroke="var(--el-color-primary)"
+    stroke-width="1.4"
+    stroke-linecap="round"
+  />
+  <!-- Segment count hint -->
+  <path
+    d="M4 7.5H20"
+    stroke="currentColor"
+    stroke-width="1"
+    stroke-dasharray="2 2"
+    opacity="0.5"
+  />
+</svg>

@@ -22,7 +22,9 @@ export const store = reactive({
      */
     bsearchTabVisible: false,
     /** Bumped by the FIND command so the Find palette focuses its query field. */
-    findFocusTick: 0
+    findFocusTick: 0,
+    /** QUICKPROPERTIES floating panel visibility (toggled by the command). */
+    quickProperties: false
   },
   features: {
     /** Set when `@mlightcad/cad-script-plugin` is installed and registered. */

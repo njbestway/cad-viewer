@@ -710,6 +710,15 @@ export default {
     no: 'لا'
   },
 
+  filterDlg: {
+    title: 'عوامل تصفية تحديد العناصر',
+    combine: 'دمج الشروط',
+    and: 'مطابقة الكل (AND)',
+    or: 'مطابقة أي منها (OR)',
+    addCondition: 'إضافة شرط',
+    removeCondition: 'إزالة الشرط',
+    conditionRequired: 'أدخل قيمة لشرط واحد على الأقل'
+  },
   quickSelectDlg: {
     ...enDialog.quickSelectDlg,
 
