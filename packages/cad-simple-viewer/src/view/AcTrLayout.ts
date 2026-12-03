@@ -133,10 +133,12 @@ export class AcTrLayout {
    */
   private _insertLayerByObjectId: Map<AcDbObjectId, string>
   /**
-   * Entity ids hidden at entity level via {@link setEntityVisible} while
-   * their layer groups may still be visible (session object hiding,
-   * `entity.visibility`). Lets {@link search} skip the visibility scan when
-   * nothing in this layout is hidden.
+   * Entity ids hidden at entity level while their layer groups may still be
+   * visible (session object hiding, `entity.visibility`). Covers both ids
+   * hidden via {@link setEntityVisible} and ids whose drawable the batched
+   * group skipped on insert (`entity.visible === false`), which therefore
+   * cannot report their visibility afterwards. Lets {@link search} skip the
+   * visibility scan when nothing in this layout is hidden.
    */
   private _sceneHiddenObjectIds = new Set<AcDbObjectId>()
   /** The flag indicating whether the layout is loaded/activated */
@@ -579,6 +581,7 @@ export class AcTrLayout {
     this.extendDepthRange(entity.wcsBbox)
     this.extendDepthRangeFromDrawables(entity)
     layer.addEntity(entity)
+    this.syncSceneHiddenState(entity)
 
     const insertLayerName = entity.userData.insertLayerName
     if (insertLayerName) {
@@ -857,6 +860,7 @@ export class AcTrLayout {
     this.extendDepthRangeFromDrawables(entity)
     for (const [_, layer] of this._layers) {
       if (layer.updateEntity(entity)) {
+        this.syncSceneHiddenState(entity)
         const insertLayerName = entity.userData.insertLayerName
         if (insertLayerName) {
           this._insertLayerByObjectId.set(entity.objectId, insertLayerName)
@@ -1399,14 +1403,30 @@ export class AcTrLayout {
    * Whether one entity is currently drawable: at least one owning layer group
    * is visible and the entity is not hidden inside that group. Ids unknown to
    * every layer group stay selectable (anonymous spatial children, deferred
-   * registrations) so the filter never drops geometry it cannot attribute.
+   * registrations) so the filter never drops geometry it cannot attribute —
+   * except ids recorded as hidden when the batched group skipped them.
    */
   private isEntityEffectivelyVisible(objectId: AcDbObjectId): boolean {
     const layers = this.getLayersByObjectId(objectId)
-    if (layers.length === 0) return true
+    if (layers.length === 0) return !this._sceneHiddenObjectIds.has(objectId)
     return layers.some(
       layer => layer.visible && layer.getEntityVisible(objectId) !== false
     )
+  }
+
+  /**
+   * Keeps {@link _sceneHiddenObjectIds} aligned with drawables the batched
+   * group refused (`entity.visible === false`): those ids own spatial-index
+   * boxes but no batch slots, so no layer group can report their visibility
+   * and the selection filter would otherwise fail open on them. Rebuilds and
+   * re-appends that show the entity again clear the record.
+   */
+  private syncSceneHiddenState(entity: AcTrEntity) {
+    if (entity.visible === false) {
+      this._sceneHiddenObjectIds.add(entity.objectId)
+    } else {
+      this._sceneHiddenObjectIds.delete(entity.objectId)
+    }
   }
 
   /**

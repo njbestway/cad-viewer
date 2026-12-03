@@ -63,13 +63,18 @@ import type { AcTrEntity } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
 
 jest.mock('@mlightcad/three-renderer', () => {
+  // The factory is hoisted above imports, so require is the only option.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const THREE = require('three')
   return {
     AcTrBatchedGroup: jest.fn().mockImplementation(() => {
       const group = new THREE.Group()
       const ids = new Set<string>()
       const hidden = new Set<string>()
-      group.addEntity = jest.fn((entity: { objectId: string }) => {
+      group.addEntity = jest.fn((entity: { objectId: string; visible?: boolean }) => {
+        // Mirror AcTrBatchedGroup: invisible drawables never allocate batch
+        // slots, so the group cannot report their visibility later.
+        if (entity.visible === false) return
         ids.add(String(entity.objectId))
       })
       group.removeEntity = jest.fn((id: string) => ids.delete(String(id)))
@@ -129,6 +134,8 @@ function createEntity(
     layerName,
     ownerId: 'layout-1',
     userData: {},
+    // THREE.Object3D defaults visible to true; drawables always carry it.
+    visible: true,
     wcsBbox: new THREE.Box3(
       new THREE.Vector3(1, 1, 0),
       new THREE.Vector3(2, 2, 0)
@@ -243,5 +250,55 @@ describe('AcTrLayout hidden-layer selection', () => {
     const group = layer.internalObject as unknown as { hasEntity: jest.Mock }
     group.hasEntity.mockReturnValue(false)
     expect(searchIds(layout, 'crossing')).toEqual(['e-1'])
+  })
+
+  it('excludes load-time invisible entities from box selection', () => {
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('0'))
+    layout.addEntity(createEntity('e-visible', '0'))
+    const ghost = createEntity('e-ghost', '0')
+    ghost.visible = false
+    layout.addEntity(ghost)
+
+    // The batched group skipped the drawable, but the spatial index still
+    // holds its box; window selection must not pick what never rendered.
+    expect(searchIds(layout, 'crossing')).toEqual(['e-visible'])
+    expect(searchIds(layout, 'window')).toEqual(['e-visible'])
+  })
+
+  it('excludes entities hidden by a rebuild that also changed geometry', () => {
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('0'))
+    layout.addEntity(createEntity('e-1', '0'))
+    expect(searchIds(layout, 'crossing')).toEqual(['e-1'])
+
+    // Visibility-only edits take the setEntityVisible fast path; a combined
+    // edit rebuilds instead, and the group drops the invisible drawable.
+    const hidden = createEntity('e-1', '0')
+    hidden.visible = false
+    expect(layout.updateEntity(hidden)).toBe(true)
+    expect(searchIds(layout, 'crossing')).toEqual([])
+
+    const shown = createEntity('e-1', '0')
+    expect(layout.updateEntity(shown)).toBe(true)
+    expect(searchIds(layout, 'crossing')).toEqual(['e-1'])
+  })
+
+  it('restores load-time invisible entities once a rebuild shows them', () => {
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('0'))
+    const ghost = createEntity('e-ghost', '0')
+    ghost.visible = false
+    layout.addEntity(ghost)
+    expect(searchIds(layout, 'crossing')).toEqual([])
+
+    const shown = createEntity('e-ghost', '0')
+    expect(layout.updateEntity(shown)).toBe(true)
+    expect(searchIds(layout, 'crossing')).toEqual(['e-ghost'])
+
+    // Erase must forget the hidden state so a re-append starts clean.
+    expect(layout.removeEntity('e-ghost')).toBe(true)
+    layout.addEntity(createEntity('e-ghost', '0'))
+    expect(searchIds(layout, 'crossing')).toEqual(['e-ghost'])
   })
 })
