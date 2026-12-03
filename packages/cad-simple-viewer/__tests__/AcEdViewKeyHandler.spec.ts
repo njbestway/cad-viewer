@@ -25,6 +25,7 @@ import {
 } from '../src/command/markup/AcApMarkupHistory'
 import { acapSetMarkupBagFactory } from '../src/command/markup/AcApMarkupSession'
 import { AcApMarkupStore } from '../src/command/markup/AcApMarkupStore'
+import { AcEdMTextEditor } from '../src/editor/input/ui/AcEdMTextEditor'
 import { AcEdViewKeyHandler } from '../src/view/AcEdViewKeyHandler'
 import type { AcTrView2d } from '../src/view/AcTrView2d'
 
@@ -116,7 +117,7 @@ describe('AcEdViewKeyHandler', () => {
 
     sendCommand.mockClear()
     handler.handleKeyDown(keyboardEvent({ code: 'KeyA', ctrlKey: true }))
-    expect(sendCommand).not.toHaveBeenCalled()
+    expect(sendCommand).toHaveBeenLastCalledWith('selectall')
   })
 
   test('handleKeyDown skips undo/redo while editor input is active', () => {
@@ -395,6 +396,140 @@ describe('AcEdViewKeyHandler', () => {
         expect(handler.handleKeyDown(event)).toBe(true)
         expect(sendCommand).toHaveBeenCalledWith('copyclip')
       })
+    })
+  })
+
+  describe('select all shortcut', () => {
+    beforeEach(() => {
+      Object.defineProperty(globalThis, 'document', {
+        value: {
+          querySelectorAll: () => []
+        },
+        configurable: true
+      })
+    })
+
+    test.each([
+      [{ code: 'KeyA', ctrlKey: true }],
+      [{ code: 'KeyA', metaKey: true }]
+    ])('%p dispatches selectall', partial => {
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const lookup = AcApDocManager.instance.lookupGlobalCmd as jest.Mock
+      const event = keyboardEvent(partial)
+
+      expect(handler.handleKeyDown(event)).toBe(true)
+      expect(lookup).toHaveBeenCalledWith('selectall')
+      expect(sendCommand).toHaveBeenCalledTimes(1)
+      expect(sendCommand).toHaveBeenCalledWith('selectall')
+      expect(event.preventDefault).toHaveBeenCalled()
+    })
+
+    test('ignores Shift/Alt variants', () => {
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+
+      handler.handleKeyDown(
+        keyboardEvent({ code: 'KeyA', ctrlKey: true, shiftKey: true })
+      )
+      handler.handleKeyDown(
+        keyboardEvent({ code: 'KeyA', ctrlKey: true, altKey: true })
+      )
+
+      expect(sendCommand).not.toHaveBeenCalled()
+    })
+
+    test.each(['INPUT', 'TEXTAREA'])(
+      'keeps native text select-all in a focused %s',
+      tagName => {
+        const handler = new AcEdViewKeyHandler(createMockView())
+        const sendCommand = AcApDocManager.instance
+          .sendStringToExecute as jest.Mock
+        const target = {
+          tagName,
+          isContentEditable: false
+        } as unknown as EventTarget
+        const event = keyboardEvent({ code: 'KeyA', ctrlKey: true, target })
+
+        expect(handler.handleKeyDown(event)).toBe(false)
+        expect(sendCommand).not.toHaveBeenCalled()
+        expect(event.preventDefault).not.toHaveBeenCalled()
+      }
+    )
+
+    test('keeps native select-all in a contenteditable element', () => {
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const target = {
+        tagName: 'DIV',
+        isContentEditable: true
+      } as unknown as EventTarget
+      const event = keyboardEvent({ code: 'KeyA', metaKey: true, target })
+
+      expect(handler.handleKeyDown(event)).toBe(false)
+      expect(sendCommand).not.toHaveBeenCalled()
+      expect(event.preventDefault).not.toHaveBeenCalled()
+    })
+
+    test('swallows Ctrl+A while a command is active without dispatching', () => {
+      const handler = new AcEdViewKeyHandler(createMockView(true))
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const event = keyboardEvent({ code: 'KeyA', ctrlKey: true })
+
+      expect(handler.handleKeyDown(event)).toBe(true)
+      expect(sendCommand).not.toHaveBeenCalled()
+      expect(event.preventDefault).toHaveBeenCalled()
+    })
+
+    test('leaves the event alone when selectall is not registered', () => {
+      const lookup = AcApDocManager.instance.lookupGlobalCmd as jest.Mock
+      lookup.mockReturnValue(undefined)
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const event = keyboardEvent({ code: 'KeyA', ctrlKey: true })
+
+      expect(handler.handleKeyDown(event)).toBe(false)
+      expect(lookup).toHaveBeenCalledWith('selectall')
+      expect(sendCommand).not.toHaveBeenCalled()
+      expect(event.preventDefault).not.toHaveBeenCalled()
+    })
+
+    test('does not select all while MText is edited inline', () => {
+      ;(AcEdMTextEditor.getActiveInputBox as jest.Mock).mockReturnValueOnce({})
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const event = keyboardEvent({ code: 'KeyA', ctrlKey: true })
+
+      expect(handler.handleKeyDown(event)).toBe(false)
+      expect(sendCommand).not.toHaveBeenCalled()
+      expect(event.preventDefault).not.toHaveBeenCalled()
+    })
+
+    test('does not select all while a modal dialog is open', () => {
+      Object.defineProperty(globalThis, 'document', {
+        value: {
+          querySelectorAll: () => [
+            {
+              getClientRects: () => [{ width: 10, height: 10 }]
+            }
+          ]
+        },
+        configurable: true
+      })
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const event = keyboardEvent({ code: 'KeyA', ctrlKey: true })
+
+      expect(handler.handleKeyDown(event)).toBe(false)
+      expect(sendCommand).not.toHaveBeenCalled()
+      expect(event.preventDefault).not.toHaveBeenCalled()
     })
   })
 

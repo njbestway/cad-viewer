@@ -731,6 +731,9 @@ export default {
     select: {
       description: 'تحديد العناصر'
     },
+    selectall: {
+      description: 'تحديد كل العناصر في التخطيط الحالي'
+    },
     shortcutmenu: {
       description: 'التحكم في إتاحة القوائم المختصرة داخل منطقة الرسم'
     },

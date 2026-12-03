@@ -767,6 +767,9 @@ export default {
     select: {
       description: 'オブジェクトを選択します'
     },
+    selectall: {
+      description: '現在のレイアウト内のすべてのオブジェクトを選択します'
+    },
     shortcutmenu: {
       description:
         '作図領域でショートカット メニューを使用できるかどうかをコントロールします'

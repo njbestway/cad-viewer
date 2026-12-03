@@ -115,6 +115,32 @@ export class AcEdViewKeyHandler {
       return true
     }
 
+    if (this.resolveSelectAllShortcut(e)) {
+      // Editable fields keep their native text select-all.
+      if (
+        this.shouldIgnoreEditableTargetShortcut(e) ||
+        AcEdMTextEditor.getActiveInputBox() ||
+        this.isModalDialogOpen()
+      ) {
+        return false
+      }
+
+      // Mid-command Ctrl+A must reach neither the browser (page text
+      // selection) nor sendStringToExecute (it clears scripted inputs);
+      // selection prompts already offer the ALL keyword.
+      if (this.view.editor.isActive) {
+        e.preventDefault()
+        return true
+      }
+
+      if (AcApDocManager.instance.lookupGlobalCmd('selectall')) {
+        AcApDocManager.instance.sendStringToExecute('selectall')
+        e.preventDefault()
+        return true
+      }
+      return false
+    }
+
     switch (e.code) {
       case 'Escape':
         // ESC cancels the transient pan tool and returns to selection mode,
@@ -211,6 +237,7 @@ export class AcEdViewKeyHandler {
    * the dialog is mounted inside the view container.
    */
   private isModalDialogOpen(): boolean {
+    if (typeof document === 'undefined') return false
     const candidates = document.querySelectorAll<HTMLElement>(
       '.ml-ui-dialog-backdrop, [aria-modal="true"]'
     )
@@ -282,6 +309,23 @@ export class AcEdViewKeyHandler {
       default:
         return null
     }
+  }
+
+  /**
+   * AutoCAD Ctrl/Cmd+A — select every entity in the active layout.
+   */
+  private resolveSelectAllShortcut(
+    e: Pick<
+      KeyboardEvent,
+      'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
+    >
+  ): boolean {
+    return (
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      !e.shiftKey &&
+      e.code === 'KeyA'
+    )
   }
 
   private shouldIgnoreEditableTargetShortcut(

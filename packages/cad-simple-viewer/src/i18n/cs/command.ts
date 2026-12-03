@@ -772,6 +772,9 @@ export default {
     select: {
       description: 'Vybírá objekty'
     },
+    selectall: {
+      description: 'Vybere všechny objekty v aktuálním rozvržení'
+    },
     shortcutmenu: {
       description: 'Řídí dostupnost místních nabídek v oblasti výkresu'
     },

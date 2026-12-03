@@ -787,6 +787,9 @@ export default {
     select: {
       description: 'Varlıkları seçer'
     },
+    selectall: {
+      description: 'Geçerli yerleşimdeki tüm varlıkları seçer'
+    },
     shortcutmenu: {
       description:
         'Çizim alanındaki kısayol menülerinin kullanılabilirliğini denetler'

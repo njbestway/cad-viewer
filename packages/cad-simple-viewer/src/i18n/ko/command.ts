@@ -731,6 +731,9 @@ export default {
     select: {
       description: '객체를 선택합니다'
     },
+    selectall: {
+      description: '현재 레이아웃의 모든 객체를 선택합니다'
+    },
     shortcutmenu: {
       description: '도면 영역에서 바로 가기 메뉴의 사용 가능 여부를 조정합니다'
     },

@@ -693,6 +693,9 @@ export default {
     select: {
       description: '选择图元'
     },
+    selectall: {
+      description: '选择当前布局中的所有图元'
+    },
     shortcutmenu: {
       description: '控制图形区域中快捷菜单的可用性'
     },

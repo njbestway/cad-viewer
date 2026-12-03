@@ -310,6 +310,7 @@ jest.mock('../src/command', () => {
     'AcApRibbonCloseCmd',
     'AcApRotateCmd',
     'AcApScaleCmd',
+    'AcApSelectAllCmd',
     'AcApSelectCmd',
     'AcApShortCutToolbarCmd',
     'AcApShortCutToolbarHideCmd',

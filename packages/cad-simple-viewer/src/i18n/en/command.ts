@@ -770,6 +770,9 @@ export default {
     select: {
       description: 'Selects entities'
     },
+    selectall: {
+      description: 'Selects all entities in the current layout'
+    },
     shortcutmenu: {
       description:
         'Controls the availability of shortcut menus in the drawing area'

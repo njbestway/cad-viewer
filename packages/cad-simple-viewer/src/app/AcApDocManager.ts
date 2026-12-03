@@ -112,6 +112,7 @@ import {
   AcApRibbonCmd,
   AcApRotateCmd,
   AcApScaleCmd,
+  AcApSelectAllCmd,
   AcApSelectCmd,
   AcApShortCutToolbarCmd,
   AcApShortCutToolbarHideCmd,
@@ -2274,6 +2275,7 @@ export class AcApDocManager {
       commandManager: this._commandManager
     })
     addSystemCommand('select', 'select', new AcApSelectCmd())
+    addSystemCommand('selectall', 'selectall', new AcApSelectAllCmd())
     addSystemCommand('sketch', 'sketch', new AcApSketchCmd())
     addSystemCommand('spline', 'spline', new AcApSplineCmd())
     addSystemCommand('switchbg', 'switchbg', new AcApSwitchBgCmd())
