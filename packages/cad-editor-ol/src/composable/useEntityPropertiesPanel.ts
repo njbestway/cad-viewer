@@ -8,8 +8,9 @@ import {
   type AcDbEntityProperties,
   type AcDbObjectId
 } from '@mlightcad/data-model'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, type Ref,ref } from 'vue'
 
+import { mlBlankMixedConstantWidth } from '../component/palette/entityPropertyDisplay'
 import {
   type MlEntityPropertyUpdate,
   mlResolvePropertyEditTargets
@@ -24,8 +25,15 @@ import { useSelectionSet } from './useSelectionSet'
  * selection into property lists, refreshes on database events (edits, undo,
  * layer changes) and applies panel edits through the entity service as one
  * undoable step.
+ *
+ * @param options.enabled - Visibility of the panel backed by this instance.
+ * Building one property graph per selected entity is expensive, so while the
+ * panel is hidden the pipeline stays idle instead of freezing the UI on
+ * select-all of a large drawing.
  */
-export function useEntityPropertiesPanel() {
+export function useEntityPropertiesPanel(options?: {
+  enabled?: Ref<boolean>
+}) {
   const { selectionSet } = useSelectionSet()
   const { openMode: docOpenMode } = useDocument()
   const { layers } = useLayers(AcApDocManager.instance)
@@ -92,6 +100,9 @@ export function useEntityPropertiesPanel() {
     const list: AcDbEntityProperties[] = []
     const locked: boolean[] = []
     const ids: AcDbObjectId[] = []
+    if (options?.enabled && !options.enabled.value) {
+      return { list, locked, ids }
+    }
     const db = AcApDocManager.instance.curDocument?.database
     if (!db) return { list, locked, ids }
     const blockTable = db.tables.blockTable
@@ -99,7 +110,7 @@ export function useEntityPropertiesPanel() {
       // getEntityById works for entities in any layout (model or paper space)
       const entity = blockTable.getEntityById(id)
       if (!entity) continue
-      list.push(blankMixedConstantWidth(entity.properties))
+      list.push(mlBlankMixedConstantWidth(entity.properties))
       locked.push(AcApLayerService.isEntityOnLockedLayer(db, entity))
       ids.push(id)
     }
@@ -151,43 +162,4 @@ export function useEntityPropertiesPanel() {
     propertiesEditable,
     handleUpdateProperty
   }
-}
-
-/**
- * AutoCAD's Properties palette leaves Global Width blank when the polyline's
- * segment widths are not uniform. The data-model accessor falls back to 0 in
- * that case, which reads like a real zero width; surface undefined instead so
- * the float editor renders empty. `entity.properties` builds a fresh object
- * per call, so wrapping the accessor here stays local to the panel and never
- * leaks into the database or the write path.
- */
-function blankMixedConstantWidth(
-  properties: AcDbEntityProperties
-): AcDbEntityProperties {
-  const geometry = properties.groups.find(g => g.groupName === 'geometry')
-  const constantWidth = geometry?.properties.find(
-    p => p.name === 'constantWidth'
-  )
-  const vertices = geometry?.properties.find(p => p.name === 'vertices')
-  if (!constantWidth || !vertices) return properties
-  const items = vertices.accessor.get() as
-    | { startWidth?: number; endWidth?: number }[]
-    | undefined
-  if (!items || items.length === 0) return properties
-  // Mirror AcDbPolyline.resolveConstantWidth: a tapered segment or differing
-  // per-vertex widths mean there is no single constant width to display.
-  let common: number | undefined
-  for (const item of items) {
-    const start = item.startWidth ?? 0
-    const end = item.endWidth ?? 0
-    if (start !== end || (common != null && common !== start)) {
-      constantWidth.accessor = {
-        ...constantWidth.accessor,
-        get: () => undefined
-      }
-      break
-    }
-    common = start
-  }
-  return properties
 }

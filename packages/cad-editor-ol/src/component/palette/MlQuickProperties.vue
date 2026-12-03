@@ -84,7 +84,11 @@ const {
   layerOptions,
   propertiesEditable,
   handleUpdateProperty
-} = useEntityPropertiesPanel()
+} = useEntityPropertiesPanel({
+  // This panel stays mounted while closed; without the gate every selection
+  // change would build one property graph per selected entity in the background.
+  enabled: computed(() => store.dialogs.quickProperties)
+})
 </script>
 
 <style scoped>

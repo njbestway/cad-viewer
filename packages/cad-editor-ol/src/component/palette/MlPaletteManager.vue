@@ -316,7 +316,15 @@ const {
   layerOptions,
   propertiesEditable,
   handleUpdateProperty
-} = useEntityPropertiesPanel()
+} = useEntityPropertiesPanel({
+  // Only the visible Properties tab consumes the list; keep the pipeline idle
+  // otherwise so select-all of a large drawing stays cheap.
+  enabled: computed(
+    () =>
+      store.dialogs.layerManager &&
+      store.dialogs.activePaletteTab === 'entityProperties'
+  )
+})
 </script>
 
 <style scoped>

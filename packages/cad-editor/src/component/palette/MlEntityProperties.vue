@@ -1,31 +1,19 @@
 <template>
   <div class="ml-entity-properties">
-    <!-- Dropdown for multiple entities -->
+    <!-- Dropdown for multiple entities. Virtualized (el-select-v2): a
+         select-all of a large drawing feeds tens of thousands of options
+         here, and one el-option component per entity froze the panel. -->
     <div
       v-if="entityPropsList && entityPropsList.length > 1"
       class="ml-entity-selector"
     >
-      <el-select
+      <el-select-v2
         v-model="selectedIndex"
+        :options="entityOptions"
+        filterable
         placeholder="Select Entity"
         style="width: 100%; margin-bottom: 0.5rem"
-      >
-        <el-option
-          :label="
-            t(
-              'main.toolPalette.entityProperties.propertyPanel.multipleEntitySelected',
-              { count: entityPropsList.length }
-            )
-          "
-          :value="-1"
-        />
-        <el-option
-          v-for="(item, idx) in entityPropsList"
-          :key="idx"
-          :label="item.type"
-          :value="idx"
-        />
-      </el-select>
+      />
     </div>
 
     <!-- Properties Table -->
@@ -216,7 +204,6 @@ import {
   AcCmColor,
   AcCmTransparency,
   AcDbEntityProperties,
-  AcDbEntityPropertyGroup,
   AcDbEntityRuntimeProperty,
   AcGiLineWeight,
   log
@@ -227,6 +214,7 @@ import {
   ElMessage,
   ElOption,
   ElSelect,
+  ElSelectV2,
   ElSwitch,
   ElTable,
   ElTableColumn
@@ -242,6 +230,7 @@ import {
   MlLineWeightSelect
 } from '../common'
 import type { LineTypeOption } from '../common/lineTypeOptions'
+import { mlFindCommonProperties } from './entityPropertyDisplay'
 import type { MlEntityPropertyUpdate } from './entityPropertyEdit'
 
 const { t } = useI18n()
@@ -307,7 +296,28 @@ const activeEntityProperties = computed<AcDbEntityProperties | null>(() => {
     ? list[0]
     : selectedIndex.value >= 0
       ? list[selectedIndex.value]
-      : findCommonProperties(list)
+      : mlFindCommonProperties(list)
+})
+
+/**
+ * Flat option list for the virtualized entity selector: the shared-properties
+ * entry (-1) followed by one entry per selected entity.
+ */
+const entityOptions = computed(() => {
+  const list = props.entityPropsList ?? []
+  const options = [
+    {
+      value: -1,
+      label: t(
+        'main.toolPalette.entityProperties.propertyPanel.multipleEntitySelected',
+        { count: list.length }
+      )
+    }
+  ]
+  for (let idx = 0; idx < list.length; idx++) {
+    options.push({ value: idx, label: list[idx].type })
+  }
+  return options
 })
 
 watch(
@@ -372,11 +382,6 @@ function isRowEditable(row: MlDisplayPropertyRow): boolean {
     row.editable !== false &&
     (row.__arrayItem != null || row.accessor.set != null)
   )
-}
-
-/** Stable comparison key used to find values shared by all entities. */
-function valueKey(value: unknown): unknown {
-  return value != null && typeof value === 'object' ? String(value) : value
 }
 
 /* ================= transparency ================= */
@@ -570,39 +575,6 @@ function expandEntity(entity: AcDbEntityProperties): MlDisplayRow[] {
 }
 
 /* ================= common props ================= */
-
-function findCommonProperties(
-  list: AcDbEntityProperties[]
-): AcDbEntityProperties {
-  const first = list[0]
-  const groups: AcDbEntityPropertyGroup[] = []
-
-  for (const g of first.groups) {
-    const props: AcDbEntityRuntimeProperty[] = []
-
-    for (const p of g.properties) {
-      // Arrays are per entity; editing them for a selection makes no sense.
-      if (p.type === 'array') continue
-      const value = valueKey(p.accessor.get())
-      const shared = list.every(ent => {
-        const gp = ent.groups
-          .find(x => x.groupName === g.groupName)
-          ?.properties.find(x => x.name === p.name)
-        return (
-          gp &&
-          gp.type === p.type &&
-          (gp.editable !== false) === (p.editable !== false) &&
-          valueKey(gp.accessor.get()) === value
-        )
-      })
-      if (shared) props.push(p)
-    }
-
-    if (props.length) groups.push({ groupName: g.groupName, properties: props })
-  }
-
-  return { type: first.type, groups }
-}
 
 /**
  * span-method for group rows
