@@ -22,8 +22,12 @@
           class="ml-entity-properties-wrapper"
         >
           <ml-entity-properties
-            :entity-props-list="properties"
-            :entity-locked="propertyEntityLocked"
+            :entity-count="entityCount"
+            :entity-labels="entityLabels"
+            :common-properties="commonProperties"
+            :get-entity-properties="buildEntityProperties"
+            :any-locked="anyEntityLocked"
+            :is-entity-locked="isEntityLocked"
             :editable="propertiesEditable"
             :layer-names="propertyLayerNames"
             :line-type-options="propertyLineTypeOptions"
@@ -142,6 +146,7 @@ import {
   buildLineTypeOptions,
   type LineTypeOption
 } from '../common/lineTypeOptions'
+import { mlFoldCommonProperties } from './entityPropertyDisplay'
 import {
   type MlEntityPropertyUpdate,
   mlResolvePropertyEditTargets
@@ -395,26 +400,82 @@ onUnmounted(() => {
   observeDatabase(undefined)
 })
 
-const propertyRows = computed(() => {
+/**
+ * Cheap selection pass: existing ids, selector labels and the locked flag.
+ * Labels use the lightweight `type` getter, so no property graph is built
+ * here — one graph per selected entity froze the panel on select-all of a
+ * large drawing.
+ */
+const selectionRows = computed(() => {
   databaseRevision.value
-  const list: AcDbEntityProperties[] = []
-  const locked: boolean[] = []
   const ids: AcDbObjectId[] = []
+  const labels: string[] = []
+  let anyLocked = false
   const db = AcApDocManager.instance.curDocument?.database
-  if (!db) return { list, locked, ids }
+  if (!db) return { ids, labels, anyLocked }
   const blockTable = db.tables.blockTable
   for (const id of selectionSet.value) {
     // Use getEntityById which works for entities in any layout (model space or paper space)
     const entity = blockTable.getEntityById(id)
     if (!entity) continue
-    list.push(entity.properties)
-    locked.push(AcApLayerService.isEntityOnLockedLayer(db, entity))
     ids.push(id)
+    labels.push(entity.type)
+    if (!anyLocked && AcApLayerService.isEntityOnLockedLayer(db, entity)) {
+      anyLocked = true
+    }
   }
-  return { list, locked, ids }
+  return { ids, labels, anyLocked }
 })
-const properties = computed(() => propertyRows.value.list)
-const propertyEntityLocked = computed(() => propertyRows.value.locked)
+
+const entityCount = computed(() => selectionRows.value.ids.length)
+const entityLabels = computed(() => selectionRows.value.labels)
+const anyEntityLocked = computed(() => selectionRows.value.anyLocked)
+
+/**
+ * Shared-properties view for a multi-selection: folds one property graph at
+ * a time and discards it, abandoning the scan as soon as nothing is shared,
+ * so a mixed select-all never materializes the whole selection's graphs.
+ */
+const commonProperties = computed<AcDbEntityProperties | null>(() => {
+  const { ids } = selectionRows.value
+  if (ids.length < 2) return null
+  const db = AcApDocManager.instance.curDocument?.database
+  if (!db) return null
+  const blockTable = db.tables.blockTable
+  return mlFoldCommonProperties(
+    (function* () {
+      for (const id of ids) {
+        const entity = blockTable.getEntityById(id)
+        if (entity) yield entity.properties
+      }
+    })()
+  )
+})
+
+/**
+ * Full property graph of one entity, built only when the panel actually
+ * shows that entity (single selection or a picked dropdown entry).
+ */
+function buildEntityProperties(index: number): AcDbEntityProperties | null {
+  databaseRevision.value
+  const id = selectionRows.value.ids[index]
+  if (id == null) return null
+  const db = AcApDocManager.instance.curDocument?.database
+  return db?.tables.blockTable.getEntityById(id)?.properties ?? null
+}
+
+/** Lock state of one entity, for the single-entity view. */
+function isEntityLocked(index: number): boolean {
+  databaseRevision.value
+  const id = selectionRows.value.ids[index]
+  if (id == null) return false
+  const db = AcApDocManager.instance.curDocument?.database
+  if (!db) return false
+  return AcApLayerService.isEntityOnLockedLayer(
+    db,
+    db.tables.blockTable.getEntityById(id)
+  )
+}
 
 /** Editing follows the document mode, like grips. */
 const propertiesEditable = computed(() => openMode.value === AcEdOpenMode.Write)
@@ -449,7 +510,7 @@ function handleUpdateProperty(update: MlEntityPropertyUpdate) {
   if (!propertiesEditable.value) return
   const doc = AcApDocManager.instance.curDocument
   if (!doc) return
-  const ids = mlResolvePropertyEditTargets(propertyRows.value.ids, update)
+  const ids = mlResolvePropertyEditTargets(selectionRows.value.ids, update)
   if (ids.length === 0) return
   doc.entityService.setEntityProperty(
     ids,

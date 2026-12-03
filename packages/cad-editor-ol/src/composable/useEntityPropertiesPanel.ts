@@ -10,7 +10,7 @@ import {
 } from '@mlightcad/data-model'
 import { computed, onMounted, onUnmounted, type Ref,ref } from 'vue'
 
-import { mlBlankMixedConstantWidth } from '../component/palette/entityPropertyDisplay'
+import { mlBlankMixedConstantWidth, mlFoldCommonProperties } from '../component/palette/entityPropertyDisplay'
 import {
   type MlEntityPropertyUpdate,
   mlResolvePropertyEditTargets
@@ -22,9 +22,10 @@ import { useSelectionSet } from './useSelectionSet'
 /**
  * Shared data pipeline behind the entity-properties panels (the Properties
  * palette tab and the QUICKPROPERTIES floating panel): reads the current
- * selection into property lists, refreshes on database events (edits, undo,
- * layer changes) and applies panel edits through the entity service as one
- * undoable step.
+ * selection into lightweight selector rows, folds the shared-properties view
+ * one graph at a time, builds a single entity's full graph only when shown,
+ * refreshes on database events (edits, undo, layer changes) and applies panel
+ * edits through the entity service as one undoable step.
  *
  * @param options.enabled - Visibility of the panel backed by this instance.
  * Building one property graph per selected entity is expensive, so while the
@@ -95,29 +96,89 @@ export function useEntityPropertiesPanel(options?: {
     () => docOpenMode.value === AcEdOpenMode.Write
   )
 
-  const propertyRows = computed(() => {
+  /**
+   * Cheap selection pass: existing ids, selector labels and the locked flag.
+   * Labels use the lightweight `type` getter plus the object id (the `handle`
+   * property accessor returns exactly that id), so no property graph is built
+   * here — one graph per selected entity froze the panel on select-all of a
+   * large drawing.
+   */
+  const selectionRows = computed(() => {
     databaseRevision.value
-    const list: AcDbEntityProperties[] = []
-    const locked: boolean[] = []
     const ids: AcDbObjectId[] = []
+    const labels: string[] = []
+    let anyLocked = false
     if (options?.enabled && !options.enabled.value) {
-      return { list, locked, ids }
+      return { ids, labels, anyLocked }
     }
     const db = AcApDocManager.instance.curDocument?.database
-    if (!db) return { list, locked, ids }
+    if (!db) return { ids, labels, anyLocked }
     const blockTable = db.tables.blockTable
     for (const id of selectionSet.value) {
       // getEntityById works for entities in any layout (model or paper space)
       const entity = blockTable.getEntityById(id)
       if (!entity) continue
-      list.push(mlBlankMixedConstantWidth(entity.properties))
-      locked.push(AcApLayerService.isEntityOnLockedLayer(db, entity))
       ids.push(id)
+      labels.push(`${entity.type}(${id})`)
+      if (!anyLocked && AcApLayerService.isEntityOnLockedLayer(db, entity)) {
+        anyLocked = true
+      }
     }
-    return { list, locked, ids }
+    return { ids, labels, anyLocked }
   })
-  const properties = computed(() => propertyRows.value.list)
-  const propertyEntityLocked = computed(() => propertyRows.value.locked)
+
+  const entityCount = computed(() => selectionRows.value.ids.length)
+  const entityLabels = computed(() => selectionRows.value.labels)
+  const anyEntityLocked = computed(() => selectionRows.value.anyLocked)
+
+  /**
+   * Shared-properties view for a multi-selection: folds one property graph at
+   * a time and discards it, abandoning the scan as soon as nothing is shared,
+   * so a mixed select-all never materializes the whole selection's graphs.
+   */
+  const commonProperties = computed<AcDbEntityProperties | null>(() => {
+    const { ids } = selectionRows.value
+    if (ids.length < 2) return null
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return null
+    const blockTable = db.tables.blockTable
+    return mlFoldCommonProperties(
+      (function* () {
+        for (const id of ids) {
+          const entity = blockTable.getEntityById(id)
+          if (entity) yield mlBlankMixedConstantWidth(entity.properties)
+        }
+      })()
+    )
+  })
+
+  /**
+   * Full property graph of one entity, built only when the panel actually
+   * shows that entity (single selection or a picked dropdown entry).
+   */
+  function buildEntityProperties(index: number): AcDbEntityProperties | null {
+    databaseRevision.value
+    const id = selectionRows.value.ids[index]
+    if (id == null) return null
+    const db = AcApDocManager.instance.curDocument?.database
+    const entity = db?.tables.blockTable.getEntityById(id)
+    if (!entity) return null
+    return mlBlankMixedConstantWidth(entity.properties)
+  }
+
+  /** Lock state of one entity, for the single-entity view. */
+  function isEntityLocked(index: number): boolean {
+    databaseRevision.value
+    const id = selectionRows.value.ids[index]
+    if (id == null) return false
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return false
+    return AcApLayerService.isEntityOnLockedLayer(
+      db,
+      db.tables.blockTable.getEntityById(id)
+    )
+  }
+
   const propertyDatabase = computed(
     () => AcApDocManager.instance.curDocument?.database ?? null
   )
@@ -142,7 +203,7 @@ export function useEntityPropertiesPanel(options?: {
     if (!propertiesEditable.value) return
     const doc = AcApDocManager.instance.curDocument
     if (!doc) return
-    const ids = mlResolvePropertyEditTargets(propertyRows.value.ids, update)
+    const ids = mlResolvePropertyEditTargets(selectionRows.value.ids, update)
     if (ids.length === 0) return
     doc.entityService.setEntityProperty(
       ids,
@@ -155,8 +216,12 @@ export function useEntityPropertiesPanel(options?: {
   }
 
   return {
-    properties,
-    propertyEntityLocked,
+    entityCount,
+    entityLabels,
+    commonProperties,
+    anyEntityLocked,
+    buildEntityProperties,
+    isEntityLocked,
     propertyDatabase,
     layerOptions,
     propertiesEditable,

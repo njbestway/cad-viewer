@@ -1,7 +1,8 @@
 /**
- * The selection→properties pipeline is heavy (one property graph per selected
- * entity). Panels that are not visible must keep it idle so select-all on a
- * huge drawing does not freeze the UI while every panel is closed.
+ * The selection→properties pipeline must stay cheap while panels are hidden,
+ * and a visible panel must not build one full property graph per selected
+ * entity: select-all on a huge drawing froze the UI when every graph was
+ * materialized up front.
  */
 jest.mock('@mlightcad/cad-simple-viewer', () => ({
   AcApDocManager: { instance: {} as Record<string, unknown> },
@@ -14,9 +15,10 @@ jest.mock('../src/composable/useDocument', () => ({
 jest.mock('../src/composable/useLayers', () => ({
   useLayers: () => ({ layers: [] })
 }))
-jest.mock('../src/composable/useSelectionSet', () => ({
-  useSelectionSet: () => ({ selectionSet: { value: new Set(['a', 'b']) } })
-}))
+jest.mock('../src/composable/useSelectionSet', () => {
+  const state = { selectionSet: { value: new Set(['a', 'b']) } }
+  return { useSelectionSet: () => state, __selectionState: state }
+})
 
 import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { ref } from 'vue'
@@ -26,6 +28,7 @@ import { useEntityPropertiesPanel } from '../src/composable/useEntityPropertiesP
 function setupDoc() {
   const getEntityById = jest.fn((id: string) => ({
     objectId: id,
+    type: 'Line',
     properties: {
       type: 'Line',
       groups: [
@@ -69,21 +72,64 @@ describe('useEntityPropertiesPanel visibility gate', () => {
     const enabled = ref(false)
     const panel = useEntityPropertiesPanel({ enabled })
 
-    expect(panel.properties.value).toEqual([])
-    expect(panel.propertyEntityLocked.value).toEqual([])
+    expect(panel.entityCount.value).toBe(0)
+    expect(panel.entityLabels.value).toEqual([])
     expect(getEntityById).not.toHaveBeenCalled()
 
     enabled.value = true
-    expect(panel.properties.value).toHaveLength(2)
+    expect(panel.entityCount.value).toBe(2)
+    expect(panel.entityLabels.value).toEqual(['Line(a)', 'Line(b)'])
     expect(getEntityById).toHaveBeenCalledTimes(2)
 
     enabled.value = false
-    expect(panel.properties.value).toEqual([])
+    expect(panel.entityCount.value).toBe(0)
   })
 
-  it('builds the list when no gate is supplied (palette tab binding)', () => {
+  it('builds the rows when no gate is supplied (palette tab binding)', () => {
     setupDoc()
     const panel = useEntityPropertiesPanel()
-    expect(panel.properties.value).toHaveLength(2)
+    expect(panel.entityCount.value).toBe(2)
+  })
+})
+
+describe('useEntityPropertiesPanel on-demand graphs', () => {
+  it('builds a full graph only for the requested entity', () => {
+    const { getEntityById } = setupDoc()
+    const panel = useEntityPropertiesPanel()
+    expect(panel.entityCount.value).toBe(2)
+    // The cheap selection pass must not build any property graph.
+    expect(getEntityById).toHaveBeenCalledTimes(2)
+
+    const graph = panel.buildEntityProperties(1)
+    expect(graph?.type).toBe('Line')
+    expect(getEntityById).toHaveBeenCalledTimes(3)
+    expect(panel.buildEntityProperties(9)).toBeNull()
+  })
+
+  it('folds the shared view one graph at a time', () => {
+    const { getEntityById } = setupDoc()
+    const panel = useEntityPropertiesPanel()
+    const common = panel.commonProperties.value
+    expect(common?.type).toBe('Line')
+    expect(common?.groups[0].properties.map(p => p.name)).toEqual(['layer'])
+    // Cheap pass (2 lookups) + fold pass (2 lookups), nothing retained.
+    expect(getEntityById).toHaveBeenCalledTimes(4)
+  })
+
+  it('skips the shared fold for a single-entity selection', () => {
+    const { getEntityById } = setupDoc()
+    const { __selectionState } = jest.requireMock(
+      '../src/composable/useSelectionSet'
+    ) as { __selectionState: { selectionSet: { value: Set<string> } } }
+    __selectionState.selectionSet.value = new Set(['a'])
+    try {
+      const panel = useEntityPropertiesPanel()
+      expect(panel.entityCount.value).toBe(1)
+      getEntityById.mockClear()
+      expect(panel.commonProperties.value).toBeNull()
+      expect(getEntityById).not.toHaveBeenCalled()
+    } finally {
+      __selectionState.selectionSet.value = new Set(['a', 'b'])
+    }
   })
 })

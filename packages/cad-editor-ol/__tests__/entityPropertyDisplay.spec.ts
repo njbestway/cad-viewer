@@ -12,7 +12,8 @@ import type {
 
 import {
   mlBlankMixedConstantWidth,
-  mlFindCommonProperties
+  mlFindCommonProperties,
+  mlFoldCommonProperties
 } from '../src/component/palette/entityPropertyDisplay'
 
 function prop(
@@ -204,6 +205,86 @@ describe('mlFindCommonProperties', () => {
     expect(result.groups.find(g => g.groupName === 'geometry')).toBeUndefined()
     // The old nested-find scan was O(entities x candidates x group scan);
     // a generous bound still catches an accidental quadratic regression.
+    expect(elapsed).toBeLessThan(3000)
+  })
+})
+
+describe('mlFoldCommonProperties', () => {
+  /** Counts how many graphs the fold actually consumes. */
+  function counted(list: AcDbEntityProperties[]) {
+    const state = { consumed: 0 }
+    function* graphs() {
+      for (const graph of list) {
+        state.consumed++
+        yield graph
+      }
+    }
+    return { graphs: graphs(), state }
+  }
+
+  it('returns null for an empty iterable', () => {
+    expect(mlFoldCommonProperties([])).toBeNull()
+  })
+
+  it('matches the batch scan on heterogeneous selections', () => {
+    const cases: AcDbEntityProperties[][] = [
+      [entity('Line', [general('0')])],
+      [
+        entity('Line', [general('0'), group('geometry', [prop('length', 'float', 5)])]),
+        entity('Circle', [general('0'), group('geometry', [prop('radius', 'float', 3)])])
+      ],
+      [entity('Line', [general('0')]), entity('Line', [general('WALL')])],
+      [
+        entity('Line', [general('0', 'red')]),
+        entity('Line', [general('0', 'red')])
+      ],
+      [
+        entity('Line', [general('0'), group('geometry', [prop('length', 'float', 5)])]),
+        entity('Line', [general('0')])
+      ],
+      [
+        entity('Polyline', [group('geometry', [prop('vertices', 'array', [])])]),
+        entity('Polyline', [group('geometry', [prop('vertices', 'array', [])])])
+      ]
+    ]
+    for (const list of cases) {
+      expect(mlFoldCommonProperties(list)).toEqual(mlFindCommonProperties(list))
+    }
+  })
+
+  it('abandons the iterable as soon as nothing is shared', () => {
+    const list: AcDbEntityProperties[] = []
+    for (let i = 0; i < 50000; i++) {
+      list.push(
+        i === 0
+          ? entity('Line', [general('0')])
+          : entity('Circle', [group('other', [prop('x', 'int', i)])])
+      )
+    }
+    const { graphs, state } = counted(list)
+    const result = mlFoldCommonProperties(graphs)
+    expect(result?.groups).toEqual([])
+    // First graph seeds candidates, second clears them; the remaining
+    // 49,998 graphs must never be built/consumed.
+    expect(state.consumed).toBe(2)
+  })
+
+  it('folds a uniform 50k selection in one streaming pass', () => {
+    const list: AcDbEntityProperties[] = []
+    for (let i = 0; i < 50000; i++) {
+      list.push(entity('Line', [general('0')]))
+    }
+    const { graphs, state } = counted(list)
+    const started = Date.now()
+    const result = mlFoldCommonProperties(graphs)
+    const elapsed = Date.now() - started
+    expect(state.consumed).toBe(50000)
+    expect(names(result!, 'general')).toEqual([
+      'handle',
+      'color',
+      'layer',
+      'linetype'
+    ])
     expect(elapsed).toBeLessThan(3000)
   })
 })

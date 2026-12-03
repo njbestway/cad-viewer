@@ -12,9 +12,13 @@
     >
       <div class="ml-quick-properties-body">
         <ml-entity-properties
-          v-if="properties.length > 0"
-          :entity-props-list="properties"
-          :entity-locked="propertyEntityLocked"
+          v-if="entityCount > 0"
+          :entity-count="entityCount"
+          :entity-labels="entityLabels"
+          :common-properties="commonProperties"
+          :get-entity-properties="buildEntityProperties"
+          :any-locked="anyEntityLocked"
+          :is-entity-locked="isEntityLocked"
           :database="propertyDatabase"
           :layer-options="layerOptions"
           :editable="propertiesEditable"
@@ -78,8 +82,12 @@ const panelStyle = computed(() => {
 })
 
 const {
-  properties,
-  propertyEntityLocked,
+  entityCount,
+  entityLabels,
+  commonProperties,
+  anyEntityLocked,
+  buildEntityProperties,
+  isEntityLocked,
   propertyDatabase,
   layerOptions,
   propertiesEditable,

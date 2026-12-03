@@ -25,8 +25,12 @@
           class="ml-entity-properties-wrapper"
         >
           <ml-entity-properties
-            :entity-props-list="properties"
-            :entity-locked="propertyEntityLocked"
+            :entity-count="entityCount"
+            :entity-labels="entityLabels"
+            :common-properties="commonProperties"
+            :get-entity-properties="buildEntityProperties"
+            :any-locked="anyEntityLocked"
+            :is-entity-locked="isEntityLocked"
             :database="propertyDatabase"
             :layer-options="layerOptions"
             :editable="propertiesEditable"
@@ -310,8 +314,12 @@ watch(
 
 // Selection-driven property pipeline shared with the QUICKPROPERTIES panel.
 const {
-  properties,
-  propertyEntityLocked,
+  entityCount,
+  entityLabels,
+  commonProperties,
+  anyEntityLocked,
+  buildEntityProperties,
+  isEntityLocked,
   propertyDatabase,
   layerOptions,
   propertiesEditable,

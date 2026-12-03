@@ -1441,6 +1441,13 @@ export class AcTrLayout {
   /**
    * Groups entity ids by render layer and applies one bulk highlight call per layer.
    *
+   * Small id sets probe every layer per id. Large id sets invert the walk:
+   * one membership set is built from the ids, then each layer's own ids are
+   * scanned once. The per-id path is O(ids x layers) map probes, which froze
+   * select-all on large multi-layer drawings; the inverted path is
+   * O(ids + owned entities). Bucket order differs between the paths, which
+   * downstream mask writes do not depend on.
+   *
    * @param ids - Entity object ids whose highlight state should change.
    * @param apply - Layer callback invoked once per layer with its grouped entity ids.
    */
@@ -1449,14 +1456,36 @@ export class AcTrLayout {
     apply: (layer: AcTrLayer, entityIds: AcDbObjectId[]) => void
   ) {
     const layerToIds = new Map<AcTrLayer, AcDbObjectId[]>()
-    for (const id of ids) {
-      const layers = this.getLayersByObjectId(id)
-      for (const layer of layers) {
-        const bucket = layerToIds.get(layer)
-        if (bucket) {
+    // entityCount only counts batched slots, so unbatched-heavy layers are
+    // slightly underestimated; the 2x weight also covers the one id array
+    // the inverted walk allocates per layer.
+    let ownedEntityCount = 0
+    for (const layer of this._layers.values()) {
+      ownedEntityCount += layer.entityCount
+    }
+    if (ids.length * this._layers.size > ids.length + 2 * ownedEntityCount) {
+      const idSet = new Set(ids)
+      for (const layer of this._layers.values()) {
+        let bucket: AcDbObjectId[] | undefined
+        for (const id of layer.getEntityIds()) {
+          if (!idSet.has(id)) continue
+          if (!bucket) {
+            bucket = []
+            layerToIds.set(layer, bucket)
+          }
           bucket.push(id)
-        } else {
-          layerToIds.set(layer, [id])
+        }
+      }
+    } else {
+      for (const id of ids) {
+        const layers = this.getLayersByObjectId(id)
+        for (const layer of layers) {
+          const bucket = layerToIds.get(layer)
+          if (bucket) {
+            bucket.push(id)
+          } else {
+            layerToIds.set(layer, [id])
+          }
         }
       }
     }

@@ -3,10 +3,7 @@
     <!-- Dropdown for multiple entities. Virtualized (el-select-v2): a
          select-all of a large drawing feeds tens of thousands of options
          here, and one el-option component per entity froze the panel. -->
-    <div
-      v-if="entityPropsList && entityPropsList.length > 1"
-      class="ml-entity-selector"
-    >
+    <div v-if="count > 1" class="ml-entity-selector">
       <el-select-v2
         v-model="selectedIndex"
         :options="entityOptions"
@@ -230,7 +227,6 @@ import {
   MlLineWeightSelect
 } from '../common'
 import type { LineTypeOption } from '../common/lineTypeOptions'
-import { mlFindCommonProperties } from './entityPropertyDisplay'
 import type { MlEntityPropertyUpdate } from './entityPropertyEdit'
 
 const { t } = useI18n()
@@ -238,15 +234,25 @@ const { t } = useI18n()
 /* ================= props / emits ================= */
 
 const props = defineProps<{
-  entityPropsList?: AcDbEntityProperties[] | null
+  /**
+   * Number of selected entities. The panel receives lightweight selector
+   * rows plus on-demand graph builders instead of one full property graph
+   * per entity: building every graph up front froze the panel on select-all
+   * of a large drawing.
+   */
+  entityCount?: number
+  /** Cheap type labels aligned with the selection order. */
+  entityLabels?: string[]
+  /** Shared-properties view folded across the whole selection. */
+  commonProperties?: AcDbEntityProperties | null
+  /** Builds the full graph of one entity, only when it is shown. */
+  getEntityProperties?: (index: number) => AcDbEntityProperties | null
+  /** True when any selected entity sits on a locked layer. */
+  anyLocked?: boolean
+  /** Lock state of one entity, for the single-entity view. */
+  isEntityLocked?: (index: number) => boolean
   /** Whether properties may be edited at all (the document is writable). */
   editable?: boolean
-  /**
-   * Lock state aligned with `entityPropsList`.
-   * The common row is read-only when any entry is locked. A single entity row
-   * follows that entity.
-   */
-  entityLocked?: boolean[]
   /** Layer names offered by the layer editor. */
   layerNames?: string[]
   /** Line types offered by the linetype editor. */
@@ -279,53 +285,52 @@ const drafts = reactive<Record<string, string | undefined>>({})
 const layerNames = computed(() => props.layerNames ?? [])
 const lineTypeOptions = computed(() => props.lineTypeOptions ?? [])
 
+const count = computed(() => props.entityCount ?? 0)
+
 const editsLocked = computed(() => {
-  const flags = props.entityLocked
-  if (!flags?.length) return false
-  const count = props.entityPropsList?.length ?? 0
-  if (count <= 1) return !!flags[0]
-  if (selectedIndex.value >= 0) return !!flags[selectedIndex.value]
-  return flags.some(Boolean)
+  if (count.value === 0) return false
+  if (count.value === 1) return props.isEntityLocked?.(0) ?? false
+  if (selectedIndex.value >= 0)
+    return props.isEntityLocked?.(selectedIndex.value) ?? false
+  return props.anyLocked ?? false
 })
 
 const activeEntityProperties = computed<AcDbEntityProperties | null>(() => {
-  const list = props.entityPropsList
-  if (!list?.length) return null
-
-  return list.length === 1
-    ? list[0]
-    : selectedIndex.value >= 0
-      ? list[selectedIndex.value]
-      : mlFindCommonProperties(list)
+  if (count.value === 1) return props.getEntityProperties?.(0) ?? null
+  if (count.value > 1) {
+    return selectedIndex.value >= 0
+      ? (props.getEntityProperties?.(selectedIndex.value) ?? null)
+      : (props.commonProperties ?? null)
+  }
+  return null
 })
 
 /**
  * Flat option list for the virtualized entity selector: the shared-properties
- * entry (-1) followed by one entry per selected entity.
+ * entry (-1) followed by one prebuilt label per selected entity. Labels come
+ * from the host's cheap selection pass — no property graph is built to render
+ * the dropdown.
  */
 const entityOptions = computed(() => {
-  const list = props.entityPropsList ?? []
+  const labels = props.entityLabels ?? []
   const options = [
     {
       value: -1,
       label: t(
         'main.toolPalette.entityProperties.propertyPanel.multipleEntitySelected',
-        { count: list.length }
+        { count: labels.length }
       )
     }
   ]
-  for (let idx = 0; idx < list.length; idx++) {
-    options.push({ value: idx, label: list[idx].type })
+  for (let idx = 0; idx < labels.length; idx++) {
+    options.push({ value: idx, label: labels[idx] })
   }
   return options
 })
 
-watch(
-  () => props.entityPropsList?.length ?? 0,
-  count => {
-    if (selectedIndex.value >= count) selectedIndex.value = -1
-  }
-)
+watch(count, value => {
+  if (selectedIndex.value >= value) selectedIndex.value = -1
+})
 
 // Drafts belong to the rows of the entity they were typed for.
 watch([activeEntityProperties, selectedIndex], () => {
@@ -601,8 +606,7 @@ function onPropertyChange(row: MlDisplayPropertyRow, newValue: unknown) {
   commitVersion.value++
   if (!isRowEditable(row) || row.__isArrayIndex) return
 
-  const entityIndex =
-    (props.entityPropsList?.length ?? 0) > 1 ? selectedIndex.value : 0
+  const entityIndex = count.value > 1 ? selectedIndex.value : 0
 
   const arrayItem = row.__arrayItem
   if (arrayItem) {

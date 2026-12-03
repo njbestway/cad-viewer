@@ -13,34 +13,51 @@ function valueKey(value: unknown): unknown {
  * Properties shared by every entity in the selection, in the first entity's
  * group/property order. Array properties are per entity and never shared.
  *
- * Runs as a single transposed pass: the candidate set starts as the first
- * entity's non-array properties and shrinks while walking the rest of the
- * selection, bailing out as soon as nothing is shared. The previous
- * per-candidate `list.every` with nested `find()` scans was
- * O(entities x candidates x properties), which froze the palette on
- * select-all of large drawings.
+ * Batch convenience wrapper over {@link mlFoldCommonProperties}; an empty
+ * selection yields an empty graph instead of throwing.
  */
 export function mlFindCommonProperties(
   list: AcDbEntityProperties[]
 ): AcDbEntityProperties {
-  const first = list[0]
+  return mlFoldCommonProperties(list) ?? { type: '', groups: [] }
+}
+
+/**
+ * Streaming shared-property scan: consumes property graphs one at a time so
+ * a select-all of a large drawing never retains one graph per entity. The
+ * candidate set starts as the first graph's non-array properties and shrinks
+ * while folding the rest, abandoning the iterable as soon as nothing is
+ * shared — a mixed selection stops after a handful of entities instead of
+ * building tens of thousands of property graphs.
+ */
+export function mlFoldCommonProperties(
+  graphs: Iterable<AcDbEntityProperties>
+): AcDbEntityProperties | null {
   const keyOf = (groupName: string, name: string) => `${groupName}.${name}`
   const candidates = new Map<string, AcDbEntityRuntimeProperty>()
   const values = new Map<string, unknown>()
+  let first: AcDbEntityProperties | undefined
 
-  for (const g of first.groups) {
-    for (const p of g.properties) {
-      // Arrays are per entity; editing them for a selection makes no sense.
-      if (p.type === 'array') continue
-      const key = keyOf(g.groupName, p.name)
-      candidates.set(key, p)
-      values.set(key, valueKey(p.accessor.get()))
+  for (const graph of graphs) {
+    if (!first) {
+      first = graph
+      for (const g of graph.groups) {
+        for (const p of g.properties) {
+          // Arrays are per entity; editing them for a selection makes no sense.
+          if (p.type === 'array') continue
+          const key = keyOf(g.groupName, p.name)
+          candidates.set(key, p)
+          values.set(key, valueKey(p.accessor.get()))
+        }
+      }
+      // Bail out before pulling the next graph: a generator only builds its
+      // next element when asked, so the check must follow the fold, not lead
+      // the next iteration.
+      if (candidates.size === 0) break
+      continue
     }
-  }
-
-  for (let i = 1; i < list.length && candidates.size > 0; i++) {
     const seen = new Set<string>()
-    for (const g of list[i].groups) {
+    for (const g of graph.groups) {
       for (const p of g.properties) {
         const key = keyOf(g.groupName, p.name)
         const candidate = candidates.get(key)
@@ -63,8 +80,10 @@ export function mlFindCommonProperties(
         values.delete(key)
       }
     }
+    if (candidates.size === 0) break
   }
 
+  if (!first) return null
   const groups: AcDbEntityPropertyGroup[] = []
   for (const g of first.groups) {
     const properties = g.properties.filter(p =>
