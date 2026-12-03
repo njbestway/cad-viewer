@@ -13,6 +13,8 @@
 import { ElButton, ElTooltip } from 'element-plus'
 import { Component, computed, DefineComponent } from 'vue'
 
+import { returnFocusToView } from '../../composable/returnFocusToView'
+
 export type MlIconType = (() => DefineComponent) | Component
 
 /**
@@ -94,6 +96,10 @@ const iconColor = computed(() => {
 
 const handleClicked = () => {
   emit('click', on.value)
+  // Status-bar chrome sits outside the view container; hand focus back so
+  // the next keypress neither paints a :focus-visible ring here nor gets
+  // swallowed by the view shortcut guard.
+  returnFocusToView()
 }
 </script>
 

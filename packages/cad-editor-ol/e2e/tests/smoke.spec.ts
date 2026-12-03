@@ -80,9 +80,9 @@ test('editor shell mounts with ribbon, canvas and status bar', async ({
 
   await page.goto('/')
   await expect(page.locator('.ml-cad-viewer-container')).toBeVisible()
-  await expect(
-    page.locator('.ml-cad-container canvas').first()
-  ).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.ml-cad-container canvas').first()).toBeVisible({
+    timeout: 30_000
+  })
   await expect(page.locator('.ml-status-bar')).toBeVisible()
   await expect(page.locator('.ml-orbit-mode-button')).toBeVisible()
   expect(pageErrors).toEqual([])
@@ -133,4 +133,38 @@ test('view tab toggles the ViewCube compass; orbit button flips aria-pressed', a
   await expect(orbit).toHaveAttribute('aria-pressed', 'true')
   await orbit.click()
   await expect(orbit).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('status bar button click keeps keyboard shortcuts alive', async ({
+  page
+}) => {
+  await page.goto('/')
+  const orbit = page.locator('.ml-orbit-mode-button')
+  await expect(orbit).toBeVisible()
+  await orbit.click()
+  await page.keyboard.press('Escape')
+  // The clicked chrome button must not keep focus: the next keypress would
+  // paint its :focus-visible ring and the view shortcut guard would swallow
+  // every key until the canvas is clicked.
+  expect(await orbit.evaluate(el => el.matches(':focus-visible'))).toBe(false)
+  // AutoCAD type-anywhere: a printable key must still reach the command line.
+  await page.keyboard.press('l')
+  await expect(page.locator('.ml-cli-text')).toHaveValue('l')
+})
+
+test('closing a status bar menu returns focus to the drawing area', async ({
+  page
+}) => {
+  await page.goto('/')
+  await page.locator('.ml-setting-button').click()
+  const item = page
+    .locator('.el-dropdown-menu:visible .el-dropdown-menu__item')
+    .first()
+  await expect(item).toBeVisible()
+  await item.click()
+  // el-tooltip settles focus (to <body>) only after the leave transition,
+  // so the guarded focus return runs on a short delay.
+  await page.waitForTimeout(450)
+  await page.keyboard.press('l')
+  await expect(page.locator('.ml-cli-text')).toHaveValue('l')
 })

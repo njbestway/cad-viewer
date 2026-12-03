@@ -1,6 +1,10 @@
 <template>
   <el-tooltip :content="t('main.statusBar.osnap.tooltip')" :hide-after="0">
-    <el-dropdown trigger="click" @command="handleCommand">
+    <el-dropdown
+      trigger="click"
+      @command="handleCommand"
+      @visible-change="returnFocusToViewAfterMenuClose"
+    >
       <el-button class="ml-osnap-setting-button" :icon="osnap" />
       <template #dropdown>
         <el-dropdown-menu>
@@ -40,6 +44,7 @@ import {
 import { useI18n } from 'vue-i18n'
 
 import { useSettings } from '../../composable'
+import { returnFocusToViewAfterMenuClose } from '../../composable/returnFocusToView'
 import { osnap } from '../../svg'
 
 const { t } = useI18n()

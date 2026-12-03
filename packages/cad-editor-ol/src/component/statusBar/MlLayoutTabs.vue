@@ -23,6 +23,7 @@
         trigger="click"
         placement="top-start"
         @command="handleSelectById"
+        @visible-change="returnFocusToViewAfterMenuClose"
       >
         <el-button
           ref="overflowButtonRef"
@@ -77,6 +78,10 @@ import {
 import { useI18n } from 'vue-i18n'
 
 import { type LayoutInfo, useLayouts } from '../../composable'
+import {
+  returnFocusToView,
+  returnFocusToViewAfterMenuClose
+} from '../../composable/returnFocusToView'
 
 const OVERFLOW_BTN_WIDTH = 28
 const overflowButtonLabel = '...'
@@ -132,6 +137,7 @@ const handleSelectLayout = (layout: LayoutInfo) => {
   acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(
     layout.blockTableRecordId
   )
+  returnFocusToView()
 }
 
 const handleSelectById = (id: AcDbObjectId) => {

@@ -4,6 +4,7 @@
       class="ml-cannoscale-dropdown"
       trigger="click"
       @command="handleCommand"
+      @visible-change="returnFocusToViewAfterMenuClose"
     >
       <el-button class="ml-cannoscale-button" text>
         {{ currentScale }}
@@ -42,6 +43,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { returnFocusToViewAfterMenuClose } from '../../composable/returnFocusToView'
 import { useSystemVars } from '../../composable/useSystemVars'
 
 const { t } = useI18n()

@@ -104,6 +104,7 @@ import {
   bumpNamedViewsRevision,
   namedViewsRevision
 } from '../../composable/namedViewsRevision'
+import { returnFocusToView } from '../../composable/returnFocusToView'
 import { getDwgSaveJournal } from '../../save'
 import {
   activity,
@@ -4177,12 +4178,13 @@ const ribbonTexts = computed<RibbonLocaleTexts>(() => {
   }
 })
 
-const handleRibbonItemClick = (payload: {
+interface RibbonItemClickPayload {
   tabId: string
   groupId: string
   itemId: string
-}) => {
-  if (isRibbonDisabled.value) return
+}
+
+const applyRibbonItemClick = (payload: RibbonItemClickPayload) => {
   if (handleHatchItem(payload.itemId)) return
   if (handleMTextItem(payload.itemId)) return
   if (payload.itemId === 'cmd-group-select') {
@@ -4260,10 +4262,17 @@ const handleRibbonItemClick = (payload: {
   const command = ribbonData.value.commandByItemId.get(payload.itemId)
   if (!command) return
   AcApDocManager.instance.sendStringToExecute(command)
+}
+
+const handleRibbonItemClick = (payload: RibbonItemClickPayload) => {
+  if (isRibbonDisabled.value) return
+  applyRibbonItemClick(payload)
   // Same focus return as the vertical toolbar: ribbon buttons live outside
   // the view container, so Esc / global shortcuts must not stay captured by
-  // the clicked button (e.g. Esc leaving PAN after clicking 平移).
-  AcApDocManager.instance.curView?.container.focus({ preventScroll: true })
+  // the clicked button (e.g. Esc leaving PAN after clicking 平移). Every
+  // branch needs it — toggles, named views and layer changes early-return
+  // in applyRibbonItemClick and must not keep focus either.
+  returnFocusToView()
 }
 
 const handleHeaderSave = () => {

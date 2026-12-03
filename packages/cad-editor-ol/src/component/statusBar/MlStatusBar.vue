@@ -21,6 +21,7 @@
         <el-button
           v-if="features.isShowCoordinate && !isMobile"
           class="ml-status-bar-current-pos"
+          @click="returnFocusToView"
           >{{ posText }}</el-button
         >
         <ml-warning-button />
@@ -86,6 +87,7 @@ import {
   useSettings,
   useSystemVars
 } from '../../composable'
+import { returnFocusToView } from '../../composable/returnFocusToView'
 import { dynamicInput, lineWidth, orthoMode } from '../../svg'
 import { MlSysVarToggleButton } from '../common'
 import MlAnnoAllVisibleButton from './MlAnnoAllVisibleButton.vue'

@@ -14,6 +14,7 @@ import { ElButton } from 'element-plus'
 import { computed } from 'vue'
 
 import { openMissingResourcesPalette, useMissedData } from '../../composable'
+import { returnFocusToView } from '../../composable/returnFocusToView'
 
 const { fonts, images, xrefs } = useMissedData()
 
@@ -23,6 +24,7 @@ const hasMissing = computed(() => {
 
 const click = () => {
   openMissingResourcesPalette()
+  returnFocusToView()
 }
 </script>
 

@@ -23,6 +23,7 @@ import { Bell } from '@element-plus/icons-vue'
 import { ElBadge, ElButton, ElTooltip } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 
+import { returnFocusToView } from '../../composable/returnFocusToView'
 import { useNotificationCenter } from '../../composable/useNotificationCenter'
 
 const { t } = useI18n()
@@ -34,6 +35,7 @@ const emit = defineEmits<{
 
 const toggleNotificationCenter = () => {
   emit('click')
+  returnFocusToView()
 }
 </script>
 

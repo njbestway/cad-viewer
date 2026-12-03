@@ -17,6 +17,7 @@
       trigger="click"
       placement="top-end"
       @command="selectNavigationQuality"
+      @visible-change="returnFocusToViewAfterMenuClose"
     >
       <el-button
         class="ml-orbit-mode-options"
@@ -69,6 +70,10 @@ import {
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import {
+  returnFocusToView,
+  returnFocusToViewAfterMenuClose
+} from '../../composable/returnFocusToView'
 import { viewCubeCompass } from '../../svg'
 
 const manager = AcApDocManager.instance
@@ -142,8 +147,12 @@ const selectNavigationQuality = (quality: AcApNavigationQuality) => {
 }
 
 const toggleOrbitMode = () => {
-  if (manager.editor.isActive) return
-  manager.curView.setFreeOrbitEnabled(!manager.curView.isFreeOrbit)
+  if (!manager.editor.isActive) {
+    manager.curView.setFreeOrbitEnabled(!manager.curView.isFreeOrbit)
+  }
+  // Hand focus back to the drawing even when the toggle was ignored mid
+  // command, so the button never keeps it (focus ring + swallowed keys).
+  returnFocusToView()
 }
 
 const bindCurrentView = () => {

@@ -12,6 +12,7 @@
       trigger="click"
       popper-class="ml-polar-tracking-popper"
       @command="handleCommand"
+      @visible-change="returnFocusToViewAfterMenuClose"
     >
       <el-button class="ml-polar-tracking-button__arrow">
         <el-icon>
@@ -59,6 +60,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import {
+  returnFocusToView,
+  returnFocusToViewAfterMenuClose
+} from '../../composable/returnFocusToView'
+import {
   POLAR_ANGLE_SYSVAR_NAME,
   useSystemVars
 } from '../../composable/useSystemVars'
@@ -92,6 +97,7 @@ const tooltip = computed(() =>
 
 const togglePolarTracking = () => {
   togglePolarTrackingSysVar(AcApDocManager.instance.curDocument.database)
+  returnFocusToView()
 }
 
 const setPolarang = (increment: number) => {

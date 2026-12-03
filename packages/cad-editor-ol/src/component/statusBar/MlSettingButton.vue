@@ -1,6 +1,10 @@
 <template>
   <el-tooltip :content="t('main.statusBar.setting.tooltip')" :hide-after="0">
-    <el-dropdown trigger="click" @command="handleCommand">
+    <el-dropdown
+      trigger="click"
+      @command="handleCommand"
+      @visible-change="returnFocusToViewAfterMenuClose"
+    >
       <el-button class="ml-setting-button" :icon="Setting" />
       <template #dropdown>
         <el-dropdown-menu>
@@ -60,6 +64,7 @@ import {
 import { useI18n } from 'vue-i18n'
 
 import { useIsMobile, useSettings } from '../../composable'
+import { returnFocusToViewAfterMenuClose } from '../../composable/returnFocusToView'
 
 const { t } = useI18n()
 const features = useSettings()
