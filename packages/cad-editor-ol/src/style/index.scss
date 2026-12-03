@@ -21,9 +21,11 @@ body {
 
 /**
  * Constrain Element Plus tooltips so long CJK descriptions wrap instead of
- * extending past the right edge of a right-docked toolbar.
+ * extending past the right edge of a right-docked toolbar. Select poppers
+ * share role="tooltip" but are menus sized to their trigger (fitInputWidth),
+ * so clamping them would render the dropdown narrower than the select box.
  */
-.el-popper[role='tooltip'] {
+.el-popper[role='tooltip']:not(.el-select__popper) {
   max-width: min(280px, calc(100vw - 24px));
   box-sizing: border-box;
   overflow-wrap: anywhere;

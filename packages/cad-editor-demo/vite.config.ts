@@ -389,10 +389,30 @@ export default defineConfig(({ command, mode }) => {
     },
     optimizeDeps: {
       force: command === 'serve',
+      // The source-aliased workspace packages are excluded from pre-bundling,
+      // and the entry scanner never crawls into them: every bare dependency
+      // they reach lazily (three, mtext stack, ribbon, mitt, ...) would be
+      // discovered mid-session and trigger a full-page reload that drops the
+      // open-file state (e2e fixtures never open). Scan their entries too.
+      entries:
+        command === 'serve'
+          ? [
+              'index.html',
+              '../cad-editor/src/index.ts',
+              '../cad-simple-viewer/src/index.ts',
+              '../three-renderer/src/index.ts',
+              '../pdf-renderer/src/index.ts',
+              '../cad-pdf-core/src/index.ts',
+              '../cad-pdf-plugin/src/index.ts',
+              '../cad-svg-plugin/src/index.ts'
+            ]
+          : undefined,
       // Pre-bundle the PDF stack so the first lazy `cpdf` import does not
       // trigger a Vite optimizeDeps full-page reload in the example app.
       // pnpm keeps these out of this package's node_modules, so they are
       // addressed through the workspace package that depends on them.
+      // The element-plus locale files and the color-picker panel are reached
+      // through variable dynamic imports the scanner cannot follow.
       include:
         command === 'serve'
           ? [
@@ -401,7 +421,16 @@ export default defineConfig(({ command, mode }) => {
               '@mlightcad/pdf-renderer > pdf-lib > @pdf-lib/standard-fonts',
               '@mlightcad/pdf-renderer > pdf-lib > @pdf-lib/upng',
               '@mlightcad/pdf-renderer > pako',
-              '@mlightcad/cad-pdf-plugin > pdfjs-dist'
+              '@mlightcad/cad-pdf-plugin > pdfjs-dist',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/ar',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/cs',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/en',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/ja',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/ko',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/tr',
+              '@mlightcad/cad-editor > element-plus/es/locale/lang/zh-cn',
+              '@mlightcad/cad-editor > element-plus/es/components/color-picker-panel/index',
+              '@mlightcad/cad-editor > element-plus/es/components/color-picker-panel/style/css'
             ]
           : [],
       exclude:
