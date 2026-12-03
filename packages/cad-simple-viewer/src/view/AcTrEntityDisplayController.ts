@@ -49,7 +49,11 @@ export class AcTrEntityDisplayController {
 
     if (this.isBlockReference(entity)) {
       // INSERT: skip only when frozen. Off still converts so multi-layer
-      // contents on other layers can show.
+      // contents on other layers can show. This is AutoCAD-native behavior,
+      // not a fidelity gap: Off hides only fragments whose effective layer
+      // is off, while block content on other On layers stays visible (see
+      // Autodesk KB "Objects are still visible even after the layer has
+      // been turned off in AutoCAD" — Freeze is the whole-reference hide).
       return !layer.isFrozen
     }
 

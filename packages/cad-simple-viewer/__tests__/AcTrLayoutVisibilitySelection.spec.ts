@@ -233,6 +233,52 @@ describe('AcTrLayout hidden-layer selection', () => {
     expect(searchIds(layout, 'crossing')).toEqual(['insert-a'])
   })
 
+  it('keeps INSERTs selectable via cross-layer fragments when the INSERT layer is off', () => {
+    // AutoCAD-native semantics, not a fidelity gap (Autodesk KB "Objects are
+    // still visible even after the layer has been turned off in AutoCAD"):
+    // Off hides only fragments whose effective layer is off; block content
+    // on other On layers stays visible and selectable. Freeze is the
+    // whole-reference hide (covered by the test above).
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('Wall'))
+    layout.addLayer(createLayerInfo('DIM'))
+
+    const onWall = createEntity('insert-a', 'Wall')
+    onWall.userData.insertLayerName = 'Wall'
+    const onDim = createEntity('insert-a', 'DIM')
+    onDim.userData.insertLayerName = 'Wall'
+    layout.addEntity(onWall)
+    layout.addEntity(onDim)
+
+    layout.updateLayer({ ...createLayerInfo('Wall'), isOff: true })
+    // The DIM bucket keeps the reference drawable, so the INSERT stays
+    // selectable even though its Wall bucket is hidden.
+    expect(searchIds(layout, 'crossing')).toEqual(['insert-a'])
+    expect(searchIds(layout, 'window')).toEqual(['insert-a'])
+
+    layout.updateLayer(createLayerInfo('Wall'))
+    expect(searchIds(layout, 'crossing')).toEqual(['insert-a'])
+  })
+
+  it('excludes INSERTs whose fragments all sit on the off layer', () => {
+    // With no cross-layer content (everything on the INSERT layer or on
+    // layer 0 inheriting it), Off hides the whole reference exactly like
+    // AutoCAD, and selection must drop it until the layer is back on.
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('Wall'))
+
+    const onWall = createEntity('insert-b', 'Wall')
+    onWall.userData.insertLayerName = 'Wall'
+    layout.addEntity(onWall)
+
+    layout.updateLayer({ ...createLayerInfo('Wall'), isOff: true })
+    expect(searchIds(layout, 'crossing')).toEqual([])
+    expect(searchIds(layout, 'window')).toEqual([])
+
+    layout.updateLayer(createLayerInfo('Wall'))
+    expect(searchIds(layout, 'crossing')).toEqual(['insert-b'])
+  })
+
   it('does not ray-pick entities whose only owning layer is hidden', () => {
     const layout = new AcTrLayout()
     layout.addLayer(createLayerInfo('HIDDEN'))
