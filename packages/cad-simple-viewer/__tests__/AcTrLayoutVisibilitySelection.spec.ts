@@ -78,6 +78,16 @@ jest.mock('@mlightcad/three-renderer', () => {
         ids.add(String(entity.objectId))
       })
       group.removeEntity = jest.fn((id: string) => ids.delete(String(id)))
+      // Mirror AcTrBatchedGroup.removeEntities: only registered ids are
+      // reported as removed; skipped invisible drawables are ignored.
+      group.removeEntities = jest.fn((objectIds: readonly string[]) => {
+        const removedObjectIds: string[] = []
+        for (const raw of objectIds) {
+          const id = String(raw)
+          if (ids.delete(id)) removedObjectIds.push(id)
+        }
+        return { removedObjectIds, affectedBatchCount: 0, optimizeCount: 0 }
+      })
       group.hasEntity = jest.fn((id: string) => ids.has(String(id)))
       group.getEntityIds = jest.fn(() => [...ids])
       group.setEntityVisible = jest.fn((id: string, visible: boolean) => {
@@ -300,5 +310,53 @@ describe('AcTrLayout hidden-layer selection', () => {
     expect(layout.removeEntity('e-ghost')).toBe(true)
     layout.addEntity(createEntity('e-ghost', '0'))
     expect(searchIds(layout, 'crossing')).toEqual(['e-ghost'])
+  })
+
+  it('forgets the hidden record when an invisible entity is erased directly', () => {
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('0'))
+    const ghost = createEntity('e-ghost', '0')
+    ghost.visible = false
+    layout.addEntity(ghost)
+
+    // The batched group never registered the drawable, so layer removal
+    // reports false; the hidden record must still be forgotten, otherwise
+    // the set grows forever and disables the fast path of the hit filter.
+    expect(layout.removeEntity('e-ghost')).toBe(false)
+    const hidden = (
+      layout as unknown as { _sceneHiddenObjectIds: Set<string> }
+    )._sceneHiddenObjectIds
+    expect(hidden.has('e-ghost')).toBe(false)
+  })
+
+  it('removeEntities forgets hidden records for every requested id', () => {
+    // Mixed batch: the visible entity is removed, the invisible one is not
+    // reported by any group, yet its hidden record must still be cleared.
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo('0'))
+    layout.addEntity(createEntity('e-visible', '0'))
+    const ghost = createEntity('e-ghost', '0')
+    ghost.visible = false
+    layout.addEntity(ghost)
+    expect(layout.removeEntities(['e-visible', 'e-ghost'])).toEqual([
+      'e-visible'
+    ])
+    const hidden = (
+      layout as unknown as { _sceneHiddenObjectIds: Set<string> }
+    )._sceneHiddenObjectIds
+    expect(hidden.has('e-ghost')).toBe(false)
+
+    // Ghost-only batch: no group removes anything (early return path), but
+    // the hidden record must still be forgotten.
+    const layout2 = new AcTrLayout()
+    layout2.addLayer(createLayerInfo('0'))
+    const ghost2 = createEntity('e-ghost', '0')
+    ghost2.visible = false
+    layout2.addEntity(ghost2)
+    expect(layout2.removeEntities(['e-ghost'])).toEqual([])
+    const hidden2 = (
+      layout2 as unknown as { _sceneHiddenObjectIds: Set<string> }
+    )._sceneHiddenObjectIds
+    expect(hidden2.has('e-ghost')).toBe(false)
   })
 })

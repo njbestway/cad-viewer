@@ -650,11 +650,13 @@ export class AcTrLayout {
         result = true
       }
     }
+    // Invisible drawables never got batch slots, so layer removal reports
+    // false for them; the hidden record must still be forgotten on erase.
+    this._sceneHiddenObjectIds.delete(objectId)
     if (result) {
       this._spatialIndex.removeById(objectId)
       this._extentExcludedObjectIds.delete(objectId)
       this._insertLayerByObjectId.delete(objectId)
-      this._sceneHiddenObjectIds.delete(objectId)
       this.invalidateBox()
     }
     return result
@@ -695,6 +697,12 @@ export class AcTrLayout {
         removedSet.add(String(id))
       }
     }
+    // Hidden records must be forgotten for every requested id, including
+    // invisible drawables that no batched group ever registered (they are
+    // absent from removedSet and would otherwise leak in the hidden set).
+    for (const id of ids) {
+      this._sceneHiddenObjectIds.delete(id)
+    }
     if (removedSet.size === 0) {
       return []
     }
@@ -704,7 +712,6 @@ export class AcTrLayout {
     for (const id of removed) {
       this._extentExcludedObjectIds.delete(id)
       this._insertLayerByObjectId.delete(id)
-      this._sceneHiddenObjectIds.delete(id)
     }
     this.invalidateBox()
     return removed
