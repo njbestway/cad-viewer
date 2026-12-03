@@ -17,6 +17,8 @@ jest.mock('../src/editor/input/ui/AcEdMTextEditor', () => ({
   }
 }))
 
+import { AcDbDatabase } from '@mlightcad/data-model'
+
 import { AcApDocManager } from '../src/app'
 import { acapToggleCommandLineVisible } from '../src/command/AcApCommandLineCmd'
 import {
@@ -602,6 +604,42 @@ describe('AcEdViewKeyHandler', () => {
       expect(handler.handleKeyDown(event)).toBe(false)
       expect(acapToggleCommandLineVisible).not.toHaveBeenCalled()
       expect(event.preventDefault).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('F8 ortho toggle', () => {
+    function attachDatabase(): AcDbDatabase {
+      const database = new AcDbDatabase()
+      ;(
+        AcApDocManager.instance as unknown as {
+          curDocument: { database: AcDbDatabase }
+        }
+      ).curDocument = { database }
+      return database
+    }
+
+    test('F8 toggles ORTHOMODE and consumes the event', () => {
+      const database = attachDatabase()
+      const handler = new AcEdViewKeyHandler(createMockView())
+      expect(database.orthomode).toBe(0)
+
+      const first = keyboardEvent({ code: 'F8', key: 'F8' })
+      expect(handler.handleKeyDown(first)).toBe(true)
+      expect(database.orthomode).toBe(1)
+      expect(first.preventDefault).toHaveBeenCalled()
+
+      const second = keyboardEvent({ code: 'F8', key: 'F8' })
+      expect(handler.handleKeyDown(second)).toBe(true)
+      expect(database.orthomode).toBe(0)
+    })
+
+    test('held F8 (auto-repeat) does not keep toggling', () => {
+      const database = attachDatabase()
+      const handler = new AcEdViewKeyHandler(createMockView())
+
+      const event = keyboardEvent({ code: 'F8', key: 'F8', repeat: true })
+      expect(handler.handleKeyDown(event)).toBe(false)
+      expect(database.orthomode).toBe(0)
     })
   })
 })

@@ -536,6 +536,10 @@ export class AcApRectCmd extends AcEdCommand {
         prompt.useDashedLine = false
         prompt.useBasePoint = true
         prompt.basePoint = new AcGePoint3d(firstPoint)
+        // RECTANG is axis-aligned by construction and AutoCAD keeps it immune
+        // to ORTHOMODE; without this opt-out ortho flattens the opposite
+        // corner onto the first corner's axis and the rectangle is rejected.
+        prompt.disableTracking = true
         prompt.jig = new AcApRectJig(context.view, firstPoint, () => settings)
         return prompt
       }

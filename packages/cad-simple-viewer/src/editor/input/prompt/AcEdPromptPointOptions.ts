@@ -141,9 +141,11 @@ export class AcEdPromptPointOptions extends AcEdPromptOptions<AcGePoint3d> {
   }
 
   /**
-   * When true, ORTHO / polar tracking do not use the editor's last point as
-   * the tracking origin. Used for free interior picks (HATCH HPQUICKPREVIEW)
-   * so the cursor is not pulled onto a recently drawn entity.
+   * When true, this prompt is exempt from ORTHO / polar tracking entirely:
+   * neither the editor's last point nor the prompt's base point is used as a
+   * tracking origin. Used for free interior picks (HATCH HPQUICKPREVIEW) and
+   * for axis-aligned constructions whose corners must stay free (RECTANG,
+   * which AutoCAD keeps immune to ORTHOMODE).
    */
   get disableTracking(): boolean {
     return this._disableTracking

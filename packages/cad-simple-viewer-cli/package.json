@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-simple-viewer-cli",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "AcCoreConsole-style headless CLI: run .scr command scripts against DXF/DWG drawings",
   "license": "MIT",
   "type": "module",
@@ -58,7 +58,7 @@
     "@mlightcad/cad-simple-viewer": "workspace:*",
     "@mlightcad/cad-svg-plugin": "workspace:*",
     "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/libredwg-converter": "3.16.10",
+    "@mlightcad/libredwg-converter": "3.16.11",
     "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/mtext-renderer": "0.13.12",
     "@njbestway/acad-rust-converter": "0.1.0",

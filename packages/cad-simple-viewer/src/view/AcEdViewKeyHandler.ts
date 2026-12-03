@@ -1,3 +1,5 @@
+import { AcDbSystemVariables, AcDbSysVarManager } from '@mlightcad/data-model'
+
 import { AcApDocManager } from '../app/index.js'
 import { acapToggleCommandLineVisible } from '../command/AcApCommandLineCmd.js'
 import { runMarkupEdit } from '../command/markup/AcApMarkupHistory.js'
@@ -153,6 +155,25 @@ export class AcEdViewKeyHandler {
         this.view.htmlTransientManager.deselectAll()
         this.view.isHtmlDirty = true
         return false
+
+      case 'F8':
+        // AutoCAD F8 toggles ortho mode; OS auto-repeat must not keep
+        // flipping it while the key is held.
+        if (e.repeat) return false
+        {
+          const database = AcApDocManager.instance.curDocument.database
+          const manager = AcDbSysVarManager.instance()
+          const current = Number(
+            manager.getVar(AcDbSystemVariables.ORTHOMODE, database)
+          )
+          manager.setVar(
+            AcDbSystemVariables.ORTHOMODE,
+            current === 0 ? 1 : 0,
+            database
+          )
+        }
+        e.preventDefault()
+        return true
 
       case 'Delete':
       case 'Backspace':

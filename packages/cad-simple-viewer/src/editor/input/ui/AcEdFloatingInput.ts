@@ -163,8 +163,10 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     this.allowPrompt = options.allowPrompt !== false
     this.allowPickCommit = options.allowPickCommit !== false
     this.suppressDisplay = !this.isDynamicInputEnabled()
-    this.orthoReferencePoint =
-      options.orthoReferencePoint ?? options.basePoint ?? undefined
+    // The caller resolves the tracking reference (acedResolveTrackingReference);
+    // an explicit undefined means the prompt opted out of ORTHO/polar tracking,
+    // so never fall back to the rubber-band base point here.
+    this.orthoReferencePoint = options.orthoReferencePoint
 
     // -----------------------------
     // OSNAP

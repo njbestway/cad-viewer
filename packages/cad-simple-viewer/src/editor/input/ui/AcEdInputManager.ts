@@ -26,6 +26,7 @@ import type { AcEdBaseView } from '../../view/index.js'
 import { AcEdInputModifiers } from '../AcEdInputModifiers.js'
 import { AcEdInputToggles } from '../AcEdInputToggles.js'
 import type { AcEditor } from '../AcEditor.js'
+import { acedResolveTrackingReference } from '../AcEdPolarTracking.js'
 import { AcEdSelectionSet } from '../AcEdSelectionSet.js'
 import { AcEdPointInputContext } from '../handler/AcEdInputHandler.js'
 import { AcEdKeywordHandler } from '../handler/AcEdKeywordHandler.js'
@@ -3139,12 +3140,12 @@ export class AcEdInputManager {
           (options.promptOptions as { disableTracking?: boolean })
             .disableTracking
         )
-      const orthoReferencePoint =
-        promptDefaults.useBasePoint && promptDefaults.basePoint
-          ? promptDefaults.basePoint
-          : disableTracking
-            ? undefined
-            : (this.lastPoint ?? undefined)
+      const orthoReferencePoint = acedResolveTrackingReference(
+        Boolean(promptDefaults.useBasePoint),
+        promptDefaults.basePoint,
+        disableTracking,
+        this.lastPoint ?? undefined
+      )
       const allowNone =
         'allowNone' in options.promptOptions
           ? (options.promptOptions as { allowNone: boolean }).allowNone

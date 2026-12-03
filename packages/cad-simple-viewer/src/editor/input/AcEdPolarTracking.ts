@@ -317,6 +317,31 @@ function nearestDisplayAngle(target: number, candidates: number[]): number {
 }
 
 /**
+ * Resolves the tracking reference (ORTHO / polar origin) for a point prompt.
+ *
+ * `disableTracking` exempts the prompt entirely — even when a base point is
+ * supplied (RECTANG second corner): the rectangle is axis-aligned by
+ * construction and AutoCAD's RECTANG ignores ORTHOMODE. Otherwise the base
+ * point wins over the editor's last point.
+ *
+ * @param useBasePoint - Whether the prompt supplies a base point.
+ * @param basePoint - The prompt base point, if any.
+ * @param disableTracking - Whether the prompt opts out of tracking.
+ * @param lastPoint - The editor's last confirmed point, if any.
+ * @returns The tracking origin, or `undefined` when tracking must not apply.
+ */
+export function acedResolveTrackingReference(
+  useBasePoint: boolean,
+  basePoint: AcGePoint2dLike | undefined,
+  disableTracking: boolean,
+  lastPoint: AcGePoint2dLike | undefined
+): AcGePoint2dLike | undefined {
+  if (disableTracking) return undefined
+  if (useBasePoint && basePoint) return basePoint
+  return lastPoint
+}
+
+/**
  * Constrains a point to the nearest polar and/or orthogonal tracking angle.
  *
  * Behavior summary:

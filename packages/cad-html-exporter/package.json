@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-html-exporter",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -36,7 +36,7 @@
     "@huh-david/bmp-js": "^0.8.8",
     "@mlightcad/cad-html-core": "workspace:*",
     "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/libredwg-converter": "3.16.10",
+    "@mlightcad/libredwg-converter": "3.16.11",
     "@mlightcad/libredwg-web": "0.9.6",
     "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/mtext-renderer": "0.13.12",
