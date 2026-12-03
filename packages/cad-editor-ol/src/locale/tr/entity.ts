@@ -151,6 +151,7 @@ export default {
     moccasin: 'Moccasin',
     navajowhite: 'Navajo Beyazı',
     navy: 'Lacivert',
+    none: 'Yok',
     oldlace: 'Eski Dantel',
     olive: 'Zeytin',
     olivedrab: 'Zeytin Yeşili',

@@ -151,6 +151,7 @@ export default {
     moccasin: 'موكاسين',
     navajowhite: 'أبيض نافاجو',
     navy: 'كحلي',
+    none: 'بلا',
     oldlace: 'دانتيل عتيق',
     olive: 'زيتوني',
     olivedrab: 'زيتوني باهت',

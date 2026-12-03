@@ -90,6 +90,11 @@ const props = defineProps<{
   displayColor?: string
   leadingIcon?: string | Component
   placeholder?: string
+  /**
+   * Offer a "None" entry that emits `undefined`. Used by the hatch background
+   * colour field, where AutoCAD's "None" means no pattern background fill.
+   */
+  allowNone?: boolean
   onCustomColorSelected?: (
     oldColor: AcCmColor | undefined
   ) => AcCmColor | undefined | Promise<AcCmColor | undefined>
@@ -121,12 +126,15 @@ const selectedDisplayColor = computed<string>(
   () => props.displayColor || keyToDisplayColor(selectedKey.value)
 )
 
-const mergedColorItems = computed(() =>
-  defaultItems.map(i => ({
+const mergedColorItems = computed(() => {
+  const items = props.allowNone
+    ? [{ key: 'none', name: 'None' }, ...defaultItems]
+    : defaultItems
+  return items.map(i => ({
     ...i,
     i18nName: colorName(i.name)
   }))
-)
+})
 
 watch(
   () => props.modelValue?.toString(),
@@ -183,7 +191,7 @@ function namedRibbonAciKey(c: AcCmColor): string | undefined {
 }
 
 function colorToKey(c?: AcCmColor): string {
-  if (!c) return ''
+  if (!c) return props.allowNone ? 'none' : ''
   if (c.isByLayer) return 'bylayer'
   if (c.isByBlock) return 'byblock'
   const namedAci = namedRibbonAciKey(c)
@@ -193,7 +201,8 @@ function colorToKey(c?: AcCmColor): string {
   return ''
 }
 
-function keyToColor(key: string): AcCmColor {
+function keyToColor(key: string): AcCmColor | undefined {
+  if (key === 'none') return undefined
   const c = new AcCmColor()
   if (key === 'bylayer') c.setByLayer()
   else if (key === 'byblock') c.setByBlock()
@@ -207,6 +216,7 @@ function keyToColor(key: string): AcCmColor {
 
 function keyToDisplayColor(key: string) {
   if (!key) return ''
+  if (key === 'none') return 'transparent'
   if (key === 'bylayer') return '#7b8794'
   if (key === 'byblock') return '#a0a8b8'
   if (key.startsWith('aci-')) {

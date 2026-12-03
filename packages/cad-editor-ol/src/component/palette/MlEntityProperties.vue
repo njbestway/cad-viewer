@@ -59,6 +59,7 @@
                 v-if="row.type === 'color'"
                 :model-value="row.accessor.get()"
                 :display-color="resolveColorDisplay(row.accessor.get())"
+                :allow-none="row.name === 'backgroundColor'"
                 disabled
               />
               <span
@@ -103,6 +104,7 @@
                 v-else-if="row.type === 'color'"
                 :model-value="row.accessor.get()"
                 :display-color="resolveColorDisplay(row.accessor.get())"
+                :allow-none="row.name === 'backgroundColor'"
                 @update:model-value="
                   (v: AcCmColor | undefined) =>
                     onPropertyChange(row as MlDisplayPropertyRow, v)
@@ -454,7 +456,7 @@ function formatDisplayValue(row: MlDisplayPropertyRow): string {
     case 'enum':
       return entityPropEnum(row.options?.find(o => o.value === v)?.label ?? '')
     case 'color':
-      return (v as AcCmColor).toString()
+      return (v as AcCmColor | undefined)?.toString() ?? ''
     case 'lineweight':
       return AcGiLineWeight[v as number]
     case 'transparency':

@@ -151,6 +151,7 @@ export default {
     moccasin: 'Moccasin',
     navajowhite: 'Navajo White',
     navy: 'Navy',
+    none: 'None',
     oldlace: 'Oldlace',
     olive: 'Olive',
     olivedrab: 'Olive Drab',
