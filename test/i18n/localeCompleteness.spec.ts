@@ -51,6 +51,14 @@ const CATALOGS: Record<string, (locale: Locale) => unknown> = {
     loadDefault(`${PKG}/cad-editor/src/locale/${l}/dialog`)(),
   'cad-editor/entity': l =>
     loadDefault(`${PKG}/cad-editor/src/locale/${l}/entity`)(),
+  'cad-editor-ol/main': l =>
+    loadDefault(`${PKG}/cad-editor-ol/src/locale/${l}/main`)(),
+  'cad-editor-ol/command': l =>
+    loadDefault(`${PKG}/cad-editor-ol/src/locale/${l}/command`)(),
+  'cad-editor-ol/dialog': l =>
+    loadDefault(`${PKG}/cad-editor-ol/src/locale/${l}/dialog`)(),
+  'cad-editor-ol/entity': l =>
+    loadDefault(`${PKG}/cad-editor-ol/src/locale/${l}/entity`)(),
   'cad-simple-viewer/main': l =>
     loadDefault(`${PKG}/cad-simple-viewer/src/i18n/${l}/main`)(),
   'cad-simple-viewer/command': l =>
@@ -80,6 +88,19 @@ const CATALOGS: Record<string, (locale: Locale) => unknown> = {
   'cad-svg-plugin/chrome': l => fromRecord(svgExportLabel, l),
   'cad-script-plugin/examples': l => fromRecord(scriptExampleCopyByLocale, l),
   'cad-html-core': l => ACEX_HTML_MESSAGES[l]
+}
+
+/**
+ * Catalogs shipping fewer locales than the full set. cad-editor-ol is a
+ * zh-first fork that deliberately ships ar/cs/en/tr/zh only — ja/ko stay
+ * upstream-only (see packages/cad-editor-ol/scripts/locale-merge.cjs).
+ */
+const OL_LOCALES = ['zh', 'tr', 'cs', 'ar'] as const
+const CATALOG_LOCALES: Record<string, readonly Locale[]> = {
+  'cad-editor-ol/main': OL_LOCALES,
+  'cad-editor-ol/command': OL_LOCALES,
+  'cad-editor-ol/dialog': OL_LOCALES,
+  'cad-editor-ol/entity': OL_LOCALES
 }
 
 /** Values that are identical to English in every language. */
@@ -131,6 +152,8 @@ const SAME_AS_ENGLISH: Partial<Record<Locale, Set<string>>> = {
     'Spline(S)',
     'Ocr',
     'Ocr(C)',
+    // AutoCAD command name with no localized Turkish equivalent.
+    'Overkill',
     'Delta  \\U+0394',
     'Ohm  \\U+2126',
     'Omega  \\U+03A9',
@@ -147,6 +170,11 @@ const SAME_AS_ENGLISH: Partial<Record<Locale, Set<string>>> = {
     'Agent',
     'Handle',
     'CAD Agent',
+    'CAD\nAgent',
+    // Czech plural of "datum", spelled like English.
+    'Data',
+    // AutoCAD command name with no localized Czech equivalent.
+    'Overkill',
     'Model',
     'Text',
     'MText',
@@ -205,7 +233,7 @@ describe('locale catalogs are fully translated', () => {
         expect(en.size).toBeGreaterThan(0)
       })
 
-      for (const locale of LOCALES) {
+      for (const locale of CATALOG_LOCALES[name] ?? LOCALES) {
         it(locale, () => {
           const target = flatten(load(locale))
           const allowed = SAME_AS_ENGLISH[locale]

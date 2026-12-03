@@ -1,119 +1,240 @@
-import enDialog from '../en/dialog'
-
 export default {
-  ...enDialog,
-
-  bconvertDlg: {
-    title: 'تحويل إلى كتلة',
-    newBlock: 'كتلة جديدة',
-    existingBlock: 'كتلة موجودة',
-    name: 'اسم الكتلة',
-    block: 'الكتلة',
-    matchingBlock: '{name} (نفس الشكل)',
-    rotation: 'الدوران (°)',
-    scale: 'المقياس',
-    autoPlacement: 'تحتوي هذه الكتلة على نفس الشكل؛ تتم مطابقة الدوران والمقياس تلقائيًا.',
-    insertionPoint: 'نقطة الإدراج',
-    pick: 'التقاط',
-    center: 'المركز',
-    attributes: 'السمات',
-    attributesHint: 'تختلف هذه النصوص بين النسخ وستصبح سمات.',
-    tag: 'الوسم',
-    prompt: 'المطالبة',
-    objects: 'الكائنات المراد تحويلها',
-    allInstances: 'الكائنات المحددة و{count} نسخة تم العثور عليها',
-    sourceOnly: 'الكائنات المحددة فقط',
-    error: {
-      nameEmpty: 'أدخل اسم الكتلة.',
-      nameInvalid: '"{name}" ليس اسم كتلة صالحًا.',
-      nameExists: 'توجد كتلة باسم "{name}" بالفعل.',
-      tagInvalid: 'يجب ألا تكون أوسام السمات فارغة وألا تحتوي على مسافات.',
-      tagDuplicate: 'يجب أن تكون أوسام السمات فريدة.',
-      noBlock: 'اختر كتلة موجودة.',
-      scaleInvalid: 'يجب أن يكون المقياس أكبر من صفر.'
+  baseDialog: {
+    ok: 'موافق',
+    cancel: 'إلغاء',
+    apply: 'تطبيق'
+  },
+  pointStyleDlg: {
+    title: 'نمط النقطة',
+    pointSize: 'حجم النقطة:'
+  },
+  drawingUnitsDlg: {
+    title: 'وحدات الرسم',
+    lengthSection: 'الطول',
+    lengthType: 'النوع:',
+    lengthPrecision: 'الدقة:',
+    lengthUnit: 'الوحدة:',
+    lengthUnitFollowDrawing: 'اتبع الرسم',
+    angleSection: 'الزاوية',
+    angleType: 'النوع:',
+    anglePrecision: 'الدقة:',
+    clockwise: 'مع عقارب الساعة',
+    insertionSection: 'مقياس الإدراج',
+    insertionUnits: 'وحدات قياس المحتوى المدرج:',
+    linear: {
+      scientific: 'علمي',
+      decimal: 'عشري',
+      engineering: 'هندسي',
+      architectural: 'معماري',
+      fractional: 'كسري',
+      windowsDesktop: 'سطح مكتب Windows'
+    },
+    angle: {
+      decimalDegrees: 'درجات عشرية',
+      dms: 'درجة/دقيقة/ثانية',
+      gradians: 'غراديان',
+      radians: 'راديان',
+      surveyors: 'وحدات المساحة'
+    },
+    insUnits: {
+      _0: 'بدون وحدة',
+      _1: 'بوصة',
+      _2: 'قدم',
+      _3: 'ميل',
+      _4: 'ملليمتر',
+      _5: 'سنتيمتر',
+      _6: 'متر',
+      _7: 'كيلومتر',
+      _8: 'ميكروبوصة',
+      _9: 'ميلز',
+      _10: 'ياردة',
+      _11: 'أنغستروم',
+      _12: 'نانومتر',
+      _13: 'ميكرون',
+      _14: 'ديسيمتر',
+      _15: 'ديكامتر',
+      _16: 'هكتومتر',
+      _17: 'غيغامتر',
+      _18: 'وحدة فلكية',
+      _19: 'سنة ضوئية',
+      _20: 'فرسخ فلكي',
+      _21: 'قدم مساحية أمريكية',
+      _22: 'بوصة مساحية أمريكية',
+      _23: 'ياردة مساحية أمريكية',
+      _24: 'ميل مساحي أمريكي'
     }
   },
-
-  viewManagerDlg: {
-    title: 'مدير العروض',
-    current: 'الحالي',
-    modelViews: 'عروض النموذج',
-    layoutViews: 'عروض التخطيط',
-    presetViews: 'العروض المعدة مسبقًا',
-    general: 'عام',
-    view: 'العرض',
-    name: 'الاسم',
-    layerSnapshot: 'لقطة الطبقات',
-    yes: 'نعم',
-    no: 'لا',
-    center: 'المركز',
-    height: 'الارتفاع',
-    width: 'العرض',
-    roll: 'زاوية الدوران',
+  colorPickerDlg: {
+    title: 'اختيار اللون',
+    aciTabTitle: 'فهرس الألوان',
+    rgbTabTitle: 'لون حقيقي'
+  },
+  filterDlg: {
+    title: 'عوامل تصفية تحديد العناصر',
+    combine: 'دمج الشروط',
+    and: 'مطابقة الكل (AND)',
+    or: 'مطابقة أي منها (OR)',
+    addCondition: 'إضافة شرط',
+    removeCondition: 'إزالة الشرط',
+    conditionRequired: 'أدخل قيمة لشرط واحد على الأقل'
+  },
+  quickSelectDlg: {
+    title: 'تحديد سريع',
+    applyTo: 'تطبيق على',
+    applyToEntireDrawing: 'الرسم بالكامل',
+    applyToCurrentSelection: 'التحديد الحالي',
+    objectType: 'نوع العنصر',
+    allObjectTypes: 'متعدد',
+    property: 'الخاصية',
+    operator: 'المعامل',
+    value: 'القيمة',
+    howToApply: 'طريقة التطبيق',
+    propObjectType: 'نوع العنصر',
+    propHandle: 'المعرف (Handle)',
+    handleValuePlaceholder: 'أدخل معرف العنصر (Handle)',
+    propLayer: 'الطبقة',
+    propColor: 'اللون',
+    propLineType: 'نوع الخط',
+    propLineWeight: 'سُمك الخط',
+    opEquals: 'يساوي',
+    opNotEquals: 'لا يساوي',
+    opGreaterThan: 'أكبر من',
+    opGreaterThanOrEqual: 'أكبر من أو يساوي',
+    opLessThan: 'أقل من',
+    opLessThanOrEqual: 'أقل من أو يساوي',
+    modeSet: 'تضمين في مجموعة تحديد جديدة',
+    modeAdd: 'إضافة إلى مجموعة التحديد الحالية',
+    modeRemove: 'استبعاد من مجموعة التحديد الحالية',
+    previewResult: 'العناصر المطابقة: {count} / إجمالي العناصر: {total}',
+    valueRequired: 'يرجى تحديد قيمة للتصفية',
+    selectionResult: 'تم العثور على {count} عنصر وتطبيقها على التحديد'
+  },
+  textStyleDlg: {
+    title: 'نمط النص',
+    currentStyle: 'نمط النص الحالي: {name}',
+    styles: 'الأنماط',
+    fontSection: 'الخط',
+    fontName: 'اسم الخط:',
+    fontStyle: 'نمط الخط:',
+    useBigFont: 'استخدام الخط الكبير',
+    bigFontName: 'الخط الكبير:',
+    sizeSection: 'الحجم',
+    textHeight: 'الارتفاع:',
+    effectsSection: 'التأثيرات',
+    upsideDown: 'مقلوب رأسيًا',
+    backwards: 'معكوس',
+    vertical: 'رأسي',
+    widthFactor: 'معامل العرض:',
+    obliqueAngle: 'زاوية الميل:',
     setCurrent: 'تعيين كحالي',
-    new: 'جديد…',
-    updateLayers: 'تحديث الطبقات',
-    editBoundaries: 'تحرير الحدود',
+    new: 'جديد...',
     delete: 'حذف',
-    close: 'إغلاق',
-    firstCorner: 'حدد الركن الأول',
-    secondCorner: 'حدد الركن المقابل',
-    notFound: 'لم يتم العثور على العرض "{name}".',
-    layersUpdated: 'تم تحديث لقطة الطبقات.',
-    boundariesUpdated: 'تم تحديث حدود العرض.',
-    deleted: 'تم حذف العرض "{name}".',
-    topPresetHint: 'العرض العلوي هو بالفعل عرض المسقط النشط في هذا العارض ثنائي الأبعاد.'
+    newTitle: 'نمط نص جديد',
+    newStyleName: 'اسم النمط:',
+    newPrompt: 'أدخل اسم نمط النص الجديد:',
+    newNameRequired: 'يرجى إدخال اسم لنمط النص.',
+    deleteTitle: 'حذف نمط النص',
+    deleteConfirm: 'حذف نمط النص "{name}"؟',
+    invalidName: 'لا يمكن أن يحتوي اسم النمط على ;=<>`\\/,',
+    duplicateName: 'يوجد نمط نص بهذا الاسم بالفعل.',
+    created: 'تم إنشاء نمط النص "{name}".',
+    deleted: 'تم حذف نمط النص "{name}".',
+    setCurrentDone: 'تم تعيين نمط النص الحالي إلى "{name}".'
   },
-  newViewDlg: {
-    title: 'عرض جديد',
-    name: 'اسم العرض',
-    boundary: 'الحدود',
-    currentDisplay: 'العرض الحالي',
-    defineWindow: 'تحديد نافذة',
-    saveLayerSnapshot: 'حفظ لقطة الطبقات مع العرض',
-    nameRequired: 'أدخل اسم العرض.',
-    nameInvalid: 'لا يمكن أن تحتوي أسماء العروض على < > / \\ " : ; ? * | , = ` أو فواصل أسطر.',
-    nameExists: 'يوجد عرض باسم "{name}" بالفعل.',
-    writeRequired: 'يتطلب إنشاء العروض المسماة وضع الكتابة.',
-    createFailed: 'تعذر إنشاء العرض المسمى.',
-    firstCorner: 'حدد الركن الأول',
-    secondCorner: 'حدد الركن المقابل',
-    created: 'تم إنشاء العرض "{name}".'
+  attEditDlg: {
+    title: 'محرر السمات المتقدم',
+    block: 'الكتلة:',
+    tag: 'الوسم:',
+    selectBlock: 'اختيار كتلة',
+    tabAttribute: 'السمة',
+    tabTextOptions: 'خيارات النص',
+    tabProperties: 'الخصائص',
+    colTag: 'الوسم',
+    colPrompt: 'المطالبة',
+    colValue: 'القيمة',
+    value: 'القيمة:',
+    textStyle: 'نمط النص:',
+    justification: 'المحاذاة:',
+    backwards: 'معكوس',
+    upsideDown: 'مقلوب رأسيًا',
+    height: 'الارتفاع:',
+    widthFactor: 'معامل العرض:',
+    rotation: 'الدوران:',
+    obliqueAngle: 'زاوية الميل:',
+    annotative: 'تعليقي',
+    boundaryWidth: 'عرض الحدود:',
+    layer: 'الطبقة:',
+    linetype: 'نوع الخط:',
+    color: 'اللون:',
+    lineweight: 'سُمك الخط:',
+    plotStyle: 'نمط الطباعة:',
+    promptSelectBlock: 'حدد كتلة تحتوي على سمات:',
+    rejectSelectBlock: 'يجب أن يكون العنصر كتلة تحتوي على سمات.',
+    noAttributes: 'الكتلة المحددة لا تحتوي على سمات.',
+    justify: {
+      left: 'يسار',
+      center: 'وسط',
+      right: 'يمين',
+      align: 'محاذاة',
+      middle: 'منتصف',
+      fit: 'ملاءمة',
+      topLeft: 'أعلى يسار',
+      topCenter: 'أعلى وسط',
+      topRight: 'أعلى يمين',
+      middleLeft: 'منتصف يسار',
+      middleCenter: 'منتصف وسط',
+      middleRight: 'منتصف يمين',
+      bottomLeft: 'أسفل يسار',
+      bottomCenter: 'أسفل وسط',
+      bottomRight: 'أسفل يمين'
+    }
   },
-  ucsManagerDlg: {
-    title: 'UCS',
-    tabs: {
-      named: 'أنظمة UCS المسماة',
-      settings: 'الإعدادات'
-    },
-    currentUcs: 'UCS الحالي: {name}',
-    setCurrent: 'تعيين كحالي',
-    details: 'التفاصيل',
-    rename: 'إعادة تسمية',
-    delete: 'حذف',
-    renamePrompt: 'أدخل اسمًا جديدًا لـ UCS:',
-    renameFailed: 'تعذرت إعادة تسمية UCS.',
-    deleteFailed: 'تعذر حذف UCS.',
-    help: 'تعليمات',
-    iconSettings: 'إعدادات أيقونة UCS',
-    iconOn: 'تشغيل',
-    iconAtOrigin: 'العرض عند نقطة أصل UCS',
-    applyToAllViewports: 'تطبيق على جميع إطارات العرض النشطة',
-    allowSelectingIcon: 'السماح بتحديد أيقونة UCS',
-    ucsSettings: 'إعدادات UCS',
-    saveWithViewport: 'حفظ UCS مع إطار العرض',
-    updateViewToPlan: 'تحديث العرض إلى المسقط عند تغيير UCS'
+  attDefDlg: {
+    title: 'تعريف السمة',
+    modeSection: 'الوضع',
+    invisible: 'غير مرئي',
+    constant: 'ثابت',
+    verify: 'تحقق',
+    preset: 'مُسبق',
+    lockPosition: 'قفل الموضع',
+    multipleLines: 'أسطر متعددة',
+    insertionSection: 'نقطة الإدراج',
+    specifyOnScreen: 'تحديد على الشاشة',
+    attributeSection: 'السمة',
+    tag: 'الوسم:',
+    prompt: 'المطالبة:',
+    default: 'الافتراضي:',
+    textSection: 'إعدادات النص',
+    justification: 'المحاذاة:',
+    textStyle: 'نمط النص:',
+    annotative: 'تعليقي',
+    height: 'ارتفاع النص:',
+    rotation: 'الدوران:',
+    boundaryWidth: 'عرض الحدود:',
+    alignBelow: 'محاذاة أسفل تعريف السمة السابق',
+    tagRequired: 'وسم السمة مطلوب.',
+    noPrevious: 'لم يتم العثور على تعريف سمة سابق.',
+    promptInsertionPoint: 'حدد نقطة البداية:',
+    promptHeight: 'حدد الارتفاع:',
+    promptRotation: 'حدد زاوية الدوران:',
+    justify: {
+      left: 'يسار',
+      center: 'وسط',
+      right: 'يمين',
+      align: 'محاذاة',
+      middle: 'منتصف',
+      fit: 'ملاءمة',
+      topLeft: 'أعلى يسار',
+      topCenter: 'أعلى وسط',
+      topRight: 'أعلى يمين',
+      middleLeft: 'منتصف يسار',
+      middleCenter: 'منتصف وسط',
+      middleRight: 'منتصف يمين',
+      bottomLeft: 'أسفل يسار',
+      bottomCenter: 'أسفل وسط',
+      bottomRight: 'أسفل يمين'
+    }
   },
-  ucsDetailsDlg: {
-    title: 'تفاصيل UCS',
-    name: 'الاسم',
-    origin: 'نقطة الأصل',
-    xAxis: 'المحور X',
-    yAxis: 'المحور Y',
-    zAxis: 'المحور Z',
-    relativeTo: 'نسبةً إلى'
-  },
-
   dimStyleDlg: {
     title: 'مدير أنماط الأبعاد',
     current: 'نمط الأبعاد الحالي: {name}',
@@ -479,7 +600,115 @@ export default {
       linedCenter: 'خط علوي / خط سفلي'
     }
   },
-
+  viewManagerDlg: {
+    title: 'مدير العروض',
+    current: 'الحالي',
+    modelViews: 'عروض النموذج',
+    layoutViews: 'عروض التخطيط',
+    presetViews: 'العروض المعدة مسبقًا',
+    general: 'عام',
+    view: 'العرض',
+    name: 'الاسم',
+    layerSnapshot: 'لقطة الطبقات',
+    yes: 'نعم',
+    no: 'لا',
+    center: 'المركز',
+    height: 'الارتفاع',
+    width: 'العرض',
+    roll: 'زاوية الدوران',
+    setCurrent: 'تعيين كحالي',
+    new: 'جديد…',
+    updateLayers: 'تحديث الطبقات',
+    editBoundaries: 'تحرير الحدود',
+    delete: 'حذف',
+    close: 'إغلاق',
+    firstCorner: 'حدد الركن الأول',
+    secondCorner: 'حدد الركن المقابل',
+    notFound: 'لم يتم العثور على العرض "{name}".',
+    layersUpdated: 'تم تحديث لقطة الطبقات.',
+    boundariesUpdated: 'تم تحديث حدود العرض.',
+    deleted: 'تم حذف العرض "{name}".',
+    topPresetHint: 'العرض العلوي هو بالفعل عرض المسقط النشط في هذا العارض ثنائي الأبعاد.'
+  },
+  bconvertDlg: {
+    title: 'تحويل إلى كتلة',
+    newBlock: 'كتلة جديدة',
+    existingBlock: 'كتلة موجودة',
+    name: 'اسم الكتلة',
+    block: 'الكتلة',
+    matchingBlock: '{name} (نفس الشكل)',
+    rotation: 'الدوران (°)',
+    scale: 'المقياس',
+    autoPlacement: 'تحتوي هذه الكتلة على نفس الشكل؛ تتم مطابقة الدوران والمقياس تلقائيًا.',
+    insertionPoint: 'نقطة الإدراج',
+    pick: 'التقاط',
+    center: 'المركز',
+    attributes: 'السمات',
+    attributesHint: 'تختلف هذه النصوص بين النسخ وستصبح سمات.',
+    tag: 'الوسم',
+    prompt: 'المطالبة',
+    objects: 'الكائنات المراد تحويلها',
+    allInstances: 'الكائنات المحددة و{count} نسخة تم العثور عليها',
+    sourceOnly: 'الكائنات المحددة فقط',
+    error: {
+      nameEmpty: 'أدخل اسم الكتلة.',
+      nameInvalid: '"{name}" ليس اسم كتلة صالحًا.',
+      nameExists: 'توجد كتلة باسم "{name}" بالفعل.',
+      tagInvalid: 'يجب ألا تكون أوسام السمات فارغة وألا تحتوي على مسافات.',
+      tagDuplicate: 'يجب أن تكون أوسام السمات فريدة.',
+      noBlock: 'اختر كتلة موجودة.',
+      scaleInvalid: 'يجب أن يكون المقياس أكبر من صفر.'
+    }
+  },
+  newViewDlg: {
+    title: 'عرض جديد',
+    name: 'اسم العرض',
+    boundary: 'الحدود',
+    currentDisplay: 'العرض الحالي',
+    defineWindow: 'تحديد نافذة',
+    saveLayerSnapshot: 'حفظ لقطة الطبقات مع العرض',
+    nameRequired: 'أدخل اسم العرض.',
+    nameInvalid: 'لا يمكن أن تحتوي أسماء العروض على < > / \\ " : ; ? * | , = ` أو فواصل أسطر.',
+    nameExists: 'يوجد عرض باسم "{name}" بالفعل.',
+    writeRequired: 'يتطلب إنشاء العروض المسماة وضع الكتابة.',
+    createFailed: 'تعذر إنشاء العرض المسمى.',
+    firstCorner: 'حدد الركن الأول',
+    secondCorner: 'حدد الركن المقابل',
+    created: 'تم إنشاء العرض "{name}".'
+  },
+  ucsManagerDlg: {
+    title: 'UCS',
+    tabs: {
+      named: 'أنظمة UCS المسماة',
+      settings: 'الإعدادات'
+    },
+    currentUcs: 'UCS الحالي: {name}',
+    setCurrent: 'تعيين كحالي',
+    details: 'التفاصيل',
+    rename: 'إعادة تسمية',
+    delete: 'حذف',
+    renamePrompt: 'أدخل اسمًا جديدًا لـ UCS:',
+    renameFailed: 'تعذرت إعادة تسمية UCS.',
+    deleteFailed: 'تعذر حذف UCS.',
+    help: 'تعليمات',
+    iconSettings: 'إعدادات أيقونة UCS',
+    iconOn: 'تشغيل',
+    iconAtOrigin: 'العرض عند نقطة أصل UCS',
+    applyToAllViewports: 'تطبيق على جميع إطارات العرض النشطة',
+    allowSelectingIcon: 'السماح بتحديد أيقونة UCS',
+    ucsSettings: 'إعدادات UCS',
+    saveWithViewport: 'حفظ UCS مع إطار العرض',
+    updateViewToPlan: 'تحديث العرض إلى المسقط عند تغيير UCS'
+  },
+  ucsDetailsDlg: {
+    title: 'تفاصيل UCS',
+    name: 'الاسم',
+    origin: 'نقطة الأصل',
+    xAxis: 'المحور X',
+    yAxis: 'المحور Y',
+    zAxis: 'المحور Z',
+    relativeTo: 'نسبةً إلى'
+  },
   classicGroupDlg: {
     title: 'تجميع الكائنات',
     groupName: 'اسم المجموعة',
@@ -523,151 +752,40 @@ export default {
     reverseOrder: 'عكس الترتيب',
     highlight: 'تمييز'
   },
-
-  baseDialog: {
-    ...enDialog.baseDialog,
-    ok: 'موافق',
-    cancel: 'إلغاء',
-    apply: 'تطبيق'
-  },
-
-  pointStyleDlg: {
-    ...enDialog.pointStyleDlg,
-    title: 'نمط النقطة',
-    pointSize: 'حجم النقطة:'
-  },
-
-  drawingUnitsDlg: {
-    ...enDialog.drawingUnitsDlg,
-
-    title: 'وحدات الرسم',
-
-    lengthSection: 'الطول',
-    lengthType: 'النوع:',
-    lengthPrecision: 'الدقة:',
-    lengthUnit: 'الوحدة:',
-    lengthUnitFollowDrawing: 'اتبع الرسم',
-
-    angleSection: 'الزاوية',
-    angleType: 'النوع:',
-    anglePrecision: 'الدقة:',
-
-    clockwise: 'مع عقارب الساعة',
-
-    insertionSection: 'مقياس الإدراج',
-    insertionUnits: 'وحدات قياس المحتوى المدرج:',
-
-    linear: {
-      ...enDialog.drawingUnitsDlg.linear,
-      scientific: 'علمي',
-      decimal: 'عشري',
-      engineering: 'هندسي',
-      architectural: 'معماري',
-      fractional: 'كسري',
-      windowsDesktop: 'سطح مكتب Windows'
-    },
-
-    angle: {
-      ...enDialog.drawingUnitsDlg.angle,
-      decimalDegrees: 'درجات عشرية',
-      dms: 'درجة/دقيقة/ثانية',
-      gradians: 'غراديان',
-      radians: 'راديان',
-      surveyors: 'وحدات المساحة'
-    },
-
-    insUnits: {
-      ...enDialog.drawingUnitsDlg.insUnits,
-      _0: 'بدون وحدة',
-      _1: 'بوصة',
-      _2: 'قدم',
-      _3: 'ميل',
-      _4: 'ملليمتر',
-      _5: 'سنتيمتر',
-      _6: 'متر',
-      _7: 'كيلومتر',
-      _8: 'ميكروبوصة',
-      _9: 'ميلز',
-      _10: 'ياردة',
-      _11: 'أنغستروم',
-      _12: 'نانومتر',
-      _13: 'ميكرون',
-      _14: 'ديسيمتر',
-      _15: 'ديكامتر',
-      _16: 'هكتومتر',
-      _17: 'غيغامتر',
-      _18: 'وحدة فلكية',
-      _19: 'سنة ضوئية',
-      _20: 'فرسخ فلكي',
-      _21: 'قدم مساحية أمريكية',
-      _22: 'بوصة مساحية أمريكية',
-      _23: 'ياردة مساحية أمريكية',
-      _24: 'ميل مساحي أمريكي'
-    }
-  },
-
-  colorPickerDlg: {
-    ...enDialog.colorPickerDlg,
-    title: 'اختيار اللون',
-    aciTabTitle: 'فهرس الألوان',
-    rgbTabTitle: 'لون حقيقي'
-  },
-
   exportHtmlDlg: {
-    ...enDialog.exportHtmlDlg,
     title: 'تصدير إلى HTML',
     tabData: 'البيانات',
     tabDisplay: 'العرض',
     tabSecurity: 'الأمان',
-
     exportFormat: 'تنسيق التصدير',
     exportFormatSingle: 'HTML مستقل',
     exportFormatSingleHint: 'ملف .html واحد يمكن فتحه دون اتصال',
     exportFormatMulti: 'حزمة متعددة الملفات (ZIP)',
-    exportFormatMultiHint:
-      'يُنزّل zip؛ بعد فك الضغط والاستضافة يمكن التحميل التدريجي. كلمة المرور والصلاحية لـ HTML المستقل فقط',
-    securitySingleOnlyHint:
-      'كلمة المرور والصلاحية متاحتان فقط لتصدير HTML المستقل.',
-
+    exportFormatMultiHint: 'يُنزّل zip؛ بعد فك الضغط والاستضافة يمكن التحميل التدريجي. كلمة المرور والصلاحية لـ HTML المستقل فقط',
+    securitySingleOnlyHint: 'كلمة المرور والصلاحية متاحتان فقط لتصدير HTML المستقل.',
     packageSection: 'أجزاء الحزمة',
     chunkSizeMiB: 'حجم الجزء (ميبيبايت)',
-    chunkSizeMiBHint:
-      'الحد الأقصى للحجم غير المضغوط لكل جزء هندسي أو OSNAP. الأجزاء الأصغر تظهر أسرع؛ الأكبر تقلل عدد التنزيلات',
+    chunkSizeMiBHint: 'الحد الأقصى للحجم غير المضغوط لكل جزء هندسي أو OSNAP. الأجزاء الأصغر تظهر أسرع؛ الأكبر تقلل عدد التنزيلات',
     compressChunks: 'ضغط الأجزاء',
-    compressChunksHint:
-      'ضغط gzip لكل جزء قبل الأرشفة. أوقف الخيار لكتابة ACEC/ACEO خام',
-
+    compressChunksHint: 'ضغط gzip لكل جزء قبل الأرشفة. أوقف الخيار لكتابة ACEC/ACEO خام',
     layersSection: 'الطبقات',
     exportInvisibleLayers: 'تصدير الطبقات غير المرئية',
-    exportInvisibleLayersHint:
-      'تضمين العناصر الموجودة على الطبقات المتوقفة أو المجمدة في الملف المُصدّر',
-
+    exportInvisibleLayersHint: 'تضمين العناصر الموجودة على الطبقات المتوقفة أو المجمدة في الملف المُصدّر',
     layoutsSection: 'المخططات',
     exportLayouts: 'تصدير المخططات',
-    exportLayoutsHint:
-      'تضمين مخططات مساحة الورق في الملف المُصدّر',
-
+    exportLayoutsHint: 'تضمين مخططات مساحة الورق في الملف المُصدّر',
     yes: 'نعم',
     no: 'لا',
-
     initialView: 'العرض الأولي',
     initialViewExtents: 'حدود الرسم',
-    initialViewExtentsHint:
-      'تكبير العرض إلى حدود الرسم عند فتح ملف HTML',
-
+    initialViewExtentsHint: 'تكبير العرض إلى حدود الرسم عند فتح ملف HTML',
     initialViewCurrent: 'العرض الحالي',
-    initialViewCurrentHint:
-      'الحفاظ على مركز العرض ومستوى التكبير الحالي',
-
+    initialViewCurrentHint: 'الحفاظ على مركز العرض ومستوى التكبير الحالي',
     viewerMode: 'وضع العارض',
     viewerModeView: 'عرض',
-    viewerModeViewHint:
-      'التحريك والتكبير والتحكم في الطبقات فقط',
-
+    viewerModeViewHint: 'التحريك والتكبير والتحكم في الطبقات فقط',
     viewerModeMeasure: 'قياس ومراجعة',
-    viewerModeMeasureHint:
-      'أدوات العرض بالإضافة إلى القياسات وتعليقات المراجعة',
-
+    viewerModeMeasureHint: 'أدوات العرض بالإضافة إلى القياسات وتعليقات المراجعة',
     expirySection: 'مدة الصلاحية',
     expiry1Day: 'يوم واحد',
     expiry7Days: '7 أيام',
@@ -677,20 +795,16 @@ export default {
     expiryCustomPlaceholder: 'اختر تاريخ ووقت الانتهاء',
     expiryCustomRequired: 'يرجى اختيار تاريخ ووقت انتهاء مخصص.',
     expiryCustomPast: 'يجب أن يكون وقت الانتهاء المخصص في المستقبل.',
-    expiryHint:
-      'بعد انتهاء مدة الصلاحية، لن يمكن فتح ملف HTML المُصدَّر.',
+    expiryHint: 'بعد انتهاء مدة الصلاحية، لن يمكن فتح ملف HTML المُصدَّر.',
     passwordSection: 'كلمة المرور',
     passwordPlaceholder: 'اتركه فارغًا لعدم تعيين كلمة مرور',
-    passwordHint:
-      'عند التعيين، يتطلب فتح ملف HTML إدخال كلمة المرور الصحيحة. أدخلها يدويًا أو أنشئها بالزر.',
+    passwordHint: 'عند التعيين، يتطلب فتح ملف HTML إدخال كلمة المرور الصحيحة. أدخلها يدويًا أو أنشئها بالزر.',
     generatePassword: 'إنشاء كلمة مرور',
     copyPassword: 'نسخ',
     copyPasswordSuccess: 'تم نسخ كلمة المرور إلى الحافظة.',
     copyPasswordFailed: 'تعذر نسخ كلمة المرور إلى الحافظة.'
   },
-
   exportPdfDlg: {
-    ...enDialog.exportPdfDlg,
     title: 'تصدير إلى PDF',
     modelSpaceSection: 'مساحة النموذج',
     modelSpaceDisplay: 'العرض',
@@ -709,228 +823,77 @@ export default {
     yes: 'نعم',
     no: 'لا'
   },
-
-  filterDlg: {
-    title: 'عوامل تصفية تحديد العناصر',
-    combine: 'دمج الشروط',
-    and: 'مطابقة الكل (AND)',
-    or: 'مطابقة أي منها (OR)',
-    addCondition: 'إضافة شرط',
-    removeCondition: 'إزالة الشرط',
-    conditionRequired: 'أدخل قيمة لشرط واحد على الأقل'
+  matchPropDlg: {
+    title: 'إعدادات مطابقة الخصائص',
+    hint: 'اختر الخصائص المراد نسخها من العنصر المصدر إلى عناصر الوجهة.',
+    color: 'اللون',
+    layer: 'الطبقة',
+    lineType: 'نوع الخط',
+    lineWeight: 'سُمك الخط',
+    linetypeScale: 'مقياس نوع الخط',
+    transparency: 'الشفافية',
+    visibility: 'الرؤية'
   },
-  quickSelectDlg: {
-    ...enDialog.quickSelectDlg,
-
-    title: 'تحديد سريع',
-    applyTo: 'تطبيق على',
-    applyToEntireDrawing: 'الرسم بالكامل',
-    applyToCurrentSelection: 'التحديد الحالي',
-
-    objectType: 'نوع العنصر',
-    allObjectTypes: 'متعدد',
-    property: 'الخاصية',
-    operator: 'المعامل',
-    value: 'القيمة',
-
-    howToApply: 'طريقة التطبيق',
-
-    propObjectType: 'نوع العنصر',
-    propHandle: 'المعرف (Handle)',
-    handleValuePlaceholder: 'أدخل معرف العنصر (Handle)',
-    propLayer: 'الطبقة',
-    propColor: 'اللون',
-    propLineType: 'نوع الخط',
-    propLineWeight: 'سُمك الخط',
-
-    opEquals: 'يساوي',
-    opNotEquals: 'لا يساوي',
-    opGreaterThan: 'أكبر من',
-    opGreaterThanOrEqual: 'أكبر من أو يساوي',
-    opLessThan: 'أقل من',
-    opLessThanOrEqual: 'أقل من أو يساوي',
-
-    modeSet: 'تضمين في مجموعة تحديد جديدة',
-    modeAdd: 'إضافة إلى مجموعة التحديد الحالية',
-    modeRemove: 'استبعاد من مجموعة التحديد الحالية',
-
-    previewResult:
-      'العناصر المطابقة: {count} / إجمالي العناصر: {total}',
-
-    valueRequired: 'يرجى تحديد قيمة للتصفية',
-
-    selectionResult:
-      'تم العثور على {count} عنصر وتطبيقها على التحديد'
-  },
-
-  textStyleDlg: {
-    ...enDialog.textStyleDlg,
-
-    title: 'نمط النص',
-    currentStyle: 'نمط النص الحالي: {name}',
-    styles: 'الأنماط',
-
-    fontSection: 'الخط',
-    fontName: 'اسم الخط:',
-    fontStyle: 'نمط الخط:',
-    useBigFont: 'استخدام الخط الكبير',
-    bigFontName: 'الخط الكبير:',
-
-    sizeSection: 'الحجم',
-    textHeight: 'الارتفاع:',
-
-    effectsSection: 'التأثيرات',
-    upsideDown: 'مقلوب رأسيًا',
-    backwards: 'معكوس',
-    vertical: 'رأسي',
-
-    widthFactor: 'معامل العرض:',
-    obliqueAngle: 'زاوية الميل:',
-
-    setCurrent: 'تعيين كحالي',
-    new: 'جديد...',
-    delete: 'حذف',
-
-    newTitle: 'نمط نص جديد',
-    newStyleName: 'اسم النمط:',
-    newPrompt: 'أدخل اسم نمط النص الجديد:',
-    newNameRequired: 'يرجى إدخال اسم لنمط النص.',
-
-    deleteTitle: 'حذف نمط النص',
-    deleteConfirm: 'حذف نمط النص "{name}"؟',
-
-    invalidName: 'لا يمكن أن يحتوي اسم النمط على ;=<>`\\/,',
-    duplicateName: 'يوجد نمط نص بهذا الاسم بالفعل.',
-
-    created: 'تم إنشاء نمط النص "{name}".',
-    deleted: 'تم حذف نمط النص "{name}".',
-    setCurrentDone: 'تم تعيين نمط النص الحالي إلى "{name}".'
-  },
-
-  attEditDlg: {
-    ...enDialog.attEditDlg,
-
-    title: 'محرر السمات المتقدم',
-
-    block: 'الكتلة:',
-    tag: 'الوسم:',
-    selectBlock: 'اختيار كتلة',
-
-    tabAttribute: 'السمة',
-    tabTextOptions: 'خيارات النص',
-    tabProperties: 'الخصائص',
-
-    colTag: 'الوسم',
-    colPrompt: 'المطالبة',
-    colValue: 'القيمة',
-
-    value: 'القيمة:',
-    textStyle: 'نمط النص:',
-    justification: 'المحاذاة:',
-
-    backwards: 'معكوس',
-    upsideDown: 'مقلوب رأسيًا',
-
-    height: 'الارتفاع:',
-    widthFactor: 'معامل العرض:',
-    rotation: 'الدوران:',
-    obliqueAngle: 'زاوية الميل:',
-
-    annotative: 'تعليقي',
-    boundaryWidth: 'عرض الحدود:',
-
-    layer: 'الطبقة:',
-    linetype: 'نوع الخط:',
-    color: 'اللون:',
-    lineweight: 'سُمك الخط:',
-    plotStyle: 'نمط الطباعة:',
-
-    promptSelectBlock: 'حدد كتلة تحتوي على سمات:',
-    rejectSelectBlock: 'يجب أن يكون العنصر كتلة تحتوي على سمات.',
-    noAttributes: 'الكتلة المحددة لا تحتوي على سمات.',
-
-    justify: {
-      ...enDialog.attEditDlg.justify,
-      left: 'يسار',
-      center: 'وسط',
-      right: 'يمين',
-      align: 'محاذاة',
-      middle: 'منتصف',
-      fit: 'ملاءمة',
-
-      topLeft: 'أعلى يسار',
-      topCenter: 'أعلى وسط',
-      topRight: 'أعلى يمين',
-
-      middleLeft: 'منتصف يسار',
-      middleCenter: 'منتصف وسط',
-      middleRight: 'منتصف يمين',
-
-      bottomLeft: 'أسفل يسار',
-      bottomCenter: 'أسفل وسط',
-      bottomRight: 'أسفل يمين'
+  purgeDlg: {
+    title: 'تنظيف',
+    selectAll: 'تحديد الكل',
+    summary: '{count} عنصر قابل للتنظيف',
+    refresh: 'تحديث',
+    empty: 'لم يتم العثور على عناصر غير مستخدمة',
+    purged: 'تم تنظيف {count} عنصر',
+    categories: {
+      blocks: 'الكتل',
+      layers: 'الطبقات',
+      linetypes: 'أنواع الخطوط',
+      textStyles: 'أنماط النص',
+      dimStyles: 'أنماط الأبعاد'
     }
   },
-
-  attDefDlg: {
-    ...enDialog.attDefDlg,
-
-    title: 'تعريف السمة',
-
-    modeSection: 'الوضع',
-    invisible: 'غير مرئي',
-    constant: 'ثابت',
-    verify: 'تحقق',
-    preset: 'مُسبق',
-    lockPosition: 'قفل الموضع',
-    multipleLines: 'أسطر متعددة',
-
-    insertionSection: 'نقطة الإدراج',
-    specifyOnScreen: 'تحديد على الشاشة',
-
-    attributeSection: 'السمة',
-    tag: 'الوسم:',
-    prompt: 'المطالبة:',
-    default: 'الافتراضي:',
-
-    textSection: 'إعدادات النص',
-    justification: 'المحاذاة:',
-    textStyle: 'نمط النص:',
-    annotative: 'تعليقي',
-
-    height: 'ارتفاع النص:',
-    rotation: 'الدوران:',
-    boundaryWidth: 'عرض الحدود:',
-
-    alignBelow: 'محاذاة أسفل تعريف السمة السابق',
-
-    tagRequired: 'وسم السمة مطلوب.',
-    noPrevious: 'لم يتم العثور على تعريف سمة سابق.',
-
-    promptInsertionPoint: 'حدد نقطة البداية:',
-    promptHeight: 'حدد الارتفاع:',
-    promptRotation: 'حدد زاوية الدوران:',
-
-    justify: {
-      ...enDialog.attDefDlg.justify,
-      left: 'يسار',
-      center: 'وسط',
-      right: 'يمين',
-      align: 'محاذاة',
-      middle: 'منتصف',
-      fit: 'ملاءمة',
-
-      topLeft: 'أعلى يسار',
-      topCenter: 'أعلى وسط',
-      topRight: 'أعلى يمين',
-
-      middleLeft: 'منتصف يسار',
-      middleCenter: 'منتصف وسط',
-      middleRight: 'منتصف يمين',
-
-      bottomLeft: 'أسفل يسار',
-      bottomCenter: 'أسفل وسط',
-      bottomRight: 'أسفل يمين'
+  layerStatesDlg: {
+    title: 'مدير حالات الطبقات',
+    namePlaceholder: 'اسم حالة الطبقة الجديدة',
+    save: 'حفظ',
+    empty: 'لا توجد حالات طبقات محفوظة',
+    layerCount: '{count} طبقة',
+    restore: 'استعادة',
+    delete: 'حذف',
+    saved: 'تم حفظ حالة الطبقة "{name}"',
+    writeRequired: 'افتح الرسم في وضع التحرير لاستعادة حالات الطبقات',
+    restored: 'تمت استعادة حالة الطبقة "{name}"',
+    restoreFailed: 'لا يوجد ما يُستعاد — الطبقات المحفوظة لم تعد موجودة'
+  },
+  dataExtractionDlg: {
+    title: 'استخراج البيانات',
+    hint: 'استخرج كميات العناصر وخصائصها إلى جدول، ثم صدّره إلى Excel (.xlsx) أو CSV — بالكامل في المتصفح.',
+    scope: 'النطاق',
+    scopeDrawing: 'الرسم بالكامل',
+    scopeSelection: 'التحديد الحالي',
+    aggregate: 'تجميع حسب النوع / الطبقة / الكتلة',
+    types: 'أنواع العناصر',
+    columns: 'الأعمدة',
+    rowCount: '{count} صف',
+    exportExcel: 'تصدير Excel',
+    exportCsv: 'تصدير CSV',
+    empty: 'لا توجد عناصر تطابق عوامل التصفية الحالية',
+    previewLimit: 'تعرض المعاينة أول {count} صف؛ يحتوي التصدير على كل الصفوف.',
+    exported: 'تم تصدير {name}',
+    col: {
+      type: 'النوع',
+      layer: 'الطبقة',
+      blockName: 'اسم الكتلة',
+      attributes: 'السمات',
+      count: 'العدد',
+      length: 'الطول',
+      area: 'المساحة',
+      radius: 'نصف القطر',
+      diameter: 'القطر',
+      text: 'نص',
+      positionX: 'الموضع X',
+      positionY: 'الموضع Y',
+      positionZ: 'الموضع Z',
+      color: 'اللون',
+      lineType: 'نوع الخط',
+      handle: 'المعرف (Handle)'
     }
   }
 }

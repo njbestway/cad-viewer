@@ -529,6 +529,9 @@ importers:
       '@njbestway/acad-rust-converter':
         specifier: workspace:*
         version: link:../acad-rust-converter
+      '@playwright/test':
+        specifier: ^1.55.0
+        version: 1.59.1
       '@vitejs/plugin-vue':
         specifier: ^6.0.8
         version: 6.0.8(vite@6.4.3(@types/node@24.12.4)(sass@1.98.0)(yaml@2.8.3))(vue@3.5.31(typescript@5.9.3))

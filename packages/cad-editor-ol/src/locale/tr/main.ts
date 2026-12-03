@@ -398,6 +398,7 @@ export default {
       shortCutToolbar: 'Kayan kısayol araç çubuğunu gösterir veya gizler.',
       statusBar: 'Durum çubuğunu gösterir veya gizler (STATUSBAR).',
       layoutTabs: 'Model ve yerleşim sekmelerini gösterir veya gizler (LAYOUTTAB).',
+      viewCubeCompass: 'ViewCube pusulasını gösterir veya gizler.',
       propertyColor: 'Yeni oluşturulan nesneler veya seçili varlıklar için rengi ayarlayın.',
       propertyLineType: 'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi tipini ayarlayın.',
       propertyLineWeight: 'Yeni oluşturulan nesneler veya seçili varlıklar için çizgi kalınlığını ayarlayın.',
@@ -565,6 +566,7 @@ export default {
       shortCutToolbar: 'Kısayol Araç Çubuğu',
       statusBar: 'Durum Çubuğu',
       layoutTabs: 'Yerleşim Sekmeleri',
+      viewCubeCompass: 'Pusula',
       blockEdit: 'Blok\nDüzenleyici',
       dataExtraction: 'Veri\nÇıkarma',
       matchProp: 'Özellik\nEşleştir',
@@ -841,6 +843,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: 'Kaydırma ve yörünge kalitesi',
+      rightClick: 'Kaydırma ve yörünge seçenekleri için sağ tıklayın',
+      selected: '{level} (seçili)',
+      performance: 'Performans',
+      balanced: 'Dengeli',
+      quality: 'Kalite',
+      performanceHint: 'Gezinirken 6 pikselden küçük nesneleri gizle',
+      balancedHint: 'Gezinirken 3 pikselden küçük nesneleri gizle',
+      qualityHint: 'Gezinirken tüm ayrıntıları koru'
+    },
+    orbitMode: {
+      on: '3B yörünge modundan çık',
+      off: '3B yörünge modunu aç'
+    },
     setting: {
       tooltip: 'Görüntü Ayarları',
       commandLine: 'Komut Satırı',

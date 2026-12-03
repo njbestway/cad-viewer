@@ -15,7 +15,7 @@
           :model-value="allSelected"
           :indeterminate="someSelected"
           :disabled="items.length === 0"
-          @change="toggleAll"
+          @change="toggleAll($event === true)"
         >
           {{ t('dialog.purgeDlg.selectAll') }}
         </el-checkbox>
@@ -41,7 +41,7 @@
             <el-checkbox
               :model-value="group.allSelected"
               :indeterminate="group.someSelected"
-              @change="(val: boolean) => toggleGroup(group.category, val)"
+              @change="toggleGroup(group.category, $event === true)"
             >
               {{ categoryLabel(group.category) }}
             </el-checkbox>
@@ -52,7 +52,7 @@
               v-for="item in group.items"
               :key="itemKey(item)"
               :model-value="selected.has(itemKey(item))"
-              @change="(val: boolean) => toggleItem(item, val)"
+              @change="toggleItem(item, $event === true)"
             >
               {{ item.name }}
             </el-checkbox>

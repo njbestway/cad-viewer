@@ -1,7 +1,7 @@
 # CAD Editor OL (`@mlightcad/cad-editor-ol`)
 
-私有 fork，基于 [`packages/cad-editor`](../cad-editor)（上游包名仍为
-`@mlightcad/cad-viewer`），为 GIS 业务裁剪并改造：
+私有 fork，基于 [`packages/cad-editor`](../cad-editor)（上游包名
+`@mlightcad/cad-editor`），为 GIS 业务裁剪并改造：
 
 - **默认不打开图纸**：`dev` 入口挂载一个空的 ISO 模板图，通过工具条 `Open`
   打开本地文件（后续接后端图纸列表）。

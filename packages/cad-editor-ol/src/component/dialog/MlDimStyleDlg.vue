@@ -644,7 +644,7 @@
               <el-radio-group
                 :model-value="fitChoice"
                 class="ml-dim-style__stack"
-                @update:model-value="setFitChoice($event)"
+                @update:model-value="setFitChoice($event as string)"
               >
                 <el-radio value="best">
                   {{ t('dialog.dimStyleDlg.fitTab.textOrArrows') }}
@@ -681,7 +681,7 @@
               <el-radio-group
                 :model-value="textPlacement"
                 class="ml-dim-style__stack"
-                @update:model-value="setTextPlacement($event)"
+                @update:model-value="setTextPlacement($event as string)"
               >
                 <el-radio value="beside">
                   {{ t('dialog.dimStyleDlg.fitTab.besideDimLine') }}
@@ -704,7 +704,7 @@
               <el-checkbox
                 :model-value="annotativeFlag"
                 :disabled="editMode === 'override'"
-                @update:model-value="annotativeFlag = $event"
+                @update:model-value="annotativeFlag = $event === true"
               >
                 {{ t('dialog.dimStyleDlg.fitTab.annotative') }}
               </el-checkbox>

@@ -1,5 +1,6 @@
 <template>
   <ml-status-bar
+    v-if="isStatusBarVisible"
     :class="{ 'is-disabled': isStatusBarDisabled }"
     :aria-disabled="isStatusBarDisabled"
     class="ml-status-bar"
@@ -33,6 +34,7 @@
         <ml-canno-scale-button />
         <ml-anno-all-visible-button />
         <ml-osnap-button />
+        <ml-orbit-mode-button />
         <ml-sys-var-toggle-button
           :sys-var-name="AcDbSystemVariables.ORTHOMODE"
           :on-icon="orthoMode"
@@ -91,6 +93,7 @@ import MlCannoScaleButton from './MlCannoScaleButton.vue'
 import MlFullScreenButton from './MlFullScreenButton.vue'
 import MlLayoutTabs from './MlLayoutTabs.vue'
 import MlNotificationButton from './MlNotificationButton.vue'
+import MlOrbitModeButton from './MlOrbitModeButton.vue'
 import MlOsnapButton from './MlOsnapButton.vue'
 import MlPointStyleButton from './MlPointStyleButton.vue'
 import MlPolarTrackingButton from './MlPolarTrackingButton.vue'
@@ -114,6 +117,8 @@ const { isDocumentOpening } = useDocument()
 const { isMobile, isMobileOrPad } = useIsMobile()
 const { t } = useI18n()
 const isStatusBarDisabled = computed(() => isDocumentOpening.value)
+/** STATUSBAR sysvar: 0 hides the bar, any non-zero value shows it. */
+const isStatusBarVisible = computed(() => systemVars.statusbar !== 0)
 const isLayoutTabVisible = computed(() => systemVars.layouttab !== 0)
 
 const layoutTabsReservedWidth = computed(() =>

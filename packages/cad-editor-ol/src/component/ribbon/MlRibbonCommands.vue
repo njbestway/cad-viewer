@@ -210,6 +210,7 @@ import {
   selectsimilar,
   setting,
   splineFitPoints,
+  statusBar,
   stretch,
   textStyle,
   toolbar,
@@ -225,6 +226,7 @@ import {
   ucsZ,
   ucsZAxis,
   ungroup,
+  viewCubeCompass,
   viewManager,
   xline
 } from '../../svg'
@@ -293,6 +295,7 @@ const isMeasurementOverlayVisible = ref(true)
 /** View → Coordinates UCS Icon toggle (mirrors {@link AcApUcsService} icon.on). */
 const isUcsIconVisible = ref(AcApUcsService.getIconSettings().on)
 const isLayoutTabVisible = computed(() => systemVars.layouttab !== 0)
+const isStatusBarVisible = computed(() => systemVars.statusbar !== 0)
 const markupDrawColor = shallowRef(defaultMarkupColor())
 const markupDrawColorDisplay = ref(markupColorToCss(markupDrawColor.value))
 const markupTextHeightMode = ref<OverlayTextHeightMode>(getMarkupTextHeightMode())
@@ -1306,6 +1309,8 @@ const buildBaseTabs = (
   ucsIconVisible: boolean,
   toolbarVisible: boolean,
   commandLineVisible: boolean,
+  viewCubeCompassVisible: boolean,
+  statusBarVisible: boolean,
   layoutTabVisible: boolean,
   namedViewNames: string[] = []
 ): RibbonTabModel[] => {
@@ -1391,7 +1396,9 @@ const buildBaseTabs = (
     restoreView: t('main.ribbon.tooltip.restoreView'),
     toolbar: t('main.ribbon.tooltip.toolbar'),
     commandLine: t('main.ribbon.tooltip.commandLine'),
+    statusBar: t('main.ribbon.tooltip.statusBar'),
     layoutTabs: t('main.ribbon.tooltip.layoutTabs'),
+    viewCubeCompass: t('main.ribbon.tooltip.viewCubeCompass'),
     undo: t('main.ribbon.tooltip.undo'),
     redo: t('main.ribbon.tooltip.redo'),
     properties: t('main.ribbon.tooltip.properties'),
@@ -3746,6 +3753,42 @@ const buildBaseTabs = (
                 }
               },
               {
+                id: 'cmd-toggle-status-bar',
+                type: 'toggle',
+                label: t('main.ribbon.command.statusBar'),
+                tooltip: ribbonTooltips.statusBar,
+                size: 'large',
+                props: {
+                  modelValue: statusBarVisible,
+                  activeIcon: statusBar,
+                  inactiveIcon: statusBar,
+                  activeLabel: t('main.ribbon.command.statusBar'),
+                  inactiveLabel: t('main.ribbon.command.statusBar'),
+                  activeValue: 'cmd-toggle-status-bar',
+                  inactiveValue: 'cmd-toggle-status-bar',
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
+              },
+              {
+                id: 'cmd-toggle-viewcube-compass',
+                type: 'toggle',
+                label: t('main.ribbon.command.viewCubeCompass'),
+                tooltip: ribbonTooltips.viewCubeCompass,
+                size: 'large',
+                props: {
+                  modelValue: viewCubeCompassVisible,
+                  activeIcon: viewCubeCompass,
+                  inactiveIcon: viewCubeCompass,
+                  activeLabel: t('main.ribbon.command.viewCubeCompass'),
+                  inactiveLabel: t('main.ribbon.command.viewCubeCompass'),
+                  activeValue: 'cmd-toggle-viewcube-compass',
+                  inactiveValue: 'cmd-toggle-viewcube-compass',
+                  labelWrapLines: 2,
+                  labelWrapWidth: 'max-content'
+                }
+              },
+              {
                 id: 'cmd-activity',
                 type: 'button',
                 label: t('main.ribbon.command.activity'),
@@ -3789,6 +3832,8 @@ const ribbonData = computed(() => {
   const ucsIconVisible = isUcsIconVisible.value
   const toolbarVisible = features.isShowToolbar
   const commandLineVisible = features.isShowCommandLine
+  const viewCubeCompassVisible = features.isShowViewCubeCompass
+  const statusBarVisible = isStatusBarVisible.value
   const layoutTabVisible = isLayoutTabVisible.value
   // Rebuild when compact viewport disables the command-line toggle.
   isSmallViewport.value
@@ -4010,6 +4055,8 @@ const ribbonData = computed(() => {
     ucsIconVisible,
     toolbarVisible,
     commandLineVisible,
+    viewCubeCompassVisible,
+    statusBarVisible,
     layoutTabVisible,
     namedViewNames
   )
@@ -4167,6 +4214,19 @@ const handleRibbonItemClick = (payload: {
     if (!db) return
     const next = isLayoutTabVisible.value ? 0 : 1
     AcDbSysVarManager.instance().setVar(AcDbSystemVariables.LAYOUTTAB, next, db)
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-status-bar') {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+    const next = isStatusBarVisible.value ? 0 : 1
+    AcDbSysVarManager.instance().setVar(AcDbSystemVariables.STATUSBAR, next, db)
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-viewcube-compass') {
+    const next = !features.isShowViewCubeCompass
+    features.isShowViewCubeCompass = next
+    AcApSettingManager.instance.isShowViewCubeCompass = next
     return
   }
   if (payload.itemId.startsWith('named-view:')) {

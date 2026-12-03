@@ -398,6 +398,7 @@ export default {
       shortCutToolbar: '显示或隐藏浮动快捷工具栏。',
       statusBar: '显示或隐藏状态栏（STATUSBAR）。',
       layoutTabs: '显示或隐藏模型和布局选项卡（LAYOUTTAB）。',
+      viewCubeCompass: '显示或隐藏 ViewCube 指南针。',
       propertyColor: '设置新建对象或当前选中对象使用的颜色。',
       propertyLineType: '设置新建对象或当前选中对象使用的线型。',
       propertyLineWeight: '设置新建对象或当前选中对象使用的线宽。',
@@ -565,6 +566,7 @@ export default {
       shortCutToolbar: '快捷工具栏',
       statusBar: '状态栏',
       layoutTabs: '布局选项卡',
+      viewCubeCompass: '指南针',
       blockEdit: '块\n编辑器',
       dataExtraction: '数据\n提取',
       matchProp: '特性\n匹配',
@@ -841,6 +843,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: '平移和三维动态观察质量',
+      rightClick: '右键单击可设置平移和三维动态观察质量',
+      selected: '{level}（已选）',
+      performance: '性能优先',
+      balanced: '均衡',
+      quality: '质量优先',
+      performanceHint: '导航时隐藏小于 6 像素的对象',
+      balancedHint: '导航时隐藏小于 3 像素的对象',
+      qualityHint: '导航时保留所有细节'
+    },
+    orbitMode: {
+      on: '退出三维环绕模式',
+      off: '进入三维环绕模式'
+    },
     setting: {
       tooltip: '显示设置',
       commandLine: '命令行',

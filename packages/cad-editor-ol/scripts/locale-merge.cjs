@@ -14,8 +14,9 @@
  *   pnpm locale:audit / pnpm locale:merge
  *
  * 范围：zh/en/cs/tr 四个独立语种 × main/command/dialog/entity（纯对象字面量，
- * 可无 TS 依赖求值）。ar 经 ...en* spread 继承 en，merge 不重写 ar 文件，
- * 仅在 audit 中按生效对象报告缺口。ja/ko 为上游独有语种，ol 不引入。
+ * 可无 TS 依赖求值）。ar 已改为全显式目录（无 ...en* spread），由根
+ * test/i18n/localeCompleteness.spec.ts 门禁保证完整翻译；merge 不重写 ar
+ * 文件，仅在 audit 中按生效对象报告缺口。ja/ko 为上游独有语种，ol 不引入。
  *
  * 输出风格对齐 .prettierrc.js（2空格/单引号/无尾逗号/无分号），
  * 写完跑包内 pnpm lint:fix 做最终规范化。
@@ -262,7 +263,7 @@ function main() {
     }
   }
 
-  // ar：spread 继承 en，不重写；按生效对象审计（merge 后 en 增量已自动流入）
+  // ar：全显式目录，不重写；按生效对象审计（缺口由根 localeCompleteness 门禁拦截）
   for (const ns of NAMESPACES) {
     const olAr = loadObj(path.join(OL_DIR, 'ar', ns + '.ts'))
     const upAr = loadObj(path.join(UP_DIR, 'ar', ns + '.ts'))

@@ -5,7 +5,7 @@
         :model-value="activity.recording.value"
         size="small"
         data-testid="activity-recording"
-        @change="(val: boolean) => activity.setRecording(val)"
+        @change="activity.setRecording($event === true)"
       />
       <span class="ml-activity-recording-label">
         {{ t('main.toolPalette.activity.recording') }}

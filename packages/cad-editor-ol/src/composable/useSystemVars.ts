@@ -17,6 +17,7 @@ export const POLAR_ADD_ANGLE_SYSVAR_NAME = AcDbSystemVariables.POLARADDANG
 export const CANNOSCALE_SYSVAR_NAME = AcDbSystemVariables.CANNOSCALE
 export const ANNOALLVISIBLE_SYSVAR_NAME = AcDbSystemVariables.ANNOALLVISIBLE
 export const LAYOUT_TAB_SYSVAR_NAME = AcDbSystemVariables.LAYOUTTAB
+export const STATUS_BAR_SYSVAR_NAME = AcDbSystemVariables.STATUSBAR
 
 export interface SystemVariables {
   pdmode?: number
@@ -31,6 +32,7 @@ export interface SystemVariables {
   cannoscale?: string
   annoallvisible?: number
   layouttab?: number
+  statusbar?: number
 }
 
 function getDatabaseSysVarValue(database: AcDbDatabase, name: string): unknown {
@@ -115,6 +117,12 @@ export function normalizePolarmode(value: unknown): number {
   return Math.trunc(normalized)
 }
 
+export function normalizeStatusBar(value: unknown): number {
+  const normalized = Number(value)
+  if (Number.isNaN(normalized)) return 1
+  return normalized === 0 ? 0 : 1
+}
+
 export function normalizePolarang(value: unknown): number {
   const normalized = Number(value)
   if (Number.isNaN(normalized)) return 90
@@ -171,6 +179,10 @@ export function useSystemVars(editor: AcApDocManager) {
     reactiveSystemVars.layouttab = Number(
       getDatabaseSysVarValue(doc, LAYOUT_TAB_SYSVAR_NAME) ?? 1
     )
+    reactiveSystemVars.statusbar = normalizeStatusBar(
+      getDatabaseSysVarValue(doc, STATUS_BAR_SYSVAR_NAME) ??
+        AcDbSysVarManager.instance().getDefaultValue(STATUS_BAR_SYSVAR_NAME)
+    )
   }
   reset(doc.database)
 
@@ -223,6 +235,11 @@ export function useSystemVars(editor: AcApDocManager) {
 
     if (name === LAYOUT_TAB_SYSVAR_NAME.toLowerCase()) {
       reactiveSystemVars.layouttab = Number(args.newVal ?? 1)
+      return
+    }
+
+    if (name === STATUS_BAR_SYSVAR_NAME.toLowerCase()) {
+      reactiveSystemVars.statusbar = normalizeStatusBar(args.newVal)
       return
     }
 

@@ -1,10 +1,47 @@
-import enCommand from '../en/command'
-
 export default {
-  ...enCommand,
-
   ACAD: {
-    ...enCommand.ACAD,
+    hatch: {
+      description: 'إنشاء تعبئة تهشير باستخدام سير عمل سياقي عبر الشريط'
+    },
+    layer: {
+      description: 'فتح مدير خصائص الطبقات'
+    },
+    md: {
+      description: 'فتح لوحة الموارد المفقودة والخارجية للخطوط والصور والمراجع الخارجية'
+    },
+    xref: {
+      description: 'فتح لوحة الموارد المفقودة والخارجية على تبويب المراجع الخارجية'
+    },
+    properties: {
+      description: 'فتح لوحة خصائص العناصر'
+    },
+    find: {
+      description: 'فتح لوحة البحث للبحث عن النصوص والنصوص متعددة الأسطر والسمات والنص داخل الكتل والأبعاد وخطوط الإشارة والجداول عبر التخطيطات'
+    },
+    countlist: {
+      description: 'فتح لوحة العد لعرض الكتل التي تم عدها وإدارتها'
+    },
+    mem: {
+      description: 'فتح لوحة ملف تعريف الذاكرة لتحليل استخدام الرسم للذاكرة'
+    },
+    pttype: {
+      description: 'تحديد نمط عرض عناصر النقاط وحجمها'
+    },
+    qselect: {
+      description: 'إنشاء مجموعة تحديد عن طريق تصفية العناصر وفق النوع وشروط الخصائص'
+    },
+    units: {
+      description: 'تحديد تنسيقات وحدات الطول والزوايا والدقة واتجاه الزاوية ووحدات مقياس الإدراج'
+    },
+    style: {
+      description: 'إنشاء أنماط النص وتعديلها وتحديدها للنص والنص متعدد الأسطر'
+    },
+    mleaderstyle: {
+      description: 'إنشاء وتعديل أنماط الخطوط المتعددة للبيانات'
+    },
+    attedit: {
+      description: 'تعديل قيم السمات وخصائص عرض سمات مرجع الكتلة'
+    },
     bsearch: {
       description: 'الكتل الذكية: يبحث عن الأشكال المتطابقة ويحولها إلى كتل',
       prompt: 'حدد الكائنات المراد البحث عنها'
@@ -12,11 +49,46 @@ export default {
     bdetect: {
       description: 'الكتل الذكية: يبحث عن الكائنات المتكررة في الرسم ويحولها إلى كتل'
     },
-    mleaderstyle: {
-      description: 'إنشاء وتعديل أنماط الخطوط المتعددة للبيانات'
+    attdef: {
+      description: 'إنشاء تعريف سمة لاستخدامه داخل كتلة'
     },
     classicgroup: {
       description: 'فتح مربع حوار تجميع الكائنات لإنشاء المجموعات وإدارتها'
+    },
+    matchprop: {
+      description: 'يطبّق خصائص عنصر مصدر محدد على عناصر الوجهة',
+      writeRequired: 'افتح الرسم في وضع التحرير لاستخدام MATCHPROP',
+      sourcePrompt: 'حدد العنصر المصدر: ',
+      destPrompt: 'حدد عناصر الوجهة أو [الإعدادات]: ',
+      settingsKeyword: 'الإعدادات',
+      applied: 'تم تطبيق الخصائص على {count} عنصر'
+    },
+    purge: {
+      description: 'يزيل العناصر غير المستخدمة مثل تعريفات الكتل والطبقات وأنواع الخطوط وأنماط النص وأنماط الأبعاد',
+      writeRequired: 'افتح الرسم في وضع التحرير لاستخدام PURGE'
+    },
+    layerstate: {
+      description: 'يحفظ حالات الطبقات المسماة ويستعيدها ويديرها'
+    },
+    selectsimilar: {
+      description: 'يحدد كل العناصر من نفس النوع والطبقة كالعناصر المحددة',
+      prompt: 'حدد العناصر للمطابقة: ',
+      selected: 'تم تحديد {count} عنصر مشابه'
+    },
+    centermark: {
+      description: 'ينشئ علامات مركز في مراكز الدوائر والأقواس المحددة',
+      writeRequired: 'افتح الرسم في وضع التحرير لاستخدام CENTERMARK',
+      prompt: 'حدد الدوائر أو الأقواس: ',
+      none: 'لا توجد دوائر أو أقواس في التحديد',
+      created: 'تم إنشاء {count} علامة مركز'
+    },
+    centerline: {
+      description: 'ينشئ خط مركز بين دائرتين أو قوسين أو خطين متوازيين',
+      writeRequired: 'افتح الرسم في وضع التحرير لاستخدام CENTERLINE',
+      prompt: 'حدد دائرتين أو قوسين أو خطين متوازيين: ',
+      needTwo: 'حدد عنصرين بالضبط',
+      created: 'تم إنشاء خط المركز',
+      invalid: 'يجب أن يكون التحديد دائرتين/قوسين أو خطين متوازيين'
     },
     break: {
       description: 'يكسر الكائن عند نقطتين ويزيل الجزء الواقع بينهما',
@@ -81,101 +153,15 @@ export default {
       done: 'تمت محاذاة الكائنات',
       degenerate: 'يجب ألا تتطابق نقطتا المصدر'
     },
-
-    hatch: {
-      ...enCommand.ACAD.hatch,
-      description:
-        'إنشاء تعبئة تهشير باستخدام سير عمل سياقي عبر الشريط'
-    },
-
-    layer: {
-      ...enCommand.ACAD.layer,
-      description:
-        'فتح مدير خصائص الطبقات'
-    },
-
-    md: {
-      ...enCommand.ACAD.md,
-      description:
-        'فتح لوحة الموارد المفقودة والخارجية للخطوط والصور والمراجع الخارجية'
-    },
-
-    xref: {
-      ...enCommand.ACAD.xref,
-      description:
-        'فتح لوحة الموارد المفقودة والخارجية على تبويب المراجع الخارجية'
-    },
-
-    properties: {
-      ...enCommand.ACAD.properties,
-      description:
-        'فتح لوحة خصائص العناصر'
-    },
-
-    find: {
-      description:
-        'فتح لوحة البحث للبحث عن النصوص والنصوص متعددة الأسطر والسمات والنص داخل الكتل والأبعاد وخطوط الإشارة والجداول عبر التخطيطات'
-    },
-
-    countlist: {
-      ...enCommand.ACAD.countlist,
-      description:
-        'فتح لوحة العد لعرض الكتل التي تم عدها وإدارتها'
-    },
-
-    mem: {
-      ...enCommand.ACAD.mem,
-      description:
-        'فتح لوحة ملف تعريف الذاكرة لتحليل استخدام الرسم للذاكرة'
-    },
-
-    pttype: {
-      ...enCommand.ACAD.pttype,
-      description:
-        'تحديد نمط عرض عناصر النقاط وحجمها'
-    },
-
-    qselect: {
-      ...enCommand.ACAD.qselect,
-      description:
-        'إنشاء مجموعة تحديد عن طريق تصفية العناصر وفق النوع وشروط الخصائص'
-    },
-
-    units: {
-      ...enCommand.ACAD.units,
-      description:
-        'تحديد تنسيقات وحدات الطول والزوايا والدقة واتجاه الزاوية ووحدات مقياس الإدراج'
-    },
-
-    style: {
-      ...enCommand.ACAD.style,
-      description:
-        'إنشاء أنماط النص وتعديلها وتحديدها للنص والنص متعدد الأسطر'
-    },
-
-    attedit: {
-      ...enCommand.ACAD.attedit,
-      description:
-        'تعديل قيم السمات وخصائص عرض سمات مرجع الكتلة'
-    },
-
-    attdef: {
-      ...enCommand.ACAD.attdef,
-      description:
-        'إنشاء تعريف سمة لاستخدامه داخل كتلة'
-    },
-
     filter: {
       description: 'تصفية العناصر وفق عدة شروط خصائص لإنشاء مجموعة تحديد'
     },
-
     addselected: {
       description: 'إنشاء عنصر جديد من نفس نوع وطبقة العنصر المحدد',
       writeRequired: 'افتح الرسم في وضع التحرير لاستخدام ADDSELECTED',
       prompt: 'حدد العنصر المصدر: ',
       unsupported: 'لا يمكن إنشاء عناصر من النوع "{type}" باستخدام ADDSELECTED'
     },
-
     draworder: {
       description: 'تغيير ترتيب عرض العناصر بنقلها أمام عناصر أخرى أو خلفها',
       writeRequired: 'افتح الرسم في وضع التحرير لاستخدام DRAWORDER',
@@ -188,7 +174,6 @@ export default {
       promptReference: 'حدد العنصر المرجعي: ',
       done: 'تم تغيير ترتيب الرسم لـ {count} عنصر'
     },
-
     boundary: {
       description: 'إنشاء خط متعدد مغلق من الحدود المحيطة بنقطة داخلية',
       writeRequired: 'افتح الرسم في وضع التحرير لاستخدام BOUNDARY',
@@ -196,7 +181,6 @@ export default {
       noBoundary: 'لم يتم العثور على حدود حول النقطة المحددة',
       done: 'تم إنشاء {count} خط متعدد للحدود'
     },
-
     overkill: {
       description: 'حذف العناصر المكررة أو المتطابقة تماماً',
       writeRequired: 'افتح الرسم في وضع التحرير لاستخدام OVERKILL',
@@ -204,13 +188,25 @@ export default {
       none: 'لم يتم العثور على عناصر مكررة',
       done: 'تم حذف {count} عنصر مكرر'
     },
-
     quickproperties: {
       description: 'تبديل لوحة الخصائص العائمة المدمجة للتحديد الحالي'
+    },
+    activityinsights: {
+      description: 'يفتح لوحة رؤى النشاط مع خط زمني للأوامر وتغييرات الرسم'
+    },
+    bedit: {
+      description: 'يفتح محرر الكتل لتعديل تعريف كتلة',
+      writeRequired: 'افتح الرسم في وضع التحرير لاستخدام BEDIT',
+      prompt: 'حدد مرجع الكتلة: ',
+      notBlock: 'العنصر المحدد ليس مرجع كتلة',
+      notFound: 'لم يتم العثور على تعريف الكتلة',
+      protected: 'لا يمكن تحرير تعريف هذه الكتلة',
+      alreadyEditing: 'جلسة محرر الكتل مفتوحة بالفعل',
+      started: 'جارٍ تحرير الكتلة "{name}" — احفظ أو تجاهل من شريط المحرر'
+    },
+    dataextraction: {
+      description: 'يستخرج كميات العناصر وخصائصها إلى جدول Excel أو CSV'
     }
   },
-
-  USER: {
-    ...enCommand.USER
-  }
+  USER: {}
 }
