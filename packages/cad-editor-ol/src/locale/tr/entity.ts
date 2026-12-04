@@ -151,7 +151,6 @@ export default {
     moccasin: 'Moccasin',
     navajowhite: 'Navajo Beyazı',
     navy: 'Lacivert',
-    none: 'Yok',
     oldlace: 'Eski Dantel',
     olive: 'Zeytin',
     olivedrab: 'Zeytin Yeşili',
@@ -196,7 +195,8 @@ export default {
     white: 'Beyaz',
     whitesmoke: 'Beyaz Duman',
     yellow: 'Sarı',
-    yellowgreen: 'Sarı Yeşil'
+    yellowgreen: 'Sarı Yeşil',
+    none: 'Yok'
   },
   enum: {
     Aligned: 'Hizalı',

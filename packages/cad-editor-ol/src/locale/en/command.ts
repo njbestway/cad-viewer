@@ -160,7 +160,7 @@ export default {
       description: 'Creates a new object of the same type and layer as the selected object',
       writeRequired: 'Open the drawing in edit mode to use ADDSELECTED',
       prompt: 'Select source object: ',
-      unsupported: 'Objects of type "{type}" cannot be created with ADDSELECTED'
+      unsupported: "Objects of type \"{type}\" cannot be created with ADDSELECTED"
     },
     draworder: {
       description: 'Changes the display order of objects, moving them in front of or behind other objects',
@@ -202,7 +202,7 @@ export default {
       notFound: 'Block definition not found',
       protected: 'This block definition cannot be edited',
       alreadyEditing: 'A block editor session is already open',
-      started: 'Editing block "{name}" — save or discard from the editor bar'
+      started: "Editing block \"{name}\" — save or discard from the editor bar"
     },
     dataextraction: {
       description: 'Extracts object quantities and properties to an Excel or CSV table'

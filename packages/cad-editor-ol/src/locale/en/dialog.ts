@@ -34,7 +34,7 @@ export default {
       dms: 'Deg/Min/Sec',
       gradians: 'Gradians',
       radians: 'Radians',
-      surveyors: 'Surveyor\'s Units'
+      surveyors: "Surveyor's Units"
     },
     insUnits: {
       _0: 'Unitless',
@@ -68,15 +68,6 @@ export default {
     title: 'Select Color',
     aciTabTitle: 'Color Index',
     rgbTabTitle: 'True Color'
-  },
-  filterDlg: {
-    title: 'Object Selection Filters',
-    combine: 'Combine conditions',
-    and: 'Match all (AND)',
-    or: 'Match any (OR)',
-    addCondition: 'Add condition',
-    removeCondition: 'Remove condition',
-    conditionRequired: 'Fill in a value for at least one condition'
   },
   quickSelectDlg: {
     title: 'Quick Select',
@@ -134,12 +125,12 @@ export default {
     newPrompt: 'Enter new text style name:',
     newNameRequired: 'Please enter a text style name.',
     deleteTitle: 'Delete Text Style',
-    deleteConfirm: 'Delete text style "{name}"?',
+    deleteConfirm: "Delete text style \"{name}\"?",
     invalidName: 'Style name cannot contain ;=<>`\\/,',
     duplicateName: 'A text style with this name already exists.',
-    created: 'Text style "{name}" created.',
-    deleted: 'Text style "{name}" deleted.',
-    setCurrentDone: 'Current text style set to "{name}".'
+    created: "Text style \"{name}\" created.",
+    deleted: "Text style \"{name}\" deleted.",
+    setCurrentDone: "Current text style set to \"{name}\"."
   },
   attEditDlg: {
     title: 'Enhanced Attribute Editor',
@@ -624,10 +615,10 @@ export default {
     close: 'Close',
     firstCorner: 'Specify first corner',
     secondCorner: 'Specify opposite corner',
-    notFound: 'View "{name}" was not found.',
+    notFound: "View \"{name}\" was not found.",
     layersUpdated: 'Layer snapshot updated.',
     boundariesUpdated: 'View boundaries updated.',
-    deleted: 'View "{name}" deleted.',
+    deleted: "View \"{name}\" deleted.",
     topPresetHint: 'Top is already the active plan view in this 2D viewer.'
   },
   bconvertDlg: {
@@ -652,8 +643,8 @@ export default {
     sourceOnly: 'Selected objects only',
     error: {
       nameEmpty: 'Enter a block name.',
-      nameInvalid: '"{name}" is not a valid block name.',
-      nameExists: 'A block named "{name}" already exists.',
+      nameInvalid: "\"{name}\" is not a valid block name.",
+      nameExists: "A block named \"{name}\" already exists.",
       tagInvalid: 'Attribute tags must be non-empty and contain no spaces.',
       tagDuplicate: 'Attribute tags must be unique.',
       noBlock: 'Choose an existing block.',
@@ -668,13 +659,13 @@ export default {
     defineWindow: 'Define window',
     saveLayerSnapshot: 'Save layer snapshot with view',
     nameRequired: 'Enter a view name.',
-    nameInvalid: 'View names cannot contain < > / \\ " : ; ? * | , = ` or line breaks.',
-    nameExists: 'A view named "{name}" already exists.',
+    nameInvalid: "View names cannot contain < > / \\ \" : ; ? * | , = ` or line breaks.",
+    nameExists: "A view named \"{name}\" already exists.",
     writeRequired: 'Creating named views requires write mode.',
     createFailed: 'Could not create the named view.',
     firstCorner: 'Specify first corner',
     secondCorner: 'Specify opposite corner',
-    created: 'View "{name}" created.'
+    created: "View \"{name}\" created."
   },
   ucsManagerDlg: {
     title: 'UCS',
@@ -751,6 +742,15 @@ export default {
     reOrder: 'Re-Order',
     reverseOrder: 'Reverse Order',
     highlight: 'Highlight'
+  },
+  filterDlg: {
+    title: 'Object Selection Filters',
+    combine: 'Combine conditions',
+    and: 'Match all (AND)',
+    or: 'Match any (OR)',
+    addCondition: 'Add condition',
+    removeCondition: 'Remove condition',
+    conditionRequired: 'Fill in a value for at least one condition'
   },
   exportHtmlDlg: {
     title: 'Export to HTML',
@@ -857,9 +857,9 @@ export default {
     layerCount: '{count} layers',
     restore: 'Restore',
     delete: 'Delete',
-    saved: 'Layer state "{name}" saved',
+    saved: "Layer state \"{name}\" saved",
     writeRequired: 'Open the drawing in edit mode to restore layer states',
-    restored: 'Layer state "{name}" restored',
+    restored: "Layer state \"{name}\" restored",
     restoreFailed: 'Nothing to restore — the saved layers no longer exist'
   },
   dataExtractionDlg: {

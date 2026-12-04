@@ -151,7 +151,6 @@ export default {
     moccasin: 'Moccasin',
     navajowhite: 'Navajo White',
     navy: 'Navy',
-    none: 'None',
     oldlace: 'Oldlace',
     olive: 'Olive',
     olivedrab: 'Olive Drab',
@@ -196,7 +195,8 @@ export default {
     white: 'White',
     whitesmoke: 'White Smoke',
     yellow: 'Yellow',
-    yellowgreen: 'Yellow Green'
+    yellowgreen: 'Yellow Green',
+    none: 'None'
   },
   enum: {
     Aligned: 'Aligned',

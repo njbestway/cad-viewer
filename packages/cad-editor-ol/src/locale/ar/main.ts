@@ -6,6 +6,7 @@ export default {
     exportMenu: 'تصدير',
     export: 'تصدير إلى DXF',
     exportImage: 'تصدير إلى صورة',
+    options: 'خيارات',
     save: 'حفظ',
     exportDwg: 'تصدير إلى DWG',
     exportHtml: 'تصدير إلى HTML',

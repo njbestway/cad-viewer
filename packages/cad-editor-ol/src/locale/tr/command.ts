@@ -160,7 +160,7 @@ export default {
       description: 'Seçili nesneyle aynı tür ve katmanda yeni bir nesne oluşturur',
       writeRequired: 'ADDSELECTED kullanmak için çizimi düzenleme modunda açın',
       prompt: 'Kaynak nesneyi seçin: ',
-      unsupported: '"{type}" türündeki nesneler ADDSELECTED ile oluşturulamaz'
+      unsupported: "\"{type}\" türündeki nesneler ADDSELECTED ile oluşturulamaz"
     },
     draworder: {
       description: 'Nesnelerin görüntü sırasını değiştirir; diğer nesnelerin önüne veya arkasına taşır',

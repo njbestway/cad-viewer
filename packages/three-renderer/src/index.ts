@@ -43,10 +43,11 @@ export {
   AcTrLineMaterialManager
 } from './style/AcTrLineMaterialManager.js'
 export { AcTrLinePatternShaders } from './style/AcTrLinePatternShaders.js'
-export { AcTrStyleManager, type AcTrStyleManagerStats } from './style/AcTrStyleManager.js'
 export {
-  type AcTrMaterialCacheStats
-} from './style/AcTrMaterialManager.js'
+  AcTrStyleManager,
+  type AcTrStyleManagerStats
+} from './style/AcTrStyleManager.js'
+export { type AcTrMaterialCacheStats } from './style/AcTrMaterialManager.js'
 export {
   createGradientHatchShaderMaterial,
   createGradientHatchShaderMaterialFromUniforms,
@@ -59,6 +60,12 @@ export {
 export { wrapPatternBaseToLocalFrame } from './style/AcTrFillMaterialManager.js'
 export * from './util/AcTrMTextColorUtil.js'
 export { AcTrMatrixUtil } from './util/AcTrMatrixUtil.js'
+export {
+  acTrSetHighlightSelectColor,
+  BUILTIN_HIGHLIGHT_SELECT_COLOR,
+  HIGHLIGHT_HOVER_COLOR,
+  HIGHLIGHT_SELECT_COLOR
+} from './util/AcTrMaterialUtil.js'
 export {
   getSceneDrawableUserData,
   isHighlightCloneDrawable,

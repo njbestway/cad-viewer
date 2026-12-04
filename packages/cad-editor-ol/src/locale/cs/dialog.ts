@@ -21,8 +21,8 @@ export default {
     sourceOnly: 'Pouze vybrané objekty',
     error: {
       nameEmpty: 'Zadejte název bloku.',
-      nameInvalid: '"{name}" není platný název bloku.',
-      nameExists: 'Blok s názvem "{name}" již existuje.',
+      nameInvalid: "\"{name}\" není platný název bloku.",
+      nameExists: "Blok s názvem \"{name}\" již existuje.",
       tagInvalid: 'Značky atributů nesmí být prázdné ani obsahovat mezery.',
       tagDuplicate: 'Značky atributů musí být jedinečné.',
       noBlock: 'Vyberte existující blok.',
@@ -464,15 +464,6 @@ export default {
     aciTabTitle: 'Index barvy',
     rgbTabTitle: 'Skutečná barva'
   },
-  filterDlg: {
-    title: 'Filtry výběru objektů',
-    combine: 'Kombinace podmínek',
-    and: 'Všechny (AND)',
-    or: 'Libovolná (OR)',
-    addCondition: 'Přidat podmínku',
-    removeCondition: 'Odebrat podmínku',
-    conditionRequired: 'Vyplňte hodnotu alespoň jedné podmínky'
-  },
   quickSelectDlg: {
     title: 'Rychlý výběr',
     applyTo: 'Použít na',
@@ -654,10 +645,10 @@ export default {
     close: 'Zavřít',
     firstCorner: 'Zadejte první roh',
     secondCorner: 'Zadejte protější roh',
-    notFound: 'Pohled "{name}" nebyl nalezen.',
+    notFound: "Pohled \"{name}\" nebyl nalezen.",
     layersUpdated: 'Snímek hladin byl aktualizován.',
     boundariesUpdated: 'Hranice pohledu byly aktualizovány.',
-    deleted: 'Pohled "{name}" byl odstraněn.',
+    deleted: "Pohled \"{name}\" byl odstraněn.",
     topPresetHint: 'Pohled shora je v tomto 2D prohlížeči již aktivním půdorysem.'
   },
   newViewDlg: {
@@ -668,13 +659,13 @@ export default {
     defineWindow: 'Definovat okno',
     saveLayerSnapshot: 'Uložit snímek hladin s pohledem',
     nameRequired: 'Zadejte název pohledu.',
-    nameInvalid: 'Názvy pohledů nesmí obsahovat < > / \\ " : ; ? * | , = ` ani zalomení řádku.',
-    nameExists: 'Pohled s názvem "{name}" již existuje.',
+    nameInvalid: "Názvy pohledů nesmí obsahovat < > / \\ \" : ; ? * | , = ` ani zalomení řádku.",
+    nameExists: "Pohled s názvem \"{name}\" již existuje.",
     writeRequired: 'Vytváření pojmenovaných pohledů vyžaduje režim zápisu.',
     createFailed: 'Pojmenovaný pohled nelze vytvořit.',
     firstCorner: 'Zadejte první roh',
     secondCorner: 'Zadejte protější roh',
-    created: 'Pohled "{name}" byl vytvořen.'
+    created: "Pohled \"{name}\" byl vytvořen."
   },
   ucsManagerDlg: {
     title: 'USS',
@@ -751,6 +742,15 @@ export default {
     reOrder: 'Přeuspořádat',
     reverseOrder: 'Obrátit pořadí',
     highlight: 'Zvýraznit'
+  },
+  filterDlg: {
+    title: 'Filtry výběru objektů',
+    combine: 'Kombinace podmínek',
+    and: 'Všechny (AND)',
+    or: 'Libovolná (OR)',
+    addCondition: 'Přidat podmínku',
+    removeCondition: 'Odebrat podmínku',
+    conditionRequired: 'Vyplňte hodnotu alespoň jedné podmínky'
   },
   exportHtmlDlg: {
     title: 'Exportovat do HTML',

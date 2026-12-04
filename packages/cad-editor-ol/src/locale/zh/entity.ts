@@ -151,7 +151,6 @@ export default {
     moccasin: '鹿皮鞋色',
     navajowhite: '纳瓦白',
     navy: '海军蓝',
-    none: '无',
     oldlace: '旧蕾丝色',
     olive: '橄榄色',
     olivedrab: '橄榄军服绿',
@@ -196,7 +195,8 @@ export default {
     white: '白色',
     whitesmoke: '白烟色',
     yellow: '黄色',
-    yellowgreen: '黄绿色'
+    yellowgreen: '黄绿色',
+    none: '无'
   },
   enum: {
     Aligned: '对齐',

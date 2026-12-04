@@ -69,15 +69,6 @@ export default {
     aciTabTitle: 'Renk Dizini',
     rgbTabTitle: 'Gerçek Renk'
   },
-  filterDlg: {
-    title: 'Nesne Seçim Filtreleri',
-    combine: 'Koşulları birleştir',
-    and: 'Tümü (AND)',
-    or: 'Herhangi biri (OR)',
-    addCondition: 'Koşul ekle',
-    removeCondition: 'Koşulu kaldır',
-    conditionRequired: 'En az bir koşul için değer girin'
-  },
   quickSelectDlg: {
     title: 'Hızlı Seçim',
     applyTo: 'Uygulanacak yer',
@@ -134,12 +125,12 @@ export default {
     newPrompt: 'Yeni metin stili adını girin:',
     newNameRequired: 'Lütfen bir metin stili adı girin.',
     deleteTitle: 'Metin Stilini Sil',
-    deleteConfirm: '"{name}" metin stili silinsin mi?',
+    deleteConfirm: "\"{name}\" metin stili silinsin mi?",
     invalidName: 'Stil adı ;=<>`\\/, karakterlerini içeremez',
     duplicateName: 'Bu adla bir metin stili zaten mevcut.',
-    created: '"{name}" metin stili oluşturuldu.',
-    deleted: '"{name}" metin stili silindi.',
-    setCurrentDone: 'Geçerli metin stili "{name}" olarak ayarlandı.'
+    created: "\"{name}\" metin stili oluşturuldu.",
+    deleted: "\"{name}\" metin stili silindi.",
+    setCurrentDone: "Geçerli metin stili \"{name}\" olarak ayarlandı."
   },
   attEditDlg: {
     title: 'Gelişmiş Öznitelik Düzenleyici',
@@ -334,10 +325,10 @@ export default {
       },
       justifyOptions: {
         center: 'Ortalanmış',
-        first: 'Uzatma Çizgisi 1\'de',
-        second: 'Uzatma Çizgisi 2\'de',
-        overFirst: 'Uzatma Çizgisi 1\'in Üstünde',
-        overSecond: 'Uzatma Çizgisi 2\'nin Üstünde'
+        first: "Uzatma Çizgisi 1'de",
+        second: "Uzatma Çizgisi 2'de",
+        overFirst: "Uzatma Çizgisi 1'in Üstünde",
+        overSecond: "Uzatma Çizgisi 2'nin Üstünde"
       },
       directionOptions: {
         ltr: 'Soldan Sağa',
@@ -624,10 +615,10 @@ export default {
     close: 'Kapat',
     firstCorner: 'Birinci köşeyi belirtin',
     secondCorner: 'Karşı köşeyi belirtin',
-    notFound: '"{name}" görünümü bulunamadı.',
+    notFound: "\"{name}\" görünümü bulunamadı.",
     layersUpdated: 'Katman anlık görüntüsü güncellendi.',
     boundariesUpdated: 'Görünüm sınırları güncellendi.',
-    deleted: '"{name}" görünümü silindi.',
+    deleted: "\"{name}\" görünümü silindi.",
     topPresetHint: 'Bu 2B görüntüleyicide Üst zaten etkin plan görünümüdür.'
   },
   bconvertDlg: {
@@ -652,8 +643,8 @@ export default {
     sourceOnly: 'Yalnızca seçili nesneler',
     error: {
       nameEmpty: 'Bir blok adı girin.',
-      nameInvalid: '"{name}" geçerli bir blok adı değil.',
-      nameExists: '"{name}" adlı bir blok zaten var.',
+      nameInvalid: "\"{name}\" geçerli bir blok adı değil.",
+      nameExists: "\"{name}\" adlı bir blok zaten var.",
       tagInvalid: 'Öznitelik etiketleri boş olamaz ve boşluk içeremez.',
       tagDuplicate: 'Öznitelik etiketleri benzersiz olmalıdır.',
       noBlock: 'Mevcut bir blok seçin.',
@@ -668,18 +659,18 @@ export default {
     defineWindow: 'Pencere tanımla',
     saveLayerSnapshot: 'Katman anlık görüntüsünü görünümle kaydet',
     nameRequired: 'Bir görünüm adı girin.',
-    nameInvalid: 'Görünüm adları < > / \\ " : ; ? * | , = ` veya satır sonu içeremez.',
-    nameExists: '"{name}" adlı bir görünüm zaten var.',
+    nameInvalid: "Görünüm adları < > / \\ \" : ; ? * | , = ` veya satır sonu içeremez.",
+    nameExists: "\"{name}\" adlı bir görünüm zaten var.",
     writeRequired: 'Adlı görünüm oluşturmak için yazma modu gerekir.',
     createFailed: 'Adlı görünüm oluşturulamadı.',
     firstCorner: 'Birinci köşeyi belirtin',
     secondCorner: 'Karşı köşeyi belirtin',
-    created: '"{name}" görünümü oluşturuldu.'
+    created: "\"{name}\" görünümü oluşturuldu."
   },
   ucsManagerDlg: {
     title: 'UCS',
     tabs: {
-      named: 'Adlı UCS\'ler',
+      named: "Adlı UCS'ler",
       settings: 'Ayarlar'
     },
     currentUcs: 'Geçerli UCS: {name}',
@@ -696,8 +687,8 @@ export default {
     applyToAllViewports: 'Tüm etkin görüntü pencerelerine uygula',
     allowSelectingIcon: 'UCS simgesinin seçilmesine izin ver',
     ucsSettings: 'UCS ayarları',
-    saveWithViewport: 'UCS\'yi görüntü penceresiyle kaydet',
-    updateViewToPlan: 'UCS değiştiğinde görünümü Plan\'a güncelle',
+    saveWithViewport: "UCS'yi görüntü penceresiyle kaydet",
+    updateViewToPlan: "UCS değiştiğinde görünümü Plan'a güncelle",
     help: 'Yardım'
   },
   ucsDetailsDlg: {
@@ -752,6 +743,15 @@ export default {
     reverseOrder: 'Sırayı Tersine Çevir',
     highlight: 'Vurgula'
   },
+  filterDlg: {
+    title: 'Nesne Seçim Filtreleri',
+    combine: 'Koşulları birleştir',
+    and: 'Tümü (AND)',
+    or: 'Herhangi biri (OR)',
+    addCondition: 'Koşul ekle',
+    removeCondition: 'Koşulu kaldır',
+    conditionRequired: 'En az bir koşul için değer girin'
+  },
   exportHtmlDlg: {
     title: 'HTML Olarak Dışa Aktar',
     tabData: 'Veri',
@@ -805,7 +805,7 @@ export default {
     copyPasswordFailed: 'Parola panoya kopyalanamadı.'
   },
   exportPdfDlg: {
-    title: 'PDF\'e Dışa Aktar',
+    title: "PDF'e Dışa Aktar",
     modelSpaceSection: 'Model alanı',
     modelSpaceDisplay: 'Görüntü',
     modelSpaceDisplayHint: 'Görünüm alanında şu an gösterilen içeriği dışa aktar',
@@ -857,9 +857,9 @@ export default {
     layerCount: '{count} katman',
     restore: 'Geri Yükle',
     delete: 'Sil',
-    saved: '"{name}" katman durumu kaydedildi',
+    saved: "\"{name}\" katman durumu kaydedildi",
     writeRequired: 'Katman durumlarını geri yüklemek için çizimi düzenleme modunda açın',
-    restored: '"{name}" katman durumu geri yüklendi',
+    restored: "\"{name}\" katman durumu geri yüklendi",
     restoreFailed: 'Geri yüklenemiyor — kaydedilen katmanlar artık mevcut değil'
   },
   dataExtractionDlg: {

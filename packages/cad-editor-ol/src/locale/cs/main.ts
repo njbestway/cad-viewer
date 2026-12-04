@@ -74,6 +74,7 @@ export default {
     exportMenu: 'Exportovat',
     export: 'Exportovat do DXF',
     exportImage: 'Exportovat do obrázku',
+    options: 'Možnosti',
     save: 'Uložit',
     exportDwg: 'Exportovat do DWG',
     exportHtml: 'Exportovat do HTML',
@@ -420,11 +421,6 @@ export default {
       copyClip: 'Zkopíruje vybrané objekty do schránky (COPYCLIP).',
       copyBase: 'Zkopíruje vybrané objekty do schránky se zadaným základním bodem (COPYBASE).',
       explode: 'Rozloží složený objekt na jednotlivé objekty.',
-      break: 'Rozdělí objekt ve dvou bodech a odstraní část mezi nimi (BREAK).',
-      lengthen: 'Změní délku objektů a vrcholový úhel oblouků (LENGTHEN).',
-      divide: 'Rozmístí bodové objekty v rovnoměrných rozestupech podél objektu (DIVIDE).',
-      measure: 'Rozmístí bodové objekty v zadaných rozestupech podél objektu (MEASURE).',
-      align: 'Zarovná objekty s jinými objekty ve 2D (ALIGN).',
       stretch: 'Roztáhne objekty protnuté výběrovým oknem.',
       join: 'Spojí koncové body úseček, oblouků a křivek do jednoho objektu.',
       fillet: 'Zaoblí hrany objektů.',
@@ -463,7 +459,6 @@ export default {
       restoreView: 'Obnoví pojmenovaný pohled uložený ve výkresu.',
       toolbar: 'Zobrazí nebo skryje panely nástrojů.',
       commandLine: 'Zobrazí nebo skryje příkazový řádek.',
-      shortCutToolbar: 'Zobrazí nebo skryje plovoucí panel nástrojů zkratek.',
       statusBar: 'Zobrazí nebo skryje stavový řádek (STATUSBAR).',
       layoutTabs: 'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
       viewCubeCompass: 'Zobrazí nebo skryje kompas ViewCube.',
@@ -510,6 +505,12 @@ export default {
         ellipse: 'Vytvoří celou elipsu zadáním hlavní a vedlejší osy.',
         arc: 'Vytvoří eliptický oblouk zadáním os elipsy a mezí oblouku.'
       },
+      break: 'Rozdělí objekt ve dvou bodech a odstraní část mezi nimi (BREAK).',
+      lengthen: 'Změní délku objektů a vrcholový úhel oblouků (LENGTHEN).',
+      divide: 'Rozmístí bodové objekty v rovnoměrných rozestupech podél objektu (DIVIDE).',
+      measure: 'Rozmístí bodové objekty v zadaných rozestupech podél objektu (MEASURE).',
+      align: 'Zarovná objekty s jinými objekty ve 2D (ALIGN).',
+      shortCutToolbar: 'Zobrazí nebo skryje plovoucí panel nástrojů zkratek.',
       blockEdit: 'Otevře vybranou definici bloku v editoru bloků (BEDIT).',
       dataExtraction: 'Extrahuje množství a vlastnosti objektů do tabulky a exportuje ji do Excelu nebo CSV (DATAEXTRACTION).',
       matchprop: 'Kopíruje vlastnosti ze zdrojového objektu na cílové objekty (MATCHPROP).',
@@ -555,7 +556,7 @@ export default {
       rectangle: 'Obdélník',
       polygon: 'Mnohoúhelník',
       point: 'Bod',
-      divide: 'Dělit',
+      divide: 'Rozdělit',
       hatch: 'Šrafování',
       text: 'Text',
       gradient: 'Přechod',
@@ -595,10 +596,6 @@ export default {
       fillet: 'Zaoblení',
       chamfer: 'Zkosení',
       offset: 'Ekvidistanta',
-      break: 'Rozdělit',
-      lengthen: 'Prodloužit',
-      measure: 'Odměřit',
-      align: 'Zarovnat',
       undo: 'Zpět',
       redo: 'Znovu',
       properties: 'Vlastnosti',
@@ -631,10 +628,14 @@ export default {
       restoreView: 'Obnovit\npohled',
       toolbar: 'Panel nástrojů',
       commandLine: 'Příkazový řádek',
-      shortCutToolbar: 'Panel zkratek',
       statusBar: 'Stavový řádek',
       layoutTabs: 'Karty rozvržení',
       viewCubeCompass: 'Kompas',
+      break: 'Rozdělit',
+      lengthen: 'Prodloužit',
+      measure: 'Odměřit',
+      align: 'Zarovnat',
+      shortCutToolbar: 'Panel zkratek',
       blockEdit: 'Editor\nbloků',
       dataExtraction: 'Extrakce\ndat',
       matchProp: 'Přenést\nvlastnosti',
@@ -925,10 +926,6 @@ export default {
     moreLayouts: 'Další rozvržení'
   },
   toolPalette: {
-    quickProperties: {
-      title: 'Rychlé vlastnosti',
-      noSelection: 'Nejsou vybrány žádné objekty'
-    },
     entityProperties: {
       tab: 'Vlastnosti',
       title: 'Vlastnosti objektu',
@@ -1266,6 +1263,10 @@ export default {
       autoPlacement: 'Automatické umístění',
       repeatPlacement: 'Opakovat umístění',
       explode: 'Rozložit'
+    },
+    quickProperties: {
+      title: 'Rychlé vlastnosti',
+      noSelection: 'Nejsou vybrány žádné objekty'
     },
     activity: {
       tab: 'Aktivity',

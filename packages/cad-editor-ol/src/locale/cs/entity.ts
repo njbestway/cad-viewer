@@ -151,7 +151,6 @@ export default {
     moccasin: 'mokasínová',
     navajowhite: 'navažská bílá',
     navy: 'námořnická modrá',
-    none: 'Žádná',
     oldlace: 'stará krajka',
     olive: 'olivová',
     olivedrab: 'olivově zelená',
@@ -196,7 +195,8 @@ export default {
     white: 'bílá',
     whitesmoke: 'kouřově bílá',
     yellow: 'žlutá',
-    yellowgreen: 'žlutozelená'
+    yellowgreen: 'žlutozelená',
+    none: 'Žádná'
   },
   enum: {
     Aligned: 'Zarovnat',

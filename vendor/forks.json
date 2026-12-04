@@ -17,14 +17,14 @@
     "kind": "pnpm",
     "repo": "https://github.com/njbestway/realdwg-web.git",
     "branch": "main",
-    "commit": "99903db3a8cf96a716051340ebc3d807ba4ceb17",
+    "commit": "84a63800a7e976a7a5010706e11f7d36438dbca9",
     "pkgPath": "packages/data-model"
   },
   "acadrust": {
     "kind": "cargo",
     "repo": "https://github.com/njbestway/acadrust.git",
     "branch": "main",
-    "commit": "78f706a2a76fb52965b8bd11a9f22cd614206413",
+    "commit": "7b7f4f739ad884ccd7ce10d0c79f52a93f46ce37",
     "crateDir": "packages/acad-rust-converter/rust"
   }
 }

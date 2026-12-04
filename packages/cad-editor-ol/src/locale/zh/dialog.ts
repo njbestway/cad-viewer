@@ -69,15 +69,6 @@ export default {
     aciTabTitle: '颜色索引',
     rgbTabTitle: '真彩色'
   },
-  filterDlg: {
-    title: '对象选择过滤器',
-    combine: '条件组合方式',
-    and: '全部满足 (AND)',
-    or: '任一满足 (OR)',
-    addCondition: '添加条件',
-    removeCondition: '删除条件',
-    conditionRequired: '请至少为一个条件填写值'
-  },
   quickSelectDlg: {
     title: '快速选择',
     applyTo: '应用到',
@@ -134,12 +125,12 @@ export default {
     newPrompt: '输入新文字样式名称:',
     newNameRequired: '请输入文字样式名称。',
     deleteTitle: '删除文字样式',
-    deleteConfirm: '是否删除文字样式 "{name}"？',
+    deleteConfirm: "是否删除文字样式 \"{name}\"？",
     invalidName: '样式名称不能包含 ;=<>`\\/,',
     duplicateName: '已存在同名的文字样式。',
-    created: '已创建文字样式 "{name}"。',
-    deleted: '已删除文字样式 "{name}"。',
-    setCurrentDone: '当前文字样式已设为 "{name}"。'
+    created: "已创建文字样式 \"{name}\"。",
+    deleted: "已删除文字样式 \"{name}\"。",
+    setCurrentDone: "当前文字样式已设为 \"{name}\"。"
   },
   attEditDlg: {
     title: '增强属性编辑器',
@@ -668,7 +659,7 @@ export default {
     defineWindow: '定义窗口',
     saveLayerSnapshot: '将图层快照与视图一起保存',
     nameRequired: '请输入视图名称。',
-    nameInvalid: '视图名称不能包含 < > / \\ " : ; ? * | , = ` 或换行符。',
+    nameInvalid: "视图名称不能包含 < > / \\ \" : ; ? * | , = ` 或换行符。",
     nameExists: '名为“{name}”的视图已存在。',
     writeRequired: '创建命名视图需要写入模式。',
     createFailed: '无法创建命名视图。',
@@ -751,6 +742,15 @@ export default {
     reOrder: '重排',
     reverseOrder: '反向顺序',
     highlight: '亮显'
+  },
+  filterDlg: {
+    title: '对象选择过滤器',
+    combine: '条件组合方式',
+    and: '全部满足 (AND)',
+    or: '任一满足 (OR)',
+    addCondition: '添加条件',
+    removeCondition: '删除条件',
+    conditionRequired: '请至少为一个条件填写值'
   },
   exportHtmlDlg: {
     title: '导出为 HTML',
