@@ -1160,14 +1160,18 @@ export class AcEdInputManager {
 
   /**
    * Builds the live distance preview callback for a fixed base point.
+   *
+   * `referenceLength` divides the measured distance so the prompt can return
+   * a ratio (SCALE factor) while the rubber band still spans base → cursor.
    */
   private createDistanceDynamicValue(
-    basePoint: AcGePoint2dLike
+    basePoint: AcGePoint2dLike,
+    referenceLength = 1
   ): AcEdFloatingInputDynamicValueCallback<number> {
     return (pos: AcGePoint2dLike) => {
       const dx = pos.x - basePoint.x
       const dy = pos.y - basePoint.y
-      const dist = Math.sqrt(dx * dx + dy * dy)
+      const dist = Math.sqrt(dx * dx + dy * dy) / referenceLength
       return {
         value: dist,
         raw: { x: this.formatNumber(dist, 'distance') }
@@ -1193,7 +1197,10 @@ export class AcEdInputManager {
       if (!firstPoint) {
         return { value: 0, raw: { x: '' } }
       }
-      return this.createDistanceDynamicValue(firstPoint)(pos)
+      return this.createDistanceDynamicValue(
+        firstPoint,
+        options.referenceLength
+      )(pos)
     }
 
     return await this.makeFloatingInputPromise<number>({
@@ -1256,7 +1263,10 @@ export class AcEdInputManager {
             inputCount: 1,
             promptOptions: options,
             handler,
-            getDynamicValue: this.createDistanceDynamicValue(basePoint)
+            getDynamicValue: this.createDistanceDynamicValue(
+              basePoint,
+              options.referenceLength
+            )
           })
         }
 

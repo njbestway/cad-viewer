@@ -87,6 +87,7 @@ import { ElButton, ElTooltip } from 'element-plus'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { hatchRibbonCommand } from '../../command'
 import type { LayerStateSnapshot, LayerStateToggleKey } from '../../composable'
 import {
   LAYER_FILTER_ALL,
@@ -425,6 +426,11 @@ function syncHatchSelectionContext(db = getCurrentDatabase()) {
     selectedEntities.length === selectedEntityIds.value.length &&
     selectedEntities.every(entity => entity instanceof AcDbHatch)
   handleHatchSelectionContextChanged(isOnlyHatchSelection)
+  if (isOnlyHatchSelection) {
+    // Mirror the selected hatches into the ribbon so its colour / pattern
+    // controls read the same values as the properties panel.
+    hatchRibbonCommand.syncStateFromSelection(selectedEntities as AcDbHatch[])
+  }
 }
 
 function getCommonValue<T>(

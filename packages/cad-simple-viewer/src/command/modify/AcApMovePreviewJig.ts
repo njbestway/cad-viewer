@@ -22,7 +22,7 @@ export class AcApMovePreviewJig extends AcEdSelectionTransformPreviewJig<AcGePoi
     sourceEntities: AcDbEntity[],
     basePoint: AcGePoint3dLike
   ) {
-    super(view, sourceEntities)
+    super(view, sourceEntities, 1, true)
     this._basePoint = new AcGePoint3d(basePoint)
   }
 

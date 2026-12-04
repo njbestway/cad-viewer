@@ -251,7 +251,6 @@ const baseTabNames = [
   'measurements',
   'blocks',
   'missingResources',
-  'memoryProfile',
   'activity'
 ] as const
 const tabNames = computed((): readonly string[] => {
@@ -271,6 +270,8 @@ const tabNames = computed((): readonly string[] => {
   if (store.features.scriptPlugin) {
     names.push('cadScript')
   }
+  // Memory profile is a diagnostic aid: keep it last, after the script tab.
+  names.push('memoryProfile')
   return names
 })
 

@@ -39,14 +39,17 @@ export class AcApScalePreviewJig extends AcEdSelectionTransformPreviewJig<number
    * @param sourceEntities - Original entities cloned for preview display.
    * @param basePoint - Scale base point, which stays fixed.
    * @param referenceLength - Length that maps to a scale factor of `1`.
+   * @param hideSources - Hide the originals during the drag. `false` for
+   *   `Copy` mode, where AutoCAD keeps the source visible next to the preview.
    */
   constructor(
     view: AcEdBaseView,
     sourceEntities: AcDbEntity[],
     basePoint: AcGePoint3dLike,
-    referenceLength = 1
+    referenceLength = 1,
+    hideSources = true
   ) {
-    super(view, sourceEntities)
+    super(view, sourceEntities, 1, hideSources)
     this._basePoint = new AcGePoint3d(basePoint)
     this._referenceLength = referenceLength
   }

@@ -10,6 +10,7 @@
       :disabled="disabled"
       :display-color="displayColor"
       :placeholder="placeholder"
+      :allow-none="allowNone"
       @update:modelValue="emit('update:modelValue', $event)"
     />
   </ml-ribbon-property-field>
@@ -36,6 +37,8 @@ interface RibbonPropertyColorDropdownProps {
   placeholder?: string
   /** Optional fixed width for the embedded color dropdown. */
   controlWidth?: string
+  /** Offer a "None" entry (hatch background) mirroring the properties panel. */
+  allowNone?: boolean
 }
 
 defineProps<RibbonPropertyColorDropdownProps>()

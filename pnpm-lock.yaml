@@ -2828,7 +2828,7 @@ packages:
     resolution: {integrity: sha512-rjHTxULKjRY1/jWfeImap4viiQOxcL6B8GvLNPu9aneRmt8H9/zR/l+eqqpyc+eVyYIY2FJRzXOv7DsHWS+Xrw==}
 
   '@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.11.tgz':
-    resolution: {integrity: sha512-KBXX6GcnGGBYZG5e7KgLcr16DU5Z/mNGk5oDgjc2Nl84rExlUnvZGJo3X/U57wvhGcAbJxo0RnCn4CFvNLBkWg==, tarball: file:vendor/njbestway-data-model-1.16.11.tgz}
+    resolution: {integrity: sha512-s2he6rEAE+QW9GtXH5wZ7WxN2/bDSkXFwxOllR1UXoieIKm4v4CwF+V6wiKrzAz285aYrmz6HLf8r5KyYEGGDQ==, tarball: file:vendor/njbestway-data-model-1.16.11.tgz}
     version: 1.16.11
 
   '@mlightcad/emf-converter@1.16.11':

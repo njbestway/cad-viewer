@@ -57,7 +57,7 @@
             >
               <ml-color-dropdown
                 v-if="row.type === 'color'"
-                :model-value="row.accessor.get()"
+                :model-value="colorModel(row as MlDisplayPropertyRow)"
                 :display-color="resolveColorDisplay(row.accessor.get())"
                 :allow-none="row.name === 'backgroundColor'"
                 disabled
@@ -102,7 +102,7 @@
 
               <ml-color-dropdown
                 v-else-if="row.type === 'color'"
-                :model-value="row.accessor.get()"
+                :model-value="colorModel(row as MlDisplayPropertyRow)"
                 :display-color="resolveColorDisplay(row.accessor.get())"
                 :allow-none="row.name === 'backgroundColor'"
                 @update:model-value="
@@ -151,29 +151,45 @@
                 <el-option label="ByBlock" value="ByBlock" />
               </el-select>
 
+              <!-- Elevation is a Z distance: bounded to +/-1e6 and shown with
+                   three decimals like the other geometry floats. -->
               <el-input-number
                 v-else-if="isElevationField(row as MlDisplayPropertyRow)"
                 :controls="false"
                 :model-value="row.accessor.get()"
+                :min="-1000000"
+                :max="1000000"
                 :step="0.1"
+                :precision="3"
                 @change="
                   (v: number | undefined) => {
                     if (v != null) {
-                      onPropertyChange(row as MlDisplayPropertyRow, v)
+                      onPropertyChange(
+                        row as MlDisplayPropertyRow,
+                        clampNumber(v, -1000000, 1000000, 3)
+                      )
                     }
                   }
                 "
               />
 
+              <!-- Linetype scale must stay positive; bound it and keep three
+                   decimals so raw doubles never overflow the narrow box. -->
               <el-input-number
                 v-else-if="isLinetypeScaleField(row as MlDisplayPropertyRow)"
                 :controls="false"
                 :model-value="row.accessor.get()"
+                :min="0.001"
+                :max="10000"
                 :step="0.1"
+                :precision="3"
                 @change="
                   (v: number | undefined) => {
                     if (v != null) {
-                      onPropertyChange(row as MlDisplayPropertyRow, v)
+                      onPropertyChange(
+                        row as MlDisplayPropertyRow,
+                        clampNumber(v, 0.001, 10000, 3)
+                      )
                     }
                   }
                 "
@@ -205,6 +221,26 @@
                       if (!editsLocked) row.accessor.set?.(v)
                     } else {
                       onPropertyChange(row as MlDisplayPropertyRow, v)
+                    }
+                  }
+                "
+              />
+
+              <!-- Hatch angles are stored in radians but shown/edited in
+                   degrees, matching the ribbon and AutoCAD's palette. -->
+              <el-input-number
+                v-else-if="isAngleField(row as MlDisplayPropertyRow)"
+                controls-position="right"
+                :model-value="radiansToDegrees(row.accessor.get() as number)"
+                :step="1"
+                :precision="2"
+                @change="
+                  (v: number | undefined) => {
+                    if (v != null) {
+                      onPropertyChange(
+                        row as MlDisplayPropertyRow,
+                        degreesToRadians(v)
+                      )
                     }
                   }
                 "
@@ -464,6 +500,16 @@ function formatDisplayValue(row: MlDisplayPropertyRow): string {
     case 'float':
       // Read-only computed statistics (diameter / perimeter / area, lengths,
       // ...) carry raw double precision; show two decimals like CAD palettes.
+      if (isAngleField(row) && typeof v === 'number' && Number.isFinite(v)) {
+        return radiansToDegrees(v).toFixed(2)
+      }
+      if (
+        (isLinetypeScaleField(row) || isElevationField(row)) &&
+        typeof v === 'number' &&
+        Number.isFinite(v)
+      ) {
+        return v.toFixed(3)
+      }
       return typeof v === 'number' && Number.isFinite(v)
         ? v.toFixed(2)
         : v != null
@@ -568,6 +614,43 @@ function isLayerField(row: MlDisplayPropertyRow) {
  */
 function isLinetypeScaleField(row: MlDisplayPropertyRow) {
   return row.type === 'float' && row.name === 'linetypeScale'
+}
+
+/**
+ * Hatch pattern / gradient angles are stored in radians on the entity but
+ * presented in degrees (ribbon + AutoCAD palette semantics).
+ */
+function isAngleField(row: MlDisplayPropertyRow) {
+  return (
+    row.type === 'float' &&
+    (row.name === 'patternAngle' || row.name === 'gradientAngle')
+  )
+}
+
+function radiansToDegrees(v: number) {
+  return (v * 180) / Math.PI
+}
+
+function degreesToRadians(v: number) {
+  return (v * Math.PI) / 180
+}
+
+/** Clamps to [min, max] and rounds to `dp` decimals before writing back. */
+function clampNumber(v: number, min: number, max: number, dp: number) {
+  const clamped = Math.max(min, Math.min(max, v))
+  const factor = 10 ** dp
+  return Math.round(clamped * factor) / factor
+}
+
+/**
+ * Color editors receive a clone so the dropdown's model-value watch sees a
+ * new identity after external edits (ribbon / undo). The entity getter
+ * returns a live instance mutated in place, which would leave the selected
+ * label stale while only the swatch (display-color) refreshes.
+ */
+function colorModel(row: MlDisplayPropertyRow): AcCmColor | undefined {
+  const color = row.accessor.get() as AcCmColor | undefined
+  return color?.clone()
 }
 
 /**

@@ -192,6 +192,11 @@ function namedRibbonAciKey(c: AcCmColor): string | undefined {
 
 function colorToKey(c?: AcCmColor): string {
   if (!c) return props.allowNone ? 'none' : ''
+  // A None-method colour is AutoCAD's "no background"; surface it as the
+  // None entry so hatch background fields read 无 instead of a placeholder.
+  if (c.colorMethod === AcCmColorMethod.None) {
+    return props.allowNone ? 'none' : ''
+  }
   if (c.isByLayer) return 'bylayer'
   if (c.isByBlock) return 'byblock'
   const namedAci = namedRibbonAciKey(c)

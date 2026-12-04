@@ -1,4 +1,10 @@
-import { AcDbEntity, AcGePoint3d, AcGeTol } from '@mlightcad/data-model'
+import {
+  AcDbEntity,
+  AcDbObjectId,
+  AcGePoint3d,
+  AcGePoint3dLike,
+  AcGeTol
+} from '@mlightcad/data-model'
 
 import { AcApContext, AcApDocManager } from '../../app/index.js'
 import {
@@ -33,7 +39,9 @@ type AcApScaleKeyword = 'copy' | 'reference' | 'points'
  * 1) Select entities (or reuse preselection),
  * 2) Specify base point,
  * 3) Specify scale factor (typed, or dragged as the cursor distance from the
- *    base point), or choose `Copy` / `Reference`,
+ *    base point relative to the selection's own size — dragging one radius
+ *    away from a circle center keeps the circle unchanged), or choose
+ *    `Copy` / `Reference`,
  * 4) `Reference` asks for a reference length (typed or two points) and a new
  *    length (typed, dragged from the base point, or `Points`); the factor is
  *    `newLength / referenceLength`,
@@ -75,6 +83,79 @@ export class AcApScaleCmd extends AcEdCommand {
     AcApScaleCmd._lastFactor = 1
     AcApScaleCmd._lastReferenceLength = 1
     AcApScaleCmd._lastNewLength = 1
+  }
+
+  /**
+   * Derives the reference length for the dragged scale factor from the
+   * selection geometry: the farthest grip point from the base point. With
+   * the base point at a circle center this is the radius, so dragging to the
+   * circumference yields factor `1`; for a rectangle picked at a corner it
+   * is the diagonal, for an ellipse the major radius, and so on. Entities
+   * without grips (associative hatches) fall back to their extents edge
+   * midpoints, so dragging to the bounding-box edge yields factor `1`.
+   *
+   * @param entities - Entities selected for scaling.
+   * @param basePoint - Scale base point the drag distance is measured from.
+   * @returns Positive reference length, or `1` when nothing is measurable.
+   */
+  static dragReferenceLength(
+    entities: AcDbEntity[],
+    basePoint: AcGePoint3dLike
+  ): number {
+    let reference = 0
+    const consider = (point: AcGePoint3dLike) => {
+      // The drag distance is measured in the XY plane (only2d prompt).
+      const dist = Math.hypot(point.x - basePoint.x, point.y - basePoint.y)
+      if (Number.isFinite(dist) && dist > reference) reference = dist
+    }
+    const considerGeometry = (entity: AcDbEntity): boolean => {
+      const grips =
+        typeof entity.subGetGripPoints === 'function'
+          ? entity.subGetGripPoints()
+          : []
+      grips.forEach(consider)
+      if (grips.length > 0) return true
+      try {
+        const extents = entity.geometricExtents
+        if (extents && !extents.isEmpty()) {
+          // Edge midpoints (not corners) keep the reference centered on the
+          // bounding box, so dragging to the box edge reads factor 1.
+          const midX = (extents.min.x + extents.max.x) / 2
+          const midY = (extents.min.y + extents.max.y) / 2
+          consider({ x: extents.min.x, y: midY, z: 0 })
+          consider({ x: extents.max.x, y: midY, z: 0 })
+          consider({ x: midX, y: extents.min.y, z: 0 })
+          consider({ x: midX, y: extents.max.y, z: 0 })
+          return true
+        }
+      } catch {
+        // Entities without measurable extents keep the default reference.
+      }
+      return false
+    }
+
+    for (const entity of entities) {
+      if (considerGeometry(entity)) continue
+      // An associative hatch can report empty extents before its loops are
+      // rebuilt from the boundary. Fall back to the live source boundary so
+      // the dragged factor never degenerates to the raw world distance.
+      const sources = (
+        entity as AcDbEntity & {
+          allPathSourceIds?: ReadonlyArray<ReadonlyArray<AcDbObjectId>>
+        }
+      ).allPathSourceIds
+      if (!sources) continue
+      for (const ids of sources) {
+        for (const id of ids) {
+          const source = entity.database?.getObjectById(id) as
+            | AcDbEntity
+            | undefined
+          if (source) considerGeometry(source)
+        }
+      }
+    }
+
+    return AcGeTol.isPositive(reference) ? reference : 1
   }
 
   /**
@@ -162,13 +243,15 @@ export class AcApScaleCmd extends AcEdCommand {
    * @param sourceEntities - Entities selected for scaling.
    * @param basePoint - Scale base point.
    * @param referenceLength - Length that maps to a scale factor of `1`.
+   * @param copyMode - `Copy` keeps the originals visible during the drag.
    * @returns New length, or `undefined` when canceled.
    */
   private async promptNewLength(
     context: AcApContext,
     sourceEntities: AcDbEntity[],
     basePoint: AcGePoint3d,
-    referenceLength: number
+    referenceLength: number,
+    copyMode: boolean
   ): Promise<number | undefined> {
     const prompt = this.createLengthPrompt(
       'newLengthOrPoints',
@@ -180,7 +263,8 @@ export class AcApScaleCmd extends AcEdCommand {
       context.view,
       sourceEntities,
       basePoint,
-      referenceLength
+      referenceLength,
+      !copyMode
     )
 
     const result = await AcApDocManager.instance.editor.getDistance(prompt)
@@ -236,12 +320,21 @@ export class AcApScaleCmd extends AcEdCommand {
         AcApScaleCmd._lastFactor,
         basePoint
       )
+      // Dragging reports distance / selection reference length, so pulling
+      // the cursor one radius from a circle center previews factor 1 instead
+      // of a factor equal to the raw drawing-unit distance.
+      prompt.referenceLength = AcApScaleCmd.dragReferenceLength(
+        sourceEntities,
+        basePoint
+      )
       this.addKeyword(prompt, 'copy')
       this.addKeyword(prompt, 'reference')
       prompt.jig = new AcApScalePreviewJig(
         context.view,
         sourceEntities,
-        basePoint
+        basePoint,
+        1,
+        !copyMode
       )
 
       const result = await AcApDocManager.instance.editor.getDistance(prompt)
@@ -275,7 +368,8 @@ export class AcApScaleCmd extends AcEdCommand {
         context,
         sourceEntities,
         basePoint,
-        referenceLength
+        referenceLength,
+        copyMode
       )
       if (newLength == null) return undefined
 

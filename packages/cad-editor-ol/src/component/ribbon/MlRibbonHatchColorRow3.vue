@@ -3,6 +3,7 @@
     :model-value="modelValue"
     :disabled="disabled || fillType === 'solid'"
     :control-width="controlWidth"
+    :allow-none="fillType === 'pattern'"
     @update:modelValue="handleColorChange"
   />
 </template>
@@ -37,16 +38,17 @@ const modelValue = computed(() => {
 })
 
 const handleColorChange = (color: AcCmColor | undefined) => {
-  if (color === undefined) return
-
-  const colorString = color.toString()
   // Call different methods based on fillType
   switch (props.fillType) {
     case 'pattern':
-      hatchRibbonCommand.setBackgroundColor(colorString)
+      // "None" clears the pattern background (transparent gaps), matching
+      // the properties panel background colour field.
+      hatchRibbonCommand.setBackgroundColor(color ? color.toString() : 'None')
       break
     case 'gradient':
-      hatchRibbonCommand.setGradient2Color(colorString)
+      if (color !== undefined) {
+        hatchRibbonCommand.setGradient2Color(color.toString())
+      }
       break
     // For solid, we don't update anything in row 3
   }

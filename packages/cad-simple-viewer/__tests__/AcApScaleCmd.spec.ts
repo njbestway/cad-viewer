@@ -70,11 +70,22 @@ jest.mock('../src/command/modify/AcApScalePreviewJig', () => ({
   AcApScaleStaticJig: jest.fn()
 }))
 
-import { AcGeMatrix3d, AcGePoint3d } from '@mlightcad/data-model'
+import {
+  AcDbArc,
+  AcDbCircle,
+  AcDbEllipse,
+  AcDbPolyline,
+  AcGeBox3d,
+  AcGeMatrix3d,
+  AcGePoint2d,
+  AcGePoint3d,
+  AcGeVector3d
+} from '@mlightcad/data-model'
 
 import { AcApContext, AcApDocManager } from '../src/app'
 import { AcApScaleCmd } from '../src/command/modify/AcApScaleCmd'
 import { AcEdPromptStatus } from '../src/editor'
+import { AcEdPromptDistanceOptions } from '../src/editor/input/prompt/AcEdPromptDistanceOptions'
 import { resolveSelectedEntities } from '../src/service'
 import { createScaleMatrix } from '../src/util/AcApGeTransform'
 
@@ -84,6 +95,7 @@ type DistancePrompt = {
   defaultValue: number
   allowZero: boolean
   allowNegative: boolean
+  referenceLength?: number
   keywords: { items: string[] }
 }
 
@@ -250,6 +262,142 @@ describe('AcApScaleCmd', () => {
     await new AcApScaleCmd().execute(context)
 
     expect(entityService.scaleEntities).not.toHaveBeenCalled()
+  })
+
+  it('sets the drag reference length from the selection geometry', async () => {
+    const circle = new AcDbCircle(new AcGePoint3d(1, 2, 0), 25)
+    ;(resolveSelectedEntities as jest.Mock).mockResolvedValue({
+      entities: [circle]
+    })
+    editor.getDistance.mockResolvedValueOnce(ok(1))
+
+    await new AcApScaleCmd().execute(createContext().context)
+
+    const prompt = editor.getDistance.mock.calls[0][0] as DistancePrompt
+    // Base point (1,2) is the circle center: dragging one radius must
+    // preview factor 1, so the prompt divides the distance by the radius.
+    expect(prompt.referenceLength).toBeCloseTo(25)
+  })
+})
+
+describe('AcApScaleCmd.dragReferenceLength', () => {
+  it('uses the radius for a circle picked at its center', () => {
+    const circle = new AcDbCircle(new AcGePoint3d(1, 2, 0), 25)
+    expect(
+      AcApScaleCmd.dragReferenceLength([circle], new AcGePoint3d(1, 2, 0))
+    ).toBeCloseTo(25)
+  })
+
+  it('uses the diameter for a circle picked on its circumference', () => {
+    const circle = new AcDbCircle(new AcGePoint3d(0, 0, 0), 25)
+    expect(
+      AcApScaleCmd.dragReferenceLength([circle], new AcGePoint3d(25, 0, 0))
+    ).toBeCloseTo(50)
+  })
+
+  it('uses the diagonal for a rectangle picked at a corner', () => {
+    const rect = new AcDbPolyline()
+    rect.addVertexAt(0, new AcGePoint2d(0, 0))
+    rect.addVertexAt(1, new AcGePoint2d(30, 0))
+    rect.addVertexAt(2, new AcGePoint2d(30, 40))
+    rect.addVertexAt(3, new AcGePoint2d(0, 40))
+    rect.closed = true
+    expect(
+      AcApScaleCmd.dragReferenceLength([rect], new AcGePoint3d(0, 0, 0))
+    ).toBeCloseTo(50)
+  })
+
+  it('uses the major radius for an ellipse picked at its center', () => {
+    const ellipse = new AcDbEllipse(
+      new AcGePoint3d(0, 0, 0),
+      AcGeVector3d.Z_AXIS,
+      new AcGeVector3d(1, 0, 0),
+      40,
+      20,
+      0,
+      Math.PI * 2
+    )
+    expect(
+      AcApScaleCmd.dragReferenceLength([ellipse], new AcGePoint3d(0, 0, 0))
+    ).toBeCloseTo(40)
+  })
+
+  it('uses the radius for an arc picked at its center', () => {
+    const arc = new AcDbArc(new AcGePoint3d(0, 0, 0), 15, 0, Math.PI / 2)
+    expect(
+      AcApScaleCmd.dragReferenceLength([arc], new AcGePoint3d(0, 0, 0))
+    ).toBeCloseTo(15)
+  })
+
+  it('falls back to extents edge midpoints for entities without grips', () => {
+    const hatchLike = {
+      subGetGripPoints: () => [],
+      geometricExtents: new AcGeBox3d(
+        { x: 0, y: 0, z: 0 },
+        { x: 10, y: 10, z: 0 }
+      )
+    }
+    expect(
+      AcApScaleCmd.dragReferenceLength(
+        [hatchLike as never],
+        new AcGePoint3d(0, 0, 0)
+      )
+    ).toBeCloseTo(Math.sqrt(125))
+  })
+
+  it('falls back to the association source when hatch extents are empty', () => {
+    const source = new AcDbCircle(new AcGePoint3d(0, 0, 0), 100)
+    const hatchLike = {
+      subGetGripPoints: () => [],
+      geometricExtents: new AcGeBox3d(),
+      allPathSourceIds: [['src-1']],
+      database: { getObjectById: () => source }
+    }
+    expect(
+      AcApScaleCmd.dragReferenceLength(
+        [hatchLike as never],
+        new AcGePoint3d(0, 0, 0)
+      )
+    ).toBeCloseTo(100)
+  })
+
+  it('takes the farthest grip across a mixed selection', () => {
+    const small = new AcDbCircle(new AcGePoint3d(0, 0, 0), 5)
+    const big = new AcDbCircle(new AcGePoint3d(100, 0, 0), 10)
+    expect(
+      AcApScaleCmd.dragReferenceLength(
+        [small, big],
+        new AcGePoint3d(0, 0, 0)
+      )
+    ).toBeCloseTo(110)
+  })
+
+  it('returns 1 when nothing is measurable', () => {
+    expect(
+      AcApScaleCmd.dragReferenceLength([], new AcGePoint3d(0, 0, 0))
+    ).toBe(1)
+    expect(
+      AcApScaleCmd.dragReferenceLength(
+        [{ objectId: 'bare' } as never],
+        new AcGePoint3d(0, 0, 0)
+      )
+    ).toBe(1)
+  })
+})
+
+describe('AcEdPromptDistanceOptions.referenceLength', () => {
+  it('defaults to 1 and only accepts positive finite lengths', () => {
+    const options = new AcEdPromptDistanceOptions('distance')
+    expect(options.referenceLength).toBe(1)
+
+    options.referenceLength = 25
+    expect(options.referenceLength).toBe(25)
+
+    options.referenceLength = 0
+    options.referenceLength = -3
+    options.referenceLength = Number.NaN
+    options.referenceLength = Number.POSITIVE_INFINITY
+    expect(options.referenceLength).toBe(25)
   })
 })
 

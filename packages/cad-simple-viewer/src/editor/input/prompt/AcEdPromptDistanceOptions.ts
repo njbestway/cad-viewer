@@ -13,6 +13,7 @@ export class AcEdPromptDistanceOptions extends AcEdPromptNumericalOptions {
   private _useBasePoint: boolean = false
   private _useDashedLine: boolean = true
   private _only2d: boolean = true
+  private _referenceLength: number = 1
 
   /**
    * Constructs a new `AcEdPromptDistanceOptions` with a prompt message.
@@ -80,6 +81,24 @@ export class AcEdPromptDistanceOptions extends AcEdPromptNumericalOptions {
   set only2d(flag: boolean) {
     if (!this.isReadOnly) {
       this._only2d = flag
+    }
+  }
+
+  /**
+   * Gets or sets the reference length the dragged distance is divided by.
+   *
+   * With the default `1` the prompt returns the raw cursor distance. Setting
+   * another positive length makes the dragged value a ratio instead (for
+   * example SCALE derives it from the selection so dragging one radius away
+   * from a circle center yields factor `1`). Typed numbers are never divided.
+   * Invalid values (non-finite or non-positive) are ignored.
+   */
+  get referenceLength(): number {
+    return this._referenceLength
+  }
+  set referenceLength(value: number) {
+    if (!this.isReadOnly && Number.isFinite(value) && value > 0) {
+      this._referenceLength = value
     }
   }
 }

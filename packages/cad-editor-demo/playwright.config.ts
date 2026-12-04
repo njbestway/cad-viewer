@@ -27,6 +27,9 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: BASE_URL,
+    // The demo follows navigator.language; pin it so role-name selectors
+    // stay English on machines whose OS language is not English.
+    locale: 'en-US',
     headless: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

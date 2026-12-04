@@ -37,14 +37,17 @@ export class AcApRotatePreviewJig extends AcEdSelectionTransformPreviewJig<numbe
    * @param sourceEntities - Original entities cloned for preview display.
    * @param basePoint - Rotation base point.
    * @param referenceAngleDeg - Reference angle in degrees used for reference-based rotation prompts.
+   * @param hideSources - Hide the originals during the drag. `false` for
+   *   `Copy` mode, where AutoCAD keeps the source visible next to the preview.
    */
   constructor(
     view: AcEdBaseView,
     sourceEntities: AcDbEntity[],
     basePoint: AcGePoint3dLike,
-    referenceAngleDeg = 0
+    referenceAngleDeg = 0,
+    hideSources = true
   ) {
-    super(view, sourceEntities)
+    super(view, sourceEntities, 1, hideSources)
     this._basePoint = new AcGePoint3d(basePoint)
     this._referenceAngleDeg = referenceAngleDeg
   }

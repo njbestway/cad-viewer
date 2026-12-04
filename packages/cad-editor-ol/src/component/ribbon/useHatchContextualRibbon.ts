@@ -322,15 +322,19 @@ export function useHatchContextualRibbon({
   /**
    * Builds the current hatch contextual ribbon tab model.
    *
-   * The hatch command state is refreshed from CAD system variables before the
-   * model is created so defaults such as pattern, color, scale, and opacity are
-   * reflected immediately when the tab is rendered.
+   * While HATCH runs the state is refreshed from CAD system variables so
+   * creation defaults (pattern, color, scale, opacity) show immediately. In
+   * selection mode the state instead mirrors the selected hatches (see
+   * syncStateFromSelection); re-reading sysvars here would clobber that mirror
+   * and make every ribbon commit write stale defaults back onto the entity.
    *
    * @param t Translation callback used for all user-facing labels.
    * @returns Ribbon tab model consumed by the ribbon renderer.
    */
   const buildContextualTab = (t: Translate): RibbonTabModel => {
-    hatchRibbonCommand.syncStateFromSysVars()
+    if (isCommandActive.value) {
+      hatchRibbonCommand.syncStateFromSysVars()
+    }
 
     return {
       id: HATCH_CONTEXTUAL_TAB_ID,
@@ -492,11 +496,14 @@ export function useHatchContextualRibbon({
                         ? t('main.ribbon.hatch.field.backgroundColor')
                         : t('main.ribbon.hatch.field.gradient2Color'),
                   tooltip:
-                    hatchState.fillType === 'solid'
-                      ? ''
-                      : hatchState.fillType === 'pattern'
-                        ? t('main.ribbon.hatch.tooltip.backgroundColor')
-                        : t('main.ribbon.hatch.tooltip.gradient2Color'),
+                    hatchState.fillType === 'pattern'
+                      ? t('main.ribbon.hatch.tooltip.backgroundColor')
+                      : hatchState.fillType === 'gradient'
+                        ? t('main.ribbon.hatch.tooltip.gradient2Color')
+                        : // Never leave the tooltip empty: the ribbon library
+                          // falls back to a humanized English item id
+                          // ("Hatch Color Row3") when no tooltip is given.
+                          t('main.ribbon.hatch.tooltip.backgroundColor'),
                   size: 'small',
                   props: {
                     component: MlRibbonHatchColorRow3,
@@ -530,6 +537,9 @@ export function useHatchContextualRibbon({
                     min: 0,
                     max: 90,
                     step: 10,
+                    // Transparency is an integer percentage (0-90); keep the
+                    // mirrored float noise (33.0999999999) out of the box.
+                    precision: 0,
                     emitValueOnChange: true,
                     valuePrefix: 'hatch-opacity:'
                   }
@@ -543,7 +553,12 @@ export function useHatchContextualRibbon({
                   props: {
                     width: '108px',
                     modelValue: hatchState.patternAngle,
+                    min: 0,
+                    max: 360,
                     step: 15,
+                    // Degrees with two decimals; hides radian->degree float
+                    // noise such as 90.000003.
+                    precision: 2,
                     emitValueOnChange: true,
                     valuePrefix: 'hatch-angle:'
                   }
@@ -558,7 +573,11 @@ export function useHatchContextualRibbon({
                     width: '108px',
                     modelValue: hatchState.patternScale,
                     min: 0.1,
+                    max: 10000,
                     step: 0.5,
+                    // Three decimals like the properties palette; avoids
+                    // 38.09999999999999-style overflow in the narrow box.
+                    precision: 3,
                     emitValueOnChange: true,
                     valuePrefix: 'hatch-scale:'
                   }

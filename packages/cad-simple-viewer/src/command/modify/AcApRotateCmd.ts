@@ -202,7 +202,9 @@ export class AcApRotateCmd extends AcEdCommand {
       prompt.jig = new AcApRotatePreviewJig(
         context.view,
         sourceEntities,
-        basePoint
+        basePoint,
+        0,
+        !copyMode
       )
 
       const result = await AcApDocManager.instance.editor.getAngle(prompt)
@@ -243,7 +245,8 @@ export class AcApRotateCmd extends AcEdCommand {
         context.view,
         sourceEntities,
         basePoint,
-        referenceAngleDeg
+        referenceAngleDeg,
+        !copyMode
       )
 
       const newAngleResult =

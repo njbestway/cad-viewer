@@ -60,6 +60,21 @@ async function enterInput(page: Page, value: string) {
   await page.waitForTimeout(300)
 }
 
+/** Clicks the canvas at a WCS point. */
+async function clickWorld(page: Page, x: number, y: number) {
+  const client = await page.evaluate(
+    async ({ url, x, y }) => {
+      const mod = await import(/* @vite-ignore */ url)
+      const view = mod.AcApDocManager.instance.curView
+      return view.canvasToViewport(view.worldToScreen({ x, y }))
+    },
+    { url: viewerModuleUrl!, x, y }
+  )
+  await page.mouse.move(client.x, client.y)
+  await page.mouse.click(client.x, client.y)
+  await page.waitForTimeout(200)
+}
+
 test.describe('SCALE command', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
@@ -125,5 +140,31 @@ test.describe('SCALE command', () => {
     const lines = await readLines(page)
     expect(lines).toContainEqual({ start: [0, 0], end: [100, 0] })
     expect(lines).toContainEqual({ start: [0, 0], end: [50, 0] })
+  })
+
+  test('dragging measures the factor against the selection size', async ({
+    page
+  }) => {
+    await enterInput(page, 'zoom')
+    await enterInput(page, 'e')
+
+    // The line spans 100 units from the base point: clicking its far end
+    // drags a distance equal to the reference length -> factor 1, no-op.
+    await selectAll(page)
+    await enterInput(page, 'sc')
+    await enterInput(page, '0,0')
+    await clickWorld(page, 100, 0)
+    await expect
+      .poll(() => readLines(page))
+      .toEqual([{ start: [0, 0], end: [100, 0] }])
+
+    // Half the reference length -> factor 0.5.
+    await selectAll(page)
+    await enterInput(page, 'sc')
+    await enterInput(page, '0,0')
+    await clickWorld(page, 50, 0)
+    await expect
+      .poll(() => readLines(page))
+      .toEqual([{ start: [0, 0], end: [50, 0] }])
   })
 })

@@ -142,6 +142,84 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     )
   }
 
+  /**
+   * Mirrors the selected hatch entities into the ribbon state so the
+   * contextual tab reads the same values as the properties panel (pattern,
+   * scale, colours, background "None", ...). Only fields shared by every
+   * selected hatch are adopted; mixed selections keep the current state.
+   * Never runs while HATCH is active so live command state is not clobbered.
+   */
+  syncStateFromSelection(hatches: ReadonlyArray<AcDbHatch>) {
+    if (this._isActive || hatches.length === 0) return
+
+    const common = <T>(resolve: (hatch: AcDbHatch) => T): T | undefined => {
+      const first = resolve(hatches[0])
+      return hatches.every(hatch => resolve(hatch) === first)
+        ? first
+        : undefined
+    }
+
+    const fillType = common(hatch =>
+      hatch.isSolidFill ? 'solid' : hatch.isGradient ? 'gradient' : 'pattern'
+    ) as HatchFillType | undefined
+    if (fillType !== undefined) {
+      this._state.fillType = fillType
+      this._state.hatchObjectType =
+        this.inferHatchObjectTypeFromFillType(fillType)
+    }
+
+    const patternName = common(hatch =>
+      hatch.isGradient
+        ? `${HATCH_GRADIENT_PATTERN_PREFIX}${hatch.gradientName}`
+        : hatch.patternName
+    )
+    if (patternName !== undefined) this._state.patternName = patternName
+
+    const patternScale = common(hatch => hatch.patternScale)
+    if (patternScale !== undefined) {
+      this._state.patternScale = this.normalizePositiveNumber(patternScale, 1)
+    }
+
+    const patternAngle = common(hatch =>
+      this.radiansToDegrees(
+        hatch.isGradient ? hatch.gradientAngle : hatch.patternAngle
+      )
+    )
+    if (patternAngle !== undefined) this._state.patternAngle = patternAngle
+
+    const style = common(hatch => this.styleToKeyword(hatch.hatchStyle))
+    if (style !== undefined) {
+      this._state.style = style as HatchRibbonStyle
+    }
+
+    const associative = common(hatch => hatch.associative)
+    if (associative !== undefined) this._state.associative = associative
+
+    const fillColor = common(hatch => hatch.color.toString())
+    if (fillColor !== undefined) this._state.fillColor = fillColor
+
+    const backgroundColor = common(
+      hatch => hatch.backgroundColor?.toString() ?? 'None'
+    )
+    if (backgroundColor !== undefined) {
+      this._state.backgroundColor = backgroundColor
+    }
+
+    const gradient2Color = common(hatch =>
+      // gradientEndColor is a packed RGB number, not an AcCmColor; convert
+      // before serializing so the ribbon reads/writes it as a true color.
+      hatch.gradientEndColor != null
+        ? new AcCmColor().setRGBValue(hatch.gradientEndColor).toString()
+        : ''
+    )
+    if (gradient2Color) this._state.gradient2Color = gradient2Color
+
+    const opacity = common(hatch => hatch.transparency.percentage)
+    if (opacity !== undefined) {
+      this._state.opacity = this.normalizeTransparencyPercentage(opacity)
+    }
+  }
+
   private initializeSettingsProxy() {
     this._settingsProxy = new Proxy({} as HatchSettings, {
       get: (_target, prop) => {
@@ -403,6 +481,13 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     return parsed > 0 ? parsed : fallback
   }
 
+  /** Clamps to [min, max] and rounds to `dp` decimals (ribbon box semantics). */
+  private clampRound(value: number, min: number, max: number, dp: number) {
+    const clamped = Math.max(min, Math.min(max, value))
+    const factor = 10 ** dp
+    return Math.round(clamped * factor) / factor
+  }
+
   private degreesToRadians(value: number) {
     return (value * Math.PI) / 180
   }
@@ -553,7 +638,9 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
         ? HATCH_PATTERN_SOLID
         : this.getFillPatternName()
       hatch.hatchObjectType = AcDbHatchObjectType.HatchObject
-      hatch.patternName = patternName
+      // User-driven switch: regenerate renderable lines for imported hatches
+      // too (no-op force when the name is unchanged).
+      hatch.setPatternNameFromUser(patternName)
       hatch.patternType = AcDbHatchPatternType.Predefined
       hatch.patternScale = this._state.patternScale
       hatch.patternAngle = (this._state.patternAngle * Math.PI) / 180
@@ -606,14 +693,17 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
   }
 
   setPatternScale(value: number) {
-    if (!Number.isFinite(value) || value <= 0) return
+    if (!Number.isFinite(value)) return
 
     const db = AcApDocManager.instance.curDocument?.database
     if (!db) return
 
-    this._state.patternScale = value
+    // The ribbon input-number Enter path can bypass the control's own
+    // min/max/precision, so clamp and round here before writing the entity.
+    const scale = this.clampRound(value, 0.1, 10000, 3)
+    this._state.patternScale = scale
     const sysVarManager = AcDbSysVarManager.instance()
-    sysVarManager.setVar(AcDbSystemVariables.HPSCALE, value, db)
+    sysVarManager.setVar(AcDbSystemVariables.HPSCALE, scale, db)
     this.applyStateToSelectedHatches()
   }
 
@@ -623,11 +713,12 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
     const db = AcApDocManager.instance.curDocument?.database
     if (!db) return
 
-    this._state.patternAngle = value
+    const angle = this.clampRound(value, 0, 360, 2)
+    this._state.patternAngle = angle
     const sysVarManager = AcDbSysVarManager.instance()
     sysVarManager.setVar(
       AcDbSystemVariables.HPANG,
-      this.degreesToRadians(value),
+      this.degreesToRadians(angle),
       db
     )
     this.applyStateToSelectedHatches()
@@ -839,7 +930,7 @@ export class AcApHatchRibbonCmd extends AcApHatchCmd {
   }
 
   setOpacity(value: number) {
-    const clamp = Math.max(0, Math.min(90, value))
+    const clamp = this.clampRound(value, 0, 90, 0)
     this._state.opacity = clamp
     const db = AcApDocManager.instance.curDocument?.database
     if (db) {

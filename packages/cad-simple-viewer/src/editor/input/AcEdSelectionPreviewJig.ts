@@ -1,5 +1,6 @@
 import { AcDbEntity, AcDbObjectId, AcGeMatrix3d } from '@mlightcad/data-model'
 
+import { AcApDocManager } from '../../app/index.js'
 import { AcEdBaseView } from '../view/AcEdBaseView.js'
 import { AcEdBatchedPreview } from './AcEdBatchPreview.js'
 import { AcEdPreviewJig } from './AcEdPreviewJig.js'
@@ -98,6 +99,8 @@ export abstract class AcEdSelectionTransformPreviewJig<
   protected readonly copyCount: number
   private _transientsPublished = false
   private _lastTransforms: AcEdSelectionPreviewTransform[] = []
+  private readonly _sourceIds: AcDbObjectId[]
+  private readonly _sourceVisibility = new Map<AcDbObjectId, boolean>()
 
   /**
    * Creates a transform preview jig for the given source entities.
@@ -105,11 +108,19 @@ export abstract class AcEdSelectionTransformPreviewJig<
    * @param view - Active editor view that renders transient entities.
    * @param sourceEntities - Original entities cloned for preview display.
    * @param copyCount - Number of copy placements for array previews (default `1`).
+   * @param hideSources - Hide the originals while the preview is on screen
+   *   (MOVE/SCALE/ROTATE drags). COPY/MIRROR keep the originals visible.
    */
-  constructor(view: AcEdBaseView, sourceEntities: AcDbEntity[], copyCount = 1) {
+  constructor(
+    view: AcEdBaseView,
+    sourceEntities: AcDbEntity[],
+    copyCount = 1,
+    hideSources = false
+  ) {
     super(view)
     this._view = view
     this.copyCount = copyCount
+    this._sourceIds = sourceEntities.map(entity => entity.objectId)
     this.batchPreview = new AcEdBatchedPreview(
       view,
       sourceEntities.map(entity => entity.objectId),
@@ -121,6 +132,19 @@ export abstract class AcEdSelectionTransformPreviewJig<
           sourceEntities,
           copyCount
         )
+    // Like AutoCAD MOVE/SCALE/ROTATE drags, the originals must not draw while
+    // the preview is on screen: otherwise the user sees the untransformed
+    // source sitting at the old position next to the preview (and cannot
+    // select it because a command is active). Hide after the overlay/clones
+    // exist so batch preview subsets never clone an invisible drawable.
+    if (hideSources) {
+      for (const id of this._sourceIds) {
+        if (!this._view.hasEntity(id)) continue
+        const wasVisible = this._view.getEntityVisible(id) ?? true
+        this._sourceVisibility.set(id, wasVisible)
+        if (wasVisible) this._view.setEntitySceneVisible(id, false)
+      }
+    }
   }
 
   /**
@@ -182,6 +206,29 @@ export abstract class AcEdSelectionTransformPreviewJig<
     this.previewEntities.forEach(entity =>
       this._view.removeTransientEntity(entity.objectId)
     )
+    this.restoreSources()
+  }
+
+  /**
+   * Restores source visibility hidden for the drag. Committed edits rebuild
+   * the drawable anyway (the update wave removes and re-converts it), so the
+   * restore only matters for cancel paths and for entities the wave skips.
+   * Each source returns to its captured pre-drag visibility, and objects
+   * hidden by the session (HIDEOBJECTS) stay hidden.
+   */
+  private restoreSources(): void {
+    if (this._sourceVisibility.size === 0) return
+    const doc = AcApDocManager.instance.curDocument
+    const rehighlight: AcDbObjectId[] = []
+    for (const [id, wasVisible] of this._sourceVisibility) {
+      if (doc?.isObjectHidden(id)) continue
+      this._view.setEntitySceneVisible(id, wasVisible)
+      // Hiding also cleared the selection highlight; restore it for entities
+      // still in the selection set (cancel paths keep the selection).
+      if (wasVisible && this._view.selectionSet.has(id)) rehighlight.push(id)
+    }
+    this._sourceVisibility.clear()
+    if (rehighlight.length > 0) this._view.highlight(rehighlight)
   }
 
   /**
