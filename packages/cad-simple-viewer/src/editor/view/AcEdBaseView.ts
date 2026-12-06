@@ -379,11 +379,9 @@ export abstract class AcEdBaseView {
     // Leaving the canvas (e.g. to click a ribbon control) must drop the live
     // cursor flag; otherwise the next point prompt seeds jigs from the last
     // in-canvas sample (HPQUICKPREVIEW appearing in a circle never hovered).
-    this._canvas.addEventListener(
-      'mouseleave',
-      () => this.clearCursorPos(),
-      { signal: domSignal }
-    )
+    this._canvas.addEventListener('mouseleave', () => this.clearCursorPos(), {
+      signal: domSignal
+    })
     // Touch does not fire `mousemove`. Keep cursor (and therefore the next
     // point-prompt preview) in sync with the finger, otherwise `curMousePos`
     // stays at canvas (0, 0) — the top-left of the view. Mouse already has
@@ -1414,9 +1412,29 @@ export abstract class AcEdBaseView {
   }
 
   /**
-   * Whether CAD entities can be selected and hover-highlighted.
+   * Whether idle pointer movement detects and highlights CAD entities and
+   * emits hover details. Disabling it clears existing hover state without
+   * affecting selection or command previews. Default is `true`.
    *
-   * Markup / review overlays are unaffected. Default is `true`.
+   * Idle hover still requires {@link entitySelectionEnabled} and selection
+   * mode. Prefer this over {@link entitySelectionEnabled} when selection
+   * must stay available. Hiding only the entity-info card is a separate
+   * setting (`isShowEntityInfo`) and does not stop picks or highlighting.
+   */
+  get entityHoverEnabled(): boolean {
+    return this._hoverController.enabled
+  }
+  set entityHoverEnabled(value: boolean) {
+    this._hoverController.enabled = value
+  }
+
+  /**
+   * Whether CAD entities can be selected. When false, idle hover is also
+   * suppressed and both hover state and the selection set are cleared.
+   *
+   * To disable hover only (keep click selection, pan, and commands), use
+   * {@link entityHoverEnabled} instead. Markup / review overlays are
+   * unaffected. Default is `true`.
    */
   get entitySelectionEnabled() {
     return this._entitySelectionEnabled
