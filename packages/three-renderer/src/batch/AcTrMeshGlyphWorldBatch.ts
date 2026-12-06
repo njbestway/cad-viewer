@@ -58,6 +58,12 @@ interface LiveSlot {
   index: number
   /** Saved matrix while hidden (scale-0 trick). */
   hiddenSaved?: Float32Array
+  /**
+   * World-space AABB of this glyph placement at {@link flush}.
+   * Precise picking tests these individually so a title-block INSERT with
+   * border text is not selectable via the empty interior of the union box.
+   */
+  worldPickBox?: THREE.Box3
 }
 
 /**
@@ -83,8 +89,9 @@ export class AcTrMeshGlyphWorldBatch {
   /** objectId → instance slots after {@link flush}. */
   private readonly _slotsByObjectId = new Map<string, LiveSlot[]>()
   /**
-   * World-space AABB per selectable objectId, rebuilt on {@link flush}.
-   * Used for picking when spatial-index child boxes omit stolen mesh glyphs.
+   * World-space union AABB per selectable objectId, rebuilt on {@link flush}.
+   * Broad-phase only ({@link queryObjectIdsIntersectingBox}); precise picks
+   * use per-slot {@link LiveSlot.worldPickBox}.
    */
   private readonly _worldPickBoxByObjectId = new Map<string, THREE.Box3>()
   /** objectIds that should start hidden once slots exist. */
@@ -215,6 +222,7 @@ export class AcTrMeshGlyphWorldBatch {
         _matrix.fromArray(bucket.matrices[i])
         const objectId = bucket.objectIds[i]
 
+        let placementBox: THREE.Box3 | undefined
         if (local && !local.isEmpty()) {
           // Pick boxes stay world-space: use the full-precision matrix
           // before its translation is rebased below.
@@ -226,6 +234,7 @@ export class AcTrMeshGlyphWorldBatch {
             this._worldPickBoxByObjectId.set(objectId, pickBox)
           }
           pickBox.union(_box)
+          placementBox = _box.clone()
         }
 
         const elements = _matrix.elements
@@ -239,7 +248,7 @@ export class AcTrMeshGlyphWorldBatch {
           slots = []
           this._slotsByObjectId.set(objectId, slots)
         }
-        slots.push({ mesh, index: i })
+        slots.push({ mesh, index: i, worldPickBox: placementBox })
       }
       mesh.instanceMatrix.needsUpdate = true
       if (!meshWorldBox.isEmpty()) {
@@ -294,33 +303,29 @@ export class AcTrMeshGlyphWorldBatch {
   }
 
   /**
-   * Ray-tests mesh-glyph instances for one entity using the world AABB cached
-   * at {@link flush}. InstancedMeshes are not in {@link AcTrBatchedGroup} slots.
+   * Ray-tests mesh-glyph instances for one entity using per-placement world
+   * AABBs cached at {@link flush}. InstancedMeshes are not in
+   * {@link AcTrBatchedGroup} slots. Must not use the union AABB alone — title
+   * blocks with text along the border would otherwise select anywhere inside.
    */
   intersectsObjectId(objectId: string, raycaster: THREE.Raycaster): boolean {
     if (this._startHiddenObjectIds.has(objectId)) {
       return false
     }
-    const pickBox = this._worldPickBoxByObjectId.get(objectId)
-    if (!pickBox || pickBox.isEmpty()) {
-      return false
-    }
-    // Hidden entities keep a pick box but scale-0 every slot.
     const slots = this._slotsByObjectId.get(objectId)
     if (!slots?.length) {
       return false
     }
-    let anyVisible = false
     for (const slot of slots) {
-      if (!slot.hiddenSaved) {
-        anyVisible = true
-        break
+      // Hidden entities keep pick boxes but scale-0 every slot.
+      if (slot.hiddenSaved) continue
+      const pickBox = slot.worldPickBox
+      if (!pickBox || pickBox.isEmpty()) continue
+      if (raycaster.ray.intersectBox(pickBox, _hitPoint) !== null) {
+        return true
       }
     }
-    if (!anyVisible) {
-      return false
-    }
-    return raycaster.ray.intersectBox(pickBox, _hitPoint) !== null
+    return false
   }
 
   /**

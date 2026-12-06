@@ -228,3 +228,63 @@ describe('AcTrMeshGlyphWorldBatch compare / reading-mode tint', () => {
     material.dispose()
   })
 })
+
+describe('AcTrMeshGlyphWorldBatch precise pick', () => {
+  function createOrthoRaycaster(x: number, y: number): THREE.Raycaster {
+    const raycaster = new THREE.Raycaster()
+    const camera = new THREE.OrthographicCamera(-200, 200, 200, -200, 0.1, 1000)
+    camera.position.set(x, y, 100)
+    camera.lookAt(x, y, 0)
+    camera.updateMatrixWorld(true)
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera)
+    return raycaster
+  }
+
+  it('does not select a title-block INSERT via empty interior of glyph union AABB', () => {
+    // Border glyphs at the four corners of a hollow 100×80 frame. The union
+    // AABB covers the interior; precise pick must still miss there.
+    const batch = new AcTrMeshGlyphWorldBatch()
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial()
+    const corners = [
+      [0, 0],
+      [100, 0],
+      [100, 80],
+      [0, 80]
+    ] as const
+    const matrices = corners.map(
+      ([x, y]) =>
+        new Float32Array(new THREE.Matrix4().makeTranslation(x, y, 0).elements)
+    )
+    batch.enqueue(matrices, geometry, material, {
+      objectId: 'frame-insert',
+      layerName: '0'
+    })
+    const fallback = new THREE.Group()
+    batch.flush(fallback)
+
+    expect(
+      batch.intersectsObjectId('frame-insert', createOrthoRaycaster(50, 40))
+    ).toBe(false)
+    expect(
+      batch.intersectsObjectId('frame-insert', createOrthoRaycaster(0, 0))
+    ).toBe(true)
+    expect(
+      batch.intersectsObjectId('frame-insert', createOrthoRaycaster(100, 80))
+    ).toBe(true)
+
+    // Broad-phase union may still nominate the id for an interior query box.
+    expect(
+      batch.queryObjectIdsIntersectingBox({
+        minX: 49,
+        minY: 39,
+        maxX: 51,
+        maxY: 41
+      })
+    ).toContain('frame-insert')
+
+    batch.dispose()
+    geometry.dispose()
+    material.dispose()
+  })
+})
