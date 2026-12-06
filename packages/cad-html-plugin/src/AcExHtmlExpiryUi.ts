@@ -69,7 +69,7 @@ export function setupAcExHtmlExpiryMonitor(
   }
 
   refresh()
-  timerId = window.setInterval(refresh, 1000)
+  if (!expired) timerId = window.setInterval(refresh, 1000)
 
   return {
     dispose: () => {

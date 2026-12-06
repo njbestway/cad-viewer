@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as الصفحة الأم
   participant IFrame as عارض HTML دون اتصال
   Note over Host,IFrame: التصدير مع hostBridge.parentOrigin = أصل المضيف
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (started / access-gate / …)
+  IFrame-->>Host: ready (state) عند فتح جسر الأوامر
   Host->>IFrame: hello
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (الحالي) + ready (state)
   Host->>IFrame: command + requestId
   IFrame-->>Host: result (ok / error) + state
   Note over IFrame: المستخدم يتحرّك / يبدّل الواجهة داخل iframe
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // قدِّم تراكبات التحميل من stage / gate / failure.
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -151,8 +155,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   }
 })
 
-// مصافحة اختيارية بعد رسم iframe؛ يرسل العارض أيضًا
-// `ready` مرة عند التشغيل عندما تكون بوابة الوصول مفتوحة.
+// مصافحة اختيارية بعد رسم iframe. يرسل العارض `lifecycle` فور بدء
+// النص البرمجي، و`ready` عند فتح جسر الأوامر إذا كانت بوابة الوصول
+// مفتوحة. يعيد `hello` تشغيل الاثنين.
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -172,12 +177,27 @@ function renderHostUi(_state: AcExHtmlHostState) {
 
 | الاتجاه | `type` | المعنى |
 |---------|--------|--------|
-| مضيف → عارض | `hello` | طلب لقطة `ready` جديدة (وتعليم الأب متصلاً) |
+| مضيف → عارض | `hello` | طلب لقطة `lifecycle` الحالية و`ready` جديد (وتعليم الأب متصلاً) |
 | مضيف → عارض | `command` | تنفيذ عملية واحدة من قائمة السماح؛ يتطلب `requestId` (1–128 حرفًا) |
-| عارض → مضيف | `ready` | الجسر يعمل (أو رد على hello)؛ يتضمن `state` |
+| عارض → مضيف | `lifecycle` | تقدّم البدء / الوصول / الفشل (`AcExHtmlHostLifecycleState`)؛ يُعاد أيضًا عند `hello` |
+| عارض → مضيف | `ready` | جسر الأوامر يعمل (أو تمت إجابة hello)؛ يتضمن `state` |
 | عارض → مضيف | `result` | انتهى الأمر: `ok: true` مع `outcome` + `state`، أو `ok: false` مع `error` |
 | عارض → مضيف | `state-changed` | المستخدم أو الواجهة غيّرا شيئًا بعد الاتصال؛ يتضمن `state` |
 | عارض → مضيف | `error` | مشكلة بروتوكول / وصول غير مرتبطة بطلب |
+
+### مراحل دورة الحياة {#lifecycle-stages}
+
+`lifecycle.state` اتحاد مميّز (`AcExHtmlHostLifecycleState`):
+
+| `stage` | المعنى |
+|---------|--------|
+| `started` | نص العارض البرمجي يعمل؛ قد يكون الوصول ما زال معلّقًا |
+| `access-gate` | بوابة كلمة المرور / القفل / انتهاء الصلاحية / مصدر الحزمة ظاهرة (`gate`: `password` \| `locked` \| `expired` \| `package-source`) |
+| `command-ready` | جسر الأوامر يقبل الطلبات (قد تكون الهندسة / OSNAP ما زالت تُحمَّل) |
+| `initial-scene-ready` | حُمّلت هندسة التخطيط الأولي وجرى تصيير (بما في ذلك الرسوم الفارغة). **لا** ينتظر التخطيطات الأخرى أو فهارس OSNAP أو القوام غير المتزامن |
+| `failed` | فشل تحميل نهائي (`failure`: `startup` \| `geometry` \| `osnap`) |
+
+أبقِ iframe قابلاً للتصيير وبأبعاد محددة تحت تراكب تحميل المضيف. تُبلَّغ جاهزية المشهد فقط بعد أن يصبح العارض قادرًا على الرسم. قد يلي `initial-scene-ready` لاحقًا `access-gate` (انتهاء الصلاحية) أو `failed` (OSNAP بعد أول تصيير). لتجربة التراكب قدِّم `lifecycle` على استطلاع `readiness`، واستخدم `readiness` وأخطاء الأوامر لمعرفة الأدوات الآمنة.
 
 كل رسالة تحمل:
 
@@ -283,7 +303,7 @@ function renderHostUi(_state: AcExHtmlHostState) {
 }
 ```
 
-انتظر حتى يصبح `readiness.geometry` (و`readiness.osnap` عند القياس) `true` قبل إصدار أدوات تفاعلية. قد يمسح تبديل التخطيط الجاهزية مؤقتًا أثناء تحميل الأجزاء.
+يُفضَّل انتظار `lifecycle` `initial-scene-ready` قبل إخفاء تراكب تحميل المضيف. انتظر حتى يصبح `readiness.geometry` (و`readiness.osnap` عند القياس) `true` قبل إصدار أدوات تفاعلية. قد يمسح تبديل التخطيط الجاهزية مؤقتًا أثناء تحميل الأجزاء.
 
 ---
 

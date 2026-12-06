@@ -33,7 +33,14 @@ const config: Config = {
     // three@0.186's CJS entry re-exports ESM (`three.module.js` / `three.core.js`).
     '/node_modules/(?!.*(mtext-parser|rbush|quickselect|three/build/three))'
   ],
-  testPathIgnorePatterns: ['/e2e/', '/__tests__/helpers/', '/__tests__/simple-ui/helpers/'],
+  testPathIgnorePatterns: [
+    '/e2e/',
+    '/__tests__/helpers/',
+    '/__tests__/simple-ui/helpers/',
+    '[/\\\\]\\.claude[/\\\\]worktrees[/\\\\]'
+  ],
+  // Local agent worktrees duplicate package names and break Jest's Haste map.
+  modulePathIgnorePatterns: ['[/\\\\]\\.claude[/\\\\]worktrees[/\\\\]'],
   moduleNameMapper: {
     // Published packages use Node-ESM `.js` specifiers; map them back to `.ts`.
     '^(\\.{1,2}/.*)\\.js$': '$1',

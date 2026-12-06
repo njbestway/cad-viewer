@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as 부모 페이지
   participant IFrame as 오프라인 HTML 뷰어
   Note over Host,IFrame: hostBridge.parentOrigin = 호스트 오리진으로 내보내기
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (started / access-gate / …)
+  IFrame-->>Host: ready (state) 명령 브리지가 열릴 때
   Host->>IFrame: hello
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (현재) + ready (state)
   Host->>IFrame: command + requestId
   IFrame-->>Host: result (ok / error) + state
   Note over IFrame: 사용자가 iframe 안에서 팬 / UI 전환
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // stage / gate / failure로 로딩 오버레이를 구동합니다.
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -151,8 +155,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   }
 })
 
-// iframe이 그려진 후 선택적 핸드셰이크. 액세스 게이트가 열려 있으면
-// 뷰어는 시작 시에도 한 번 `ready`를 보냅니다.
+// iframe이 그려진 후 선택적 핸드셰이크. 뷰어는 스크립트가 시작되자마자
+// `lifecycle`을 보내고, 액세스 게이트가 열린 뒤 명령 브리지가 열리면
+// `ready`를 보냅니다. `hello`는 둘 다 다시 보냅니다.
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -172,12 +177,27 @@ function renderHostUi(_state: AcExHtmlHostState) {
 
 | 방향 | `type` | 의미 |
 |------|--------|------|
-| 호스트 → 뷰어 | `hello` | 새 `ready` 스냅샷 요청(부모 연결 표시) |
+| 호스트 → 뷰어 | `hello` | 현재 `lifecycle` 스냅샷과 새 `ready` 요청(부모 연결 표시) |
 | 호스트 → 뷰어 | `command` | 허용 목록 작업 하나 실행. `requestId` 필요(1–128자) |
-| 뷰어 → 호스트 | `ready` | 브리지 가동(또는 hello 응답). `state` 포함 |
+| 뷰어 → 호스트 | `lifecycle` | 시작 / 액세스 / 실패 진행(`AcExHtmlHostLifecycleState`). `hello`에서도 다시 보냄 |
+| 뷰어 → 호스트 | `ready` | 명령 브리지가 가동됨(또는 hello에 응답). `state` 포함 |
 | 뷰어 → 호스트 | `result` | 명령 완료: `ok: true`와 `outcome` + `state`, 또는 `ok: false`와 `error` |
 | 뷰어 → 호스트 | `state-changed` | 연결 후 사용자 또는 UI가 변경. `state` 포함 |
 | 뷰어 → 호스트 | `error` | 요청과 무관한 프로토콜 / 액세스 문제 |
+
+### 수명 주기 단계 {#lifecycle-stages}
+
+`lifecycle.state`는 판별 유니온(`AcExHtmlHostLifecycleState`)입니다.
+
+| `stage` | 의미 |
+|---------|------|
+| `started` | 뷰어 스크립트가 실행 중. 액세스는 아직 대기일 수 있음 |
+| `access-gate` | 암호 / 잠금 / 만료 / 패키지 원본 게이트가 표시됨(`gate`는 `password` \| `locked` \| `expired` \| `package-source`) |
+| `command-ready` | 명령 브리지가 요청을 받음(지오메트리 / OSNAP은 아직 로드 중일 수 있음) |
+| `initial-scene-ready` | 초기 레이아웃 지오메트리가 로드되고 렌더가 한 번 실행됨(빈 도면 포함). 다른 레이아웃, OSNAP 인덱스, 비동기 텍스처는 **기다리지 않음** |
+| `failed` | 최종 로드 실패(`failure`: `startup` \| `geometry` \| `osnap`) |
+
+호스트 로딩 오버레이 아래에서도 iframe은 그릴 수 있고 크기가 잡혀 있어야 합니다. 장면 준비는 뷰어가 그릴 수 있게 된 뒤에만 보고됩니다. `initial-scene-ready` 뒤에 늦은 `access-gate`(만료)나 `failed`(처음 그린 뒤의 OSNAP)가 이어질 수 있습니다. 오버레이에는 `readiness`를 폴링하기보다 `lifecycle`을 우선하고, 어떤 도구가 안전한지는 `readiness`와 명령 오류로 판단하십시오.
 
 모든 메시지에 포함:
 
@@ -283,7 +303,7 @@ function renderHostUi(_state: AcExHtmlHostState) {
 }
 ```
 
-대화형 도구를 보내기 전에 `readiness.geometry`(측정 시 `readiness.osnap`도)가 `true`가 될 때까지 기다리십시오. 레이아웃 전환 중 청크 로드로 readiness가 일시적으로 비워질 수 있습니다.
+호스트 로딩 오버레이를 닫기 전에 `lifecycle`의 `initial-scene-ready`를 먼저 기다리십시오. 대화형 도구를 보내기 전에 `readiness.geometry`(측정 시 `readiness.osnap`도)가 `true`가 될 때까지 기다리십시오. 레이아웃 전환 중 청크 로드로 readiness가 일시적으로 비워질 수 있습니다.
 
 ---
 

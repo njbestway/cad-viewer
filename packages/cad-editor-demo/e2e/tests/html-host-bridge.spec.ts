@@ -11,6 +11,7 @@ import {
   acexHtmlBuildPackage,
   acexHtmlEncodeSnapshot,
   type AcExHtmlHostCommand,
+  type AcExHtmlHostLifecycleState,
   type AcExHtmlHostResponse,
   type AcExHtmlHostState,
   acexHtmlPackHtml,
@@ -22,6 +23,8 @@ import {
 declare global {
   interface Window {
     bridgeMessages: AcExHtmlHostResponse[]
+    pendingTestTexture?: boolean
+    releaseTestTexture?: () => void
   }
 }
 
@@ -39,9 +42,20 @@ let hostOrigin: string
 let viewerOrigin: string
 let otherHostOrigin: string
 let paperChunkPath: string
+let modelChunkPath: string
 let delayedOsnapPath: string
+let failedOsnapPath: string
+let failedPaperOsnapPath: string
+let delayedInitialChunkPath: string
+let failedInitialChunkPath: string
+let delayedViewportModelPath: string
+let releaseDelayedChunk: (() => void) | null = null
+let releaseFailedChunk: (() => void) | null = null
+let releaseFailedOsnap: (() => void) | null = null
+let releaseViewportModel: (() => void) | null = null
 let viewerRuntime: string
 let failPaperChunk = false
+let failModelChunk = false
 let serial = 0
 const files = new Map<string, ServedFile>()
 
@@ -164,6 +178,30 @@ test.beforeAll(async () => {
     response.setHeader('content-type', file.contentType)
     if (path === paperChunkPath && failPaperChunk) {
       response.writeHead(503).end('Unavailable')
+    } else if (path === modelChunkPath && failModelChunk) {
+      response.writeHead(503).end('Unavailable')
+    } else if (path === failedPaperOsnapPath) {
+      response.writeHead(503).end('Unavailable')
+    } else if (path === delayedViewportModelPath) {
+      releaseViewportModel = () => {
+        response.end(file.body)
+        releaseViewportModel = null
+      }
+    } else if (path === failedOsnapPath) {
+      releaseFailedOsnap = () => {
+        response.writeHead(503).end('Unavailable')
+        releaseFailedOsnap = null
+      }
+    } else if (path === failedInitialChunkPath) {
+      releaseFailedChunk = () => {
+        response.writeHead(503).end('Unavailable')
+        releaseFailedChunk = null
+      }
+    } else if (path === delayedInitialChunkPath) {
+      releaseDelayedChunk = () => {
+        response.end(file.body)
+        releaseDelayedChunk = null
+      }
     } else if (path === delayedOsnapPath) {
       setTimeout(() => response.end(file.body), 3000)
     } else if (path === paperChunkPath) {
@@ -222,6 +260,61 @@ test.beforeAll(async () => {
       accessManifest: protectedSnapshot.manifest
     })
   )
+  const noLayout = snapshot('view', false)
+  noLayout.layouts = []
+  html(
+    '/no-layout.html',
+    acexHtmlPackHtml(noLayout, { viewerRuntime, hostBridge })
+  )
+  const empty = snapshot('view', false)
+  empty.layouts[0]!.lineBatches = []
+  html('/empty.html', acexHtmlPackHtml(empty, { viewerRuntime, hostBridge }))
+  const emptyPackage = acexHtmlBuildPackage(empty, {
+    viewerRuntime,
+    hostBridge
+  })
+  for (const file of emptyPackage.files) {
+    files.set(`/empty-package/${file.path}`, {
+      contentType: file.path.endsWith('.html')
+        ? 'text/html'
+        : file.path.endsWith('.json')
+          ? 'application/json'
+          : 'application/octet-stream',
+      body: file.bytes
+    })
+  }
+  html(
+    '/expired.html',
+    acexHtmlPackHtml(snapshot(), {
+      viewerRuntime,
+      hostBridge,
+      accessManifest: acexHtmlBuildAccessManifest({
+        expiresAt: Date.now() - 10_000
+      })
+    })
+  )
+  const textured = snapshot('view', false)
+  textured.layouts[0]!.meshBatches.push({
+    layer: '0',
+    color: 0xffffff,
+    offset: [0, 0, 0],
+    positions: Float32Array.from([0, 0, 0, 100, 0, 0, 0, 100, 0]),
+    indices: Uint32Array.from([0, 1, 2]),
+    uvs: Float32Array.from([0, 0, 1, 0, 0, 1]),
+    texture: {
+      mimeType: 'image/png',
+      bytes: Uint8Array.from(
+        Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==',
+          'base64'
+        )
+      )
+    }
+  })
+  html(
+    '/textured.html',
+    acexHtmlPackHtml(textured, { viewerRuntime, hostBridge })
+  )
   const pkg = acexHtmlBuildPackage(snapshot('view'), {
     viewerRuntime,
     hostBridge
@@ -235,12 +328,59 @@ test.beforeAll(async () => {
           : 'application/octet-stream',
       body: file.bytes
     })
+    if (file.path === 'viewer.html') {
+      files.set('/missing/viewer.html', {
+        contentType: 'text/html',
+        body: file.bytes
+      })
+    }
   }
   const paperChunk = pkg.manifest.chunks.find(
     chunk => chunk.layoutBtrId === 'paper'
   )
   if (!paperChunk) throw new Error('Missing paper-space chunk')
   paperChunkPath = `/multi/${paperChunk.href}`
+  const modelChunk = pkg.manifest.chunks.find(
+    chunk => chunk.layoutBtrId === 'model'
+  )
+  if (!modelChunk) throw new Error('Missing model-space chunk')
+  modelChunkPath = `/multi/${modelChunk.href}`
+  for (const prefix of ['bad-ref', 'bad-layout', 'bad-content']) {
+    for (const file of pkg.files) {
+      files.set(`/${prefix}/${file.path}`, {
+        contentType: file.path.endsWith('.html')
+          ? 'text/html'
+          : file.path.endsWith('.json')
+            ? 'application/json'
+            : 'application/octet-stream',
+        body: file.bytes
+      })
+    }
+  }
+  const missingReferenceManifest = structuredClone(pkg.manifest)
+  missingReferenceManifest.layouts
+    .find(item => item.btrId === 'model')!
+    .chunkIds.push('missing-chunk')
+  files.set('/bad-ref/drawing.acex.json', {
+    contentType: 'application/json',
+    body: JSON.stringify(missingReferenceManifest)
+  })
+  const mismatchedReferenceManifest = structuredClone(pkg.manifest)
+  mismatchedReferenceManifest.layouts
+    .find(item => item.btrId === 'model')!
+    .chunkIds.push(paperChunk.id)
+  files.set('/bad-layout/drawing.acex.json', {
+    contentType: 'application/json',
+    body: JSON.stringify(mismatchedReferenceManifest)
+  })
+  const mismatchedContentManifest = structuredClone(pkg.manifest)
+  mismatchedContentManifest.chunks.find(
+    chunk => chunk.layoutBtrId === 'model'
+  )!.href = paperChunk.href
+  files.set('/bad-content/drawing.acex.json', {
+    contentType: 'application/json',
+    body: JSON.stringify(mismatchedContentManifest)
+  })
 
   const slowSnapshot = snapshot()
   slowSnapshot.layouts[0]!.osnap = {
@@ -248,12 +388,99 @@ test.beforeAll(async () => {
       { kind: 'circle', layer: '0', cx: 50, cy: 50, r: 10, normalSign: 1 }
     ]
   }
+  slowSnapshot.layouts[1]!.osnap = {
+    primitives: [
+      { kind: 'circle', layer: '0', cx: 25, cy: 25, r: 5, normalSign: 1 }
+    ]
+  }
   const slowPackage = acexHtmlBuildPackage(slowSnapshot, {
     viewerRuntime,
     hostBridge
   })
-  for (const file of slowPackage.files) {
-    files.set(`/slow/${file.path}`, {
+  for (const prefix of [
+    'slow',
+    'osnap-failure',
+    'layout-osnap-failure',
+    'bad-osnap-ref',
+    'bad-osnap-layout'
+  ]) {
+    for (const file of slowPackage.files) {
+      files.set(`/${prefix}/${file.path}`, {
+        contentType: file.path.endsWith('.html')
+          ? 'text/html'
+          : file.path.endsWith('.json')
+            ? 'application/json'
+            : 'application/octet-stream',
+        body: file.bytes
+      })
+    }
+  }
+  const osnapChunk = slowPackage.manifest.osnapChunks?.find(
+    chunk => chunk.layoutBtrId === 'model'
+  )
+  if (!osnapChunk) throw new Error('Missing model-space OSNAP chunk')
+  delayedOsnapPath = `/slow/${osnapChunk.href}`
+  failedOsnapPath = `/osnap-failure/${osnapChunk.href}`
+  const paperOsnapChunk = slowPackage.manifest.osnapChunks?.find(
+    chunk => chunk.layoutBtrId === 'paper'
+  )
+  if (!paperOsnapChunk) throw new Error('Missing paper-space OSNAP chunk')
+  failedPaperOsnapPath = `/layout-osnap-failure/${paperOsnapChunk.href}`
+  const missingOsnapManifest = structuredClone(slowPackage.manifest)
+  missingOsnapManifest.layouts
+    .find(item => item.btrId === 'model')!
+    .osnapChunkIds!.push('missing-osnap')
+  files.set('/bad-osnap-ref/drawing.acex.json', {
+    contentType: 'application/json',
+    body: JSON.stringify(missingOsnapManifest)
+  })
+  const mismatchedOsnapManifest = structuredClone(slowPackage.manifest)
+  mismatchedOsnapManifest.layouts
+    .find(item => item.btrId === 'model')!
+    .osnapChunkIds!.push(paperOsnapChunk.id)
+  files.set('/bad-osnap-layout/drawing.acex.json', {
+    contentType: 'application/json',
+    body: JSON.stringify(mismatchedOsnapManifest)
+  })
+
+  const progressivePackage = acexHtmlBuildPackage(snapshot('view', false), {
+    viewerRuntime,
+    hostBridge,
+    maxChunkBytes: 120
+  })
+  for (const prefix of ['progress', 'failure']) {
+    for (const file of progressivePackage.files) {
+      files.set(`/${prefix}/${file.path}`, {
+        contentType: file.path.endsWith('.html')
+          ? 'text/html'
+          : file.path.endsWith('.json')
+            ? 'application/json'
+            : 'application/octet-stream',
+        body: file.bytes
+      })
+    }
+  }
+  const modelChunks = progressivePackage.manifest.chunks.filter(
+    chunk => chunk.layoutBtrId === 'model'
+  )
+  if (modelChunks.length < 2) throw new Error('Expected progressive chunks')
+  delayedInitialChunkPath = `/progress/${modelChunks[1]!.href}`
+  failedInitialChunkPath = `/failure/${modelChunks[1]!.href}`
+
+  const paperSnapshot = snapshot('view')
+  paperSnapshot.activeLayoutBtrId = 'paper'
+  paperSnapshot.layouts[1]!.viewports = [
+    {
+      paper: { minX: 0, minY: 0, maxX: 50, maxY: 50 },
+      model: { minX: 0, minY: 0, maxX: 100, maxY: 100 }
+    }
+  ]
+  const paperPackage = acexHtmlBuildPackage(paperSnapshot, {
+    viewerRuntime,
+    hostBridge
+  })
+  for (const file of paperPackage.files) {
+    files.set(`/viewport/${file.path}`, {
       contentType: file.path.endsWith('.html')
         ? 'text/html'
         : file.path.endsWith('.json')
@@ -262,11 +489,11 @@ test.beforeAll(async () => {
       body: file.bytes
     })
   }
-  const osnapChunk = slowPackage.manifest.osnapChunks?.find(
+  const viewportModelChunk = paperPackage.manifest.chunks.find(
     chunk => chunk.layoutBtrId === 'model'
   )
-  if (!osnapChunk) throw new Error('Missing model-space OSNAP chunk')
-  delayedOsnapPath = `/slow/${osnapChunk.href}`
+  if (!viewportModelChunk) throw new Error('Missing viewport model chunk')
+  delayedViewportModelPath = `/viewport/${viewportModelChunk.href}`
 })
 
 test.afterAll(async () => {
@@ -293,6 +520,18 @@ async function hello(page: Page) {
       origin: viewerOrigin
     }
   )
+}
+
+async function lifecycle(
+  page: Page
+): Promise<AcExHtmlHostLifecycleState | null> {
+  return page.evaluate(() => {
+    const message = window.bridgeMessages
+      .slice()
+      .reverse()
+      .find(item => item.type === 'lifecycle')
+    return message?.type === 'lifecycle' ? message.state : null
+  })
 }
 
 async function command(
@@ -838,6 +1077,54 @@ test('restores the previous layout after a failed package load', async ({
   expect(state.activeLayoutId).toBe('paper')
 })
 
+test('reports failed geometry when layout rollback also fails', async ({
+  page
+}) => {
+  await openHost(page, 'multi/viewer.html')
+  expect(
+    success(await command(page, { type: 'set-layout', id: 'paper' }))
+      .activeLayoutId
+  ).toBe('paper')
+  failModelChunk = true
+  failPaperChunk = true
+  try {
+    const failedRecovery = page.waitForResponse(
+      response =>
+        new URL(response.url()).pathname === paperChunkPath &&
+        response.status() === 503,
+      { timeout: 5000 }
+    )
+    expect(
+      await command(page, { type: 'set-layout', id: 'model' })
+    ).toMatchObject({ ok: false, error: { code: 'operation-failed' } })
+    await failedRecovery
+    expect(
+      success(await command(page, { type: 'get-state' })).readiness.geometry
+    ).toBe(false)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'geometry'
+      })
+  } finally {
+    failModelChunk = false
+    failPaperChunk = false
+  }
+})
+
+test('does not report OSNAP readiness when a switched layout fails to load it', async ({
+  page
+}) => {
+  await openHost(page, 'layout-osnap-failure/viewer.html')
+  expect(
+    await command(page, { type: 'set-layout', id: 'paper' })
+  ).toMatchObject({ ok: false, error: { code: 'operation-failed' } })
+  const state = success(await command(page, { type: 'get-state' }))
+  expect(state.activeLayoutId).toBe('paper')
+  expect(state.readiness).toEqual({ geometry: true, osnap: false })
+})
+
 test('does not switch layouts while initial OSNAP indexing is running', async ({
   page
 }) => {
@@ -867,15 +1154,36 @@ test('does not switch layouts while initial OSNAP indexing is running', async ({
   ).toBe('paper')
 })
 
-test('does not expose the bridge before a protected viewer is unlocked', async ({
+test('exposes only the lifecycle gate before a protected viewer is unlocked', async ({
   page
 }) => {
   await page.goto(`${hostOrigin}/?viewer=protected.html`)
   const viewer = page.frameLocator('#viewer')
   await expect(viewer.locator('#mlcad-access-password')).toBeVisible()
   await hello(page)
-  await page.waitForTimeout(300)
-  expect(await page.evaluate(() => window.bridgeMessages)).toEqual([])
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'password'
+    })
+  expect(
+    await page.evaluate(() =>
+      window.bridgeMessages.some(
+        message => message.type === 'ready' || message.type === 'result'
+      )
+    )
+  ).toBe(false)
+  await viewer.locator('#mlcad-access-password').fill('incorrect')
+  await viewer
+    .locator('#mlcad-access-form')
+    .locator('button[type="submit"]')
+    .click()
+  await expect(viewer.locator('#mlcad-access-error')).toBeVisible()
+  expect(await lifecycle(page)).toMatchObject({
+    stage: 'access-gate',
+    gate: 'password'
+  })
   await viewer.locator('#mlcad-access-password').fill('bridge-test-password')
   await viewer
     .locator('#mlcad-access-form')
@@ -889,6 +1197,488 @@ test('does not expose the bridge before a protected viewer is unlocked', async (
         success(await command(page, { type: 'get-state' })).readiness.geometry
     )
     .toBe(true)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'initial-scene-ready',
+      gate: null,
+      failure: null
+    })
+})
+
+test('reports initial scene readiness only after progressive geometry is rendered', async ({
+  page
+}) => {
+  const request = page.waitForRequest(
+    candidate => new URL(candidate.url()).pathname === delayedInitialChunkPath
+  )
+  try {
+    await page.goto(`${hostOrigin}/?viewer=progress/viewer.html`)
+    await request
+    await expect.poll(() => releaseDelayedChunk !== null).toBe(true)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page), { timeout: 5000 })
+      .toMatchObject({
+        stage: 'command-ready',
+        gate: null,
+        failure: null
+      })
+    expect(
+      success(await command(page, { type: 'get-state' })).readiness.geometry
+    ).toBe(false)
+    expect(
+      await page.evaluate(() =>
+        window.bridgeMessages.some(
+          message =>
+            message.type === 'lifecycle' &&
+            message.state.stage === 'initial-scene-ready'
+        )
+      )
+    ).toBe(false)
+
+    releaseDelayedChunk?.()
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'initial-scene-ready'
+      })
+    const screenshot = await page
+      .frameLocator('#viewer')
+      .locator('#mlcad-canvas-host canvas')
+      .screenshot()
+    const litPixels = await page.evaluate(
+      async dataUrl => {
+        const image = new Image()
+        image.src = dataUrl
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.width
+        canvas.height = image.height
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Cannot inspect the rendered canvas')
+        context.drawImage(image, 0, 0)
+        const pixels = context.getImageData(
+          0,
+          0,
+          image.width,
+          image.height
+        ).data
+        let count = 0
+        for (let index = 0; index < pixels.length; index += 4) {
+          if (pixels[index]! + pixels[index + 1]! + pixels[index + 2]! > 100) {
+            count++
+          }
+        }
+        return count
+      },
+      `data:image/png;base64,${screenshot.toString('base64')}`
+    )
+    expect(litPixels).toBeGreaterThan(20)
+
+    await page.evaluate(() => {
+      window.bridgeMessages.length = 0
+    })
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'initial-scene-ready'
+      })
+  } finally {
+    releaseDelayedChunk?.()
+  }
+})
+
+test('reports an empty drawing as ready after rendering its empty scene', async ({
+  page
+}) => {
+  for (const viewer of ['empty.html', 'empty-package/viewer.html']) {
+    await page.goto(`${hostOrigin}/?viewer=${viewer}`)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'initial-scene-ready',
+        gate: null,
+        failure: null
+      })
+    await expect(
+      page.frameLocator('#viewer').locator('#mlcad-canvas-host canvas')
+    ).toBeVisible()
+  }
+})
+
+test('waits for model geometry required by the initial paper viewport', async ({
+  page
+}) => {
+  const request = page.waitForRequest(
+    candidate => new URL(candidate.url()).pathname === delayedViewportModelPath
+  )
+  try {
+    await page.goto(`${hostOrigin}/?viewer=viewport/viewer.html`)
+    await request
+    await expect.poll(() => releaseViewportModel !== null).toBe(true)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'command-ready'
+      })
+    const state = success(await command(page, { type: 'get-state' }))
+    expect(state.activeLayoutId).toBe('paper')
+    expect(state.readiness.geometry).toBe(false)
+    releaseViewportModel?.()
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'initial-scene-ready'
+      })
+  } finally {
+    releaseViewportModel?.()
+  }
+})
+
+test('reports startup and partial geometry failures without a success signal', async ({
+  page
+}) => {
+  await page.goto(`${hostOrigin}/?viewer=no-layout.html`)
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'failed',
+      failure: 'startup'
+    })
+  await page.evaluate(() => {
+    window.bridgeMessages.length = 0
+  })
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'failed',
+      failure: 'startup'
+    })
+
+  const request = page.waitForRequest(
+    candidate => new URL(candidate.url()).pathname === failedInitialChunkPath
+  )
+  try {
+    await page.goto(`${hostOrigin}/?viewer=failure/viewer.html`)
+    await request
+    await expect.poll(() => releaseFailedChunk !== null).toBe(true)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'command-ready'
+      })
+    releaseFailedChunk?.()
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'geometry'
+      })
+    expect(
+      await page.evaluate(() =>
+        window.bridgeMessages.some(
+          message =>
+            message.type === 'lifecycle' &&
+            message.state.stage === 'initial-scene-ready'
+        )
+      )
+    ).toBe(false)
+    await page.evaluate(() => {
+      window.bridgeMessages.length = 0
+    })
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'geometry'
+      })
+  } finally {
+    releaseFailedChunk?.()
+  }
+
+  await page.goto(`${hostOrigin}/?viewer=multi/viewer.html`)
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'initial-scene-ready'
+    })
+})
+
+test('rejects missing geometry references and mismatched layout payloads', async ({
+  page
+}) => {
+  for (const viewer of [
+    'bad-ref/viewer.html',
+    'bad-layout/viewer.html',
+    'bad-content/viewer.html'
+  ]) {
+    await page.goto(`${hostOrigin}/?viewer=${viewer}`)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page), { timeout: 5000 })
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'geometry'
+      })
+    expect(
+      await page.evaluate(() =>
+        window.bridgeMessages.some(
+          message =>
+            message.type === 'lifecycle' &&
+            message.state.stage === 'initial-scene-ready'
+        )
+      )
+    ).toBe(false)
+  }
+})
+
+test('reports expiry before opening', async ({ page }) => {
+  await page.goto(`${hostOrigin}/?viewer=expired.html`)
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'expired'
+    })
+  expect(
+    await page.evaluate(() =>
+      window.bridgeMessages.some(
+        message =>
+          message.type === 'lifecycle' &&
+          message.state.stage === 'initial-scene-ready'
+      )
+    )
+  ).toBe(false)
+})
+
+test('reports the package source gate and a successful retry', async ({
+  page
+}) => {
+  await page.goto(`${hostOrigin}/?viewer=missing/viewer.html`)
+  const viewer = page.frameLocator('#viewer')
+  await expect(viewer.locator('#mlcad-package-url')).toBeVisible()
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'package-source'
+    })
+  await viewer
+    .locator('#mlcad-package-url')
+    .fill(`${viewerOrigin}/missing.json`)
+  await viewer.locator('#mlcad-package-url-form button[type="submit"]').click()
+  await expect(viewer.locator('#mlcad-package-url')).toBeVisible()
+  expect(await lifecycle(page)).toMatchObject({
+    stage: 'access-gate',
+    gate: 'package-source'
+  })
+  await viewer
+    .locator('#mlcad-package-url')
+    .fill(`${viewerOrigin}/multi/drawing.acex.json`)
+  await viewer.locator('#mlcad-package-url-form button[type="submit"]').click()
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'initial-scene-ready',
+      gate: null,
+      failure: null
+    })
+})
+
+test('reports a password lock and allows retry after reload', async ({
+  page
+}) => {
+  await page.goto(`${hostOrigin}/?viewer=protected.html`)
+  const viewer = page.frameLocator('#viewer')
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await viewer.locator('#mlcad-access-password').fill('incorrect')
+    await viewer.locator('#mlcad-access-form button[type="submit"]').click()
+    if (attempt < 2) {
+      await expect(viewer.locator('#mlcad-access-error')).toBeVisible()
+    }
+  }
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'locked'
+    })
+  await page.reload()
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'password'
+    })
+})
+
+test('reports expiry while the password gate is open', async ({ page }) => {
+  const protectedSnapshot = await acexHtmlProtectEncodedSnapshot(
+    acexHtmlEncodeSnapshot(snapshot()),
+    { expiresAt: Date.now() + 10_000, password: 'bridge-test-password' }
+  )
+  files.set('/password-expiry.html', {
+    contentType: 'text/html',
+    body: acexHtmlPackHtml(snapshot(), {
+      viewerRuntime,
+      hostBridge: { parentOrigin: hostOrigin },
+      encoded: protectedSnapshot.encoded,
+      accessManifest: protectedSnapshot.manifest
+    })
+  })
+  await page.goto(`${hostOrigin}/?viewer=password-expiry.html`)
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'password'
+    })
+  await expect
+    .poll(() => lifecycle(page), { timeout: 15_000 })
+    .toMatchObject({ stage: 'access-gate', gate: 'expired' })
+  expect(
+    await page.evaluate(() =>
+      window.bridgeMessages.some(
+        message =>
+          message.type === 'lifecycle' &&
+          message.state.stage === 'initial-scene-ready'
+      )
+    )
+  ).toBe(false)
+})
+
+test('reports an OSNAP failure separately after the initial scene', async ({
+  page
+}) => {
+  const request = page.waitForRequest(
+    candidate => new URL(candidate.url()).pathname === failedOsnapPath
+  )
+  try {
+    await page.goto(`${hostOrigin}/?viewer=osnap-failure/viewer.html`)
+    await request
+    await expect.poll(() => releaseFailedOsnap !== null).toBe(true)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'initial-scene-ready'
+      })
+    expect(
+      success(await command(page, { type: 'get-state' })).readiness
+    ).toEqual({ geometry: true, osnap: false })
+    releaseFailedOsnap?.()
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'osnap'
+      })
+    await page.evaluate(() => {
+      window.bridgeMessages.length = 0
+    })
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page))
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'osnap'
+      })
+  } finally {
+    releaseFailedOsnap?.()
+  }
+})
+
+test('reports invalid OSNAP chunk references instead of snap readiness', async ({
+  page
+}) => {
+  for (const viewer of [
+    'bad-osnap-ref/viewer.html',
+    'bad-osnap-layout/viewer.html'
+  ]) {
+    await page.goto(`${hostOrigin}/?viewer=${viewer}`)
+    await hello(page)
+    await expect
+      .poll(() => lifecycle(page), { timeout: 5000 })
+      .toMatchObject({
+        stage: 'failed',
+        failure: 'osnap'
+      })
+  }
+})
+
+test('initial scene readiness does not wait for OSNAP or texture decoding', async ({
+  page
+}) => {
+  const osnapRequest = page.waitForRequest(
+    candidate => new URL(candidate.url()).pathname === delayedOsnapPath
+  )
+  await page.goto(`${hostOrigin}/?viewer=slow/viewer.html`)
+  await osnapRequest
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'initial-scene-ready'
+    })
+  expect(success(await command(page, { type: 'get-state' })).readiness).toEqual(
+    {
+      geometry: true,
+      osnap: false
+    }
+  )
+
+  await page.addInitScript(() => {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLImageElement.prototype,
+      'src'
+    )
+    if (!descriptor?.set) throw new Error('Missing image src setter')
+    const setSrc = descriptor.set
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      ...descriptor,
+      set(value: string) {
+        if (!value.startsWith('blob:')) {
+          setSrc.call(this, value)
+          return
+        }
+        window.pendingTestTexture = true
+        window.releaseTestTexture = () => {
+          setSrc.call(this, value)
+          window.pendingTestTexture = false
+        }
+      }
+    })
+  })
+  await page.goto(`${hostOrigin}/?viewer=textured.html`)
+  const viewer = page.frameLocator('#viewer')
+  await expect
+    .poll(() =>
+      viewer.locator('body').evaluate(() => window.pendingTestTexture)
+    )
+    .toBe(true)
+  await hello(page)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'initial-scene-ready'
+    })
+  expect(
+    await viewer.locator('body').evaluate(() => window.pendingTestTexture)
+  ).toBe(true)
+  await viewer.locator('body').evaluate(() => window.releaseTestTexture?.())
 })
 
 test('blocks commands after an open viewer expires', async ({ page }) => {
@@ -910,6 +1700,12 @@ test('blocks commands after an open viewer expires', async ({ page }) => {
   await expect(dialog).toBeVisible()
   await page.waitForTimeout(Math.max(0, expiresAt - Date.now() + 100))
   await expect(dialog).toHaveCount(0)
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({
+      stage: 'access-gate',
+      gate: 'expired'
+    })
   expect(await command(page, { type: 'get-state' })).toMatchObject({
     ok: false,
     error: { code: 'access-blocked' }

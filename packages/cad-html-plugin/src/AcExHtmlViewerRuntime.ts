@@ -2,6 +2,7 @@ import type { AcExHtmlPackageManifest } from '@mlightcad/cad-html-core'
 import type {
   AcExHtmlExtents,
   AcExHtmlHostCommand,
+  AcExHtmlHostLifecycleState,
   AcExHtmlHostState,
   AcExHtmlLayoutSnapshot,
   AcExHtmlLineBatch,
@@ -94,7 +95,9 @@ import {
 import { setupAcExHtmlExpiryMonitor } from './AcExHtmlExpiryUi.js'
 import {
   AcExHtmlHostBridgeError,
-  setupAcExHtmlHostBridge
+  type AcExHtmlHostLifecycleBridgeController,
+  setupAcExHtmlHostBridge,
+  setupAcExHtmlHostLifecycleBridge
 } from './AcExHtmlHostBridge.js'
 import {
   type AcExHtmlMainToolbarController,
@@ -406,6 +409,42 @@ function flipNearBlackWhiteMaterials(root: THREE.Object3D): void {
   })
 }
 
+interface AcExHtmlHostContext {
+  parentOrigin: string
+  lifecycle: AcExHtmlHostLifecycleBridgeController
+}
+
+function setLifecycleGate(
+  host: AcExHtmlHostContext | null,
+  gate: Extract<AcExHtmlHostLifecycleState, { stage: 'access-gate' }>['gate']
+): void {
+  host?.lifecycle.update({ stage: 'access-gate', gate, failure: null })
+}
+
+function failLifecycle(
+  host: AcExHtmlHostContext | null,
+  failure: Extract<AcExHtmlHostLifecycleState, { stage: 'failed' }>['failure']
+): void {
+  host?.lifecycle.update({ stage: 'failed', gate: null, failure })
+}
+
+function resumeLifecycle(host: AcExHtmlHostContext | null): void {
+  host?.lifecycle.update({ stage: 'started', gate: null, failure: null })
+}
+
+function isLifecycleAccessExpired(host: AcExHtmlHostContext | null): boolean {
+  const state = host?.lifecycle.getState()
+  return state?.stage === 'access-gate' && state.gate === 'expired'
+}
+
+function isAccessGateExpired(): boolean {
+  return (
+    document
+      .getElementById('mlcad-access-gate')
+      ?.classList.contains('mlcad-access-gate--expired') === true
+  )
+}
+
 /**
  * Opens a self-contained HTML that embeds progressive ACEX chunks
  * (`#mlcad-package` with `mode: "embedded"`).
@@ -415,7 +454,8 @@ function flipNearBlackWhiteMaterials(root: THREE.Object3D): void {
  */
 async function openAcExHtmlEmbeddedPackageSession(
   packageEl: HTMLElement,
-  i18n: AcExHtmlI18n
+  i18n: AcExHtmlI18n,
+  host: AcExHtmlHostContext | null
 ): Promise<{
   manifest: AcExHtmlPackageManifest
   decryptKey: CryptoKey | null
@@ -426,6 +466,7 @@ async function openAcExHtmlEmbeddedPackageSession(
     showViewerError(
       i18n.t('status.loadFailed', { error: 'Invalid embedded package.' })
     )
+    failLifecycle(host, 'startup')
     return null
   }
 
@@ -435,6 +476,7 @@ async function openAcExHtmlEmbeddedPackageSession(
 
   if (access && acexHtmlIsAccessExpired(access)) {
     showAcExHtmlAccessExpired(i18n, expiresAt)
+    setLifecycleGate(host, 'expired')
     return null
   }
 
@@ -446,17 +488,20 @@ async function openAcExHtmlEmbeddedPackageSession(
       showViewerError(
         i18n.t('status.loadFailed', { error: 'Missing access metadata.' })
       )
+      failLifecycle(host, 'startup')
       return null
     }
 
     let failedAttempts = 0
     let pendingError: 'access.wrongPassword' | undefined
 
+    setLifecycleGate(host, 'password')
     while (failedAttempts < ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
       try {
         const password = await promptAcExHtmlAccessPassword(i18n, {
           errorKey: pendingError,
-          expiresAt
+          expiresAt,
+          onExpire: () => setLifecycleGate(host, 'expired')
         })
         pendingError = undefined
         try {
@@ -468,20 +513,43 @@ async function openAcExHtmlEmbeddedPackageSession(
           decryptKey = key
           break
         } catch {
+          if (expiresAt != null && Date.now() > expiresAt) {
+            showAcExHtmlAccessExpired(i18n, expiresAt)
+            setLifecycleGate(host, 'expired')
+            return null
+          }
           failedAttempts++
           if (failedAttempts >= ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
             lockAcExHtmlAccessGate(i18n)
+            setLifecycleGate(host, 'locked')
             return null
           }
           pendingError = 'access.wrongPassword'
         }
       } catch {
+        // Expiry cancels the password prompt after the gate is already marked.
+        if (isLifecycleAccessExpired(host) || isAccessGateExpired()) {
+          setLifecycleGate(host, 'expired')
+          return null
+        }
+        failLifecycle(host, 'startup')
         return null
       }
     }
     if (!manifest || !decryptKey) {
+      if (isLifecycleAccessExpired(host) || isAccessGateExpired()) {
+        setLifecycleGate(host, 'expired')
+        return null
+      }
+      failLifecycle(host, 'startup')
       return null
     }
+    if (expiresAt != null && Date.now() > expiresAt) {
+      showAcExHtmlAccessExpired(i18n, expiresAt)
+      setLifecycleGate(host, 'expired')
+      return null
+    }
+    resumeLifecycle(host)
   } else {
     manifest = config.manifest
   }
@@ -503,12 +571,13 @@ async function openAcExHtmlPackageSession(options: {
   search: string
   configManifestUrl?: string
   i18n: AcExHtmlI18n
+  host: AcExHtmlHostContext | null
 }): Promise<{
   manifest: AcExHtmlPackageManifest
   manifestUrl: string
   fetchImpl: typeof fetch
 } | null> {
-  const { i18n } = options
+  const { host, i18n } = options
   const initial = acexHtmlChooseInitialManifestHref({
     search: options.search,
     configManifestUrl: options.configManifestUrl
@@ -554,6 +623,7 @@ async function openAcExHtmlPackageSession(options: {
         ? i18n.t('package.invalidManifest', { error: first.error.message })
         : i18n.t('package.loadFailed', { error: first.error.message })
     showViewerError(message)
+    failLifecycle(host, 'startup')
     return null
   }
 
@@ -566,6 +636,7 @@ async function openAcExHtmlPackageSession(options: {
     | undefined = 'package.manifestNotFound'
   let gateErrorMessage: string | undefined
 
+  setLifecycleGate(host, 'package-source')
   for (;;) {
     let choice: Awaited<ReturnType<typeof promptAcExHtmlPackageSource>>
     try {
@@ -575,12 +646,14 @@ async function openAcExHtmlPackageSession(options: {
       })
     } catch {
       showViewerError(i18n.t('package.manifestNotFound'))
+      failLifecycle(host, 'startup')
       return null
     }
 
     if (choice.kind === 'url') {
       const loaded = await tryUrl(choice.href)
       if (loaded.ok) {
+        resumeLifecycle(host)
         return {
           manifest: loaded.manifest,
           manifestUrl: loaded.manifestUrl,
@@ -599,6 +672,7 @@ async function openAcExHtmlPackageSession(options: {
 
     const loaded = await tryUrl(choice.manifestUrl, choice.fetchImpl)
     if (loaded.ok) {
+      resumeLifecycle(host)
       return {
         manifest: loaded.manifest,
         manifestUrl: loaded.manifestUrl,
@@ -616,12 +690,46 @@ async function openAcExHtmlPackageSession(options: {
 }
 
 function bootstrap(): void {
-  void accmYieldForPaint().then(() => startViewer())
+  let host: AcExHtmlHostContext | null = null
+  const configElement = document.getElementById('mlcad-host-bridge')
+  if (configElement && window.parent !== window) {
+    try {
+      const config: unknown = JSON.parse(configElement.textContent ?? '')
+      if (
+        typeof config !== 'object' ||
+        config === null ||
+        !('parentOrigin' in config) ||
+        typeof config.parentOrigin !== 'string'
+      ) {
+        throw new Error('Invalid host bridge configuration')
+      }
+      const { parentOrigin } = acexHtmlNormalizeHostBridgeConfig({
+        parentOrigin: config.parentOrigin
+      })
+      const lifecycle = setupAcExHtmlHostLifecycleBridge({
+        window,
+        parentOrigin
+      })
+      host = { parentOrigin, lifecycle }
+      window.addEventListener('pagehide', lifecycle.dispose, { once: true })
+    } catch (error) {
+      console.error('Could not start HTML host bridge', error)
+    }
+  }
+  void accmYieldForPaint()
+    .then(() => startViewer(host))
+    .catch(error => {
+      console.error('Could not start HTML viewer', error)
+      const i18n = new AcExHtmlI18n(acexHtmlDetectLocale())
+      showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
+      failLifecycle(host, 'startup')
+    })
 }
 
 async function resolveSnapshotPayload(
   snapshotEl: HTMLElement,
-  i18n: AcExHtmlI18n
+  i18n: AcExHtmlI18n,
+  host: AcExHtmlHostContext | null
 ): Promise<{ payload: string; expiresAt: number | null } | null> {
   const accessEl = document.getElementById('mlcad-access')
   const manifest = acexHtmlParseAccessManifest(accessEl?.textContent)
@@ -629,6 +737,7 @@ async function resolveSnapshotPayload(
 
   if (manifest && acexHtmlIsAccessExpired(manifest)) {
     showAcExHtmlAccessExpired(i18n, expiresAt)
+    setLifecycleGate(host, 'expired')
     return null
   }
 
@@ -642,41 +751,60 @@ async function resolveSnapshotPayload(
     showViewerError(
       i18n.t('status.loadFailed', { error: 'Missing access metadata.' })
     )
+    failLifecycle(host, 'startup')
     return null
   }
 
   let failedAttempts = 0
   let pendingError: 'access.wrongPassword' | undefined
 
+  setLifecycleGate(host, 'password')
   while (failedAttempts < ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
     try {
       const password = await promptAcExHtmlAccessPassword(i18n, {
         errorKey: pendingError,
-        expiresAt
+        expiresAt,
+        onExpire: () => setLifecycleGate(host, 'expired')
       })
       pendingError = undefined
       try {
         const encoding = acexHtmlParseBinaryEncoding(
           snapshotEl.getAttribute('type')
         )
-        return {
-          payload: await acexHtmlDecryptSnapshotPayload(
-            password,
-            payload,
-            manifest.salt,
-            encoding
-          ),
-          expiresAt
+        const decrypted = await acexHtmlDecryptSnapshotPayload(
+          password,
+          payload,
+          manifest.salt,
+          encoding
+        )
+        if (expiresAt != null && Date.now() > expiresAt) {
+          showAcExHtmlAccessExpired(i18n, expiresAt)
+          setLifecycleGate(host, 'expired')
+          return null
         }
+        resumeLifecycle(host)
+        return { payload: decrypted, expiresAt }
       } catch {
+        if (expiresAt != null && Date.now() > expiresAt) {
+          showAcExHtmlAccessExpired(i18n, expiresAt)
+          setLifecycleGate(host, 'expired')
+          return null
+        }
         failedAttempts++
         if (failedAttempts >= ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
           lockAcExHtmlAccessGate(i18n)
+          setLifecycleGate(host, 'locked')
           return null
         }
         pendingError = 'access.wrongPassword'
       }
     } catch {
+      // Expiry cancels the password prompt after the gate is already marked.
+      if (isLifecycleAccessExpired(host) || isAccessGateExpired()) {
+        setLifecycleGate(host, 'expired')
+        return null
+      }
+      failLifecycle(host, 'startup')
       return null
     }
   }
@@ -684,12 +812,13 @@ async function resolveSnapshotPayload(
   return null
 }
 
-async function startViewer(): Promise<void> {
+async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
   const root = document.getElementById('mlcad-root')
   const snapshotEl = document.getElementById('mlcad-snapshot')
   const packageEl = document.getElementById('mlcad-package')
   if (!root || (!snapshotEl && !packageEl)) {
     hideLoading()
+    failLifecycle(host, 'startup')
     return
   }
 
@@ -729,7 +858,11 @@ async function startViewer(): Promise<void> {
       }
 
       if (packageMode === 'embedded') {
-        const opened = await openAcExHtmlEmbeddedPackageSession(packageEl, i18n)
+        const opened = await openAcExHtmlEmbeddedPackageSession(
+          packageEl,
+          i18n,
+          host
+        )
         if (!opened) {
           return
         }
@@ -745,7 +878,8 @@ async function startViewer(): Promise<void> {
           pageUrl: window.location.href,
           search: window.location.search,
           configManifestUrl: config.manifestUrl,
-          i18n
+          i18n,
+          host
         })
         if (!opened) {
           return
@@ -761,7 +895,7 @@ async function startViewer(): Promise<void> {
         removeSnapshotElement(packageEl)
       }
     } else if (snapshotEl) {
-      const resolved = await resolveSnapshotPayload(snapshotEl, i18n)
+      const resolved = await resolveSnapshotPayload(snapshotEl, i18n, host)
       if (!resolved) {
         return
       }
@@ -779,6 +913,7 @@ async function startViewer(): Promise<void> {
     }
   } catch (error) {
     showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
+    failLifecycle(host, 'startup')
     return
   }
 
@@ -809,6 +944,7 @@ async function startViewer(): Promise<void> {
     snapshot.layouts[0]
   if (!initialLayout) {
     showViewerError(i18n.t('status.noLayout'))
+    failLifecycle(host, 'startup')
     return
   }
   let layout = initialLayout
@@ -1223,16 +1359,20 @@ async function startViewer(): Promise<void> {
       item => item.btrId === target.btrId
     )
     if (!layoutRef) {
-      session.loadedLayouts.add(target.btrId)
-      return
+      throw new Error('Package layout is missing')
     }
 
     const chunkById = new Map(
       session.manifest.chunks.map(chunk => [chunk.id, chunk])
     )
-    const chunks = layoutRef.chunkIds
-      .map(id => chunkById.get(id))
-      .filter((chunk): chunk is NonNullable<typeof chunk> => chunk != null)
+    const chunks = layoutRef.chunkIds.map(id => {
+      const chunk = chunkById.get(id)
+      if (!chunk) throw new Error('Package geometry chunk reference is missing')
+      if (chunk.layoutBtrId !== target.btrId) {
+        throw new Error('Package geometry chunk reference has the wrong layout')
+      }
+      return chunk
+    })
 
     // Parallel download window; bytes may arrive out of order but the
     // prefetcher hands them back in manifest (paint) order.
@@ -1274,6 +1414,9 @@ async function startViewer(): Promise<void> {
         total: String(chunks.length)
       })
       const decoded = acexHtmlDecodeChunkPayload(entry.bytes)
+      if (decoded.layoutBtrId !== target.btrId) {
+        throw new Error('Package geometry chunk has the wrong layout')
+      }
       const lineStart = target.lineBatches.length
       const meshStart = target.meshBatches.length
       target.lineBatches.push(...decoded.lineBatches)
@@ -1320,8 +1463,7 @@ async function startViewer(): Promise<void> {
       item => item.btrId === target.btrId
     )
     if (!layoutRef) {
-      packageSession.loadedLayouts.add(target.btrId)
-      return
+      throw new Error('Package layout is missing')
     }
     clearLayoutSceneGeometry(target)
     target.lineBatches.length = 0
@@ -1380,6 +1522,23 @@ async function startViewer(): Promise<void> {
       target.osnap != null
     ) {
       return
+    }
+    const layoutRef = packageSession.manifest.layouts.find(
+      item => item.btrId === target.btrId
+    )
+    if (!layoutRef) throw new Error('Package layout is missing')
+    const osnapById = new Map(
+      (packageSession.manifest.osnapChunks ?? []).map(chunk => [
+        chunk.id,
+        chunk
+      ])
+    )
+    for (const id of layoutRef.osnapChunkIds ?? []) {
+      const chunk = osnapById.get(id)
+      if (!chunk) throw new Error('Package OSNAP chunk reference is missing')
+      if (chunk.layoutBtrId !== target.btrId) {
+        throw new Error('Package OSNAP chunk reference has the wrong layout')
+      }
     }
     packageSession.loadedOsnapLayouts.delete(target.btrId)
     await acexHtmlLoadPackageLayoutOsnap(
@@ -2971,6 +3130,7 @@ async function startViewer(): Promise<void> {
   }
 
   const toolbarHost = document.getElementById('mlcad-toolbar')
+  const toolbarReadiness = { geometry: false, osnap: false }
   if (toolbarHost) {
     mainToolbarRef.current = setupAcExHtmlMainToolbar({
       host: toolbarHost,
@@ -2984,18 +3144,21 @@ async function startViewer(): Promise<void> {
         name: item.name
       })),
       getActiveLayoutBtrId: () => layout.btrId,
-      readiness,
+      readiness: toolbarReadiness,
       handlers: toolbarHandlers
     })
   }
 
-  const markGeometryReady = (ready: boolean) => {
-    readiness.geometry = ready
+  const markGeometryReady = (
+    geometryLoaded: boolean,
+    ready = geometryLoaded
+  ) => {
+    readiness.geometry = geometryLoaded
     mainToolbarRef.current?.setGeometryReady(ready)
     viewCube?.sync()
     hostBridge?.notifyState()
   }
-  const markOsnapReady = (ready: boolean) => {
+  const markOsnapReady = (ready: boolean, controlsReady = ready) => {
     // View-only HTML has no measure/annotation buttons; treat OSNAP as ready
     // whenever geometry is ready so readiness stays consistent.
     if (!measureEnabled) {
@@ -3005,7 +3168,7 @@ async function startViewer(): Promise<void> {
       return
     }
     readiness.osnap = ready
-    mainToolbarRef.current?.setOsnapReady(ready)
+    mainToolbarRef.current?.setOsnapReady(controlsReady)
     hostBridge?.notifyState()
   }
 
@@ -3172,6 +3335,7 @@ async function startViewer(): Promise<void> {
     if (is3DOrbitEnabled) toggle3DOrbit()
 
     const previousLayout = layout
+    const previousReadiness = { ...readiness }
     const previousWasPaper = !previousLayout.isModelSpace
 
     lastViewByLayout.set(layout.btrId, captureViewState())
@@ -3254,10 +3418,15 @@ async function startViewer(): Promise<void> {
       }
       paperRoot.removeFromParent()
       modelRoot.removeFromParent()
+      let recoveredGeometry = true
       try {
         await ensureLayoutGeometrySource(previousLayout)
-      } catch {
-        // Fall through to remount whatever is left.
+      } catch (restoreError) {
+        recoveredGeometry = false
+        console.error(
+          'Could not restore previous layout geometry',
+          restoreError
+        )
       }
       remountLayoutRoots(
         previousLayout,
@@ -3291,9 +3460,9 @@ async function startViewer(): Promise<void> {
 
       measure?.syncLayoutVisibility()
       markup?.syncLayoutVisibility()
-      markGeometryReady(true)
-      // Unlock measure even if snap rebuild is skipped; avoid leaving chrome gated.
-      markOsnapReady(true)
+      markGeometryReady(recoveredGeometry && previousReadiness.geometry, true)
+      markOsnapReady(recoveredGeometry && previousReadiness.osnap, true)
+      if (!recoveredGeometry) failLifecycle(host, 'geometry')
       mainToolbarRef.current?.refresh()
       recomputeOsnapThresholdWcs()
       bumpSnapCacheKey()
@@ -3439,23 +3608,26 @@ async function startViewer(): Promise<void> {
         bumpSnapCacheKey()
         render()
         measure?.refreshIdleStatus()
-        markOsnapReady(true)
+        markOsnapReady(!layoutFailure, true)
       } catch (error) {
         layoutFailure =
           error instanceof Error ? error : new Error(String(error))
         statusEl.textContent = i18n.t('status.loadFailed', {
           error: String(error)
         })
-        markOsnapReady(true)
+        markOsnapReady(false, true)
       }
     } else if (measureEnabled) {
       try {
         await rebuildOsnapForLoadedGeometry()
-        markOsnapReady(true)
+        markOsnapReady(!layoutFailure, true)
       } catch (error) {
         layoutFailure =
           error instanceof Error ? error : new Error(String(error))
-        markOsnapReady(true)
+        statusEl.textContent = i18n.t('status.loadFailed', {
+          error: String(error)
+        })
+        markOsnapReady(false, true)
       }
     }
 
@@ -3569,6 +3741,22 @@ async function startViewer(): Promise<void> {
       loading?.classList.contains('mlcad-loading--done') === true &&
       (expiresAt == null || Date.now() <= expiresAt)
     )
+  }
+
+  const signalInitialSceneReady = () => {
+    if (!host) return
+    window.requestAnimationFrame(() => {
+      if (
+        host.lifecycle.getState().stage === 'command-ready' &&
+        isHostAccessOpen()
+      ) {
+        host.lifecycle.update({
+          stage: 'initial-scene-ready',
+          gate: null,
+          failure: null
+        })
+      }
+    })
   }
 
   const getHostState = (): AcExHtmlHostState => ({
@@ -3971,24 +4159,11 @@ async function startViewer(): Promise<void> {
   }
 
   const initializeHostBridge = () => {
-    const configElement = document.getElementById('mlcad-host-bridge')
-    if (!configElement || window.parent === window) return
+    if (!host) return
     try {
-      const config: unknown = JSON.parse(configElement.textContent ?? '')
-      if (
-        typeof config !== 'object' ||
-        config === null ||
-        !('parentOrigin' in config) ||
-        typeof config.parentOrigin !== 'string'
-      ) {
-        throw new Error('Invalid host bridge configuration')
-      }
-      const { parentOrigin } = acexHtmlNormalizeHostBridgeConfig({
-        parentOrigin: config.parentOrigin
-      })
       hostBridge = setupAcExHtmlHostBridge({
         window,
-        parentOrigin,
+        parentOrigin: host.parentOrigin,
         getState: getHostState,
         execute: executeHostCommand,
         isAccessible: isHostAccessOpen,
@@ -4012,10 +4187,16 @@ async function startViewer(): Promise<void> {
           render()
         }
       })
+      host.lifecycle.update({
+        stage: 'command-ready',
+        gate: null,
+        failure: null
+      })
       root.addEventListener('click', scheduleHostStateNotification, true)
       root.addEventListener('change', scheduleHostStateNotification, true)
     } catch (error) {
       console.error('Could not start HTML host bridge', error)
+      failLifecycle(host, 'startup')
     }
   }
 
@@ -4070,6 +4251,7 @@ async function startViewer(): Promise<void> {
     hostBridge?.dispose()
     hostBridge = null
     if (hostStateTimer !== null) window.clearTimeout(hostStateTimer)
+    expiryMonitor?.dispose()
     pendingFileDialog?.close()
     mainToolbarRef.current?.destroy()
     mainToolbarRef.current = null
@@ -4102,9 +4284,13 @@ async function startViewer(): Promise<void> {
         // by the loading overlay.
         shortCutToolbarRef.current?.syncTopOffset()
         pendingFileDialog?.close()
+        setLifecycleGate(host, 'expired')
       }
     })
     shortCutToolbarRef.current?.syncTopOffset()
+  }
+  if (expiresAt != null && Date.now() > expiresAt) {
+    return
   }
   // Reveal the canvas before package chunks / OSNAP indexing finish so the
   // drawing paints while background work continues. Toolbar stays disabled
@@ -4113,7 +4299,9 @@ async function startViewer(): Promise<void> {
   initializeHostBridge()
 
   if (!packageSession) {
+    render()
     markGeometryReady(true)
+    signalInitialSceneReady()
     if (measureEnabled) {
       markOsnapReady(false)
       try {
@@ -4124,9 +4312,15 @@ async function startViewer(): Promise<void> {
         render()
         markOsnapReady(true)
       } catch (error) {
+        if (expiresAt != null && Date.now() > expiresAt) {
+          console.error('HTML viewer OSNAP loading failed after expiry', error)
+          showAcExHtmlAccessExpired(i18n, expiresAt)
+          setLifecycleGate(host, 'expired')
+          return
+        }
         showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
-        // Drawing is visible; allow measure/annotation without a full snap index.
-        markOsnapReady(true)
+        failLifecycle(host, 'osnap')
+        markOsnapReady(false, true)
       }
       releaseCpuAfterGpuUpload()
     } else {
@@ -4135,6 +4329,7 @@ async function startViewer(): Promise<void> {
   }
 
   if (packageSession) {
+    let initialGeometryLoaded = false
     try {
       const firstPaintLayouts: AcExHtmlLayoutSnapshot[] = [layout]
       if (!layout.isModelSpace && hasPaperViewports && modelLayout) {
@@ -4152,6 +4347,8 @@ async function startViewer(): Promise<void> {
       measure?.refreshIdleStatus()
       render()
       markGeometryReady(true)
+      initialGeometryLoaded = true
+      signalInitialSceneReady()
 
       // Cache per-layer extents while CPU batches are still resident.
       const paintedExtents = acexHtmlComputeLayerExtentsMap(
@@ -4186,11 +4383,16 @@ async function startViewer(): Promise<void> {
 
       releaseCpuAfterGpuUpload()
     } catch (error) {
+      if (expiresAt != null && Date.now() > expiresAt) {
+        console.error('HTML viewer package loading failed after expiry', error)
+        showAcExHtmlAccessExpired(i18n, expiresAt)
+        setLifecycleGate(host, 'expired')
+        return
+      }
       showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
-      // Unlock chrome even when package geometry / OSNAP failed mid-stream so
-      // the toolbar does not stay permanently disabled after the error gate.
-      markGeometryReady(true)
-      markOsnapReady(true)
+      failLifecycle(host, initialGeometryLoaded ? 'osnap' : 'geometry')
+      markGeometryReady(initialGeometryLoaded, true)
+      markOsnapReady(false, true)
     }
   }
 }

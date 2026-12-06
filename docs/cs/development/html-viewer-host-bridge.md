@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as Nadřazená stránka
   participant IFrame as Offline HTML prohlížeč
   Note over Host,IFrame: Export s hostBridge.parentOrigin = origin hostitele
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (started / access-gate / …)
+  IFrame-->>Host: ready (state) když se otevře příkazový bridge
   Host->>IFrame: hello
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (aktuální) + ready (state)
   Host->>IFrame: command + requestId
   IFrame-->>Host: result (ok / error) + state
   Note over IFrame: Uživatel posouvá / přepíná UI v iframe
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // Řiďte načítací překryv podle stage / gate / failure.
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -151,8 +155,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   }
 })
 
-// Volitelný handshake po vykreslení iframe; prohlížeč také jednou při
-// startu pošle `ready`, když je přístupová brána otevřená.
+// Volitelný handshake po vykreslení iframe. Prohlížeč pošle `lifecycle`
+// hned po startu skriptu a `ready`, jakmile se při otevřené přístupové
+// bráně otevře příkazový bridge. `hello` obojí zopakuje.
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -172,12 +177,27 @@ V `postMessage` vždy cílte `viewerOrigin` (nikdy `'*'`). Na odpovědi vždy ov
 
 | Směr | `type` | Význam |
 |------|--------|--------|
-| Host → prohlížeč | `hello` | Požadavek na nový snapshot `ready` (a označení rodiče jako připojeného) |
+| Host → prohlížeč | `hello` | Požádat o aktuální snapshot `lifecycle` a čerstvé `ready` (a označit rodiče jako připojeného) |
 | Host → prohlížeč | `command` | Spustit jednu operaci z whitelistu; vyžaduje `requestId` (1–128 znaků) |
-| Prohlížeč → host | `ready` | Bridge běží (nebo odpověď na hello); obsahuje `state` |
+| Prohlížeč → host | `lifecycle` | Průběh startu / přístupu / selhání (`AcExHtmlHostLifecycleState`); zopakuje se i při `hello` |
+| Prohlížeč → host | `ready` | Příkazový bridge běží (nebo odpověď na hello); obsahuje `state` |
 | Prohlížeč → host | `result` | Příkaz dokončen: `ok: true` s `outcome` + `state`, nebo `ok: false` s `error` |
 | Prohlížeč → host | `state-changed` | Uživatel nebo UI něco změnil po připojení; obsahuje `state` |
 | Prohlížeč → host | `error` | Problém protokolu / přístupu nesvázaný s požadavkem |
+
+### Fáze životního cyklu {#lifecycle-stages}
+
+`lifecycle.state` je rozlišující sjednocení (`AcExHtmlHostLifecycleState`):
+
+| `stage` | Význam |
+|---------|--------|
+| `started` | Skript prohlížeče běží; přístup může stále čekat |
+| `access-gate` | Brána hesla / zámku / expirace / zdroje balíčku je nahoře (`gate`: `password` \| `locked` \| `expired` \| `package-source`) |
+| `command-ready` | Příkazový bridge přijímá požadavky (geometrie / OSNAP se může stále načítat) |
+| `initial-scene-ready` | Geometrie počátečního rozvržení je načtena a proběhlo vykreslení (včetně prázdných výkresů). **Nečeká** na ostatní rozvržení, indexy OSNAP ani asynchronní textury |
+| `failed` | Konečné selhání načtení (`failure`: `startup` \| `geometry` \| `osnap`) |
+
+Nechte iframe vykreslitelný a s nastavenou velikostí pod načítacím překryvem hostitele. Připravenost scény se hlásí až ve chvíli, kdy prohlížeč dokáže kreslit. Po `initial-scene-ready` může následovat pozdější `access-gate` (expirace) nebo `failed` (OSNAP po prvním vykreslení). Pro překryv dejte přednost `lifecycle` před pollováním `readiness`. Které nástroje jsou bezpečné, poznáte z `readiness` a chyb příkazů.
 
 Každá zpráva nese:
 
@@ -283,7 +303,7 @@ Příkazy měření a markup vyžadují `viewerMode: 'measure'` (výchozí). Exp
 }
 ```
 
-Před interaktivními nástroji počkejte, až `readiness.geometry` (a při měření `readiness.osnap`) bude `true`. Přepnutí rozvržení může dočasně vymazat readiness při načítání chunků.
+Před zavřením načítacího překryvu hostitele raději počkejte na `lifecycle` `initial-scene-ready`. Před interaktivními nástroji počkejte, až `readiness.geometry` (a při měření `readiness.osnap`) bude `true`. Přepnutí rozvržení může dočasně vymazat readiness při načítání chunků.
 
 ---
 

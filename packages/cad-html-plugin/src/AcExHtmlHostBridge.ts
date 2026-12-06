@@ -5,6 +5,7 @@ import {
   ACEX_POLAR_ANGLE_INCREMENTS,
   type AcExHtmlHostCommand,
   type AcExHtmlHostErrorCode,
+  type AcExHtmlHostLifecycleState,
   type AcExHtmlHostResponse,
   type AcExHtmlHostState,
   acexHtmlNormalizeHostBridgeConfig
@@ -37,8 +38,79 @@ export interface AcExHtmlHostBridgeController {
   dispose: () => void
 }
 
+/** Early lifecycle notifications for an authorized parent window. */
+export interface AcExHtmlHostLifecycleBridgeController {
+  getState: () => AcExHtmlHostLifecycleState
+  update: (state: AcExHtmlHostLifecycleState) => void
+  dispose: () => void
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function getTrustedParentOrigin(win: Window, origin: string): string {
+  const { parentOrigin } = acexHtmlNormalizeHostBridgeConfig({
+    parentOrigin: origin
+  })
+  if (win.parent === win || win.origin === 'null') {
+    throw new Error('Host bridge requires a non-opaque embedded viewer')
+  }
+  return parentOrigin
+}
+
+/**
+ * Sends lifecycle changes before command setup and answers late parent hellos.
+ */
+export function setupAcExHtmlHostLifecycleBridge(options: {
+  window: Window
+  parentOrigin: string
+}): AcExHtmlHostLifecycleBridgeController {
+  const win = options.window
+  const parentOrigin = getTrustedParentOrigin(win, options.parentOrigin)
+  let state: AcExHtmlHostLifecycleState = {
+    stage: 'started',
+    gate: null,
+    failure: null
+  }
+  let disposed = false
+  const send = () => {
+    if (disposed) return
+    win.parent.postMessage(
+      {
+        channel: ACEX_HTML_HOST_BRIDGE_CHANNEL,
+        version: ACEX_HTML_HOST_BRIDGE_VERSION,
+        type: 'lifecycle',
+        state
+      } satisfies AcExHtmlHostResponse,
+      parentOrigin
+    )
+  }
+  const onMessage = (event: MessageEvent) => {
+    if (event.source !== win.parent || event.origin !== parentOrigin) return
+    const data: unknown = event.data
+    if (
+      isRecord(data) &&
+      data.channel === ACEX_HTML_HOST_BRIDGE_CHANNEL &&
+      data.version === ACEX_HTML_HOST_BRIDGE_VERSION &&
+      data.type === 'hello'
+    ) {
+      send()
+    }
+  }
+  win.addEventListener('message', onMessage)
+  send()
+  return {
+    getState: () => state,
+    update: next => {
+      state = next
+      send()
+    },
+    dispose: () => {
+      disposed = true
+      win.removeEventListener('message', onMessage)
+    }
+  }
 }
 
 function isText(value: unknown): value is string {
@@ -129,12 +201,7 @@ export function setupAcExHtmlHostBridge(
   options: AcExHtmlHostBridgeOptions
 ): AcExHtmlHostBridgeController {
   const win = options.window
-  const parentOrigin = acexHtmlNormalizeHostBridgeConfig({
-    parentOrigin: options.parentOrigin
-  }).parentOrigin
-  if (win.parent === win || win.origin === 'null') {
-    throw new Error('Host bridge requires a non-opaque embedded viewer')
-  }
+  const parentOrigin = getTrustedParentOrigin(win, options.parentOrigin)
 
   let disposed = false
   let connected = false

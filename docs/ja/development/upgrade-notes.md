@@ -8,6 +8,10 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info HTML ビューア ホストのライフサイクル シグナル
+信頼されたホストへの埋め込みは、起動、アクセス ゲート、コマンド準備完了、最初に描画されたシーン、読み込み失敗について、追加の `lifecycle` `postMessage` イベント（`@mlightcad/cad-html-core` の `AcExHtmlHostLifecycleState`）を受け取ります。`hello` は現在のライフサイクルを再送します。シーンの準備完了は他のレイアウト、OSNAP、非同期テクスチャを待ちません。iframe はオーバーレイの下でサイズを保ってください。既存の `ready` / コマンド通信は変わりません。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge#lifecycle-stages) を参照してください。
+:::
+
 ::: info オプトインの HTML 3D ナビゲーション
 HTML 書き出しに **`enable3DNavigation`**（既定 **`false`**）が追加されました。true の場合、オフライン ビューアは 2D からモデル空間オービットへ切り替えでき、共有の ViewCube/コンパスを使えます。ファイルは引き続き 2D で開きます。`AcApHtmlExportOptions` / HTML エクスポーター、`chtml` ダイアログの表示タブ、またはビューアモードの後の新しい `-chtml` の Yes/No プロンプトで設定します。`-chtml` に答える `.scr` スクリプトを更新してください（`Measure`/`View` の後に `No` または `Yes` を挿入）。同梱の CLI サンプルには既に `No` があります。フラグを省略すると従来どおり 2D 専用 HTML のままです。
 :::

@@ -6,7 +6,10 @@ import {
   type AcExHtmlHostState
 } from '@mlightcad/cad-html-core'
 
-import { setupAcExHtmlHostBridge } from '../src/AcExHtmlHostBridge'
+import {
+  setupAcExHtmlHostBridge,
+  setupAcExHtmlHostLifecycleBridge
+} from '../src/AcExHtmlHostBridge'
 
 function state(): AcExHtmlHostState {
   return {
@@ -61,6 +64,7 @@ describe('HTML host bridge', () => {
       isAccessible: () => accessible,
       onConnect: connected
     })
+
     dispose = bridge.dispose
     post.mockClear()
   })
@@ -231,5 +235,85 @@ describe('HTML host bridge', () => {
     await Promise.resolve()
     expect(execute).not.toHaveBeenCalled()
     expect(post).not.toHaveBeenCalled()
+  })
+})
+
+describe('HTML host lifecycle bridge', () => {
+  it('reports the current lifecycle only to the configured parent', () => {
+    const frame = document.createElement('iframe')
+    document.body.appendChild(frame)
+    const child = frame.contentWindow!
+    const parent = child.parent
+    const post = jest.spyOn(parent, 'postMessage').mockImplementation(() => {})
+    const bridge = setupAcExHtmlHostLifecycleBridge({
+      window: child,
+      parentOrigin: 'https://trusted.example'
+    })
+    try {
+      expect(post).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          type: 'lifecycle',
+          state: { stage: 'started', gate: null, failure: null }
+        }),
+        'https://trusted.example'
+      )
+      bridge.update({
+        stage: 'access-gate',
+        gate: 'password',
+        failure: null
+      })
+      post.mockClear()
+      const hello = {
+        channel: ACEX_HTML_HOST_BRIDGE_CHANNEL,
+        version: ACEX_HTML_HOST_BRIDGE_VERSION,
+        type: 'hello'
+      }
+      for (const [origin, source, data] of [
+        ['https://other.example', parent, hello],
+        ['https://trusted.example', child, hello],
+        ['https://trusted.example', parent, { ...hello, channel: 'other' }],
+        ['https://trusted.example', parent, { ...hello, version: 2 }]
+      ] as const) {
+        child.dispatchEvent(
+          new MessageEvent('message', { data, origin, source })
+        )
+      }
+      expect(post).not.toHaveBeenCalled()
+      child.dispatchEvent(
+        new MessageEvent('message', {
+          data: hello,
+          origin: 'https://trusted.example',
+          source: parent
+        })
+      )
+      expect(post).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'lifecycle',
+          state: { stage: 'access-gate', gate: 'password', failure: null }
+        }),
+        'https://trusted.example'
+      )
+      bridge.update({ stage: 'failed', gate: null, failure: 'geometry' })
+      expect(bridge.getState()).toEqual({
+        stage: 'failed',
+        gate: null,
+        failure: 'geometry'
+      })
+      post.mockClear()
+      bridge.dispose()
+      child.dispatchEvent(
+        new MessageEvent('message', {
+          data: hello,
+          origin: 'https://trusted.example',
+          source: parent
+        })
+      )
+      bridge.update({ stage: 'started', gate: null, failure: null })
+      expect(post).not.toHaveBeenCalled()
+    } finally {
+      bridge.dispose()
+      post.mockRestore()
+      frame.remove()
+    }
   })
 })

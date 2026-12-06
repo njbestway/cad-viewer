@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as Parent page
   participant IFrame as Offline HTML viewer
   Note over Host,IFrame: Export with hostBridge.parentOrigin = Host origin
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (started / access-gate / …)
+  IFrame-->>Host: ready (state) when the command bridge opens
   Host->>IFrame: hello
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (current) + ready (state)
   Host->>IFrame: command + requestId
   IFrame-->>Host: result (ok / error) + state
   Note over IFrame: User pans / toggles UI inside iframe
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // Drive loading overlays from stage / gate / failure.
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -152,7 +156,8 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
 })
 
 // Optional handshake after the iframe has painted; the viewer also sends
-// `ready` once on startup when the access gate is open.
+// `lifecycle` as soon as the script starts, and `ready` once the command
+// bridge opens when the access gate is open. `hello` replays both.
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -172,12 +177,27 @@ Always target `viewerOrigin` in `postMessage` (never `'*'`). Always verify `even
 
 | Direction | `type` | Meaning |
 |-----------|--------|---------|
-| Host → viewer | `hello` | Ask for a fresh `ready` snapshot (and mark the parent connected) |
+| Host → viewer | `hello` | Ask for the current `lifecycle` snapshot and a fresh `ready` (and mark the parent connected) |
 | Host → viewer | `command` | Run one allow-listed operation; requires `requestId` (1–128 chars) |
-| Viewer → host | `ready` | Bridge is up (or hello answered); includes `state` |
+| Viewer → host | `lifecycle` | Startup / access / failure progress (`AcExHtmlHostLifecycleState`); also replayed on `hello` |
+| Viewer → host | `ready` | Command bridge is up (or hello answered); includes `state` |
 | Viewer → host | `result` | Command finished: `ok: true` with `outcome` + `state`, or `ok: false` with `error` |
 | Viewer → host | `state-changed` | User or UI changed something after connect; includes `state` |
 | Viewer → host | `error` | Protocol / access problem not tied to a request |
+
+### Lifecycle stages
+
+`lifecycle.state` is a discriminated union (`AcExHtmlHostLifecycleState`):
+
+| `stage` | Meaning |
+|---------|---------|
+| `started` | Viewer script is running; access may still be pending |
+| `access-gate` | Password / locked / expired / package-source gate is up (`gate` is set) |
+| `command-ready` | Command bridge accepts requests (geometry / OSNAP may still be loading) |
+| `initial-scene-ready` | Initial layout geometry loaded and a render ran (including empty drawings). Does **not** wait for other layouts, OSNAP indexes, or async textures |
+| `failed` | Terminal load failure (`failure`: `startup` \| `geometry` \| `osnap`) |
+
+Keep the iframe renderable and sized under your host loading overlay — scene readiness is reported only after the viewer can paint. A later `access-gate` (expiry) or `failed` (OSNAP after the first paint) can follow `initial-scene-ready`. Prefer `lifecycle` over polling `readiness` for overlay UX; use `readiness` / command errors for which tools are safe.
 
 Every message carries:
 
@@ -283,7 +303,7 @@ Measure and markup commands require `viewerMode: 'measure'` (the default). View-
 }
 ```
 
-Wait until `readiness.geometry` (and `readiness.osnap` when measuring) is `true` before issuing interactive tools. Layout switches may temporarily clear readiness while chunks load.
+Prefer waiting for `lifecycle` `initial-scene-ready` before dismissing a host loading overlay. Wait until `readiness.geometry` (and `readiness.osnap` when measuring) is `true` before issuing interactive tools. Layout switches may temporarily clear readiness while chunks load.
 
 ---
 

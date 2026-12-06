@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as 父页面
   participant IFrame as 离线 HTML 查看器
   Note over Host,IFrame: 导出时 hostBridge.parentOrigin = 父页面 origin
-  IFrame-->>Host: ready（含 state）
+  IFrame-->>Host: lifecycle（started / access-gate / …）
+  IFrame-->>Host: ready（含 state），命令桥接打开时
   Host->>IFrame: hello
-  IFrame-->>Host: ready（含 state）
+  IFrame-->>Host: lifecycle（当前）+ ready（含 state）
   Host->>IFrame: command + requestId
   IFrame-->>Host: result（ok / error）+ state
   Note over IFrame: 用户在 iframe 内平移 / 切换 UI
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // 根据 stage / gate / failure 驱动加载遮罩。
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -151,7 +155,8 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   }
 })
 
-// iframe 绘制完成后可选握手；访问门打开时查看器也会在启动时发送一次 ready
+// iframe 绘制完成后可选握手；脚本一开始就会发送 `lifecycle`，
+// 访问门打开且命令桥接开启时再发送 `ready`。`hello` 会重放二者。
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -171,12 +176,27 @@ function renderHostUi(_state: AcExHtmlHostState) {
 
 | 方向 | `type` | 含义 |
 |------|--------|------|
-| 宿主 → 查看器 | `hello` | 请求一份新的 `ready` 快照（并标记父页面已连接） |
+| 宿主 → 查看器 | `hello` | 请求当前 `lifecycle` 快照和一份新的 `ready`（并标记父页面已连接） |
 | 宿主 → 查看器 | `command` | 执行一条白名单操作；需要 `requestId`（1–128 字符） |
-| 查看器 → 宿主 | `ready` | 桥接已就绪（或响应 hello）；含 `state` |
+| 查看器 → 宿主 | `lifecycle` | 启动 / 访问 / 失败进度（`AcExHtmlHostLifecycleState`）；`hello` 时也会重放 |
+| 查看器 → 宿主 | `ready` | 命令桥接已打开（或已应答 hello）；含 `state` |
 | 查看器 → 宿主 | `result` | 命令结束：`ok: true` 带 `outcome` + `state`，或 `ok: false` 带 `error` |
 | 查看器 → 宿主 | `state-changed` | 连接后用户或 UI 发生了变化；含 `state` |
 | 查看器 → 宿主 | `error` | 与某次请求无关的协议 / 访问问题 |
+
+### 生命周期阶段 {#lifecycle-stages}
+
+`lifecycle.state` 是可区分联合（`AcExHtmlHostLifecycleState`）：
+
+| `stage` | 含义 |
+|---------|------|
+| `started` | 查看器脚本已在运行；访问可能仍未完成 |
+| `access-gate` | 密码 / 锁定 / 过期 / 包来源门已出现（已设置 `gate`：`password` \| `locked` \| `expired` \| `package-source`） |
+| `command-ready` | 命令桥接接受请求（几何 / OSNAP 可能仍在加载） |
+| `initial-scene-ready` | 初始布局几何已加载并完成一次渲染（包括空图纸）。**不会**等待其他布局、OSNAP 索引或异步纹理 |
+| `failed` | 终态加载失败（`failure`：`startup` \| `geometry` \| `osnap`） |
+
+请让 iframe 在宿主加载遮罩之下保持可绘制且已有尺寸 — 只有查看器能够绘制后才会报告场景就绪。`initial-scene-ready` 之后仍可能出现较晚的 `access-gate`（过期）或 `failed`（首次绘制之后的 OSNAP）。遮罩体验优先依据 `lifecycle`，而不是轮询 `readiness`；工具是否可以安全使用，请看 `readiness` 与命令错误。
 
 每条消息都带有：
 
@@ -282,7 +302,7 @@ function renderHostUi(_state: AcExHtmlHostState) {
 }
 ```
 
-在发出交互工具前，请等待 `readiness.geometry`（测量时还有 `readiness.osnap`）为 `true`。切换布局时，块加载期间 readiness 可能暂时清空。
+关闭宿主加载遮罩前，优先等待 `lifecycle` 的 `initial-scene-ready`。在发出交互工具前，请等待 `readiness.geometry`（测量时还有 `readiness.osnap`）为 `true`。切换布局时，块加载期间 readiness 可能暂时清空。
 
 ---
 

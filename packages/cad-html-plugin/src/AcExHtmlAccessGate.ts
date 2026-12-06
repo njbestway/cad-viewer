@@ -21,6 +21,7 @@ export function promptAcExHtmlAccessPassword(
   options?: {
     errorKey?: Extract<AcExHtmlMessageKey, 'access.wrongPassword'>
     expiresAt?: number | null
+    onExpire?: () => void
   }
 ): Promise<string> {
   const gate = document.getElementById('mlcad-access-gate')
@@ -37,7 +38,11 @@ export function promptAcExHtmlAccessPassword(
 
   resetAcExHtmlAccessGateUi()
   i18n.applyToDocument()
-  setAcExHtmlAccessExpiryInfo(i18n, options?.expiresAt ?? null)
+  setAcExHtmlAccessExpiryInfo(
+    i18n,
+    options?.expiresAt ?? null,
+    options?.onExpire
+  )
   gate.hidden = false
   loading?.classList.add('mlcad-loading--gate')
 
@@ -63,15 +68,18 @@ export function promptAcExHtmlAccessPassword(
         }
         return
       }
-      cleanup()
+      cleanup(true)
       resolve(password)
     }
 
-    const cleanup = () => {
+    const cleanup = (hideGate: boolean) => {
       form.removeEventListener('submit', onSubmit)
       stopAcExHtmlAccessExpiryTimer()
-      gate.hidden = true
-      loading?.classList.remove('mlcad-loading--gate')
+      // Keep an expired overlay visible; only dismiss a still-open password form.
+      if (hideGate) {
+        gate.hidden = true
+        loading?.classList.remove('mlcad-loading--gate')
+      }
     }
 
     form.addEventListener('submit', onSubmit)
@@ -80,8 +88,9 @@ export function promptAcExHtmlAccessPassword(
     gate.addEventListener(
       'mlcad-access-cancel',
       () => {
-        cleanup()
-        reject(new Error('Access cancelled.'))
+        const expired = gate.classList.contains('mlcad-access-gate--expired')
+        cleanup(!expired)
+        reject(new Error(expired ? 'Access expired.' : 'Access cancelled.'))
       },
       { once: true }
     )
@@ -205,6 +214,9 @@ export function showAcExHtmlAccessExpired(
     expiryEl.textContent = ''
     expiryEl.classList.remove('mlcad-expiry-countdown')
   }
+
+  // Settle any in-flight password prompt without hiding this expired overlay.
+  gate?.dispatchEvent(new CustomEvent('mlcad-access-cancel'))
 }
 
 /**
@@ -215,7 +227,8 @@ export function showAcExHtmlAccessExpired(
  */
 export function setAcExHtmlAccessExpiryInfo(
   i18n: AcExHtmlI18n,
-  expiresAt: number | null
+  expiresAt: number | null,
+  onExpire?: () => void
 ): void {
   const expiryEl = document.getElementById('mlcad-access-expiry')
   if (!expiryEl) {
@@ -234,7 +247,9 @@ export function setAcExHtmlAccessExpiryInfo(
   const refresh = () => {
     const now = Date.now()
     if (now > expiresAt) {
+      stopAcExHtmlAccessExpiryTimer()
       showAcExHtmlAccessExpired(i18n, expiresAt)
+      onExpire?.()
       return
     }
 
@@ -281,7 +296,10 @@ function resetAcExHtmlAccessGateUi(): void {
   const expiryEl = document.getElementById('mlcad-access-expiry')
 
   stopAcExHtmlAccessExpiryTimer()
-  gate?.classList.remove('mlcad-access-gate--locked', 'mlcad-access-gate--expired')
+  gate?.classList.remove(
+    'mlcad-access-gate--locked',
+    'mlcad-access-gate--expired'
+  )
   expiryEl?.classList.remove('mlcad-expiry-countdown')
   if (field) {
     field.hidden = false

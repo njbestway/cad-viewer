@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info HTML viewer host lifecycle signals
+Trusted-host embeds now receive additive `lifecycle` `postMessage` events (`AcExHtmlHostLifecycleState` in `@mlightcad/cad-html-core`) for startup, access gates, command readiness, first painted scene, and load failures. `hello` replays the current lifecycle. Scene readiness does not wait for other layouts, OSNAP, or async textures — keep the iframe sized under your overlay. Existing `ready` / command traffic is unchanged. See [HTML Viewer Host Bridge](./html-viewer-host-bridge#lifecycle-stages).
+:::
+
 ::: info Opt-in HTML 3D navigation
 HTML export gains **`enable3DNavigation`** (default **`false`**). When true, the offline viewer can switch from 2D into model-space orbit with the shared ViewCube/compass; the file still opens in 2D. Set it via `AcApHtmlExportOptions` / the HTML exporter, the `chtml` dialog Display tab, or the new `-chtml` Yes/No prompt after viewer mode. Update any `.scr` scripts that answer `-chtml` prompts (insert `No` or `Yes` after `Measure`/`View`) — the bundled CLI examples already include `No`. Omitting the flag keeps legacy 2D-only HTML.
 :::

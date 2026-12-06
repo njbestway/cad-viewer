@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as Üst sayfa
   participant IFrame as Çevrimdışı HTML görüntüleyici
   Note over Host,IFrame: hostBridge.parentOrigin = Ana bilgisayar kökeni ile dışa aktar
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (started / access-gate / …)
+  IFrame-->>Host: ready (state) komut köprüsü açıldığında
   Host->>IFrame: hello
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (geçerli) + ready (state)
   Host->>IFrame: command + requestId
   IFrame-->>Host: result (ok / error) + state
   Note over IFrame: Kullanıcı iframe içinde kaydırır / UI değiştirir
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // Yükleme kaplamasını stage / gate / failure ile yönetin.
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -151,8 +155,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   }
 })
 
-// iframe çizildikten sonra isteğe bağlı el sıkışma; erişim kapısı açıkken
-// görüntüleyici başlangıçta bir kez de `ready` gönderir.
+// iframe çizildikten sonra isteğe bağlı el sıkışma. Görüntüleyici betik
+// başlar başlamaz `lifecycle` gönderir; erişim kapısı açıkken komut
+// köprüsü açılınca `ready` gönderir. `hello` ikisini de yeniden oynatır.
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -172,12 +177,27 @@ function renderHostUi(_state: AcExHtmlHostState) {
 
 | Yön | `type` | Anlam |
 |-----|--------|--------|
-| Ana → görüntüleyici | `hello` | Yeni `ready` anlık görüntüsü iste (ve üstü bağlı işaretle) |
+| Ana → görüntüleyici | `hello` | Geçerli `lifecycle` anlık görüntüsünü ve yeni bir `ready` iste (ve üstü bağlı işaretle) |
 | Ana → görüntüleyici | `command` | İzin listesinden bir işlem çalıştır; `requestId` gerekir (1–128 karakter) |
-| Görüntüleyici → ana | `ready` | Köprü ayakta (veya hello yanıtı); `state` içerir |
+| Görüntüleyici → ana | `lifecycle` | Başlangıç / erişim / başarısızlık ilerlemesi (`AcExHtmlHostLifecycleState`); `hello` ile de yeniden oynatılır |
+| Görüntüleyici → ana | `ready` | Komut köprüsü ayakta (veya hello yanıtlandı); `state` içerir |
 | Görüntüleyici → ana | `result` | Komut bitti: `ok: true` ve `outcome` + `state`, veya `ok: false` ve `error` |
 | Görüntüleyici → ana | `state-changed` | Bağlandıktan sonra kullanıcı veya UI değiştirdi; `state` içerir |
 | Görüntüleyici → ana | `error` | İsteğe bağlı olmayan protokol / erişim sorunu |
+
+### Yaşam döngüsü aşamaları {#lifecycle-stages}
+
+`lifecycle.state` ayrımlı bir birleşimdir (`AcExHtmlHostLifecycleState`):
+
+| `stage` | Anlam |
+|---------|--------|
+| `started` | Görüntüleyici betiği çalışıyor; erişim hâlâ bekliyor olabilir |
+| `access-gate` | Parola / kilit / süre dolumu / paket kaynağı kapısı açık (`gate`: `password` \| `locked` \| `expired` \| `package-source`) |
+| `command-ready` | Komut köprüsü istek kabul eder (geometri / OSNAP hâlâ yükleniyor olabilir) |
+| `initial-scene-ready` | İlk düzen geometrisi yüklendi ve bir kez boyandı (boş çizimler dahil). Diğer düzenleri, OSNAP dizinlerini veya zaman uyumsuz dokuları **beklemez** |
+| `failed` | Son yükleme hatası (`failure`: `startup` \| `geometry` \| `osnap`) |
+
+iframe’i ana bilgisayar yükleme kaplamasının altında çizilebilir ve boyutlanmış tutun. Sahne hazırlığı ancak görüntüleyici çizebildikten sonra bildirilir. `initial-scene-ready` ardından geç bir `access-gate` (süre dolumu) veya `failed` (ilk boyamadan sonraki OSNAP) gelebilir. Kaplama için `readiness` yoklaması yerine `lifecycle` kullanın; hangi araçların güvenli olduğunu `readiness` ve komut hatalarından anlayın.
 
 Her mesaj taşır:
 
@@ -283,7 +303,7 @@ Komutlar görüntüleyici tarafında sıralanır: düzen değişimi bitmeden son
 }
 ```
 
-Etkileşimli araçlar göndermeden önce `readiness.geometry` (ölçümde `readiness.osnap` de) `true` olana kadar bekleyin. Düzen değişimleri parça yüklenirken geçici olarak hazırlığı temizleyebilir.
+Ana bilgisayar yükleme kaplamasını kapatmadan önce `lifecycle` `initial-scene-ready` beklemeyi tercih edin. Etkileşimli araçlar göndermeden önce `readiness.geometry` (ölçümde `readiness.osnap` de) `true` olana kadar bekleyin. Düzen değişimleri parça yüklenirken geçici olarak hazırlığı temizleyebilir.
 
 ---
 

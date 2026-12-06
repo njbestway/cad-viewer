@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info HTML 뷰어 호스트 수명 주기 신호
+신뢰된 호스트에 임베드하면 이제 시작, 액세스 게이트, 명령 준비, 처음 그려진 장면, 로드 실패에 대해 추가 `lifecycle` `postMessage` 이벤트를 받습니다(`@mlightcad/cad-html-core`의 `AcExHtmlHostLifecycleState`). `hello`는 현재 수명 주기를 다시 보냅니다. 장면 준비는 다른 레이아웃, OSNAP, 비동기 텍스처를 기다리지 않습니다. iframe은 오버레이 아래에서 크기를 유지하십시오. 기존 `ready` / 명령 트래픽은 변하지 않습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge#lifecycle-stages)를 참고하세요.
+:::
+
 ::: info 선택적 HTML 3D 탐색
 HTML 내보내기에 **`enable3DNavigation`**（기본값 **`false`**)가 추가됩니다. true이면 오프라인 뷰어가 2D에서 모형 공간 궤도로 전환할 수 있으며 공유 ViewCube/나침반을 사용합니다. 파일은 여전히 2D로 열립니다. `AcApHtmlExportOptions` / HTML 내보내기, `chtml` 대화상자의 표시 탭, 또는 뷰어 모드 이후의 새 `-chtml` Yes/No 프롬프트로 설정하세요. `-chtml`에 답하는 `.scr` 스크립트를 업데이트하세요(`Measure`/`View` 뒤에 `No` 또는 `Yes` 삽입) — 포함된 CLI 예제에는 이미 `No`가 있습니다. 플래그를 생략하면 기존 2D 전용 HTML이 유지됩니다.
 :::

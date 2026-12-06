@@ -110,6 +110,31 @@ export interface AcExHtmlHostState {
   }
 }
 
+/**
+ * Current startup state. Command readiness means the bridge accepts requests,
+ * not that every command can run. Initial scene readiness means the initial
+ * layout's required geometry has loaded and a render has run, including for an
+ * empty layout. It does not wait for other layouts, object-snap indexes, or
+ * asynchronous textures. The state can later become gated or failed. The host
+ * must keep the iframe renderable and sized beneath its loading overlay.
+ */
+export type AcExHtmlHostLifecycleState =
+  | {
+      stage: 'started' | 'command-ready' | 'initial-scene-ready'
+      gate: null
+      failure: null
+    }
+  | {
+      stage: 'access-gate'
+      gate: 'password' | 'locked' | 'expired' | 'package-source'
+      failure: null
+    }
+  | {
+      stage: 'failed'
+      gate: null
+      failure: 'startup' | 'geometry' | 'osnap'
+    }
+
 /** Messages sent by the embedding parent. */
 export type AcExHtmlHostRequest =
   | {
@@ -137,6 +162,12 @@ export type AcExHtmlHostErrorCode =
 
 /** Messages sent by the viewer to its trusted parent. */
 export type AcExHtmlHostResponse =
+  | {
+      channel: typeof ACEX_HTML_HOST_BRIDGE_CHANNEL
+      version: typeof ACEX_HTML_HOST_BRIDGE_VERSION
+      type: 'lifecycle'
+      state: AcExHtmlHostLifecycleState
+    }
   | {
       channel: typeof ACEX_HTML_HOST_BRIDGE_CHANNEL
       version: typeof ACEX_HTML_HOST_BRIDGE_VERSION

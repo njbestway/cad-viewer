@@ -39,9 +39,10 @@ sequenceDiagram
   participant Host as 親ページ
   participant IFrame as オフライン HTML ビューア
   Note over Host,IFrame: hostBridge.parentOrigin = ホストのオリジンでエクスポート
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle (started / access-gate / …)
+  IFrame-->>Host: ready (state) コマンド ブリッジが開いたとき
   Host->>IFrame: hello
-  IFrame-->>Host: ready (state)
+  IFrame-->>Host: lifecycle（現在）+ ready (state)
   Host->>IFrame: command + requestId
   IFrame-->>Host: result (ok / error) + state
   Note over IFrame: ユーザーが iframe 内でパン / UI 切り替え
@@ -137,6 +138,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   if (event.data?.channel !== CHANNEL) return
 
   switch (event.data.type) {
+    case 'lifecycle':
+      // stage / gate / failure から読み込みオーバーレイを駆動する。
+      break
     case 'ready':
     case 'state-changed':
       renderHostUi(event.data.state)
@@ -151,8 +155,9 @@ window.addEventListener('message', (event: MessageEvent<AcExHtmlHostResponse>) =
   }
 })
 
-// iframe の描画後の任意のハンドシェイク。アクセス ゲートが開いているとき、
-// ビューアは起動時にも一度 `ready` を送ります。
+// iframe の描画後の任意のハンドシェイク。ビューアはスクリプト開始直後にも
+// `lifecycle` を送り、アクセス ゲートが開いてコマンド ブリッジが開くと
+// `ready` を送ります。`hello` は両方を再送します。
 post({ channel: CHANNEL, version: VERSION, type: 'hello' })
 
 function sendCommand(command: AcExHtmlHostCommand, requestId = crypto.randomUUID()) {
@@ -172,12 +177,27 @@ function renderHostUi(_state: AcExHtmlHostState) {
 
 | 方向 | `type` | 意味 |
 |------|--------|------|
-| ホスト → ビューア | `hello` | 新しい `ready` スナップショットを要求（親の接続をマーク） |
+| ホスト → ビューア | `hello` | 現在の `lifecycle` スナップショットと新しい `ready` を要求（親の接続をマーク） |
 | ホスト → ビューア | `command` | 許可リストの操作を 1 つ実行。`requestId` が必要（1〜128 文字） |
-| ビューア → ホスト | `ready` | ブリッジ起動（または hello 応答）。`state` を含む |
+| ビューア → ホスト | `lifecycle` | 起動 / アクセス / 失敗の進行（`AcExHtmlHostLifecycleState`）。`hello` でも再送 |
+| ビューア → ホスト | `ready` | コマンド ブリッジが起動（または hello に応答）。`state` を含む |
 | ビューア → ホスト | `result` | コマンド完了: `ok: true` で `outcome` + `state`、または `ok: false` で `error` |
 | ビューア → ホスト | `state-changed` | 接続後にユーザーまたは UI が変更。`state` を含む |
 | ビューア → ホスト | `error` | リクエストに紐づかないプロトコル / アクセスの問題 |
+
+### ライフサイクル段階 {#lifecycle-stages}
+
+`lifecycle.state` は判別共用体（`AcExHtmlHostLifecycleState`）です。
+
+| `stage` | 意味 |
+|---------|------|
+| `started` | ビューア スクリプト実行中。アクセスはまだ保留のことがある |
+| `access-gate` | パスワード / ロック / 期限切れ / パッケージ ソースのゲート表示中（`gate` は `password` \| `locked` \| `expired` \| `package-source`） |
+| `command-ready` | コマンド ブリッジが要求を受け付ける（ジオメトリ / OSNAP はまだ読み込み中のことがある） |
+| `initial-scene-ready` | 初期レイアウトのジオメトリを読み込み、描画が 1 回実行された（空の図面を含む）。他のレイアウト、OSNAP インデックス、非同期テクスチャは**待たない** |
+| `failed` | 終端の読み込み失敗（`failure`: `startup` \| `geometry` \| `osnap`） |
+
+ホストの読み込みオーバーレイの下で、iframe は描画でき、サイズも付いた状態にしてください。シーンの準備完了は、ビューアが描画できるようになってから初めて報告されます。`initial-scene-ready` のあと、遅れて `access-gate`（期限切れ）や `failed`（初回描画後の OSNAP）が続くことがあります。オーバーレイでは `readiness` のポーリングより `lifecycle` を優先し、どのツールが安全かは `readiness` とコマンド エラーで判断してください。
 
 すべてのメッセージに含まれるもの:
 
@@ -283,7 +303,7 @@ function renderHostUi(_state: AcExHtmlHostState) {
 }
 ```
 
-対話ツールを発行する前に、`readiness.geometry`（計測時は `readiness.osnap` も）が `true` になるまで待ってください。レイアウト切り替え中はチャンク読み込みのため一時的に readiness がクリアされることがあります。
+ホストの読み込みオーバーレイを閉じる前は、`lifecycle` の `initial-scene-ready` を待つことを推奨します。対話ツールを発行する前に、`readiness.geometry`（計測時は `readiness.osnap` も）が `true` になるまで待ってください。レイアウト切り替え中はチャンク読み込みのため一時的に readiness がクリアされることがあります。
 
 ---
 

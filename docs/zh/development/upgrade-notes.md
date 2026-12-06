@@ -8,6 +8,10 @@ title: '版本升级变更记录'
 
 ## 最新版本：选项、PICKBOX 与默认导航质量
 
+::: info HTML 查看器宿主生命周期信号
+受信任的宿主嵌入现在会收到新增的 `lifecycle` `postMessage` 事件（`@mlightcad/cad-html-core` 中的 `AcExHtmlHostLifecycleState`），用于启动、访问门、命令就绪、首次绘出的场景以及加载失败。`hello` 会重放当前生命周期。场景就绪不会等待其他布局、OSNAP 或异步纹理 — 请让 iframe 在遮罩之下保持尺寸。既有的 `ready` / 命令流量不变。详见 [HTML 查看器宿主桥接](./html-viewer-host-bridge#lifecycle-stages)。
+:::
+
 ::: info 可选的 HTML 三维导航
 HTML 导出新增 **`enable3DNavigation`**（默认 **`false`**）。为 true 时，离线查看器可从二维切换到模型空间环绕，并使用共享的 ViewCube/罗盘；文件仍以二维打开。可通过 `AcApHtmlExportOptions` / HTML 导出器、`chtml` 对话框的「显示」页，或 `-chtml` 在查看器模式之后的新 Yes/No 提示开启。请更新回答 `-chtml` 提示的 `.scr` 脚本（在 `Measure`/`View` 之后插入 `No` 或 `Yes`）——捆绑的 CLI 示例已包含 `No`。省略该标志则保持旧的仅二维 HTML。
 :::

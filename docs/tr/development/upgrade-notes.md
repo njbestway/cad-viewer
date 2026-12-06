@@ -8,6 +8,10 @@ Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paket
 
 ## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
+::: info HTML görüntüleyici ana bilgisayar yaşam döngüsü sinyalleri
+Güvenilen ana bilgisayar gömmeleri artık başlangıç, erişim kapıları, komut hazırlığı, ilk boyanan sahne ve yükleme hataları için ek `lifecycle` `postMessage` olayları alır (`@mlightcad/cad-html-core` içindeki `AcExHtmlHostLifecycleState`). `hello` geçerli yaşam döngüsünü yeniden oynatır. Sahne hazırlığı diğer düzenleri, OSNAP’i veya zaman uyumsuz dokuları beklemez. iframe’i kaplamanızın altında boyutlu tutun. Mevcut `ready` / komut trafiği değişmez. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge#lifecycle-stages).
+:::
+
 ::: info İsteğe bağlı HTML 3B gezinme
 HTML dışa aktarma **`enable3DNavigation`** (varsayılan **`false`**) kazanır. true olduğunda çevrimdışı görüntüleyici 2B’den model alanı yörüngesine geçebilir ve paylaşılan ViewCube/pusulayı kullanır; dosya yine 2B açılır. `AcApHtmlExportOptions` / HTML dışa aktarıcı, `chtml` iletişim kutusunun Görüntüleme sekmesi veya görüntüleyici modundan sonraki yeni `-chtml` Yes/No istemi ile ayarlayın. `-chtml` istemlerine yanıt veren `.scr` betiklerini güncelleyin (`Measure`/`View` sonrasına `No` veya `Yes` ekleyin) — paketlenen CLI örnekleri zaten `No` içerir. Bayrağı atlamak eski yalnızca-2B HTML’yi korur.
 :::
