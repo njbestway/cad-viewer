@@ -62,6 +62,7 @@ const docManager = AcApDocManager.createInstance({
 | `height` | `number` | 容器高度 | 画布高度（像素）。 |
 | `autoResize` | `boolean` | `false` | 为 `true` 时，画布自动跟随容器尺寸变化（窗口缩放、侧栏收起等）。 |
 | `busyIndicatorHost` | `HTMLElement` | `container` | 忙碌遮罩（如导出加载动画）的宿主元素。建议设置为查看器外壳，让遮罩能覆盖功能区、工具栏和状态栏。 |
+| `openFileProgressShowBrand` | `boolean` | `true` | 为 `true` 时，开图进度遮罩显示 mlightcad 标志。设为 `false` 可隐藏品牌。不影响通用忙碌指示器。 |
 
 #### 渲染与字体
 

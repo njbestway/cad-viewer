@@ -8,6 +8,10 @@ title: '版本升级变更记录'
 
 ## 最新版本：选项、PICKBOX 与默认导航质量
 
+::: info 可选的无品牌开图进度
+`AcApDocManagerOptions.openFileProgressShowBrand`（默认 **`true`**）控制开图进度遮罩是否显示 mlightcad 标志。白标宿主可设为 `false`。通用忙碌指示器不受影响。
+:::
+
 ::: info 限制简单 UI 语言选择器
 `AcUiSimpleUiOptions.localeChoices` 允许宿主限制内置语言菜单（例如 `simpleUi: { localeChoices: ['en', 'ja'] }`），而不会移除翻译目录或阻止 `AcApI18n.setCurrentLocale`。省略该选项时仍提供全部七种语言。无效列表（空数组、重复项或未知语言代码）会在 chrome 规范化 / `start` 时抛出。
 :::

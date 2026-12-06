@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info 선택적 무브랜드 파일 열기 진행 표시
+`AcApDocManagerOptions.openFileProgressShowBrand`(기본값 **`true`**)는 파일 열기 진행 오버레이에 mlightcad 로고를 표시할지 제어합니다. 화이트라벨 호스트는 `false`로 설정하세요. 일반 사용 중 표시기는 변경되지 않습니다.
+:::
+
 ::: info 단순 UI 언어 선택기 제한
 `AcUiSimpleUiOptions.localeChoices`로 호스트는 내장 언어 메뉴를 제한할 수 있습니다(예: `simpleUi: { localeChoices: ['en', 'ja'] }`). 번역 카탈로그는 제거되지 않으며 `AcApI18n.setCurrentLocale`도 막지 않습니다. 생략하면 기존처럼 일곱 로케일을 모두 제공합니다. 잘못된 목록(빈 배열, 중복, 알 수 없는 코드)은 chrome 정규화 / `start` 시 예외를 던집니다.
 :::

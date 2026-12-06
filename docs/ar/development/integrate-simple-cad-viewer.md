@@ -62,6 +62,7 @@ const docManager = AcApDocManager.createInstance({
 | `height` | `number` | ارتفاع الحاوية | ارتفاع اللوحة بالبكسل. |
 | `autoResize` | `boolean` | `false` | عندما تكون `true`، تتبع اللوحة تلقائيًا تغيّرات حجم الحاوية (تحجيم النافذة، طي الشريط الجانبي، ...). |
 | `busyIndicatorHost` | `HTMLElement` | `container` | العنصر المضيف لطبقة "قيد العمل" (مثل مؤشر التصدير). اضبطه على هيكل العارض الخارجي لتغطي القناع الشريط وأشرطة الأدوات وشريط الحالة. |
+| `openFileProgressShowBrand` | `boolean` | `true` | عند `true`، تعرض طبقة تقدّم فتح الملف شعار mlightcad. اضبطه على `false` لإخفاء العلامة التجارية. لا يؤثر على مؤشر الانشغال العام. |
 
 #### العرض والخطوط
 

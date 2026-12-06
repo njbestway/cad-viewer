@@ -62,6 +62,7 @@ const docManager = AcApDocManager.createInstance({
 | `height` | `number` | コンテナの高さ | キャンバスの高さ（ピクセル）。 |
 | `autoResize` | `boolean` | `false` | `true` の場合、コンテナのサイズ変化（ウィンドウ リサイズ、サイドバーの開閉など）にキャンバスが自動追従します。 |
 | `busyIndicatorHost` | `HTMLElement` | `container` | ビジー オーバーレイ（エクスポート中のスピナーなど）を表示するホスト要素。リボンやツールバー、ステータスバーまで覆えるよう、ビューアの外側シェルを指定することを推奨します。 |
+| `openFileProgressShowBrand` | `boolean` | `true` | `true` のとき、ファイルを開く進捗オーバーレイに mlightcad ロゴを表示します。ブランドを隠すには `false` にしてください。一般的なビジーインジケータには影響しません。 |
 
 #### レンダリングとフォント
 

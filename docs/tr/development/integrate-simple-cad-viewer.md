@@ -62,6 +62,7 @@ Tüm seçenekler isteğe bağlıdır ve `AcApDocManagerOptions` arayüzüyle tan
 | `height` | `number` | kapsayıcı yüksekliği | Piksel cinsinden tuval yüksekliği. |
 | `autoResize` | `boolean` | `false` | `true` olduğunda tuval, kapsayıcı boyut değişikliklerini (pencere yeniden boyutlandırma, kenar çubuğu daraltma vb.) otomatik izler. |
 | `busyIndicatorHost` | `HTMLElement` | `container` | Meşgul katmanının (ör. dışa aktarma çevirici) gösterileceği host öğe. Maske; şeridi, araç çubuklarını ve durum çubuğunu kaplayabilsin diye görüntüleyici kabuğunu ayarlayın. |
+| `openFileProgressShowBrand` | `boolean` | `true` | `true` iken dosya açma ilerleme katmanı mlightcad logosunu gösterir. Markayı gizlemek için `false` yapın. Genel meşgul göstergesini etkilemez. |
 
 #### İşleme ve Yazı Tipleri
 

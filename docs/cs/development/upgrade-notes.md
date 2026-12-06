@@ -8,6 +8,10 @@ Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad
 
 ## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
+::: info Volitelný progress otevření souboru bez značky
+`AcApDocManagerOptions.openFileProgressShowBrand` (výchozí **`true`**) řídí, zda překryv průběhu otevření souboru zobrazí logo mlightcad. Pro white-label hostitele nastavte `false`. Obecný indikátor zaneprázdnění se nemění.
+:::
+
 ::: info Omezení výběru jazyka jednoduchého UI
 `AcUiSimpleUiOptions.localeChoices` umožňuje hostiteli omezit vestavěnou nabídku jazyků (např. `simpleUi: { localeChoices: ['en', 'ja'] }`) bez odstranění katalogů překladů nebo blokování `AcApI18n.setCurrentLocale`. Při vynechání zůstane všech sedm locale. Neplatné seznamy (prázdné, duplicity nebo neznámé kódy) vyvolají výjimku při normalizaci chrome / `start`.
 :::

@@ -8,6 +8,10 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info ブランドなしの開図プログレス（任意）
+`AcApDocManagerOptions.openFileProgressShowBrand`（既定 **`true`**）は、ファイルを開く進捗オーバーレイに mlightcad ロゴを出すかどうかを制御します。ホワイトラベル向けには `false` にしてください。一般的なビジーインジケータには影響しません。
+:::
+
 ::: info シンプル UI の言語ピッカーを制限する
 `AcUiSimpleUiOptions.localeChoices` により、ホストは組み込み言語メニューを制限できます（例: `simpleUi: { localeChoices: ['en', 'ja'] }`）。翻訳カタログは削除されず、`AcApI18n.setCurrentLocale` もブロックされません。省略時は従来どおり 7 言語すべてです。無効なリスト（空、重複、未知コード）は chrome の正規化 / `start` 時に例外を投げます。
 :::

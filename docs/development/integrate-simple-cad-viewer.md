@@ -62,6 +62,7 @@ All options are optional. They are defined by the `AcApDocManagerOptions` interf
 | `height` | `number` | container height | Canvas height in pixels. |
 | `autoResize` | `boolean` | `false` | When `true`, the canvas automatically follows container size changes (window resize, sidebar collapse, ...). |
 | `busyIndicatorHost` | `HTMLElement` | `container` | Host element for the busy overlay (for example the export spinner). Set it to the viewer shell so the mask can cover ribbon, toolbars, and status bar. |
+| `openFileProgressShowBrand` | `boolean` | `true` | When `true`, the open-file progress overlay shows the mlightcad logo. Set to `false` to hide branding. Does not affect the general busy indicator. |
 
 #### Rendering and Fonts
 

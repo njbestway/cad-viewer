@@ -409,6 +409,7 @@ jest.mock('@mlightcad/data-model', () => ({
 }))
 
 import { AcApDocManager } from '../src/app/AcApDocManager'
+import { AcApProgress } from '../src/app/AcApProgress'
 import { acapDisposeNotificationService } from '../src/app/notification'
 
 describe('AcApDocManager initialization', () => {
@@ -450,6 +451,28 @@ describe('AcApDocManager initialization', () => {
       manager.entityHoverEnabled = expected
       expect(manager.mainView.entityHoverEnabled).toBe(expected)
       expect(splitView.entityHoverEnabled).toBe(expected)
+    }
+  )
+
+  it.each([
+    ['default', undefined, true],
+    ['disabled', false, false]
+  ])(
+    'configures %s open-file branding without changing the busy indicator',
+    (_description, showBrand, expected) => {
+      const progress = jest.mocked(AcApProgress)
+      progress.mockClear()
+
+      AcApDocManager.createInstance({
+        simpleUi: false,
+        openFileProgressShowBrand: showBrand
+      })
+
+      expect(progress).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ showBrand: expected })
+      )
+      expect(progress).toHaveBeenNthCalledWith(2, { host: expect.anything() })
     }
   )
 

@@ -8,6 +8,10 @@ Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paket
 
 ## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
+::: info İsteğe bağlı markasız dosya açma ilerlemesi
+`AcApDocManagerOptions.openFileProgressShowBrand` (varsayılan **`true`**), dosya açma ilerleme katmanında mlightcad logosunun gösterilip gösterilmeyeceğini denetler. Beyaz etiketli hostlar için `false` yapın. Genel meşgul göstergesi değişmez.
+:::
+
 ::: info Basit UI dil seçicisini sınırlama
 `AcUiSimpleUiOptions.localeChoices`, çeviri kataloglarını kaldırmadan veya `AcApI18n.setCurrentLocale` öğesini engellemeden yerleşik dil menüsünü sınırlamanızı sağlar (ör. `simpleUi: { localeChoices: ['en', 'ja'] }`). Atlanırsa yedi yerelin tümü kalır. Geçersiz listeler (boş, yinelenen veya bilinmeyen kodlar) chrome normalizasyonu / `start` sırasında hata fırlatır.
 :::

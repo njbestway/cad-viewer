@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info Optional unbranded open-file progress
+`AcApDocManagerOptions.openFileProgressShowBrand` (default **`true`**) controls whether the open-file progress overlay shows the mlightcad logo. Set it to `false` for white-label hosts. The general busy indicator is unchanged.
+:::
+
 ::: info Limit the simple UI language picker
 `AcUiSimpleUiOptions.localeChoices` lets hosts restrict the built-in language menu (for example `simpleUi: { localeChoices: ['en', 'ja'] }`) without removing translation catalogs or blocking `AcApI18n.setCurrentLocale`. Omitting the option keeps all seven locales. Invalid lists (empty, duplicates, or unknown codes) throw during chrome normalization / `start`.
 :::

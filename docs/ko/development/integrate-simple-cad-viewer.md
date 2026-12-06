@@ -62,6 +62,7 @@ const docManager = AcApDocManager.createInstance({
 | `height` | `number` | 컨테이너 높이 | 캔버스 높이(픽셀). |
 | `autoResize` | `boolean` | `false` | `true`이면 캔버스가 컨테이너 크기 변화(창 리사이즈, 사이드바 접기 등)를 자동으로 따라갑니다. |
 | `busyIndicatorHost` | `HTMLElement` | `container` | 사용 중 오버레이(예: 내보내기 스피너)를 표시할 호스트 요소. 리본, 도구 모음, 상태 표시줄까지 가릴 수 있도록 뷰어 외부 셸을 지정하는 것이 좋습니다. |
+| `openFileProgressShowBrand` | `boolean` | `true` | `true`이면 파일 열기 진행 오버레이에 mlightcad 로고를 표시합니다. 브랜드를 숨기려면 `false`로 설정하세요. 일반 사용 중 표시기는 영향을 받지 않습니다. |
 
 #### 렌더링과 폰트
 

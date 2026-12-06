@@ -62,6 +62,7 @@ Všechny volby jsou nepovinné a definuje je rozhraní `AcApDocManagerOptions`.
 | `height` | `number` | výška kontejneru | Výška plátna v pixelech. |
 | `autoResize` | `boolean` | `false` | Pokud je `true`, plátno automaticky sleduje změny velikosti kontejneru (změna velikosti okna, sbalení postranního panelu, ...). |
 | `busyIndicatorHost` | `HTMLElement` | `container` | Hostitelský prvek překryvu zaneprázdněnosti (např. spinner exportu). Nastavte jej na obálku prohlížeče, aby maska pokryla pásku, panely nástrojů i stavový řádek. |
+| `openFileProgressShowBrand` | `boolean` | `true` | Při `true` zobrazí překryv průběhu otevření souboru logo mlightcad. Nastavte na `false` pro skrytí značky. Obecný indikátor zaneprázdnění neovlivní. |
 
 #### Vykreslování a písma
 
