@@ -323,6 +323,8 @@ import { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 AcApDocManager.createInstance({
   container,
   simpleUi: {
+    // Optional: restrict the built-in language picker only (catalogs stay).
+    localeChoices: ['en', 'ja'],
     toolbar: {
       placement: 'right',
       collapsible: true,

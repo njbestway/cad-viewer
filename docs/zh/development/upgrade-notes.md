@@ -8,6 +8,10 @@ title: '版本升级变更记录'
 
 ## 最新版本：选项、PICKBOX 与默认导航质量
 
+::: info 限制简单 UI 语言选择器
+`AcUiSimpleUiOptions.localeChoices` 允许宿主限制内置语言菜单（例如 `simpleUi: { localeChoices: ['en', 'ja'] }`），而不会移除翻译目录或阻止 `AcApI18n.setCurrentLocale`。省略该选项时仍提供全部七种语言。无效列表（空数组、重复项或未知语言代码）会在 chrome 规范化 / `start` 时抛出。
+:::
+
 ::: info HTML 查看器宿主生命周期信号
 受信任的宿主嵌入现在会收到新增的 `lifecycle` `postMessage` 事件（`@mlightcad/cad-html-core` 中的 `AcExHtmlHostLifecycleState`），用于启动、访问门、命令就绪、首次绘出的场景以及加载失败。`hello` 会重放当前生命周期。场景就绪不会等待其他布局、OSNAP 或异步纹理 — 请让 iframe 在遮罩之下保持尺寸。既有的 `ready` / 命令流量不变。详见 [HTML 查看器宿主桥接](./html-viewer-host-bridge#lifecycle-stages)。
 :::

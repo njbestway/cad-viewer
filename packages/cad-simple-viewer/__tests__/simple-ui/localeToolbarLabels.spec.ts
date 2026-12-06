@@ -202,6 +202,9 @@ describe('phone toolbar labels on locale change', () => {
       ?.click()
 
     expect(host.querySelectorAll('.ml-ex-ui-subtoolbar').length).toBe(2)
+    expect(
+      host.querySelectorAll('[data-toolbar-item-id^="locale-"]')
+    ).toHaveLength(7)
 
     const localeZh = host.querySelector<HTMLButtonElement>(
       '[data-toolbar-item-id="locale-zh"]'

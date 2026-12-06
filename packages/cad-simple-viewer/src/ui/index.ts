@@ -36,6 +36,7 @@ export * from './icons.js'
 // AcApDocManager's dynamic import when `simpleUi: false`.
 export type { AcApSimpleUiChrome } from './AcApSimpleUiChrome.js'
 export * from './AcUiSimpleUiOptions.js'
+export * from './acuiLocaleChoices.js'
 export * from './acuiNormalizeSimpleUiOptions.js'
 export { AcUiI18n, acuiRegisterSimpleUiI18n } from '../i18n/AcUiI18n.js'
 export * from './dock/index.js'

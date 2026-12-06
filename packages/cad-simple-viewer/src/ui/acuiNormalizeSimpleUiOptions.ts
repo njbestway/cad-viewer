@@ -1,10 +1,16 @@
+import { acuiValidateLocaleChoices } from './acuiLocaleChoices.js'
 import type { AcUiSimpleUiOptions } from './AcUiSimpleUiOptions.js'
 
 /** Resolved chrome options with explicit defaults for nested sections. */
 export type AcUiNormalizedSimpleUiOptions = Required<
-  Omit<AcUiSimpleUiOptions, 'host' | 'locale'>
+  Omit<AcUiSimpleUiOptions, 'host' | 'locale' | 'localeChoices'>
 > & {
   host?: HTMLElement
+  /**
+   * Validated, frozen copy of {@link AcUiSimpleUiOptions.localeChoices}, or
+   * `undefined` when the host omitted the option (all locales).
+   */
+  localeChoices?: readonly import('../i18n/AcApI18n.js').AcApLocale[]
   /** Whether the dock panel shell should be created on load. */
   shouldCreateDockPanel: boolean
 }
@@ -17,6 +23,9 @@ export type AcUiNormalizedSimpleUiOptions = Required<
  * optional {@link AcUiToolbarOptions.showLabels} and
  * {@link AcUiToolbarOptions.size}).
  *
+ * When {@link AcUiSimpleUiOptions.localeChoices} is set, validates it up front
+ * (even if the toolbar is disabled) and stores a frozen copy.
+ *
  * @param options - Raw chrome options from the caller.
  * @returns Normalized options used during {@link AcApSimpleUiChrome.start}.
  */
@@ -24,9 +33,14 @@ export function acuiNormalizeSimpleUiOptions(
   options: AcUiSimpleUiOptions = {}
 ): AcUiNormalizedSimpleUiOptions {
   const dockPanelEnabled = options.dockPanel?.enabled === true
+  const localeChoices =
+    options.localeChoices === undefined
+      ? undefined
+      : acuiValidateLocaleChoices(options.localeChoices)
 
   return {
     host: options.host,
+    localeChoices,
     layout: options.layout ?? 'auto',
     layouts: options.layouts ?? {},
     dockPanel: {

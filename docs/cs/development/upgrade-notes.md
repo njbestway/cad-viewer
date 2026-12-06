@@ -8,6 +8,10 @@ Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad
 
 ## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
+::: info Omezení výběru jazyka jednoduchého UI
+`AcUiSimpleUiOptions.localeChoices` umožňuje hostiteli omezit vestavěnou nabídku jazyků (např. `simpleUi: { localeChoices: ['en', 'ja'] }`) bez odstranění katalogů překladů nebo blokování `AcApI18n.setCurrentLocale`. Při vynechání zůstane všech sedm locale. Neplatné seznamy (prázdné, duplicity nebo neznámé kódy) vyvolají výjimku při normalizaci chrome / `start`.
+:::
+
 ::: info Signály životního cyklu hostitelského mostu HTML prohlížeče
 Vložení u důvěryhodného hostitele nyní dostávají přídavné události `lifecycle` `postMessage` (`AcExHtmlHostLifecycleState` v `@mlightcad/cad-html-core`) pro start, přístupové brány, připravenost příkazů, první vykreslenou scénu a selhání načtení. `hello` zopakuje aktuální životní cyklus. Připravenost scény nečeká na ostatní rozvržení, OSNAP ani asynchronní textury. Nechte iframe o velikosti pod překryvem. Stávající provoz `ready` / příkazů se nemění. Viz [Hostitelský most HTML prohlížeče](./html-viewer-host-bridge#lifecycle-stages).
 :::

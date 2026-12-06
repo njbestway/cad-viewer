@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info Limit the simple UI language picker
+`AcUiSimpleUiOptions.localeChoices` lets hosts restrict the built-in language menu (for example `simpleUi: { localeChoices: ['en', 'ja'] }`) without removing translation catalogs or blocking `AcApI18n.setCurrentLocale`. Omitting the option keeps all seven locales. Invalid lists (empty, duplicates, or unknown codes) throw during chrome normalization / `start`.
+:::
+
 ::: info HTML viewer host lifecycle signals
 Trusted-host embeds now receive additive `lifecycle` `postMessage` events (`AcExHtmlHostLifecycleState` in `@mlightcad/cad-html-core`) for startup, access gates, command readiness, first painted scene, and load failures. `hello` replays the current lifecycle. Scene readiness does not wait for other layouts, OSNAP, or async textures — keep the iframe sized under your overlay. Existing `ready` / command traffic is unchanged. See [HTML Viewer Host Bridge](./html-viewer-host-bridge#lifecycle-stages).
 :::

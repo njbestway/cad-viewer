@@ -140,6 +140,83 @@ describe('AcApSimpleUiChrome', () => {
     document.getElementById('ml-ex-ui-styles')?.remove()
   })
 
+  it.each(['desktop', 'phone'] as const)(
+    'limits the %s language picker without removing other locales',
+    layout => {
+      const { host } = createHostTree()
+      const { chrome, commandManager } = loadChrome({
+        host,
+        layout,
+        localeChoices: ['en', 'ja'],
+        toolbar: { items: [acuiToolbarPreset('locale')] },
+        layouts: {
+          phone: { toolbar: { items: [acuiToolbarPreset('locale')] } }
+        }
+      })
+
+      host
+        .querySelector<HTMLButtonElement>('[data-toolbar-item-id="locale"]')
+        ?.click()
+
+      expect(
+        host.querySelector('[data-toolbar-item-id="locale-en"]')
+      ).not.toBeNull()
+      expect(
+        host.querySelector('[data-toolbar-item-id="locale-ja"]')
+      ).not.toBeNull()
+      expect(
+        host.querySelector('[data-toolbar-item-id="locale-zh"]')
+      ).toBeNull()
+      chrome.dispose(commandManager)
+    }
+  )
+
+  it('rejects empty, repeated, or unsupported language choices', () => {
+    const { host } = createHostTree()
+    expect(() => loadChrome({ host, localeChoices: [] })).toThrow()
+    expect(() => loadChrome({ host, localeChoices: ['en', 'en'] })).toThrow()
+    expect(() =>
+      loadChrome({
+        host,
+        localeChoices: ['fr' as 'en']
+      })
+    ).toThrow()
+  })
+
+  it('validates language choices even when the toolbar is disabled', () => {
+    const { host } = createHostTree()
+    expect(() =>
+      loadChrome({
+        host,
+        localeChoices: [],
+        toolbar: { enabled: false }
+      })
+    ).toThrow()
+  })
+
+  it('ignores host mutations to localeChoices after start', () => {
+    const { host } = createHostTree()
+    const localeChoices: import('../../src/i18n/AcApI18n').AcApLocale[] = [
+      'en',
+      'ja'
+    ]
+    const { chrome, commandManager } = loadChrome({
+      host,
+      localeChoices,
+      toolbar: { items: [acuiToolbarPreset('locale')] }
+    })
+
+    localeChoices.push('zh')
+    host
+      .querySelector<HTMLButtonElement>('[data-toolbar-item-id="locale"]')
+      ?.click()
+
+    expect(
+      host.querySelector('[data-toolbar-item-id="locale-zh"]')
+    ).toBeNull()
+    chrome.dispose(commandManager)
+  })
+
   it('loads layer UI in the dock panel on startup', () => {
     const { host } = createHostTree()
     const { chrome } = loadChrome({

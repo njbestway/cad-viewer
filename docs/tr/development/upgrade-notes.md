@@ -8,6 +8,10 @@ Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paket
 
 ## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
+::: info Basit UI dil seçicisini sınırlama
+`AcUiSimpleUiOptions.localeChoices`, çeviri kataloglarını kaldırmadan veya `AcApI18n.setCurrentLocale` öğesini engellemeden yerleşik dil menüsünü sınırlamanızı sağlar (ör. `simpleUi: { localeChoices: ['en', 'ja'] }`). Atlanırsa yedi yerelin tümü kalır. Geçersiz listeler (boş, yinelenen veya bilinmeyen kodlar) chrome normalizasyonu / `start` sırasında hata fırlatır.
+:::
+
 ::: info HTML görüntüleyici ana bilgisayar yaşam döngüsü sinyalleri
 Güvenilen ana bilgisayar gömmeleri artık başlangıç, erişim kapıları, komut hazırlığı, ilk boyanan sahne ve yükleme hataları için ek `lifecycle` `postMessage` olayları alır (`@mlightcad/cad-html-core` içindeki `AcExHtmlHostLifecycleState`). `hello` geçerli yaşam döngüsünü yeniden oynatır. Sahne hazırlığı diğer düzenleri, OSNAP’i veya zaman uyumsuz dokuları beklemez. iframe’i kaplamanızın altında boyutlu tutun. Mevcut `ready` / komut trafiği değişmez. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge#lifecycle-stages).
 :::

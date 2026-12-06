@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info 단순 UI 언어 선택기 제한
+`AcUiSimpleUiOptions.localeChoices`로 호스트는 내장 언어 메뉴를 제한할 수 있습니다(예: `simpleUi: { localeChoices: ['en', 'ja'] }`). 번역 카탈로그는 제거되지 않으며 `AcApI18n.setCurrentLocale`도 막지 않습니다. 생략하면 기존처럼 일곱 로케일을 모두 제공합니다. 잘못된 목록(빈 배열, 중복, 알 수 없는 코드)은 chrome 정규화 / `start` 시 예외를 던집니다.
+:::
+
 ::: info HTML 뷰어 호스트 수명 주기 신호
 신뢰된 호스트에 임베드하면 이제 시작, 액세스 게이트, 명령 준비, 처음 그려진 장면, 로드 실패에 대해 추가 `lifecycle` `postMessage` 이벤트를 받습니다(`@mlightcad/cad-html-core`의 `AcExHtmlHostLifecycleState`). `hello`는 현재 수명 주기를 다시 보냅니다. 장면 준비는 다른 레이아웃, OSNAP, 비동기 텍스처를 기다리지 않습니다. iframe은 오버레이 아래에서 크기를 유지하십시오. 기존 `ready` / 명령 트래픽은 변하지 않습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge#lifecycle-stages)를 참고하세요.
 :::

@@ -169,6 +169,11 @@ export class AcApSimpleUiChrome {
   private toolbarSubToolbar?: AcUiToolbarOptions['subToolbar']
   /** Layout mode from plugin options (`auto` or forced kind). */
   private layoutMode: AcUiPluginLayoutMode = 'auto'
+  /**
+   * Validated language-picker locales from options, or `undefined` for all
+   * supported locales.
+   */
+  private localeChoices?: readonly AcApLocale[]
   /** Active resolved layout kind after merging defaults. */
   private activeLayoutKind: AcEdUiLayoutKind = 'desktop'
   /** Unsubscribe from viewport layout media queries. */
@@ -188,7 +193,13 @@ export class AcApSimpleUiChrome {
   /** Refreshes toolbar, layer, and review UI when the app locale changes. */
   private handleLocaleChanged = () => {
     this.rebuildToolbarItems(this.activeLayoutKind)
-    this.toolbar?.setSelectedChild('locale', `locale-${AcApI18n.currentLocale}`)
+    const currentLocale = AcApI18n.currentLocale
+    if (
+      this.localeChoices === undefined ||
+      this.localeChoices.includes(currentLocale)
+    ) {
+      this.toolbar?.setSelectedChild('locale', `locale-${currentLocale}`)
+    }
     this.layerListView?.refreshLocale()
     this.reviewPaletteView?.refreshLocale()
     this.measurementPaletteView?.refreshLocale()
@@ -599,6 +610,7 @@ export class AcApSimpleUiChrome {
       document.body
 
     this.hostEl = host
+    this.localeChoices = resolvedOptions.localeChoices
     this.dockPanelMountTargetOption = this.options.dockPanel?.mountTarget
     this.toolbarMountTargetOption = this.options.toolbar?.mountTarget
     this.layoutMode = resolvedOptions.layout
@@ -872,6 +884,7 @@ export class AcApSimpleUiChrome {
       setTheme: (theme: AcEdUiTheme) => this.themeSync?.setTheme(theme),
       getLocale: () => AcApI18n.currentLocale,
       setLocale: (locale: AcApLocale) => this.setLocale(locale),
+      localeChoices: this.localeChoices,
       getPlacement: () => this.toolbarPlacement,
       setPlacement: (placement: AcUiToolbarPlacement) => {
         this.applyToolbarPlacement(placement)

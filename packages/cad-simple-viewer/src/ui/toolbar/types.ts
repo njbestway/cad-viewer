@@ -298,6 +298,8 @@ export interface AcUiDefaultToolbarContext {
   getLocale: () => import('../../i18n/AcApI18n.js').AcApLocale
   /** Sets the application locale. */
   setLocale: (locale: import('../../i18n/AcApI18n.js').AcApLocale) => void
+  /** Locales offered by the default language picker, or all if omitted. */
+  localeChoices?: readonly import('../../i18n/AcApI18n.js').AcApLocale[]
   /** Returns the current toolbar edge placement. */
   getPlacement: () => AcUiToolbarPlacement
   /** Moves the toolbar to the given host edge. */
