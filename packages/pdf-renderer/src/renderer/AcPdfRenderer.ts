@@ -96,6 +96,14 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
   }
 
   private _entities: AcPdfEntity[] = []
+  /**
+   * When false, {@link pushEntity} / {@link group} skip the internal
+   * `_entities` list. Export collect passes ({@link beginCollectPass}) only
+   * need worldDraw return values; keeping every leaf and every cached block
+   * template in `_entities` made {@link group} spend most of PDF export time
+   * in O(n·m) `indexOf`+`splice` removals on large INSERT drawings.
+   */
+  private _accumulateEntities = true
   private _subEntityTraits: AcGiSubEntityTraits
   private _fontMapping: AcGiFontMapping = {}
   private _ltscale = 1
@@ -352,22 +360,62 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
     if (!entity.layerName) {
       entity.layerName = this._subEntityTraits.layer
     }
-    this._entities.push(entity)
+    if (this._accumulateEntities) {
+      this._entities.push(entity)
+    }
     return entity
   }
 
+  /**
+   * Drops `entities` from `_entities` in one O(n) pass.
+   *
+   * The previous per-child `indexOf`+`splice` was O(n·m) and dominated PDF
+   * export on drawings with many INSERTs: each cached block template stayed
+   * in the list, so later groups scanned an ever-growing array.
+   */
   private removeEntities(entities: AcPdfEntity[]) {
-    for (const entity of entities) {
-      const index = this._entities.indexOf(entity)
-      if (index >= 0) {
-        this._entities.splice(index, 1)
+    const list = this._entities
+    const n = entities.length
+    if (n === 0 || list.length === 0) {
+      return
+    }
+    // Common case: children were just pushed and form a contiguous suffix.
+    if (list.length >= n) {
+      let isSuffix = true
+      const start = list.length - n
+      for (let i = 0; i < n; i++) {
+        if (list[start + i] !== entities[i]) {
+          isSuffix = false
+          break
+        }
+      }
+      if (isSuffix) {
+        list.length = start
+        return
       }
     }
+    const toRemove = new Set(entities)
+    let write = 0
+    for (let read = 0; read < list.length; read++) {
+      const item = list[read]
+      if (!toRemove.has(item)) {
+        list[write++] = item
+      }
+    }
+    list.length = write
   }
 
   group(entities: AcPdfEntity[]) {
-    this.removeEntities(entities)
-    return this.pushEntity(new AcPdfGroup(entities))
+    if (this._accumulateEntities) {
+      this.removeEntities(entities)
+      return this.pushEntity(new AcPdfGroup(entities))
+    }
+    const grouped = new AcPdfGroup(entities)
+    grouped.drawOrder = this._subEntityTraits.drawOrder ?? 0
+    if (!grouped.layerName) {
+      grouped.layerName = this._subEntityTraits.layer
+    }
+    return grouped
   }
 
   /**
@@ -1072,6 +1120,10 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
   beginCollectPass(): void {
     this._deferredWork = 0
     this._fontLoadDeferred.clear()
+    // Collect walks use returned roots only; skip the accumulator so group()
+    // does not pay removeEntities over cached block templates.
+    this._accumulateEntities = false
+    this._entities.length = 0
   }
 
   /**
@@ -1079,6 +1131,7 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
    * will fill entity ops only after {@link awaitPending}.
    */
   endCollectPass(): boolean {
+    this._accumulateEntities = true
     return this._deferredWork > 0
   }
 
@@ -1182,6 +1235,7 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
    */
   resetCollected(): void {
     this._entities.length = 0
+    this._accumulateEntities = true
   }
 
   private writeOptions(
