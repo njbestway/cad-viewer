@@ -47,10 +47,10 @@
   },
   "devDependencies": {
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.15"
+    "@mlightcad/data-model": "1.16.16"
   },
   "peerDependencies": {
     "@mlightcad/cad-simple-viewer": "workspace:^",
-    "@mlightcad/data-model": "1.16.15"
+    "@mlightcad/data-model": "1.16.16"
   }
 }
