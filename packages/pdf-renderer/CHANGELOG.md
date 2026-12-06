@@ -1,5 +1,13 @@
 # @mlightcad/pdf-renderer
 
+## 1.8.3
+
+### Patch Changes
+
+- 9b30a51: Fix Layout PDF export for inch paper units so millimetre plot margins convert with points-per-mm instead of the inch drawing scale.
+- b582b41: Speed up PDF export on drawings with many INSERTs by skipping the drawable accumulator during collect passes and replacing O(n·m) group removals with an O(n) pass.
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+
 ## 1.8.2
 
 ### Patch Changes

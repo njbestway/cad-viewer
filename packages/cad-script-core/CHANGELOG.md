@@ -1,5 +1,20 @@
 # @mlightcad/cad-script-core
 
+## 1.8.3
+
+### Patch Changes
+
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+- Updated dependencies [9b30a51]
+- Updated dependencies [b582b41]
+- Updated dependencies [d03900c]
+- Updated dependencies [d48d6ce]
+- Updated dependencies [9736c9a]
+- Updated dependencies
+  - @mlightcad/pdf-renderer@1.8.3
+  - @mlightcad/three-renderer@1.8.3
+  - @mlightcad/cad-pdf-core@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes

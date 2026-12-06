@@ -1,12 +1,12 @@
 {
   "name": "@mlightcad/cad-editor-demo",
   "private": true,
-  "version": "1.8.2",
+  "version": "1.8.3",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git"
+    "url": "https://github.com/mlightcad/mlightcad.git"
   },
   "scripts": {
     "analyze": "vite build --mode analyze",

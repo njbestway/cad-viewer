@@ -6,7 +6,7 @@ title: '릴리스별 업그레이드 변경 기록'
 
 이 문서는 `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` 및 관련 패키지의 공개 API와 모듈 업그레이드 변경 사항을 릴리스별로 기록합니다. 패키지 전체를 대상 버전으로 업그레이드하는 방법은 [동기화 업그레이드 가이드](./upgrade-guide)를 참조하세요.
 
-## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
+## 1.8.3: 옵션, PICKBOX 및 기본 탐색 품질
 
 ::: info 선택적 무브랜드 파일 열기 진행 표시
 `AcApDocManagerOptions.openFileProgressShowBrand`(기본값 **`true`**)는 파일 열기 진행 오버레이에 mlightcad 로고를 표시할지 제어합니다. 화이트라벨 호스트는 `false`로 설정하세요. 일반 사용 중 표시기는 변경되지 않습니다.

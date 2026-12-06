@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-simple-viewer-cli",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "AcCoreConsole-style headless CLI: run .scr command scripts against DXF/DWG drawings",
   "license": "MIT",
   "type": "module",
@@ -22,12 +22,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git",
+    "url": "https://github.com/mlightcad/mlightcad.git",
     "directory": "packages/cad-simple-viewer-cli"
   },
-  "homepage": "https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli",
+  "homepage": "https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli",
   "bugs": {
-    "url": "https://github.com/mlightcad/cad-viewer/issues"
+    "url": "https://github.com/mlightcad/mlightcad/issues"
   },
   "keywords": [
     "autocad",

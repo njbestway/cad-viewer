@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-mcp-server",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "stdio MCP server for CAD drawings: open_drawing + execute_cad_script (cad-agent-core)",
   "license": "MIT",
   "type": "module",
@@ -24,12 +24,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git",
+    "url": "https://github.com/mlightcad/mlightcad.git",
     "directory": "packages/cad-mcp-server"
   },
-  "homepage": "https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-mcp-server",
+  "homepage": "https://github.com/mlightcad/mlightcad/tree/main/packages/cad-mcp-server",
   "bugs": {
-    "url": "https://github.com/mlightcad/cad-viewer/issues"
+    "url": "https://github.com/mlightcad/mlightcad/issues"
   },
   "keywords": [
     "autocad",

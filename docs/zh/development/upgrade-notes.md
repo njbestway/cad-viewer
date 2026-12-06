@@ -6,7 +6,7 @@ title: '版本升级变更记录'
 
 本文按发布版本记录 `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` 及相关包的公开 API 与模块升级变更。如何把整组包一起升级到目标版本，见[同步升级指南](./upgrade-guide)。
 
-## 最新版本：选项、PICKBOX 与默认导航质量
+## 1.8.3：选项、PICKBOX 与默认导航质量
 
 ::: info 可选的无品牌开图进度
 `AcApDocManagerOptions.openFileProgressShowBrand`（默认 **`true`**）控制开图进度遮罩是否显示 mlightcad 标志。白标宿主可设为 `false`。通用忙碌指示器不受影响。

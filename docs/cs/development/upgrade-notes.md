@@ -6,7 +6,7 @@ title: 'Poznámky k upgradu podle verzí'
 
 Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` a související balíčky, uspořádané podle vydání. Postup, jak upgradovat celou sadu balíčků na cílovou verzi, najdete v [průvodci synchronizovaným upgradem](./upgrade-guide).
 
-## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
+## 1.8.3: Možnosti, PICKBOX a výchozí kvalita navigace
 
 ::: info Volitelný progress otevření souboru bez značky
 `AcApDocManagerOptions.openFileProgressShowBrand` (výchozí **`true`**) řídí, zda překryv průběhu otevření souboru zobrazí logo mlightcad. Pro white-label hostitele nastavte `false`. Obecný indikátor zaneprázdnění se nemění.

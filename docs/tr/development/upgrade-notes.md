@@ -6,7 +6,7 @@ title: 'Sürüme Göre Yükseltme Değişiklikleri'
 
 Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paketlerin genel API ve modül yükseltme değişikliklerini sürümlere göre kaydeder. Paket grubunun tamamını hedef sürüme yükseltme adımları için [Senkron Yükseltme Kılavuzu](./upgrade-guide) sayfasına bakın.
 
-## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
+## 1.8.3: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
 ::: info İsteğe bağlı markasız dosya açma ilerlemesi
 `AcApDocManagerOptions.openFileProgressShowBrand` (varsayılan **`true`**), dosya açma ilerleme katmanında mlightcad logosunun gösterilip gösterilmeyeceğini denetler. Beyaz etiketli hostlar için `false` yapın. Genel meşgul göstergesi değişmez.

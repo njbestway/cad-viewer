@@ -1,5 +1,39 @@
 # @mlightcad/cad-html-exporter
 
+## 1.8.3
+
+### Patch Changes
+
+- efa3d42: Add opt-in model-space 3D orbit and ViewCube navigation to exported HTML (`enable3DNavigation`, default off), with separate HTML mouse-binding settings and updated `-chtml` / CLI example scripts.
+- d03900c: Speed up HTML export's text-heavy phase (`asyncDraw`).
+
+  Batching no longer clones each leaf geometry before baking its transform: the
+  positions are transformed while they are copied, into a scratch buffer
+  (`AcTrBufferGeometryUtil.transformForAppend`), and for corrupt input still
+  drop non-finite primitives. Buffer regrowth copies only the packed extent,
+  and headless export opts into a 2x growth factor
+  (`AcTrBatchedGroup.bufferGrowthFactor`) instead of the memory-minded 1.25x.
+
+  On the MText side, repeated labels (block text under every INSERT, dimension
+  values, grid bubbles) now reuse one cached layout: `MText` caches the
+  anchored, placement-independent layout tree and only re-applies insertion
+  point and rotation. Cached geometry is copied by default; hosts that only read
+  it can opt into sharing. Output is byte-identical: on a 67k-entity drawing the
+  encoded geometry chunks match exactly with the cache disabled.
+
+  `asyncDraw` on the 问题五-2 test drawing drops from ~18 s to ~11 s, and on
+  问题五-1 from ~10 s to ~5 s.
+
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+- Updated dependencies [efa3d42]
+- Updated dependencies [d03900c]
+- Updated dependencies [3f1c1c0]
+- Updated dependencies [d48d6ce]
+- Updated dependencies [9736c9a]
+- Updated dependencies
+  - @mlightcad/cad-html-core@1.8.3
+  - @mlightcad/three-renderer@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes

@@ -1,11 +1,11 @@
 {
   "name": "@mlightcad/cad-pdf-plugin",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git"
+    "url": "https://github.com/mlightcad/mlightcad.git"
   },
   "files": [
     "dist",

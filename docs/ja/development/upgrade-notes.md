@@ -6,7 +6,7 @@ title: 'リリース別アップグレード変更履歴'
 
 本書は `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` および関連パッケージの公開 API とモジュールのアップグレード変更をリリースごとに記録します。パッケージ一式を対象バージョンへアップグレードする手順は[同期アップグレードガイド](./upgrade-guide)を参照してください。
 
-## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
+## 1.8.3: オプション、PICKBOX、既定のナビゲーション品質
 
 ::: info ブランドなしの開図プログレス（任意）
 `AcApDocManagerOptions.openFileProgressShowBrand`（既定 **`true`**）は、ファイルを開く進捗オーバーレイに mlightcad ロゴを出すかどうかを制御します。ホワイトラベル向けには `false` にしてください。一般的なビジーインジケータには影響しません。

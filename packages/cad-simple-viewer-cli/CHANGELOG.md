@@ -1,5 +1,30 @@
 # @mlightcad/cad-simple-viewer-cli
 
+## 1.8.3
+
+### Patch Changes
+
+- efa3d42: Add opt-in model-space 3D orbit and ViewCube navigation to exported HTML (`enable3DNavigation`, default off), with separate HTML mouse-binding settings and updated `-chtml` / CLI example scripts.
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+- Updated dependencies [4e2c380]
+- Updated dependencies [24f7d02]
+- Updated dependencies [9b30a51]
+- Updated dependencies [b582b41]
+- Updated dependencies [efa3d42]
+- Updated dependencies [5f2efed]
+- Updated dependencies [3f1c1c0]
+- Updated dependencies [1385327]
+- Updated dependencies [9736c9a]
+- Updated dependencies
+- Updated dependencies [44bc8ca]
+- Updated dependencies [b8c640e]
+  - @mlightcad/cad-simple-viewer@1.8.3
+  - @mlightcad/pdf-renderer@1.8.3
+  - @mlightcad/cad-html-plugin@1.8.3
+  - @mlightcad/cad-pdf-core@1.8.3
+  - @mlightcad/cad-pdf-plugin@1.8.3
+  - @mlightcad/cad-svg-plugin@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes

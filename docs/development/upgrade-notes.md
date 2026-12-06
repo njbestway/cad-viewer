@@ -6,7 +6,7 @@ title: 'Release Upgrade Notes'
 
 This page records public API and module-level upgrade changes for `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor`, and related packages, organized by release. For how to move the whole package set to a target version, see the [Synchronized Upgrade Guide](./upgrade-guide).
 
-## Latest: Options, PICKBOX, and default navigation quality
+## 1.8.3: Options, PICKBOX, and default navigation quality
 
 ::: info Optional unbranded open-file progress
 `AcApDocManagerOptions.openFileProgressShowBrand` (default **`true`**) controls whether the open-file progress overlay shows the mlightcad logo. Set it to `false` for white-label hosts. The general busy indicator is unchanged.
