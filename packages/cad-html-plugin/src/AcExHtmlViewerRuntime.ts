@@ -190,6 +190,7 @@ import {
 import { acexMaybeShowTouchPointTutorial } from './AcExTouchPointTutorial.js'
 import {
   acexHtmlWithAllLayerGroupsVisible,
+  acexHtmlWithFrustumCullingDisabled,
   assignLayoutGeometryFrom,
   layoutHasBatchGeometry,
   releaseInactiveLayoutBatchBuffers,
@@ -1140,10 +1141,15 @@ async function startViewer(): Promise<void> {
    * with every layer group visible before releasing CPU arrays.
    */
   const releaseCpuAfterGpuUpload = () => {
+    // Opening camera (`initialView: 'current'`) may leave title-block /
+    // off-screen batches outside the frustum. Disable culling only for this
+    // upload pass so every mesh reaches the GPU before CPU arrays drop.
     acexHtmlWithAllLayerGroupsVisible(
       [paperLayerGroups, modelLayerGroups],
       () => {
-        render()
+        acexHtmlWithFrustumCullingDisabled([paperRoot, modelRoot], () => {
+          render()
+        })
       }
     )
     // Paint the correct visibility; the upload pass above may have drawn
@@ -4449,11 +4455,6 @@ function applyBatchPose(
   if (batch.renderOrder != null) {
     object.renderOrder = batch.renderOrder
   }
-  // Match live AcTrBatched* / mesh-glyph InstancedMeshes. The post-load
-  // "upload then drop CPU arrays" pass renders once under the opening camera;
-  // with `initialView: 'current'` that frustum often excludes the title block,
-  // so frustum-culled meshes never reach the GPU and vanish after CPU release.
-  object.frustumCulled = false
 }
 
 /**
