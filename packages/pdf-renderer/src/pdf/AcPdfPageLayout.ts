@@ -88,13 +88,16 @@ export interface AcPdfLayoutPlotSpec {
    * is rotated onto it (AutoCAD plot rotation).
    */
   rotation: 0 | 90 | 180 | 270
-  /** Unprintable left margin in millimetres (DXF 40). */
+  /**
+   * Unprintable left margin in millimetres (DXF 40). Always mm — independent
+   * of {@link paperUnits}.
+   */
   marginLeftMm?: number
-  /** Unprintable bottom margin in millimetres (DXF 41). */
+  /** Unprintable bottom margin in millimetres (DXF 41). Always mm. */
   marginBottomMm?: number
-  /** Unprintable right margin in millimetres (DXF 42). */
+  /** Unprintable right margin in millimetres (DXF 42). Always mm. */
   marginRightMm?: number
-  /** Unprintable top margin in millimetres (DXF 43). */
+  /** Unprintable top margin in millimetres (DXF 43). Always mm. */
   marginTopMm?: number
 }
 
@@ -342,9 +345,13 @@ export function computeLayoutPlotPage(
 ): AcPdfPageLayout {
   const pageWidth = clampPageSize(mmToPdfPoints(spec.widthMm))
   const pageHeight = clampPageSize(mmToPdfPoints(spec.heightMm))
+  // Drawing-unit → PDF scale follows plot paper units (DXF 72). Margins and
+  // paper size stay millimetres (DXF 40–45), so convert them with
+  // PDF_POINTS_PER_MM — never with `scale`. Using `scale` for inch layouts
+  // treated 6.35 mm as 6.35 in and shoved the sheet off the MediaBox.
   const scale = spec.paperUnits === 'inch' ? 72 : PDF_POINTS_PER_MM
-  const left = Math.max(0, spec.marginLeftMm ?? 0) * scale
-  const bottom = Math.max(0, spec.marginBottomMm ?? 0) * scale
+  const left = Math.max(0, spec.marginLeftMm ?? 0) * PDF_POINTS_PER_MM
+  const bottom = Math.max(0, spec.marginBottomMm ?? 0) * PDF_POINTS_PER_MM
   const rotation = spec.rotation ?? 0
 
   // Translation places layout (0,0) on the printable lower-left *after*

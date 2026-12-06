@@ -163,6 +163,37 @@ describe('computeLayoutPlotPage', () => {
     })
     expect(layout.scale).toBe(72)
   })
+
+  it('converts mm margins via points-per-mm even when paper units are inches', () => {
+    // Letter portrait, plot rotation 90°, 0.25" (6.35 mm) margins — the
+    // 给水/排水 layout style. Margins must stay ~18 pt; multiplying by the
+    // inch drawing scale (72) would push printable origin off the page.
+    const sMm = 72 / 25.4
+    const layout = computeLayoutPlotPage({
+      widthMm: 215.9,
+      heightMm: 279.4,
+      paperUnits: 'inch',
+      rotation: 90,
+      marginLeftMm: 6.35,
+      marginBottomMm: 6.35
+    })
+    expect(layout.scale).toBe(72)
+    expect(layout.offsetX).toBeCloseTo(215.9 * sMm - 6.35 * sMm, 4)
+    expect(layout.offsetY).toBeCloseTo(6.35 * sMm, 4)
+    // Layout origin and a typical title-block point stay on the MediaBox.
+    // Before the fix, margin×72 put origin near mid-page and shoved most of
+    // the inch-space viewport off-sheet (only a truncated corner remained).
+    const o = mapDrawingToPage(layout, 0, 0)
+    expect(o.x).toBeCloseTo(layout.offsetX, 4)
+    expect(o.y).toBeCloseTo(layout.offsetY, 4)
+    expect(o.x).toBeGreaterThan(500)
+    expect(o.y).toBeLessThan(20)
+    const onSheet = mapDrawingToPage(layout, 10, 7)
+    expect(onSheet.x).toBeGreaterThan(0)
+    expect(onSheet.x).toBeLessThan(layout.pageWidth)
+    expect(onSheet.y).toBeGreaterThan(0)
+    expect(onSheet.y).toBeLessThan(layout.pageHeight)
+  })
 })
 
 describe('acPdfLayoutSheetIntersectsContent', () => {
