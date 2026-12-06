@@ -22,7 +22,7 @@
     "@mlightcad/data-model": "1.16.15",
     "@mlightcad/libredwg-converter": "3.16.15",
     "@mlightcad/mtext-parser": "1.5.7",
-    "@mlightcad/mtext-renderer": "0.13.10",
+    "@mlightcad/mtext-renderer": "0.13.13",
     "@mlightcad/three-renderer": "workspace:*",
     "three": "^0.186.1"
   }

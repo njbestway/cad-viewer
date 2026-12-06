@@ -10,7 +10,7 @@ overrides:
   '@mlightcad/libredwg-web': 0.9.10
   '@mlightcad/mtext-input-box': 0.3.10
   '@mlightcad/mtext-parser': 1.5.7
-  '@mlightcad/mtext-renderer': 0.13.10
+  '@mlightcad/mtext-renderer': 0.13.13
   '@mlightcad/ribbon': 0.1.19
   '@mlightcad/ui-components': 0.1.14
   '@types/three': ^0.186.0
@@ -244,8 +244,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -421,8 +421,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -522,8 +522,8 @@ importers:
         specifier: 0.9.10
         version: 0.9.10
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -629,8 +629,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -722,8 +722,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -846,13 +846,13 @@ importers:
         version: 1.16.15
       '@mlightcad/mtext-input-box':
         specifier: 0.3.10
-        version: 0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)
+        version: 0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -905,8 +905,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -984,8 +984,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -1037,8 +1037,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
 
   packages/pdf-renderer:
     dependencies:
@@ -1075,8 +1075,8 @@ importers:
         specifier: 1.5.7
         version: 1.5.7
       '@mlightcad/mtext-renderer':
-        specifier: 0.13.10
-        version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+        specifier: 0.13.13
+        version: 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@types/three':
         specifier: ^0.186.0
         version: 0.186.0
@@ -2728,14 +2728,14 @@ packages:
     resolution: {integrity: sha512-utfFYTiafCn1gVB9vL8pZtVX0DuxkLVx/F0Wtao8L67B/5LPsP7pxTdb8gD9LrBE3U2GwlK9VY0Wwqe3zzuf/Q==}
     peerDependencies:
       '@mlightcad/mtext-parser': 1.5.7
-      '@mlightcad/mtext-renderer': 0.13.10
+      '@mlightcad/mtext-renderer': 0.13.13
       three: ^0.186.1
 
   '@mlightcad/mtext-parser@1.5.7':
     resolution: {integrity: sha512-CoXa04hITe1WA8F7bg1na5wSsbTmAbjOt9CQNHbjT48tFyR4hkqcXKX0nln3Szwxm9v7IsTK6vNFvtVd5FHjzg==}
 
-  '@mlightcad/mtext-renderer@0.13.10':
-    resolution: {integrity: sha512-UO2Ij1i8RnUMmMENiHtXOXZfELNWIbtOgnjYZ8lflxGWHtiDGHhDZ9S3cQRIlcJxvaPJBHuDbSUTFMel7vLYcw==}
+  '@mlightcad/mtext-renderer@0.13.13':
+    resolution: {integrity: sha512-baZb3+66/RXcfPl/lzxht6Tr/G3RUU8FLykloANT3+AUUgZdVbkkh7NfXadZRWc0p5EkfMZCLzTQ5kWvcXJirg==}
     peerDependencies:
       '@mlightcad/mtext-parser': 1.5.7
       three: ^0.186.1
@@ -2747,8 +2747,8 @@ packages:
       element-plus: ^2.13.4
       vue: ^3.4.21
 
-  '@mlightcad/shx-parser@1.4.5':
-    resolution: {integrity: sha512-wFY0X7vnuq1IYdP6JRggb7LHcKho1P8zmcWGtXa6XYthwyKZCUoZCswTXr7J26pbzyhBB7KsiCcCL48iwIevdQ==}
+  '@mlightcad/shx-parser@1.4.6':
+    resolution: {integrity: sha512-zwLVdRAUIH+Ud4/r695XhdRYLoPKhek0wXp/Cc+sDotXAHtDQFb5JcDqrmREtAW8viNPPgP6Y/LB00VjxR77AQ==}
 
   '@mlightcad/text-box-cursor@0.1.1':
     resolution: {integrity: sha512-Q3uLz+FXG6mLInq/Q1jUNdyjGFdMWZduWA2WO6d+jUqFbWeh4xsn5M/HY+vy1Rs0bvLWZvdRgJeEFVe6nhIihQ==}
@@ -9430,19 +9430,19 @@ snapshots:
 
   '@mlightcad/libredwg-web@0.9.10': {}
 
-  '@mlightcad/mtext-input-box@0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)':
+  '@mlightcad/mtext-input-box@0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)':
     dependencies:
       '@mlightcad/mtext-parser': 1.5.7
-      '@mlightcad/mtext-renderer': 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
+      '@mlightcad/mtext-renderer': 0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
       '@mlightcad/text-box-cursor': 0.1.1(three@0.186.1)
       three: 0.186.1
 
   '@mlightcad/mtext-parser@1.5.7': {}
 
-  '@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)':
+  '@mlightcad/mtext-renderer@0.13.13(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)':
     dependencies:
       '@mlightcad/mtext-parser': 1.5.7
-      '@mlightcad/shx-parser': 1.4.5
+      '@mlightcad/shx-parser': 1.4.6
       iconv-lite: 0.7.3
       idb: 8.0.4
       opentype.js: 2.0.0
@@ -9454,7 +9454,7 @@ snapshots:
       element-plus: 2.13.6(typescript@5.9.3)(vue@3.5.31(typescript@5.9.3))
       vue: 3.5.31(typescript@5.9.3)
 
-  '@mlightcad/shx-parser@1.4.5': {}
+  '@mlightcad/shx-parser@1.4.6': {}
 
   '@mlightcad/text-box-cursor@0.1.1(three@0.186.1)':
     dependencies:

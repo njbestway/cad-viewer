@@ -6,7 +6,8 @@ import {
   type FontInfo,
   type FontLoader,
   type FontLoadStatus,
-  FontManager
+  FontManager,
+  MTextLayoutCache
 } from '@mlightcad/mtext-renderer'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 
@@ -47,6 +48,11 @@ export async function setupExportTextRendering(options: {
   // viewer's mesh-glyph InstancedMesh flush. Keep merge mode so TrueType glyphs
   // remain as Mesh children on each entity.
   mtext.setMeshGlyphInstancing(false)
+  // Repeated labels reuse one cached layout. Export only reads glyph
+  // geometry (batches copy it, unbatched clones alias it) and never hands
+  // buffers to a worker, so cache hits can share geometry instead of
+  // copying it.
+  MTextLayoutCache.configure({ enabled: true, shareGeometry: true })
   await mtext.setDefaultFonts(DEFAULT_FONTS_PRESET)
   await mtext.setLazyFontLoading(true)
   await mtext.setAwaitFontsBeforeDraw(true)
