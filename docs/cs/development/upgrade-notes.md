@@ -8,6 +8,10 @@ Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad
 
 ## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
+::: info Volitelná 3D navigace v HTML
+Export HTML získává **`enable3DNavigation`** (výchozí **`false`**). Je-li true, může offline prohlížeč přepnout z 2D do orbitu v modelovém prostoru se sdíleným ViewCube/kompasem; soubor se stále otevírá ve 2D. Nastavte přes `AcApHtmlExportOptions` / HTML exporter, záložku Zobrazení v dialogu `chtml`, nebo nový Yes/No prompt `-chtml` po režimu prohlížeče. Aktualizujte skripty `.scr`, které odpovídají na prompty `-chtml` (za `Measure`/`View` vložte `No` nebo `Yes`) — přiložené CLI příklady už obsahují `No`. Vynechání příznaku ponechá staré HTML pouze ve 2D.
+:::
+
 ::: info Volitelný hostitelský most HTML prohlížeče
 Exportované offline HTML prohlížeče mohou zapnout `postMessage` most ověřený podle originu pro vložení do nadřazené aplikace. Předáte `hostBridge: { parentOrigin }` do `AcApHtmlExportOptions` / HTML exporteru (pouze přesný `http:` / `https:` origin). Samostatný export volbu vynechá a chová se jako dřív. Hostitel může přidat `?toolbar=host`, aby se po úspěšném připojení skryl vestavěný offline panel nástrojů. Viz [Hostitelský most HTML prohlížeče](./html-viewer-host-bridge).
 :::

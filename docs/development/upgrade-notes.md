@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info Opt-in HTML 3D navigation
+HTML export gains **`enable3DNavigation`** (default **`false`**). When true, the offline viewer can switch from 2D into model-space orbit with the shared ViewCube/compass; the file still opens in 2D. Set it via `AcApHtmlExportOptions` / the HTML exporter, the `chtml` dialog Display tab, or the new `-chtml` Yes/No prompt after viewer mode. Update any `.scr` scripts that answer `-chtml` prompts (insert `No` or `Yes` after `Measure`/`View`) — the bundled CLI examples already include `No`. Omitting the flag keeps legacy 2D-only HTML.
+:::
+
 ::: info Opt-in HTML viewer host bridge
 Exported offline HTML viewers can opt into an origin-validated `postMessage` bridge for embedding in a parent app. Pass `hostBridge: { parentOrigin }` to `AcApHtmlExportOptions` / the HTML exporter (exact `http:` / `https:` origin only). Standalone exports omit the option and behave as before. Hosts may append `?toolbar=host` so a successful connect hides the built-in offline toolbar. See [HTML Viewer Host Bridge](./html-viewer-host-bridge).
 :::

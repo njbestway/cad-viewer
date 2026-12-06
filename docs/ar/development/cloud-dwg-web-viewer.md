@@ -124,15 +124,18 @@ npx playwright install chromium
 
 ```text
 ; Export a multi-file ACEX package (zip)
-; Prompt order: export format / hidden layers / layouts / background /
-; initial view / viewer mode / chunk size MiB / compress chunks
+; Prompt order: export format / hidden layers / layouts / empty layouts /
+; background / initial view / viewer mode / 3D navigation /
+; chunk size MiB / compress chunks
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit
@@ -282,6 +285,7 @@ npx serve .
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `exportFormat: 'multi'` | النهج الموصوف في هذه المقالة. `'single'` ملف HTML واحد مكتفٍ ذاتيًا                                                                                                              |
 | `viewerMode`            | `'measure'` (الافتراضي): يشمل القياس والترميز والتقاط الكائنات، مع بيانات `*.osnap.gz`؛ `'view'`: للعرض فقط (تحريك/تكبير/طبقات)، مما ينتج حزمة أصغر وعرضًا أوليًا أسرع |
+| `enable3DNavigation`    | `false` (default): 2D-only offline viewer; `true` adds model-space orbit / ViewCube (still opens in 2D)                                                                                              |
 | `exportLayouts`         | `true` (الافتراضي) يصدّر تخطيطات مساحة الورق؛ `false` يصدّر مساحة النموذج فقط، ولا يعرض شريط الأدوات تبديل التخطيط                                                                    |
 | `exportInvisibleLayers` | `true` (الافتراضي) يصدّر أيضًا الطبقات المطفأة/المجمّدة؛ `false` يصدّر الطبقات المرئية فقط، مما ينتج حزمة أصغر                                                                                 |
 | `initialView`           | `'fit'` (الافتراضي، ملاءمة الرسم للعرض الكامل عند الفتح) أو `'current'` (الحفاظ على موضع العرض وقت التصدير)                                                                           |

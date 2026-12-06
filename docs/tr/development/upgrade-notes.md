@@ -8,6 +8,10 @@ Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paket
 
 ## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
+::: info İsteğe bağlı HTML 3B gezinme
+HTML dışa aktarma **`enable3DNavigation`** (varsayılan **`false`**) kazanır. true olduğunda çevrimdışı görüntüleyici 2B’den model alanı yörüngesine geçebilir ve paylaşılan ViewCube/pusulayı kullanır; dosya yine 2B açılır. `AcApHtmlExportOptions` / HTML dışa aktarıcı, `chtml` iletişim kutusunun Görüntüleme sekmesi veya görüntüleyici modundan sonraki yeni `-chtml` Yes/No istemi ile ayarlayın. `-chtml` istemlerine yanıt veren `.scr` betiklerini güncelleyin (`Measure`/`View` sonrasına `No` veya `Yes` ekleyin) — paketlenen CLI örnekleri zaten `No` içerir. Bayrağı atlamak eski yalnızca-2B HTML’yi korur.
+:::
+
 ::: info İsteğe bağlı HTML görüntüleyici ana bilgisayar köprüsü
 Dışa aktarılan çevrimdışı HTML görüntüleyiciler, üst uygulamaya gömmek için origin doğrulamalı bir `postMessage` köprüsüne katılabilir. `AcApHtmlExportOptions` / HTML dışa aktarıcısına `hostBridge: { parentOrigin }` geçirin (yalnızca kesin `http:` / `https:` origin). Tek başına dışa aktarımda seçeneği atlayın; davranış önceki gibi kalır. Ana bilgisayar başarılı bağlantıdan sonra yerleşik çevrimdışı araç çubuğunu gizlemek için `?toolbar=host` ekleyebilir. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge).
 :::

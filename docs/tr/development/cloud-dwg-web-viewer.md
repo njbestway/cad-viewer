@@ -124,15 +124,18 @@ Dışa aktarma, `-chtml` istemlerini satır satır yanıtlayan bir `.scr` betiğ
 
 ```text
 ; Export a multi-file ACEX package (zip)
-; Prompt order: export format / hidden layers / layouts / background /
-; initial view / viewer mode / chunk size MiB / compress chunks
+; Prompt order: export format / hidden layers / layouts / empty layouts /
+; background / initial view / viewer mode / 3D navigation /
+; chunk size MiB / compress chunks
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit
@@ -282,6 +285,7 @@ npx serve .
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `exportFormat: 'multi'` | Bu makalede açıklanan yaklaşım. `'single'` kendi kendine yeten tek dosyalı bir HTML'dir                                                                                                              |
 | `viewerMode`            | `'measure'` (varsayılan): ölçüm, işaretleme ve nesne yakalamayı içerir, `*.osnap.gz` verileriyle; `'view'`: yalnızca görüntüleme (kaydırma/yakınlaştırma/katmanlar), daha küçük paket ve daha hızlı ilk işleme sağlar |
+| `enable3DNavigation`    | `false` (default): 2D-only offline viewer; `true` adds model-space orbit / ViewCube (still opens in 2D)                                                                                              |
 | `exportLayouts`         | `true` (varsayılan) kağıt alanı yerleşimlerini dışa aktarır; `false` yalnızca model alanını dışa aktarır ve araç çubuğu yerleşim değiştirmeyi göstermez                                                                    |
 | `exportInvisibleLayers` | `true` (varsayılan) kapalı/dondurulmuş katmanları da dışa aktarır; `false` yalnızca görünür katmanları dışa aktarır ve daha küçük bir paket oluşturur                                                                                 |
 | `initialView`           | `'fit'` (varsayılan, açıldığında çizimi tam görünüme sığdırır) veya `'current'` (dışa aktarma anındaki görünüm konumunu korur)                                                                           |

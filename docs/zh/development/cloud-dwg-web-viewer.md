@@ -120,19 +120,22 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-导出需要一个 `.scr` 脚本，逐行回答 `-chtml` 的提示（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`）。CLI 包中包含可直接使用的 `examples/export-html-multi.scr`（通过 npm 安装后位于 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`；在仓库中位于 [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)）：
+导出需要一个 `.scr` 脚本，逐行回答 `-chtml` 的提示（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`，以及空布局与三维导航的 Yes/No）。CLI 包中包含可直接使用的 `examples/export-html-multi.scr`（通过 npm 安装后位于 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`；在仓库中位于 [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)）：
 
 ```text
 ; Export a multi-file ACEX package (zip)
-; Prompt order: export format / hidden layers / layouts / background /
-; initial view / viewer mode / chunk size MiB / compress chunks
+; Prompt order: export format / hidden layers / layouts / empty layouts /
+; background / initial view / viewer mode / 3D navigation /
+; chunk size MiB / compress chunks
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit
@@ -282,6 +285,7 @@ npx serve .
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `exportFormat: 'multi'` | 本文介绍的方案。`'single'` 是自包含的单文件 HTML                                                                                                              |
 | `viewerMode`            | `'measure'`（默认）：包含测量、标记和对象捕捉，带有 `*.osnap.gz` 数据；`'view'`：仅查看（平移/缩放/图层），包更小，初始渲染更快 |
+| `enable3DNavigation`    | `false` (default): 2D-only offline viewer; `true` adds model-space orbit / ViewCube (still opens in 2D)                                                                                              |
 | `exportLayouts`         | `true`（默认）导出图纸空间布局；`false` 仅导出模型空间，工具栏不显示布局切换                                                                    |
 | `exportInvisibleLayers` | `true`（默认）同时导出关闭/冻结图层；`false` 仅导出可见图层，包更小                                                                                 |
 | `initialView`           | `'fit'`（默认，打开时图纸适应完整视图）或 `'current'`（保留导出时的视图位置）                                                                           |

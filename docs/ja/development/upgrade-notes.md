@@ -8,6 +8,10 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info オプトインの HTML 3D ナビゲーション
+HTML 書き出しに **`enable3DNavigation`**（既定 **`false`**）が追加されました。true の場合、オフライン ビューアは 2D からモデル空間オービットへ切り替えでき、共有の ViewCube/コンパスを使えます。ファイルは引き続き 2D で開きます。`AcApHtmlExportOptions` / HTML エクスポーター、`chtml` ダイアログの表示タブ、またはビューアモードの後の新しい `-chtml` の Yes/No プロンプトで設定します。`-chtml` に答える `.scr` スクリプトを更新してください（`Measure`/`View` の後に `No` または `Yes` を挿入）。同梱の CLI サンプルには既に `No` があります。フラグを省略すると従来どおり 2D 専用 HTML のままです。
+:::
+
 ::: info オプトインの HTML ビューア ホスト ブリッジ
 エクスポートしたオフライン HTML ビューアは、親アプリ埋め込み用に origin 検証付き `postMessage` ブリッジをオプトインできます。`AcApHtmlExportOptions` / HTML エクスポーターに `hostBridge: { parentOrigin }` を渡します（正確な `http:` / `https:` origin のみ）。スタンドアロン出力ではオプションを省略し、従来どおりです。ホストは `?toolbar=host` を付けると、接続成功後に組み込みオフライン ツールバーを隠せます。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge) を参照してください。
 :::

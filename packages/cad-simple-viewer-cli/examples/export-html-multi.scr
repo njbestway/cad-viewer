@@ -2,7 +2,8 @@
 ; Unzip before hosting so the offline viewer can fetch chunks progressively.
 ; Prompts: export format / export invisible layers / export layouts /
 ; export empty layouts (only when layouts=Yes) /
-; background (Black / White / Space) / initial view / viewer mode / chunk size MiB / compress chunks.
+; background (Black / White / Space) / initial view / viewer mode /
+; enable 3D navigation / chunk size MiB / compress chunks.
 ; Usage:
 ;   cad-simple-viewer-cli -i drawing.dwg -s examples/export-html-multi.scr -o ./out
 -chtml
@@ -13,6 +14,7 @@ No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit

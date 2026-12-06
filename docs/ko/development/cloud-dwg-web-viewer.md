@@ -124,15 +124,18 @@ npx playwright install chromium
 
 ```text
 ; Export a multi-file ACEX package (zip)
-; Prompt order: export format / hidden layers / layouts / background /
-; initial view / viewer mode / chunk size MiB / compress chunks
+; Prompt order: export format / hidden layers / layouts / empty layouts /
+; background / initial view / viewer mode / 3D navigation /
+; chunk size MiB / compress chunks
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit
@@ -282,6 +285,7 @@ npx serve .
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `exportFormat: 'multi'` | 이 문서에서 설명하는 방식입니다. `'single'`은 자체 포함 단일 파일 HTML입니다                                                                                                                       |
 | `viewerMode`            | `'measure'`(기본값): 측정, 마크업, 객체 스냅을 포함하며 `*.osnap.gz` 데이터가 있습니다. `'view'`: 보기 전용(팬/줌/레이어)으로 패키지가 더 작고 초기 렌더링이 더 빠릅니다 |
+| `enable3DNavigation`    | `false` (default): 2D-only offline viewer; `true` adds model-space orbit / ViewCube (still opens in 2D)                                                                                              |
 | `exportLayouts`         | `true`(기본값)이면 도면 공간 레이아웃을 내보냅니다. `false`이면 모델 공간만 내보내며 툴바에 레이아웃 전환이 표시되지 않습니다                                                                      |
 | `exportInvisibleLayers` | `true`(기본값)이면 꺼진/동결된 레이어도 내보냅니다. `false`이면 보이는 레이어만 내보내 패키지가 더 작아집니다                                                                                        |
 | `initialView`           | `'fit'`(기본값, 열 때 도면을 전체 뷰에 맞춤) 또는 `'current'`(내보내기 시점의 뷰 위치 유지)                                                                                                         |

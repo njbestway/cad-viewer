@@ -121,19 +121,22 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-导出需要一个 `.scr` 脚本逐行回答 `-chtml` 的提示（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`）。CLI 包自带现成的 `examples/export-html-multi.scr`（npm 安装后位于 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`，仓库内位于 `packages/cad-simple-viewer-cli/examples/`），内容为：
+导出需要一个 `.scr` 脚本逐行回答 `-chtml` 的提示（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`，以及空布局与三维导航的 Yes/No）。CLI 包自带现成的 `examples/export-html-multi.scr`（npm 安装后位于 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`，仓库内位于 `packages/cad-simple-viewer-cli/examples/`），内容为：
 
 ```text
 ; 导出多文件 ACEX 包（zip）
-; 提示顺序：导出格式 / 关闭图层 / 布局 / 背景 /
-; 初始视图 / 查看器模式 / 分片 MiB / 压缩分片
+; 提示顺序：导出格式 / 关闭图层 / 布局 / 空布局 /
+; 背景 / 初始视图 / 查看器模式 / 三维导航 /
+; 分片 MiB / 压缩分片
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit

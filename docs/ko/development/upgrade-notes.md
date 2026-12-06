@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info 선택적 HTML 3D 탐색
+HTML 내보내기에 **`enable3DNavigation`**（기본값 **`false`**)가 추가됩니다. true이면 오프라인 뷰어가 2D에서 모형 공간 궤도로 전환할 수 있으며 공유 ViewCube/나침반을 사용합니다. 파일은 여전히 2D로 열립니다. `AcApHtmlExportOptions` / HTML 내보내기, `chtml` 대화상자의 표시 탭, 또는 뷰어 모드 이후의 새 `-chtml` Yes/No 프롬프트로 설정하세요. `-chtml`에 답하는 `.scr` 스크립트를 업데이트하세요(`Measure`/`View` 뒤에 `No` 또는 `Yes` 삽입) — 포함된 CLI 예제에는 이미 `No`가 있습니다. 플래그를 생략하면 기존 2D 전용 HTML이 유지됩니다.
+:::
+
 ::: info 선택적 HTML 뷰어 호스트 브리지
 내보낸 오프라인 HTML 뷰어는 부모 앱 임베딩을 위해 origin 검증 `postMessage` 브리지를 선택할 수 있습니다. `AcApHtmlExportOptions` / HTML exporter에 `hostBridge: { parentOrigin }`을 전달하세요(정확한 `http:` / `https:` origin만). 단독 내보내기는 옵션을 생략하면 이전과 동일합니다. 호스트는 `?toolbar=host`를 붙이면 연결 성공 후 내장 오프라인 도구 모음을 숨길 수 있습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge)를 참고하세요.
 :::
