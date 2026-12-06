@@ -185,6 +185,9 @@ export default {
     colorTheme: 'カラーテーマ',
     themeDark: 'ダーク',
     themeLight: 'ライト',
+    showRolloverToolTips: 'ロールオーバー ツールチップを表示',
+    showRolloverToolTipsHint:
+      'カーソルをオブジェクト上で一時停止したときにエンティティ詳細を表示します（ROLLOVERTIPS）。',
     layoutElements: 'レイアウト要素',
     displayLayoutTabs: 'レイアウトとモデルのタブを表示',
     crosshairSize: '十字カーソルのサイズ',

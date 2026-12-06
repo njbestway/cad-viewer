@@ -379,13 +379,17 @@ jest.mock('@mlightcad/data-model', () => ({
     modes.reduce((mask, mode) => mask | (1 << (mode - 1)), 0),
   AcDbSystemVariables: {
     CANNOSCALE: 'CANNOSCALE',
-    ANNOALLVISIBLE: 'ANNOALLVISIBLE'
+    ANNOALLVISIBLE: 'ANNOALLVISIBLE',
+    ROLLOVERTIPS: 'ROLLOVERTIPS'
   },
   AcDbSysVarManager: {
     instance: jest.fn(() => ({
       getAllDescriptors: jest.fn(() => []),
       getDescriptor: jest.fn(() => undefined),
       registerVar: jest.fn(),
+      getVar: jest.fn(() => 0),
+      setVar: jest.fn(),
+      setRibbonState: jest.fn(),
       events: {
         sysVarChanged: {
           addEventListener: jest.fn(),

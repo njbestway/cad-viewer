@@ -398,6 +398,15 @@ export default {
       description:
         'Řídí, jak se nakládá s ostrůvky uvnitř nově vytvářených hranic šrafování'
     },
+    hpislanddetectionmode: {
+      description: 'Řídí, zda se detekují ostrůvky v nových šrafováních'
+    },
+    hporigin: {
+      description: 'Nastaví výchozí počátek vzoru šrafování'
+    },
+    hporiginmode: {
+      description: 'Řídí způsob určení výchozího počátku šrafování'
+    },
     hplayer: {
       description:
         'Nastaví výchozí hladinu pro nově vytvářená šrafování a výplně'
@@ -545,6 +554,9 @@ export default {
     },
     modelbkcolor: {
       description: 'Nastaví barvu pozadí kreslicí oblasti modelového prostoru'
+    },
+    northdirection: {
+      description: 'Určuje úhel mezi osou Y WCS a severem mřížky'
     },
     leader: {
       description: 'Vytvoří odkaz, který spojuje poznámku s prvkem'
@@ -723,6 +735,10 @@ export default {
       description:
         'Udává, zda je paleta pásu karet otevřená nebo zavřená (jen pro čtení)'
     },
+    rollovertips: {
+      description:
+        'Řídí zobrazení tipů při najetí kurzoru na objekt'
+    },
     markuptext: {
       description: 'Umístí textovou poznámku'
     },
@@ -777,6 +793,12 @@ export default {
     },
     select: {
       description: 'Vybírá objekty'
+    },
+    selectioneffect: {
+      description: 'Řídí vizuální efekt použitý při výběru objektů'
+    },
+    selectioneffectcolor: {
+      description: 'Nastaví barvu zářícího zvýraznění výběru'
     },
     shortcutmenu: {
       description: 'Řídí dostupnost místních nabídek v oblasti výkresu'

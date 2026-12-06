@@ -183,6 +183,9 @@ export default {
     colorTheme: 'Renk teması',
     themeDark: 'Koyu',
     themeLight: 'Açık',
+    showRolloverToolTips: 'Geçiş araç ipuçlarını göster',
+    showRolloverToolTipsHint:
+      'İmleç bir nesnenin üzerinde durduğunda nesne ayrıntılarını göster (ROLLOVERTIPS).',
     layoutElements: 'Yerleşim Öğeleri',
     displayLayoutTabs: 'Yerleşim ve Model sekmelerini görüntüle',
     crosshairSize: 'Artı imleç boyutu',

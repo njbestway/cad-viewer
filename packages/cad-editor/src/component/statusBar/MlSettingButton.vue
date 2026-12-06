@@ -56,7 +56,9 @@
 <script lang="ts" setup>
 import { Check, Setting } from '@element-plus/icons-vue'
 import {
+  AcApDocManager,
   acapSetCommandLineVisible,
+  acapSetEntityInfoVisible,
   acapSetRibbonVisible,
   AcApSettingManager,
   AcApSettings
@@ -85,8 +87,12 @@ const handleCommand = (command: keyof AcApSettings) => {
     features.isShowCommandLine = next
     acapSetCommandLineVisible(next)
   } else if (command == 'isShowEntityInfo') {
-    features.isShowEntityInfo = !features.isShowEntityInfo
-    AcApSettingManager.instance.isShowEntityInfo = features.isShowEntityInfo
+    const next = !features.isShowEntityInfo
+    features.isShowEntityInfo = next
+    acapSetEntityInfoVisible(
+      next,
+      AcApDocManager.instance.curDocument.database
+    )
   } else if (command == 'isShowRibbon') {
     const next = !features.isShowRibbon
     features.isShowRibbon = next

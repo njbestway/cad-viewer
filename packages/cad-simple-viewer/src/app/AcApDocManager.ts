@@ -183,6 +183,7 @@ import {
 } from './AcApOpenFileDialog.js'
 import { AcApOpenFileProfiler } from './AcApOpenFileProfiler.js'
 import { AcApOpenFileProgressController } from './AcApOpenFileProgressController.js'
+import { acapInstallRolloverTipsSync } from './AcApRolloverTips.js'
 import {
   checkWebworkerReadiness,
   DEFAULT_WEBWORKER_FILE_URLS,
@@ -741,6 +742,11 @@ export class AcApDocManager {
     // Keep read-only RIBBONSTATE aligned with isShowRibbon (RIBBON /
     // RIBBONCLOSE, status-bar toggle, simple-UI session override).
     acapInstallRibbonStateSync()
+    // Keep ROLLOVERTIPS aligned with isShowEntityInfo (Options, status bar,
+    // SETVAR / command-line sysvar).
+    acapInstallRolloverTipsSync(
+      () => this._activeSession?.doc.database ?? this.curDocument?.database
+    )
     // Annotative display depends on CANNOSCALE / ANNOALLVISIBLE; redraw when
     // either changes (status bar, command line, or script).
     AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {

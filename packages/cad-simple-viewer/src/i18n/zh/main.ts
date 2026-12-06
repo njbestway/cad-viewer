@@ -179,6 +179,9 @@ export default {
     colorTheme: '颜色主题',
     themeDark: '深色',
     themeLight: '浅色',
+    showRolloverToolTips: '显示滚动工具提示',
+    showRolloverToolTipsHint:
+      '光标悬停在对象上时显示实体详情（ROLLOVERTIPS）。',
     layoutElements: '布局元素',
     displayLayoutTabs: '显示布局和模型选项卡',
     crosshairSize: '十字光标大小',

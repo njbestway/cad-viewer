@@ -2,7 +2,11 @@
  * @jest-environment jsdom
  */
 
-import { AcDbDatabase } from '@mlightcad/data-model'
+import {
+  AcDbDatabase,
+  AcDbSystemVariables,
+  AcDbSysVarManager
+} from '@mlightcad/data-model'
 
 import { acapDefaultMouseBindings } from '../src/app/AcApMouseBindings'
 import { AcApSettingManager } from '../src/app/AcApSettingManager'
@@ -22,7 +26,21 @@ function button(dialog: HTMLElement, text: string) {
   )!
 }
 
-describe('Options dialog mouse tab', () => {
+function toggleByLabel(
+  dialog: HTMLElement,
+  label: string
+): HTMLInputElement | null {
+  const labelEl = Array.from(
+    dialog.querySelectorAll('.ml-ui-form-toggle-label')
+  ).find(element => element.textContent === label)
+  return (
+    labelEl
+      ?.closest('label')
+      ?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? null
+  )
+}
+
+describe('Options dialog', () => {
   beforeAll(() => {
     AcApI18n.mergeLocaleMessage('en', { main: enMain })
     AcApI18n.setCurrentLocale('en')
@@ -74,5 +92,30 @@ describe('Options dialog mouse tab', () => {
 
     button(dialog, 'Cancel').click()
     await opened
+  })
+
+  it('applies Show rollover ToolTips to isShowEntityInfo and ROLLOVERTIPS', async () => {
+    const database = new AcDbDatabase()
+    expect(AcApSettingManager.instance.isShowEntityInfo).toBe(false)
+
+    const opened = AcUiOptionsDialog.open(document.body, database)
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+    expect(dialog.querySelector('.ml-ui-form-split')).not.toBeNull()
+
+    const toggle = toggleByLabel(dialog, 'Show rollover ToolTips')
+    expect(toggle).toBeTruthy()
+    expect(toggle!.checked).toBe(false)
+    toggle!.checked = true
+    toggle!.dispatchEvent(new Event('change'))
+    button(dialog, 'OK').click()
+    await opened
+
+    expect(AcApSettingManager.instance.isShowEntityInfo).toBe(true)
+    expect(
+      AcDbSysVarManager.instance().getVar(
+        AcDbSystemVariables.ROLLOVERTIPS,
+        database
+      )
+    ).toBe(1)
   })
 })

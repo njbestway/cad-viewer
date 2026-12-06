@@ -184,6 +184,9 @@ export default {
     colorTheme: '색상 테마',
     themeDark: '어둡게',
     themeLight: '밝게',
+    showRolloverToolTips: '롤오버 툴팁 표시',
+    showRolloverToolTipsHint:
+      '커서가 객체 위에서 멈추면 객체 상세 정보를 표시합니다(ROLLOVERTIPS).',
     layoutElements: '배치 요소',
     displayLayoutTabs: '배치 및 모형 탭 표시',
     crosshairSize: '십자선 크기',

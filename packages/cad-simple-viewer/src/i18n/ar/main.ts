@@ -182,6 +182,9 @@ export default {
     colorTheme: 'سمة الألوان',
     themeDark: 'داكن',
     themeLight: 'فاتح',
+    showRolloverToolTips: 'إظهار تلميحات التمرير',
+    showRolloverToolTipsHint:
+      'عرض تفاصيل الكيان عندما يتوقف المؤشر فوق كائن (ROLLOVERTIPS).',
     layoutElements: 'عناصر التخطيط',
     displayLayoutTabs: 'عرض علامات تبويب التخطيط والنموذج',
     crosshairSize: 'حجم الشعيرات المتصالبة',

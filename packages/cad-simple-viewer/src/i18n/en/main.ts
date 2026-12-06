@@ -184,6 +184,9 @@ export default {
     colorTheme: 'Color theme',
     themeDark: 'Dark',
     themeLight: 'Light',
+    showRolloverToolTips: 'Show rollover ToolTips',
+    showRolloverToolTipsHint:
+      'Show entity details when the cursor pauses over an object (ROLLOVERTIPS).',
     layoutElements: 'Layout Elements',
     displayLayoutTabs: 'Display Layout and Model tabs',
     crosshairSize: 'Crosshair size',

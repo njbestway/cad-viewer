@@ -395,6 +395,17 @@ export default {
       description:
         'Controls how islands within newly created hatch boundaries are treated'
     },
+    hpislanddetectionmode: {
+      description:
+        'Controls whether islands within new hatches are detected'
+    },
+    hporigin: {
+      description: 'Sets the default hatch pattern origin point'
+    },
+    hporiginmode: {
+      description:
+        'Controls how the default hatch origin point is determined'
+    },
     hplayer: {
       description: 'Sets the default layer for newly created hatches and fills'
     },
@@ -544,6 +555,10 @@ export default {
     },
     modelbkcolor: {
       description: 'Sets the background color of the model-space drawing area'
+    },
+    northdirection: {
+      description:
+        'Specifies the angle between the WCS Y axis and grid north'
     },
     leader: {
       description: 'Creates a leader line that connects annotation to a feature'
@@ -721,6 +736,10 @@ export default {
       description:
         'Indicates whether the ribbon palette is open or closed (read-only)'
     },
+    rollovertips: {
+      description:
+        'Controls the display of rollover tooltips when the cursor hovers over an object'
+    },
     markuptext: {
       description: 'Places a text markup label'
     },
@@ -775,6 +794,13 @@ export default {
     },
     select: {
       description: 'Selects entities'
+    },
+    selectioneffect: {
+      description:
+        'Controls the visual effect used when objects are selected'
+    },
+    selectioneffectcolor: {
+      description: 'Sets the color of the glowing selection highlight'
     },
     shortcutmenu: {
       description:

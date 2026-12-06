@@ -2,8 +2,10 @@
  * AutoCAD-like Options dialog (Display, Selection, and Mouse tabs).
  *
  * Binds to registry system variables: COLORTHEME, LAYOUTTAB, CURSORSIZE,
- * PICKBOX, GRIPSIZE, SELECTIONEFFECTCOLOR, GRIPOBJLIMIT, plus the app-level
- * `navigationQuality` and `mouseBindings` settings.
+ * PICKBOX, GRIPSIZE, SELECTIONEFFECTCOLOR, GRIPOBJLIMIT, ROLLOVERTIPS, plus
+ * the app-level `navigationQuality`, `isShowEntityInfo`, and `mouseBindings`
+ * settings. Rollover ToolTips map to {@link AcApSettingManager.isShowEntityInfo}
+ * and stay mirrored on `ROLLOVERTIPS`.
  *
  * @module AcUiOptionsDialog
  * @packageDocumentation
@@ -31,6 +33,7 @@ import {
   type AcApMouseBindings,
   acapResolveMouseBindings
 } from '../app/AcApMouseBindings.js'
+import { acapSetEntityInfoVisible } from '../app/AcApRolloverTips.js'
 import {
   type AcApNavigationQuality,
   AcApSettingManager
@@ -58,7 +61,7 @@ const STYLE_ID = 'ml-ui-options-dialog-styles'
 
 const DIALOG_CSS = `
 .ml-ui-dialog.ml-ui-options-dialog {
-  width: min(680px, calc(100vw - 32px));
+  width: min(760px, calc(100vw - 32px));
   max-width: none;
 }
 .ml-ui-options-dialog .ml-ui-options-size-preview {
@@ -117,6 +120,7 @@ type ThemeValue = 'dark' | 'light'
 
 interface OptionsDraft {
   colorTheme: ThemeValue
+  showRolloverToolTips: boolean
   layoutTab: boolean
   cursorSize: number
   navigationQuality: AcApNavigationQuality
@@ -151,6 +155,9 @@ function readDraft(database: AcDbDatabase): OptionsDraft {
   )
   return {
     colorTheme: isLightColorTheme(themeRaw) ? 'light' : 'dark',
+    // Entity-info card is driven by the app setting; keep ROLLOVERTIPS in sync
+    // on apply so the AutoCAD-named sysvar matches what the UI shows.
+    showRolloverToolTips: AcApSettingManager.instance.isShowEntityInfo,
     layoutTab: readNumber(database, AcDbSystemVariables.LAYOUTTAB, 1) !== 0,
     cursorSize: readNumber(
       database,
@@ -317,7 +324,17 @@ export class AcUiOptionsDialog extends AcUiDialog {
         this.draft.colorTheme = value
       }
     })
-    windowSection.body.append(theme.root)
+    const rolloverTips = acuiFormToggle({
+      label: t('showRolloverToolTips'),
+      hint: t('showRolloverToolTipsHint'),
+      checked: this.draft.showRolloverToolTips,
+      yes: t('on'),
+      no: t('off'),
+      onChange: checked => {
+        this.draft.showRolloverToolTips = checked
+      }
+    })
+    windowSection.body.append(theme.root, rolloverTips.root)
 
     const layoutSection = acuiFormSection(t('layoutElements'))
     const layoutTabs = acuiFormToggle({
@@ -367,11 +384,11 @@ export class AcUiOptionsDialog extends AcUiDialog {
     })
     navigationSection.body.append(navigationQuality.root)
 
-    return acuiFormStack(
-      windowSection.root,
-      layoutSection.root,
-      crosshairSection.root,
-      navigationSection.root
+    // AutoCAD Options → Display uses two columns: window/layout on the left,
+    // crosshair / performance-style groups on the right.
+    return acuiFormSplit(
+      acuiFormStack(windowSection.root, layoutSection.root),
+      acuiFormStack(crosshairSection.root, navigationSection.root)
     )
   }
 
@@ -524,6 +541,11 @@ export class AcUiOptionsDialog extends AcUiDialog {
     }
     if (next.layoutTab !== this.appliedSnapshot.layoutTab) {
       manager.setVar(AcDbSystemVariables.LAYOUTTAB, next.layoutTab ? 1 : 0, db)
+    }
+    if (
+      next.showRolloverToolTips !== this.appliedSnapshot.showRolloverToolTips
+    ) {
+      acapSetEntityInfoVisible(next.showRolloverToolTips, db)
     }
     if (next.cursorSize !== this.appliedSnapshot.cursorSize) {
       manager.setVar(AcDbSystemVariables.CURSORSIZE, next.cursorSize, db)

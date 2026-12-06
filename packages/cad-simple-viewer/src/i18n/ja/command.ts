@@ -398,6 +398,15 @@ export default {
       description:
         '新しく作成するハッチング境界内の島の処理方法をコントロールします'
     },
+    hpislanddetectionmode: {
+      description: '新しいハッチング内の島を検出するかどうかをコントロールします'
+    },
+    hporigin: {
+      description: '既定のハッチング パターン原点を設定します'
+    },
+    hporiginmode: {
+      description: '既定のハッチング原点の決定方法をコントロールします'
+    },
     hplayer: {
       description: '新しく作成するハッチングと塗り潰しの既定の画層を設定します'
     },
@@ -544,6 +553,9 @@ export default {
     },
     modelbkcolor: {
       description: 'モデル空間の作図領域の背景色を設定します'
+    },
+    northdirection: {
+      description: 'WCS の Y 軸とグリッド北方向の間の角度を指定します'
     },
     leader: {
       description: '注釈とフィーチャを結ぶ引出線を作成します'
@@ -718,6 +730,10 @@ export default {
       description:
         'リボン パレットが開いているか閉じているかを示します（読み取り専用）'
     },
+    rollovertips: {
+      description:
+        'カーソルをオブジェクトの上に置いたときにロールオーバー ツールチップを表示するかどうかをコントロールします'
+    },
     markuptext: {
       description: '文字マークアップ ラベルを配置します'
     },
@@ -772,6 +788,12 @@ export default {
     },
     select: {
       description: 'オブジェクトを選択します'
+    },
+    selectioneffect: {
+      description: 'オブジェクトを選択したときに使用する表示効果をコントロールします'
+    },
+    selectioneffectcolor: {
+      description: '光る選択ハイライトの色を設定します'
     },
     shortcutmenu: {
       description:

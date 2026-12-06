@@ -353,6 +353,15 @@ export default {
     hpislanddetection: {
       description: '控制新创建填充边界内孤岛的处理方式'
     },
+    hpislanddetectionmode: {
+      description: '控制是否检测新创建填充内的孤岛'
+    },
+    hporigin: {
+      description: '设置默认填充图案原点'
+    },
+    hporiginmode: {
+      description: '控制如何确定默认填充原点'
+    },
     hplayer: {
       description: '设置新创建填充和填充区域的默认图层'
     },
@@ -488,6 +497,9 @@ export default {
     },
     modelbkcolor: {
       description: '设置模型空间绘图区域的背景颜色'
+    },
+    northdirection: {
+      description: '指定世界坐标系 Y 轴与网格北向之间的角度'
     },
     leader: {
       description: '创建将注释连接到特征的引线'
@@ -646,6 +658,9 @@ export default {
     ribbonstate: {
       description: '指示功能区选项板是打开还是关闭（只读）'
     },
+    rollovertips: {
+      description: '控制光标悬停在对象上时是否显示滚动工具提示'
+    },
     markuptext: {
       description: '放置文字批注'
     },
@@ -698,6 +713,12 @@ export default {
     },
     select: {
       description: '选择图元'
+    },
+    selectioneffect: {
+      description: '控制选定对象时使用的视觉效果'
+    },
+    selectioneffectcolor: {
+      description: '设置发光选择亮显的颜色'
     },
     shortcutmenu: {
       description: '控制图形区域中快捷菜单的可用性'

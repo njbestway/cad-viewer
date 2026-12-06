@@ -183,6 +183,9 @@ export default {
     colorTheme: 'Barevné téma',
     themeDark: 'Tmavé',
     themeLight: 'Světlé',
+    showRolloverToolTips: 'Zobrazit tipy při najetí',
+    showRolloverToolTipsHint:
+      'Zobrazit podrobnosti entity, když kurzor zůstane nad objektem (ROLLOVERTIPS).',
     layoutElements: 'Prvky rozvržení',
     displayLayoutTabs: 'Zobrazit karty rozvržení a modelu',
     crosshairSize: 'Velikost křížového kurzoru',
