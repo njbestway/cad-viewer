@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { selectAccessMode } from '../helpers/fileUpload'
+import { selectAccessMode, showLandingHome } from '../helpers/fileUpload'
 
 let viewerModuleUrl: string | undefined
 
@@ -64,6 +64,7 @@ test.describe('SCALE command', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
     await selectAccessMode(page, 'Write')
+    await showLandingHome(page)
     // Retried: on a cold dev server the first click can land before the
     // page has hydrated and is lost.
     await expect(async () => {

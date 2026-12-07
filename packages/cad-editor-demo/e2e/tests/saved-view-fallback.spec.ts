@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url'
 import type { AcApDocManager } from '@mlightcad/cad-simple-viewer'
 import { expect, type Page, test } from '@playwright/test'
 
-import { selectAccessMode, selectInitialViewMode } from '../helpers/fileUpload'
+import {
+  selectAccessMode,
+  selectInitialViewMode,
+  showLandingHome
+} from '../helpers/fileUpload'
 
 const fixture = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -20,6 +24,7 @@ async function openDrawing(
   await page.goto('/')
   await selectAccessMode(page, 'Write')
   await selectInitialViewMode(page, initialView)
+  await showLandingHome(page)
   let contents = await readFile(fixture, 'utf8')
   if (zoomedIn) {
     contents = contents.replace('12\n5000\n22\n5000', '12\n20\n22\n15')

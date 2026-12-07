@@ -23,6 +23,7 @@
         :open-view-mode="openViewMode"
         :circle-sides="circleSides"
         :paper-space-background="paperSpaceBackground"
+        :theme="viewerTheme"
         :disable-export="disableExport"
         @create="onViewerCreate"
         :base-url="BASE_URL"
@@ -56,6 +57,7 @@ import {
   getGoogleDriveEnvConfig,
   registerGoogleDriveFromEnv
 } from './googleDriveEnv'
+import type { LandingOpenOptions } from './landing/openOptions'
 import { initializeLocale } from './locale'
 import { getOneDriveEnvConfig, registerOneDriveFromEnv } from './onedriveEnv'
 import { registerLibreDwgConverter } from './registerLibreDwg'
@@ -147,7 +149,10 @@ if (mouseBindingsEnv) {
       JSON.parse(mouseBindingsEnv)
     )
   } catch (error) {
-    if (error instanceof SyntaxError || error instanceof AcApMouseBindingError) {
+    if (
+      error instanceof SyntaxError ||
+      error instanceof AcApMouseBindingError
+    ) {
       throw new Error(`Invalid VITE_MOUSE_BINDINGS: ${error.message}`)
     }
     throw error
@@ -243,6 +248,7 @@ const openViewMode = ref<AcApOpenViewMode | undefined>(undefined)
 const circleSides = ref(ACDB_DRAW_CIRCLE_SIDES_DRAFT)
 const paperSpaceBackground = ref(ACGI_PAPER_SPACE_BACKGROUND)
 const disableExport = ref(false)
+const viewerTheme = ref<LandingOpenOptions['theme']>('dark')
 
 const createNewDrawing = async () => {
   const { AcApDocManager, layoutBackgroundColorFromRgb } =
@@ -281,24 +287,16 @@ const onViewerCreate = async () => {
   }
 }
 
-const applyOpenOptions = (
-  mode: AcEdOpenMode,
-  mainThreadDraw: boolean,
-  showNoPlotLayers: boolean,
-  enableProgressiveRendering: boolean,
-  viewMode: AcApOpenViewMode | undefined,
-  sides: number,
-  paperBg: number,
-  exportDisabled: boolean
-) => {
-  selectedMode.value = mode
-  useMainThreadDraw.value = mainThreadDraw
-  drawNoPlotLayers.value = showNoPlotLayers
-  progressiveRendering.value = enableProgressiveRendering
-  openViewMode.value = viewMode
-  circleSides.value = sides
-  paperSpaceBackground.value = paperBg
-  disableExport.value = exportDisabled
+const applyOpenOptions = (options: LandingOpenOptions) => {
+  selectedMode.value = options.mode
+  useMainThreadDraw.value = options.useMainThreadDraw
+  drawNoPlotLayers.value = options.drawNoPlotLayers
+  progressiveRendering.value = options.progressiveRendering
+  openViewMode.value = options.openViewMode
+  circleSides.value = options.circleSides
+  paperSpaceBackground.value = options.paperSpaceBackground
+  disableExport.value = options.disableExport
+  viewerTheme.value = options.theme
 }
 
 const openViewer = async (apply: () => void) => {
@@ -306,86 +304,30 @@ const openViewer = async (apply: () => void) => {
   apply()
 }
 
-const handleFileSelect = (
-  file: File,
-  mode: AcEdOpenMode,
-  mainThreadDraw: boolean,
-  showNoPlotLayers: boolean,
-  enableProgressiveRendering: boolean,
-  viewMode: AcApOpenViewMode | undefined,
-  sides: number,
-  paperBg: number,
-  exportDisabled: boolean
-) => {
+const handleFileSelect = (file: File, options: LandingOpenOptions) => {
   void openViewer(() => {
     store.isNewDrawing = false
     store.selectedUrl = null
     store.selectedFile = file
-    applyOpenOptions(
-      mode,
-      mainThreadDraw,
-      showNoPlotLayers,
-      enableProgressiveRendering,
-      viewMode,
-      sides,
-      paperBg,
-      exportDisabled
-    )
+    applyOpenOptions(options)
   })
 }
 
-const handleUrlSelect = (
-  url: string,
-  mode: AcEdOpenMode,
-  mainThreadDraw: boolean,
-  showNoPlotLayers: boolean,
-  enableProgressiveRendering: boolean,
-  viewMode: AcApOpenViewMode | undefined,
-  sides: number,
-  paperBg: number,
-  exportDisabled: boolean
-) => {
+const handleUrlSelect = (url: string, options: LandingOpenOptions) => {
   void openViewer(() => {
     store.isNewDrawing = false
     store.selectedFile = null
     store.selectedUrl = url
-    applyOpenOptions(
-      mode,
-      mainThreadDraw,
-      showNoPlotLayers,
-      enableProgressiveRendering,
-      viewMode,
-      sides,
-      paperBg,
-      exportDisabled
-    )
+    applyOpenOptions(options)
   })
 }
 
-const handleNewDrawing = (
-  mode: AcEdOpenMode,
-  mainThreadDraw: boolean,
-  showNoPlotLayers: boolean,
-  enableProgressiveRendering: boolean,
-  viewMode: AcApOpenViewMode | undefined,
-  sides: number,
-  paperBg: number,
-  exportDisabled: boolean
-) => {
+const handleNewDrawing = (options: LandingOpenOptions) => {
   void openViewer(() => {
     store.selectedFile = null
     store.selectedUrl = null
     store.isNewDrawing = true
-    applyOpenOptions(
-      mode,
-      mainThreadDraw,
-      showNoPlotLayers,
-      enableProgressiveRendering,
-      viewMode,
-      sides,
-      paperBg,
-      exportDisabled
-    )
+    applyOpenOptions(options)
   })
 }
 </script>
