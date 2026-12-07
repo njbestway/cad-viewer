@@ -1,5 +1,11 @@
 # @mlightcad/cad-svg-converter
 
+## 1.8.4
+
+### Patch Changes
+
+- feat: adds live viewer open lifecycle events with operationId correlation (documentRead, initialSceneReady, openFailed, openCancelled), queues overlapping opens, and fails fast on zero-sized canvases. Keeps MTEXT background masks readable under selection highlight, bumps data-model/libredwg/mtext stacks, and redesigns the editor demo landing with an options shell
+
 ## 1.8.3
 
 ### Patch Changes

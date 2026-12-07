@@ -1,5 +1,12 @@
 # @mlightcad/three-renderer
 
+## 1.8.4
+
+### Patch Changes
+
+- b2f171c: Keep MTEXT canvas-coloured background masks at the drawing background when selected or hovered, so glyphs stay readable; wipeout-only fills still take the highlight tint.
+- feat: adds live viewer open lifecycle events with operationId correlation (documentRead, initialSceneReady, openFailed, openCancelled), queues overlapping opens, and fails fast on zero-sized canvases. Keeps MTEXT background masks readable under selection highlight, bumps data-model/libredwg/mtext stacks, and redesigns the editor demo landing with an options shell
+
 ## 1.8.3
 
 ### Patch Changes

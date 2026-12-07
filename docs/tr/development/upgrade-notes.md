@@ -6,7 +6,7 @@ title: 'Sürüme Göre Yükseltme Değişiklikleri'
 
 Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paketlerin genel API ve modül yükseltme değişikliklerini sürümlere göre kaydeder. Paket grubunun tamamını hedef sürüme yükseltme adımları için [Senkron Yükseltme Kılavuzu](./upgrade-guide) sayfasına bakın.
 
-## En son (henüz yayımlanmadı)
+## 1.8.4: Canlı görüntüleyici açma yaşam döngüsü
 
 ::: info Canlı görüntüleyici belge-okuma olayı ve açma ilişkilendirmesi
 `AcApDocManager.events.documentRead`, başarılı bir okuma veya kurtarılabilir kısmi okuma sonrasında ve okuma sonrası düzen kurulumu öncesinde tetiklenir. `recoveredPartialContent` işareti kurtarılan içeriği tam başarılı okumadan ayırır. `documentToBeOpened`, `documentRead` ve ilgili `documentActivated` yükleri bir `operationId` içerir; `open-file-progress` ise ilerleme denetleyicisinin geçerli kimliğini taşır. İlerleme, işlem belirteciyle değil veritabanına göre filtrelenir; bu nedenle aynı veritabanını yeniden kullanan eşzamanlı açma işlemleri kesin olarak ilişkilendirilemez. `documentRead` tek başına sahne hazır veya açma başarısız sinyali değildir; bunlar için `initialSceneReady` / `openFailed` / `openCancelled` kullanın. Açma yolları `operationId` değerini `documentToBeOpened` sırasında yakalar ve aynı değeri karşılık gelen `documentRead` / `documentActivated` içinde yeniden kullanır; böylece sonraki örtüşen bir `reset()` daha önceki açmanın ilişkilendirmesini yeniden etiketleyemez. Dönen yükleyici simgesinin görünürlüğünden başarı ya da hazır olma sonucu çıkarmayın.
