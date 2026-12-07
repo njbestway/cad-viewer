@@ -2196,6 +2196,7 @@ export default {
     background: 'لون الخلفية',
     initialView: 'العرض الأولي عند فتح HTML',
     viewerMode: 'وضع العارض دون اتصال',
+    enable3DNavigation: 'تمكين التنقل ثلاثي الأبعاد في ملف HTML المُصدَّر',
     chunkSizeMiB: 'حجم الجزء بالميبيبايت (حزمة متعددة الملفات)',
     compressChunks: 'ضغط الأجزاء (حزمة متعددة الملفات)',
     keywords: {
@@ -2272,6 +2273,11 @@ export default {
         display: 'العرض(D)',
         local: 'العرض',
         global: 'Display'
+      },
+      smart: {
+        display: 'ذكي(S)',
+        local: 'ذكي',
+        global: 'Smart'
       },
       text: {
         display: 'نص(T)',

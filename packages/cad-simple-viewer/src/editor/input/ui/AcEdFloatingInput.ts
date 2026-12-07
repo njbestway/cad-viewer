@@ -122,12 +122,13 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
   /** `requestAnimationFrame` id for {@link pendingTouchPreciseFinger}, or null. */
   private touchPreciseRafId: number | null = null
   /**
-   * When true, a left-button mouse/pen `pointerdown` landed on this prompt's
-   * canvas, so the following `click` may commit. Touch never sets this:
+   * When true, the configured mouse/pen selection gesture landed on this
+   * prompt's canvas, so the following click may commit. Touch never sets this:
    * phone/pad hide dynamic input, so a leftover compatibility `click` would
    * otherwise hit the canvas and commit the next point prompt.
    */
   private mouseClickArmed = false
+  private mouseClickButton: number | null = null
   /**
    * Set once typed letters were handed to the command line: preview refreshes
    * must not pull focus back into the fields for the rest of this prompt, or
@@ -232,6 +233,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     // -----------------------------
     this.boundOnClick = e => this.handleClick(e)
     this.parent.addEventListener('click', this.boundOnClick)
+    this.parent.addEventListener('auxclick', this.boundOnClick)
     this.boundOnPointerDown = e => this.handlePointerDown(e)
     this.boundOnPointerMove = e => this.handlePointerMove(e)
     this.boundOnPointerUp = e => this.handlePointerUp(e)
@@ -352,6 +354,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     super.dispose()
 
     this.parent.removeEventListener('click', this.boundOnClick)
+    this.parent.removeEventListener('auxclick', this.boundOnClick)
     this.parent.removeEventListener(
       'pointerdown',
       this.boundOnPointerDown,
@@ -432,8 +435,9 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     // a second nearby point on the next prompt.
     if (this.touchSession.isPicking) return
     if (acedShouldIgnoreCompatMouse()) return
-    if (!this.mouseClickArmed) return
+    if (!this.mouseClickArmed || e.button !== this.mouseClickButton) return
     this.mouseClickArmed = false
+    this.mouseClickButton = null
     if (acedIsGhostClientOrigin(e) || acedIsTouchDerivedMouseEvent(e)) return
 
     const wcsPos = this.getPosition({ x: e.clientX, y: e.clientY })
@@ -452,13 +456,12 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
    * {@link acedInteractionStrategy} point policy. Loupe vs simulated mouse
    * is {@link acedTouchPickStrategy}.
    *
-   * @param e - Pointer event; button 0 only. Touch is handled here; mouse and
-   *   pen arm {@link mouseClickArmed} so the following `click` can commit.
+   * @param e - Touch, mouse or pen pointer event.
    */
   private handlePointerDown(e: PointerEvent) {
-    if (!this.visible || e.button !== 0) return
     if (!this.allowPickCommit) return
     if (e.pointerType !== 'touch') {
+      if (!this.visible) return
       // Long-press (and finger move while the loupe is open) must not arm a
       // mouse click. Compatibility `pointerdown` after touch `pointerup` also
       // must not clear the click sink — that was committing a second nearby
@@ -468,9 +471,16 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
       if (acedIsGhostClientOrigin(e) || acedIsTouchDerivedMouseEvent(e)) {
         return
       }
+      if (!this.view.isMouseSelectionGesture(e)) {
+        this.mouseClickArmed = false
+        this.mouseClickButton = null
+        return
+      }
       this.mouseClickArmed = true
+      this.mouseClickButton = e.button
       return
     }
+    if (e.button !== 0) return
     e.preventDefault()
     this.mouseClickArmed = false
     acedArmTouchMouseGuard()
@@ -504,7 +514,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
       this.cancelTouchPreciseSchedule()
       return
     }
-    if (!this.visible || !this.touchSession.isLoupe) return
+    if (!this.touchSession.isLoupe) return
     this.scheduleTouchPreciseSample(e.clientX, e.clientY)
   }
 
@@ -549,7 +559,6 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
    * @param e - Touch start; one-finger picks only.
    */
   private handleTouchStart(e: TouchEvent) {
-    if (!this.visible) return
     if (e.touches.length !== 1) return
     e.preventDefault()
   }
@@ -571,7 +580,6 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     }
     if (!this.touchSession.isLoupe) return
     e.preventDefault()
-    if (!this.visible) return
     this.scheduleTouchPreciseSample(touch.clientX, touch.clientY)
   }
 
@@ -595,7 +603,6 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
    * @param e - Context-menu event on the canvas.
    */
   private handleContextMenu(e: MouseEvent) {
-    if (!this.visible) return
     if (
       !acedIsTouchLongPressContextMenu(e) &&
       !acedInteractionStrategy().point.swallowsPromptContextMenu
@@ -624,7 +631,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     this.hideTouchPreciseHud()
     // Finger-up coords must not seed the next prompt's jig preview.
     this.view.clearCursorPos()
-    if (!this.visible || action !== 'commit') return
+    if (action !== 'commit') return
     if (wasPrecise) {
       this.applyTouchPreciseSample(clientX, clientY)
     } else {
@@ -687,7 +694,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
       this.touchPreciseRafId = null
       const finger = this.pendingTouchPreciseFinger
       this.pendingTouchPreciseFinger = null
-      if (!finger || this.disposed || !this.visible) return
+      if (!finger || this.disposed) return
       if (!this.touchSession.isLoupe) return
       this.applyTouchPreciseSample(finger.x, finger.y)
       this.refreshTouchPreciseHud()

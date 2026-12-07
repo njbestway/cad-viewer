@@ -1,5 +1,24 @@
 # @mlightcad/cad-simple-viewer
 
+## 1.8.3
+
+### Patch Changes
+
+- 4e2c380: Allow hosts to limit the simple viewer's built-in language picker without removing translations or restricting programmatic locale changes.
+- 24f7d02: Add configurable mouse bindings (`AcApSettings.mouseBindings`) for 2D selection/pan/confirm and 3D selection/pan/orbit/confirm, expose them in the Options dialog's Mouse bindings tab, and route selection, navigation, grips, and prompt confirmation through the configured buttons.
+- efa3d42: Add opt-in model-space 3D orbit and ViewCube navigation to exported HTML (`enable3DNavigation`, default off), with separate HTML mouse-binding settings and updated `-chtml` / CLI example scripts.
+- 1385327: Allow hosts to hide mlightcad branding on the open-file progress overlay via `openFileProgressShowBrand`.
+- 9736c9a: Add an Options dialog (`OPTIONS` / `OP`) for display and selection preferences, wire `SELECTIONEFFECTCOLOR` into selection highlight paint, and align `PICKBOX` / `CURSORSIZE` with AutoCAD semantics (including syncing cursor size from the document on open).
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+- 44bc8ca: Preserve runtime plugin import directives in published bundles so consumer
+  bundlers leave plugin URLs for the browser to load.
+- b8c640e: Fall back to converted drawing extents when Write-mode Auto restores a model `*ACTIVE` view that lies entirely outside the drawing; explicit `Saved` still keeps off-screen views.
+- Updated dependencies [d03900c]
+- Updated dependencies [d48d6ce]
+- Updated dependencies [9736c9a]
+- Updated dependencies
+  - @mlightcad/three-renderer@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes

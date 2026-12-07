@@ -75,6 +75,7 @@ export default {
     export: 'Exportovat do DXF',
     exportImage: 'Exportovat do obrázku',
     options: 'Možnosti',
+    quit: 'Konec',
     save: 'Uložit',
     exportDwg: 'Exportovat do DWG',
     exportHtml: 'Exportovat do HTML',

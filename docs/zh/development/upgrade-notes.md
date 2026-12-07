@@ -6,7 +6,37 @@ title: '版本升级变更记录'
 
 本文按发布版本记录 `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` 及相关包的公开 API 与模块升级变更。如何把整组包一起升级到目标版本，见[同步升级指南](./upgrade-guide)。
 
-## 1.9.0：选项、PICKBOX 与默认导航质量
+## 1.8.3：选项、PICKBOX 与默认导航质量
+
+::: info 可选的无品牌开图进度
+`AcApDocManagerOptions.openFileProgressShowBrand`（默认 **`true`**）控制开图进度遮罩是否显示 mlightcad 标志。白标宿主可设为 `false`。通用忙碌指示器不受影响。
+:::
+
+::: info 限制简单 UI 语言选择器
+`AcUiSimpleUiOptions.localeChoices` 允许宿主限制内置语言菜单（例如 `simpleUi: { localeChoices: ['en', 'ja'] }`），而不会移除翻译目录或阻止 `AcApI18n.setCurrentLocale`。省略该选项时仍提供全部七种语言。无效列表（空数组、重复项或未知语言代码）会在 chrome 规范化 / `start` 时抛出。
+:::
+
+::: info HTML 查看器宿主生命周期信号
+受信任的宿主嵌入现在会收到新增的 `lifecycle` `postMessage` 事件（`@mlightcad/cad-html-core` 中的 `AcExHtmlHostLifecycleState`），用于启动、访问门、命令就绪、首次绘出的场景以及加载失败。`hello` 会重放当前生命周期。场景就绪不会等待其他布局、OSNAP 或异步纹理 — 请让 iframe 在遮罩之下保持尺寸。既有的 `ready` / 命令流量不变。详见 [HTML 查看器宿主桥接](./html-viewer-host-bridge#lifecycle-stages)。
+:::
+
+::: info 可选的 HTML 三维导航
+HTML 导出新增 **`enable3DNavigation`**（默认 **`false`**）。为 true 时，离线查看器可从二维切换到模型空间环绕，并使用共享的 ViewCube/罗盘；文件仍以二维打开。可通过 `AcApHtmlExportOptions` / HTML 导出器、`chtml` 对话框的「显示」页，或 `-chtml` 在查看器模式之后的新 Yes/No 提示开启。请更新回答 `-chtml` 提示的 `.scr` 脚本（在 `Measure`/`View` 之后插入 `No` 或 `Yes`）——捆绑的 CLI 示例已包含 `No`。省略该标志则保持旧的仅二维 HTML。
+:::
+
+::: info 可选的 HTML 查看器宿主桥接
+导出的离线 HTML 查看器可选择启用经 origin 校验的 `postMessage` 桥接，便于嵌进父页面应用。向 `AcApHtmlExportOptions` / HTML 导出器传入 `hostBridge: { parentOrigin }`（仅接受精确的 `http:` / `https:` origin）。独立导出省略该选项，行为与以前相同。宿主可附加 `?toolbar=host`，在成功连接后隐藏内置离线工具条。详见 [HTML 查看器宿主桥接](./html-viewer-host-bridge)。
+:::
+
+::: info PDF 图纸空间按 Layout 出图与模型空间 Smart
+图纸空间 PDF 在存在页面设置纸张大小时按 AutoCAD Plot Area = Layout 出图（MediaBox 来自 `plotPaperSize`，纸张单位 1:1，原点在布局 `(0,0)`）。需要能导入 `LAYOUT.plotsettings` 的 `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`。缺少纸张大小时回退为聚类后的可绘范围（已移除原先会裁切标题栏的 1.5× 视口 INSERT 过滤）。
+
+`AcExPdfExportOptions.modelSpaceFit` 现为 `'display' | 'extents' | 'smart'`。**`'extents'`** 为真正的几何并集（AutoCAD Extents）。**`'smart'`** 为原先的离群点聚类行为，且为**默认值**（取代旧版误称为 `'extents'` 的默认）。若你曾依赖旧 `'extents'` 名称下的聚类行为，请显式传入 `'smart'`。
+:::
+
+::: info Write 模式 Auto 会从偏离图形的保存模型视图回退
+当省略 `openViewMode` 且 Write 模式解析为 Saved（演示中的 **Auto**）时，若模型空间 VPORT `*ACTIVE` **完全落在**已转换图形范围之外，则在几何就绪后改为按该范围取景。显式传入 `openViewMode: AcApOpenViewMode.Saved` 仍会恢复保存的视图，即使它偏离画面。Read/Review 默认（Extents）不变。详见[集成 Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options)。
+:::
 
 ::: info `PICKBOX` 与 AutoCAD 的高度语义对齐
 从包含此变更的版本开始（并需匹配的 `@mlightcad/data-model`），`PICKBOX` 表示对象选择目标框的**完整高度**（像素），与 AutoCAD 含义一致，不再是半尺寸。默认值由 **10** 改为 AutoCAD 的 **3**（范围 **0–50**）。选项对话框预览、十字光标拾取框以及拾取命中半径（`selectionBoxSize` = `PICKBOX / 2`）均按该值生效。若你此前按旧的半尺寸语义保存了较大的 `PICKBOX`，升级后请重新调整。
@@ -20,6 +50,10 @@ title: '版本升级变更记录'
 - 在首次访问 `AcApSettingManager.instance` 前调用 `configure({ defaults: { navigationQuality: 'performance' } })`。
 - 若曾采用预览版中的 `isNavigationLodEnabled`，请删除相关用法；本地已存值会在加载时清除。
   :::
+
+::: info 可配置的鼠标绑定
+此版本还新增 `AcApSettings.mouseBindings`。内置手势保留原有操作。构造完整 `AcApSettings` 对象的代码必须添加 `mouseBindings`，例如 `mouseBindings: acapDefaultMouseBindings()`；使用 `Partial<AcApSettings>` 的代码无需更改。宿主可使用 `acapResolveMouseBindings` 校验部分默认设置，再传给 `configure`。保存的鼠标偏好优先于宿主默认值；在对话框中恢复内置默认值并保存后，它们会成为用户偏好。
+:::
 
 ## 1.8.2：导航与 UCS 偏好设置
 

@@ -38,6 +38,7 @@ import {
   ICON_MEASURE_DISTANCE,
   ICON_MEASURE_RADIUS,
   ICON_MEASUREMENT_PANEL,
+  ICON_MOUSE_BINDINGS,
   ICON_ORTHO_MODE,
   ICON_OSNAP,
   ICON_PAN,
@@ -48,6 +49,7 @@ import {
   ICON_SWITCH_BG,
   ICON_THEME_DARK,
   ICON_THEME_LIGHT,
+  ICON_VIEW_CUBE_COMPASS,
   ICON_ZOOM_BOX,
   ICON_ZOOM_EXTENT,
   ICON_ZOOM_ORIGINAL,
@@ -150,6 +152,10 @@ export const AcExHtmlIcons = {
   clearMarkups: ICON_CLEAR_MARKUPS,
   /** Phone settings parent toolbar icon. */
   settings: ICON_SETTINGS,
+  /** Mouse button binding settings. */
+  mouseBindings: ICON_MOUSE_BINDINGS,
+  /** Show / hide the ViewCube compass (HTML 3D navigation). */
+  viewCubeCompass: ICON_VIEW_CUBE_COMPASS,
   /** Simulated-mouse touch pick toggle. */
   simulatedMouse: ICON_SIMULATED_MOUSE,
   /** Toggle drawing background between black and white. */

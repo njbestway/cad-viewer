@@ -51,10 +51,12 @@ const config: Config = {
     // Replays native-dumper fixtures (__tests__/fixtures/sample-drawing) that
     // are not committed; regenerate offline via rust dump_fixture before
     // re-enabling this spec.
-    'acad-rust-converter/__tests__/AcDbAcadRustNativeConverter\\.parity\\.spec\\.ts'
+    'acad-rust-converter/__tests__/AcDbAcadRustNativeConverter\\.parity\\.spec\\.ts',
+    // Local agent worktrees duplicate package names and break Jest's Haste map.
+    '[/\\\\]\\.claude[/\\\\]worktrees[/\\\\]'
   ],
-  // Keep fork mirrors out of the haste map too (duplicate package names).
-  modulePathIgnorePatterns: ['/.forks/'],
+  // Keep fork mirrors and agent worktrees out of the haste map too.
+  modulePathIgnorePatterns: ['/.forks/', '[/\\\\]\\.claude[/\\\\]worktrees[/\\\\]'],
   moduleNameMapper: {
     // Published packages use Node-ESM `.js` specifiers; map them back to `.ts`.
     '^(\\.{1,2}/.*)\\.js$': '$1',

@@ -6,7 +6,37 @@ title: '릴리스별 업그레이드 변경 기록'
 
 이 문서는 `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` 및 관련 패키지의 공개 API와 모듈 업그레이드 변경 사항을 릴리스별로 기록합니다. 패키지 전체를 대상 버전으로 업그레이드하는 방법은 [동기화 업그레이드 가이드](./upgrade-guide)를 참조하세요.
 
-## 1.9.0: 옵션, PICKBOX 및 기본 탐색 품질
+## 1.8.3: 옵션, PICKBOX 및 기본 탐색 품질
+
+::: info 선택적 무브랜드 파일 열기 진행 표시
+`AcApDocManagerOptions.openFileProgressShowBrand`(기본값 **`true`**)는 파일 열기 진행 오버레이에 mlightcad 로고를 표시할지 제어합니다. 화이트라벨 호스트는 `false`로 설정하세요. 일반 사용 중 표시기는 변경되지 않습니다.
+:::
+
+::: info 단순 UI 언어 선택기 제한
+`AcUiSimpleUiOptions.localeChoices`로 호스트는 내장 언어 메뉴를 제한할 수 있습니다(예: `simpleUi: { localeChoices: ['en', 'ja'] }`). 번역 카탈로그는 제거되지 않으며 `AcApI18n.setCurrentLocale`도 막지 않습니다. 생략하면 기존처럼 일곱 로케일을 모두 제공합니다. 잘못된 목록(빈 배열, 중복, 알 수 없는 코드)은 chrome 정규화 / `start` 시 예외를 던집니다.
+:::
+
+::: info HTML 뷰어 호스트 수명 주기 신호
+신뢰된 호스트에 임베드하면 이제 시작, 액세스 게이트, 명령 준비, 처음 그려진 장면, 로드 실패에 대해 추가 `lifecycle` `postMessage` 이벤트를 받습니다(`@mlightcad/cad-html-core`의 `AcExHtmlHostLifecycleState`). `hello`는 현재 수명 주기를 다시 보냅니다. 장면 준비는 다른 레이아웃, OSNAP, 비동기 텍스처를 기다리지 않습니다. iframe은 오버레이 아래에서 크기를 유지하십시오. 기존 `ready` / 명령 트래픽은 변하지 않습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge#lifecycle-stages)를 참고하세요.
+:::
+
+::: info 선택적 HTML 3D 탐색
+HTML 내보내기에 **`enable3DNavigation`**（기본값 **`false`**)가 추가됩니다. true이면 오프라인 뷰어가 2D에서 모형 공간 궤도로 전환할 수 있으며 공유 ViewCube/나침반을 사용합니다. 파일은 여전히 2D로 열립니다. `AcApHtmlExportOptions` / HTML 내보내기, `chtml` 대화상자의 표시 탭, 또는 뷰어 모드 이후의 새 `-chtml` Yes/No 프롬프트로 설정하세요. `-chtml`에 답하는 `.scr` 스크립트를 업데이트하세요(`Measure`/`View` 뒤에 `No` 또는 `Yes` 삽입) — 포함된 CLI 예제에는 이미 `No`가 있습니다. 플래그를 생략하면 기존 2D 전용 HTML이 유지됩니다.
+:::
+
+::: info 선택적 HTML 뷰어 호스트 브리지
+내보낸 오프라인 HTML 뷰어는 부모 앱 임베딩을 위해 origin 검증 `postMessage` 브리지를 선택할 수 있습니다. `AcApHtmlExportOptions` / HTML exporter에 `hostBridge: { parentOrigin }`을 전달하세요(정확한 `http:` / `https:` origin만). 단독 내보내기는 옵션을 생략하면 이전과 동일합니다. 호스트는 `?toolbar=host`를 붙이면 연결 성공 후 내장 오프라인 도구 모음을 숨길 수 있습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge)를 참고하세요.
+:::
+
+::: info PDF 용지 Layout 플롯과 모델 공간 Smart 맞춤
+용지 공간 PDF 페이지는 페이지 설정의 **용지 크기**가 있으면 AutoCAD Plot Area = Layout처럼 처리합니다(MediaBox는 `plotPaperSize`, 용지 단위 1:1, 원점은 배치 `(0,0)`). `LAYOUT.plotsettings`를 가져오는 `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`가 필요합니다. 용지 크기가 없으면 클러스터된 그리기 범위로 폴백합니다(제목 블록을 잘라내던 기존 1.5× 뷰포트 INSERT 필터는 제거됨).
+
+`AcExPdfExportOptions.modelSpaceFit`은 이제 `'display' | 'extents' | 'smart'`입니다. **`'extents'`**는 진짜 기하 합집합(AutoCAD Extents)입니다. **`'smart'`**는 이전 이상치 클러스터 동작이며 **기본값**입니다(잘못 이름 붙였던 이전 기본 `'extents'`를 대체). 이전 `'extents'` 이름 아래 클러스터에 의존했다면 `'smart'`를 명시하세요.
+:::
+
+::: info Write 모드 Auto는 화면 밖 저장 모델 뷰에서 폴백합니다
+`openViewMode`를 생략하고 Write 모드가 Saved로 해석되는 경우(데모의 **Auto**), 모델 공간 VPORT `*ACTIVE`가 변환된 도면 범위**완전히 밖**에 있으면 지오메트리가 준비된 뒤 해당 범위로 다시 프레이밍합니다. `openViewMode: AcApOpenViewMode.Saved`를 명시하면 화면 밖이어도 저장된 뷰를 복원합니다. Read/Review 기본값(Extents)은 그대로입니다. [Simple CAD Viewer 통합](./integrate-simple-cad-viewer.md#viewer-options)을 참고하세요.
+:::
 
 ::: info `PICKBOX`가 AutoCAD 높이 의미에 맞춰집니다
 이 변경이 포함된 릴리스부터(일치하는 `@mlightcad/data-model` 필요) `PICKBOX`는 객체 선택 대상의**전체 높이**(픽셀)이며 AutoCAD와 같은 의미입니다(절반 크기가 아님). 기본값은 **10**에서 AutoCAD의 **3**으로 바뀝니다(범위 **0–50**). 옵션 대화 상자 미리 보기, 십자선 픽박스, 픽 히트 반경(`selectionBoxSize` = `PICKBOX / 2`)이 모두 이 값을 따릅니다. 이전 절반 크기 해석으로 큰 `PICKBOX`를 저장했다면 업그레이드 후 다시 조정하세요.
@@ -20,6 +50,10 @@ title: '릴리스별 업그레이드 변경 기록'
 - `AcApSettingManager.instance`에 처음 접근하기 전에 `configure({ defaults: { navigationQuality: 'performance' } })`를 호출하세요.
 - 미리보기 빌드의 `isNavigationLodEnabled`를 썼다면 제거하세요. 저장된 값은 로드 시 제거됩니다.
   :::
+
+::: info 구성 가능한 마우스 동작
+이 릴리스에는 `AcApSettings.mouseBindings`도 추가됩니다. 내장 제스처는 기존 조작을 유지합니다. 완전한 `AcApSettings` 객체를 만드는 코드에는 예를 들어 `mouseBindings: acapDefaultMouseBindings()`처럼 `mouseBindings`를 추가해야 합니다. `Partial<AcApSettings>`를 사용하는 코드는 변경할 필요가 없습니다. 호스트는 `acapResolveMouseBindings`로 일부 기본값을 검증한 다음 `configure`에 전달할 수 있습니다. 저장된 마우스 설정이 호스트 기본값보다 우선하며, 대화 상자에서 내장 기본값을 복원하고 저장하면 해당 값이 사용자 설정이 됩니다.
+:::
 
 ## 1.8.2: 탐색 및 UCS 기본 설정
 

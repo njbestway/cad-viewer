@@ -1,8 +1,11 @@
 /**
- * AutoCAD-like Options dialog (Display + Selection tabs).
+ * AutoCAD-like Options dialog (Display, Selection, and Mouse tabs).
  *
  * Binds to registry system variables: COLORTHEME, LAYOUTTAB, CURSORSIZE,
- * PICKBOX, GRIPSIZE, SELECTIONEFFECTCOLOR, GRIPOBJLIMIT.
+ * PICKBOX, GRIPSIZE, SELECTIONEFFECTCOLOR, GRIPOBJLIMIT, ROLLOVERTIPS, plus
+ * the app-level `navigationQuality`, `isShowEntityInfo`, and `mouseBindings`
+ * settings. Rollover ToolTips map to {@link AcApSettingManager.isShowEntityInfo}
+ * and stay mirrored on `ROLLOVERTIPS`.
  *
  * @module AcUiOptionsDialog
  * @packageDocumentation
@@ -27,12 +30,17 @@ import {
 import { BUILTIN_HIGHLIGHT_SELECT_COLOR } from '@mlightcad/three-renderer'
 
 import {
+  type AcApMouseBindings,
+  acapResolveMouseBindings
+} from '../app/AcApMouseBindings.js'
+import { acapSetEntityInfoVisible } from '../app/AcApRolloverTips.js'
+import {
   type AcApNavigationQuality,
   AcApSettingManager
 } from '../app/AcApSettingManager.js'
 import { resolveSelectionEffectColor } from '../editor/global/AcEdSelectionEffectColor.js'
 import { isLightColorTheme } from '../editor/global/AcEdUiColor.js'
-import { AcApI18n } from '../i18n/index.js'
+import { AcApI18n } from '../i18n/AcApI18n.js'
 import { AcUiAciColorDialog } from './AcUiAciColorDialog.js'
 import { AcUiDialog } from './AcUiDialog.js'
 import {
@@ -46,13 +54,14 @@ import {
   acuiFormStack,
   acuiFormToggle
 } from './acuiFormControls.js'
+import { AcUiMouseBindingsPanel } from './AcUiMouseBindingsPanel.js'
 import { AcUiTabs } from './AcUiTabs.js'
 
 const STYLE_ID = 'ml-ui-options-dialog-styles'
 
 const DIALOG_CSS = `
 .ml-ui-dialog.ml-ui-options-dialog {
-  width: min(560px, calc(100vw - 32px));
+  width: min(760px, calc(100vw - 32px));
   max-width: none;
 }
 .ml-ui-options-dialog .ml-ui-options-size-preview {
@@ -111,6 +120,7 @@ type ThemeValue = 'dark' | 'light'
 
 interface OptionsDraft {
   colorTheme: ThemeValue
+  showRolloverToolTips: boolean
   layoutTab: boolean
   cursorSize: number
   navigationQuality: AcApNavigationQuality
@@ -145,6 +155,9 @@ function readDraft(database: AcDbDatabase): OptionsDraft {
   )
   return {
     colorTheme: isLightColorTheme(themeRaw) ? 'light' : 'dark',
+    // Entity-info card is driven by the app setting; keep ROLLOVERTIPS in sync
+    // on apply so the AutoCAD-named sysvar matches what the UI shows.
+    showRolloverToolTips: AcApSettingManager.instance.isShowEntityInfo,
     layoutTab: readNumber(database, AcDbSystemVariables.LAYOUTTAB, 1) !== 0,
     cursorSize: readNumber(
       database,
@@ -188,6 +201,10 @@ export class AcUiOptionsDialog extends AcUiDialog {
   private readonly database: AcDbDatabase
   private draft: OptionsDraft
   private appliedSnapshot: OptionsDraft
+  private appliedMouseBindings: AcApMouseBindings
+
+  private readonly tabs: AcUiTabs
+  private readonly mousePanel: AcUiMouseBindingsPanel
 
   private readonly pickboxPreviewBox: HTMLDivElement
   private readonly gripPreviewBox: HTMLDivElement
@@ -210,6 +227,9 @@ export class AcUiOptionsDialog extends AcUiDialog {
 
     this.draft = readDraft(database)
     this.appliedSnapshot = { ...this.draft }
+    this.appliedMouseBindings = acapResolveMouseBindings(
+      AcApSettingManager.instance.get('mouseBindings')
+    )
 
     this.pickboxPreviewBox = document.createElement('div')
     this.pickboxPreviewBox.className = 'ml-ui-options-size-preview-box'
@@ -227,7 +247,13 @@ export class AcUiOptionsDialog extends AcUiDialog {
     this.selectionColorName = document.createElement('span')
     this.selectionColorName.className = 'ml-ui-options-color-name'
 
-    const tabs = new AcUiTabs({
+    this.mousePanel = new AcUiMouseBindingsPanel({
+      value: this.appliedMouseBindings,
+      showReset: true,
+      layout: 'split'
+    })
+
+    this.tabs = new AcUiTabs({
       tabs: [
         {
           id: 'display',
@@ -238,15 +264,19 @@ export class AcUiOptionsDialog extends AcUiDialog {
           id: 'selection',
           label: t('tabSelection'),
           panel: this.buildSelection()
+        },
+        {
+          id: 'mouse',
+          label: AcApI18n.t('main.mouseBindings.title'),
+          panel: this.mousePanel.root
         }
       ],
       initialId: 'display'
     })
-    this.bodyEl.append(tabs.root)
+    this.bodyEl.append(this.tabs.root)
 
     const okBtn = acuiFormButton(buttonLabel('ok'), 'primary', () => {
-      this.applyDraft()
-      this.close()
+      if (this.applyDraft()) this.close()
     })
     this.footerEl.append(
       okBtn,
@@ -294,7 +324,17 @@ export class AcUiOptionsDialog extends AcUiDialog {
         this.draft.colorTheme = value
       }
     })
-    windowSection.body.append(theme.root)
+    const rolloverTips = acuiFormToggle({
+      label: t('showRolloverToolTips'),
+      hint: t('showRolloverToolTipsHint'),
+      checked: this.draft.showRolloverToolTips,
+      yes: t('on'),
+      no: t('off'),
+      onChange: checked => {
+        this.draft.showRolloverToolTips = checked
+      }
+    })
+    windowSection.body.append(theme.root, rolloverTips.root)
 
     const layoutSection = acuiFormSection(t('layoutElements'))
     const layoutTabs = acuiFormToggle({
@@ -344,11 +384,11 @@ export class AcUiOptionsDialog extends AcUiDialog {
     })
     navigationSection.body.append(navigationQuality.root)
 
-    return acuiFormStack(
-      windowSection.root,
-      layoutSection.root,
-      crosshairSection.root,
-      navigationSection.root
+    // AutoCAD Options → Display uses two columns: window/layout on the left,
+    // crosshair / performance-style groups on the right.
+    return acuiFormSplit(
+      acuiFormStack(windowSection.root, layoutSection.root),
+      acuiFormStack(crosshairSection.root, navigationSection.root)
     )
   }
 
@@ -433,10 +473,7 @@ export class AcUiOptionsDialog extends AcUiDialog {
     const pickboxPx =
       this.draft.pickbox <= 0
         ? 0
-        : Math.max(
-            1,
-            Math.round((this.draft.pickbox / ACDB_PICKBOX_MAX) * 24)
-          )
+        : Math.max(1, Math.round((this.draft.pickbox / ACDB_PICKBOX_MAX) * 24))
     this.pickboxPreviewBox.style.width = `${pickboxPx}px`
     this.pickboxPreviewBox.style.height = `${pickboxPx}px`
 
@@ -483,7 +520,14 @@ export class AcUiOptionsDialog extends AcUiDialog {
     this.refreshSelectionColorUi()
   }
 
-  private applyDraft() {
+  private applyDraft(): boolean {
+    const conflict = this.mousePanel.findConflict()
+    if (conflict) {
+      this.mousePanel.showConflict(conflict)
+      this.tabs.select('mouse')
+      return false
+    }
+
     const manager = AcDbSysVarManager.instance()
     const db = this.database
     const next = this.draft
@@ -497,6 +541,11 @@ export class AcUiOptionsDialog extends AcUiDialog {
     }
     if (next.layoutTab !== this.appliedSnapshot.layoutTab) {
       manager.setVar(AcDbSystemVariables.LAYOUTTAB, next.layoutTab ? 1 : 0, db)
+    }
+    if (
+      next.showRolloverToolTips !== this.appliedSnapshot.showRolloverToolTips
+    ) {
+      acapSetEntityInfoVisible(next.showRolloverToolTips, db)
     }
     if (next.cursorSize !== this.appliedSnapshot.cursorSize) {
       manager.setVar(AcDbSystemVariables.CURSORSIZE, next.cursorSize, db)
@@ -526,7 +575,17 @@ export class AcUiOptionsDialog extends AcUiDialog {
       manager.setVar(AcDbSystemVariables.GRIPOBJLIMIT, next.gripObjLimit, db)
     }
 
+    const mouseBindings = this.mousePanel.value
+    if (
+      JSON.stringify(mouseBindings) !==
+      JSON.stringify(this.appliedMouseBindings)
+    ) {
+      AcApSettingManager.instance.set('mouseBindings', mouseBindings)
+    }
+
     this.appliedSnapshot = { ...next }
+    this.appliedMouseBindings = mouseBindings
+    return true
   }
 
   private static ensureOptionsDialogStyles() {

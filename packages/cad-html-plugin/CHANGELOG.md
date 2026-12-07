@@ -1,5 +1,34 @@
 # @mlightcad/cad-html-plugin
 
+## 1.8.3
+
+### Patch Changes
+
+- efa3d42: Add opt-in model-space 3D orbit and ViewCube navigation to exported HTML (`enable3DNavigation`, default off), with separate HTML mouse-binding settings and updated `-chtml` / CLI example scripts.
+- 5f2efed: Restore frustum culling in the offline HTML viewer after GPU upload.
+
+  The upload pass still temporarily disables culling so off-screen batches reach
+  the GPU before CPU arrays are dropped, but interactive frames keep culling on.
+  Paper layouts with many viewports no longer re-draw the full model in every
+  scissor pass while panning and zooming.
+
+- 3f1c1c0: Expose trusted host lifecycle signals for startup, access gates, failures, and the first rendered scene.
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+- Updated dependencies [4e2c380]
+- Updated dependencies [24f7d02]
+- Updated dependencies [efa3d42]
+- Updated dependencies [d03900c]
+- Updated dependencies [3f1c1c0]
+- Updated dependencies [d48d6ce]
+- Updated dependencies [1385327]
+- Updated dependencies [9736c9a]
+- Updated dependencies
+- Updated dependencies [44bc8ca]
+- Updated dependencies [b8c640e]
+  - @mlightcad/cad-simple-viewer@1.8.3
+  - @mlightcad/cad-html-core@1.8.3
+  - @mlightcad/three-renderer@1.8.3
+
 ## 1.8.2
 
 ### Patch Changes

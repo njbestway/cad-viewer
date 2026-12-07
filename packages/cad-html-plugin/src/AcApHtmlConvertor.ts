@@ -1,4 +1,7 @@
-import type { AcExHtmlSnapshot } from '@mlightcad/cad-html-core'
+import type {
+  AcExHtmlHostBridgeConfig,
+  AcExHtmlSnapshot
+} from '@mlightcad/cad-html-core'
 import {
   acexHtmlApplyBackground,
   acexHtmlIsEmptyPaperSpaceLayout,
@@ -276,6 +279,7 @@ export class AcApHtmlConvertor {
               exportEmptyLayouts: resolved.exportEmptyLayouts,
               initialView: resolved.initialView,
               viewerMode: resolved.viewerMode,
+              enable3DNavigation: resolved.enable3DNavigation,
               // Skip camera capture when the active empty paper tab will be
               // remapped to model space — otherwise `initialView: 'current'`
               // would open model with paper-space pan/zoom.
@@ -320,6 +324,7 @@ export class AcApHtmlConvertor {
       const pkg = await acexHtmlBuildPackageAsync(snapshot, {
         viewerRuntime,
         baseName,
+        hostBridge: resolved.hostBridge,
         ...packageBuild
       })
       logExportTiming(
@@ -356,7 +361,8 @@ export class AcApHtmlConvertor {
     t0 = performance.now()
     const html = await this.packSelfContainedHtml(snapshot, viewerRuntime, {
       expiresAt,
-      password: resolved.password || undefined
+      password: resolved.password || undefined,
+      hostBridge: resolved.hostBridge
     })
     logExportTiming('pack self-contained html', performance.now() - t0)
 
@@ -401,14 +407,19 @@ export class AcApHtmlConvertor {
   private async packSelfContainedHtml(
     snapshot: AcExHtmlSnapshot,
     viewerRuntime: string,
-    options: { expiresAt: number | null; password?: string }
+    options: {
+      expiresAt: number | null
+      password?: string
+      hostBridge?: AcExHtmlHostBridgeConfig
+    }
   ): Promise<string> {
     if (acexHtmlShouldEmbedChunks(snapshot)) {
       return acexHtmlPackHtmlEmbeddedPackage(snapshot, {
         title: snapshot.meta.title,
         viewerRuntime,
         expiresAt: options.expiresAt,
-        password: options.password
+        password: options.password,
+        hostBridge: options.hostBridge
       })
     }
 
@@ -423,7 +434,8 @@ export class AcApHtmlConvertor {
       title: snapshot.meta.title,
       viewerRuntime,
       encoded: protectedSnapshot.encoded,
-      accessManifest: protectedSnapshot.manifest
+      accessManifest: protectedSnapshot.manifest,
+      hostBridge: options.hostBridge
     })
   }
 

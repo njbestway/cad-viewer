@@ -6,7 +6,37 @@ title: 'Sürüme Göre Yükseltme Değişiklikleri'
 
 Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paketlerin genel API ve modül yükseltme değişikliklerini sürümlere göre kaydeder. Paket grubunun tamamını hedef sürüme yükseltme adımları için [Senkron Yükseltme Kılavuzu](./upgrade-guide) sayfasına bakın.
 
-## 1.9.0: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
+## 1.8.3: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
+
+::: info İsteğe bağlı markasız dosya açma ilerlemesi
+`AcApDocManagerOptions.openFileProgressShowBrand` (varsayılan **`true`**), dosya açma ilerleme katmanında mlightcad logosunun gösterilip gösterilmeyeceğini denetler. Beyaz etiketli hostlar için `false` yapın. Genel meşgul göstergesi değişmez.
+:::
+
+::: info Basit UI dil seçicisini sınırlama
+`AcUiSimpleUiOptions.localeChoices`, çeviri kataloglarını kaldırmadan veya `AcApI18n.setCurrentLocale` öğesini engellemeden yerleşik dil menüsünü sınırlamanızı sağlar (ör. `simpleUi: { localeChoices: ['en', 'ja'] }`). Atlanırsa yedi yerelin tümü kalır. Geçersiz listeler (boş, yinelenen veya bilinmeyen kodlar) chrome normalizasyonu / `start` sırasında hata fırlatır.
+:::
+
+::: info HTML görüntüleyici ana bilgisayar yaşam döngüsü sinyalleri
+Güvenilen ana bilgisayar gömmeleri artık başlangıç, erişim kapıları, komut hazırlığı, ilk boyanan sahne ve yükleme hataları için ek `lifecycle` `postMessage` olayları alır (`@mlightcad/cad-html-core` içindeki `AcExHtmlHostLifecycleState`). `hello` geçerli yaşam döngüsünü yeniden oynatır. Sahne hazırlığı diğer düzenleri, OSNAP’i veya zaman uyumsuz dokuları beklemez. iframe’i kaplamanızın altında boyutlu tutun. Mevcut `ready` / komut trafiği değişmez. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge#lifecycle-stages).
+:::
+
+::: info İsteğe bağlı HTML 3B gezinme
+HTML dışa aktarma **`enable3DNavigation`** (varsayılan **`false`**) kazanır. true olduğunda çevrimdışı görüntüleyici 2B’den model alanı yörüngesine geçebilir ve paylaşılan ViewCube/pusulayı kullanır; dosya yine 2B açılır. `AcApHtmlExportOptions` / HTML dışa aktarıcı, `chtml` iletişim kutusunun Görüntüleme sekmesi veya görüntüleyici modundan sonraki yeni `-chtml` Yes/No istemi ile ayarlayın. `-chtml` istemlerine yanıt veren `.scr` betiklerini güncelleyin (`Measure`/`View` sonrasına `No` veya `Yes` ekleyin) — paketlenen CLI örnekleri zaten `No` içerir. Bayrağı atlamak eski yalnızca-2B HTML’yi korur.
+:::
+
+::: info İsteğe bağlı HTML görüntüleyici ana bilgisayar köprüsü
+Dışa aktarılan çevrimdışı HTML görüntüleyiciler, üst uygulamaya gömmek için origin doğrulamalı bir `postMessage` köprüsüne katılabilir. `AcApHtmlExportOptions` / HTML dışa aktarıcısına `hostBridge: { parentOrigin }` geçirin (yalnızca kesin `http:` / `https:` origin). Tek başına dışa aktarımda seçeneği atlayın; davranış önceki gibi kalır. Ana bilgisayar başarılı bağlantıdan sonra yerleşik çevrimdışı araç çubuğunu gizlemek için `?toolbar=host` ekleyebilir. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge).
+:::
+
+::: info PDF kağıt Layout çizimi ve model alanı Smart sığdırma
+Kağıt alanı PDF sayfaları, sayfa ayarında **kağıt boyutu** varsa AutoCAD Plot Area = Layout gibi işlenir (MediaBox `plotPaperSize`’tan, 1:1 kağıt birimleri, orijin layout `(0,0)`). `LAYOUT.plotsettings` içe aktaran `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` gerekir. Kağıt boyutu yoksa kümelenmiş çizilebilir kapsam kullanılır (başlık bloklarını kırpan eski 1,5× görünüm penceresi INSERT süzgeci kaldırıldı).
+
+`AcExPdfExportOptions.modelSpaceFit` artık `'display' | 'extents' | 'smart'`. **`'extents'`** gerçek geometrik birleşimdir (AutoCAD Extents). **`'smart'`** eski aykırı küme davranışıdır ve **varsayılandır** (yanlış adlandırılmış eski varsayılan `'extents'` yerine geçer). Eski `'extents'` adı altında kümeye güveniyorsanız açıkça `'smart'` geçin.
+:::
+
+::: info Write modunda Auto, ekran dışı kayıtlı model görünümlerinden geri düşer
+`openViewMode` **atlanıp** Write modu Saved’e çözümlendiğinde (demodaki **Auto**), model alanı VPORT `*ACTIVE` dönüştürülmüş çizim sınırlarının **tamamen dışında**ysa geometri hazır olduktan sonra bu sınırlara yeniden çerçevelenir. `openViewMode: AcApOpenViewMode.Saved` açıkça verilirse ekran dışı olsa bile kayıtlı görünüm korunur. Read/Review varsayılanları (Extents) değişmez. Bkz. [Simple CAD Viewer’ı entegre etme](./integrate-simple-cad-viewer.md#viewer-options).
+:::
 
 ::: info `PICKBOX` AutoCAD yükseklik anlamıyla hizalanır
 Bu değişikliği içeren sürümden itibaren (eşleşen `@mlightcad/data-model` gerekir) `PICKBOX`, AutoCAD ile aynı anlamda nesne seçim hedefinin **tam yüksekliğidir** (piksel); yarı boyut değildir. Varsayılan **10**’dan AutoCAD’in **3**’üne değişir (aralık **0–50**). Seçenekler iletişim kutusu önizlemesi, artı imleç seçim kutusu ve seçim isabet yarıçapı (`selectionBoxSize` = `PICKBOX / 2`) bu değeri izler. Eski yarı boyut yorumuyla büyük bir `PICKBOX` kaydettiyseniz yükseltmeden sonra yeniden ayarlayın.
@@ -20,6 +50,10 @@ Eski her zaman sadeleştirme varsayılanına bağlı ana bilgisayarlar:
 - `AcApSettingManager.instance` öğesine ilk erişimden önce `configure({ defaults: { navigationQuality: 'performance' } })` çağırın.
 - Önizleme derlemesindeki `isNavigationLodEnabled` kullanımını kaldırın; kayıtlı değerler yüklemede temizlenir.
   :::
+
+::: info Yapılandırılabilir fare atamaları
+Bu sürüm ayrıca `AcApSettings.mouseBindings` ayarını ekler. Yerleşik hareketler önceki denetimleri korur. Tam bir `AcApSettings` nesnesi oluşturan kod `mouseBindings` eklemelidir; örneğin `mouseBindings: acapDefaultMouseBindings()`. `Partial<AcApSettings>` kullanan kodun değişmesi gerekmez. Ana bilgisayarlar kısmi varsayılanları `configure` öğesine vermeden önce `acapResolveMouseBindings` ile doğrulayabilir. Kaydedilmiş fare tercihleri ana bilgisayar varsayılanlarından önceliklidir; iletişim kutusunda yerleşik varsayılanlar geri yüklenip kaydedildiğinde bunlar kullanıcı tercihi olur.
+:::
 
 ## 1.8.2: Gezinme ve UCS tercihleri
 

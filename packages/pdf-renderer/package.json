@@ -1,11 +1,11 @@
 {
   "name": "@mlightcad/pdf-renderer",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git"
+    "url": "https://github.com/mlightcad/mlightcad.git"
   },
   "keywords": [
     "autocad",
@@ -45,12 +45,12 @@
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
-    "@mlightcad/data-model": "1.16.9",
+    "@mlightcad/data-model": "1.16.16",
     "@mlightcad/mtext-parser": "1.5.8",
     "@types/pako": "^1.0.7"
   },
   "peerDependencies": {
-    "@mlightcad/data-model": "1.16.9",
+    "@mlightcad/data-model": "1.16.16",
     "@mlightcad/mtext-parser": "1.5.8"
   }
 }

@@ -6,7 +6,37 @@ title: 'Release Upgrade Notes'
 
 This page records public API and module-level upgrade changes for `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor`, and related packages, organized by release. For how to move the whole package set to a target version, see the [Synchronized Upgrade Guide](./upgrade-guide).
 
-## 1.9.0: Options, PICKBOX, and default navigation quality
+## 1.8.3: Options, PICKBOX, and default navigation quality
+
+::: info Optional unbranded open-file progress
+`AcApDocManagerOptions.openFileProgressShowBrand` (default **`true`**) controls whether the open-file progress overlay shows the mlightcad logo. Set it to `false` for white-label hosts. The general busy indicator is unchanged.
+:::
+
+::: info Limit the simple UI language picker
+`AcUiSimpleUiOptions.localeChoices` lets hosts restrict the built-in language menu (for example `simpleUi: { localeChoices: ['en', 'ja'] }`) without removing translation catalogs or blocking `AcApI18n.setCurrentLocale`. Omitting the option keeps all seven locales. Invalid lists (empty, duplicates, or unknown codes) throw during chrome normalization / `start`.
+:::
+
+::: info HTML viewer host lifecycle signals
+Trusted-host embeds now receive additive `lifecycle` `postMessage` events (`AcExHtmlHostLifecycleState` in `@mlightcad/cad-html-core`) for startup, access gates, command readiness, first painted scene, and load failures. `hello` replays the current lifecycle. Scene readiness does not wait for other layouts, OSNAP, or async textures — keep the iframe sized under your overlay. Existing `ready` / command traffic is unchanged. See [HTML Viewer Host Bridge](./html-viewer-host-bridge#lifecycle-stages).
+:::
+
+::: info Opt-in HTML 3D navigation
+HTML export gains **`enable3DNavigation`** (default **`false`**). When true, the offline viewer can switch from 2D into model-space orbit with the shared ViewCube/compass; the file still opens in 2D. Set it via `AcApHtmlExportOptions` / the HTML exporter, the `chtml` dialog Display tab, or the new `-chtml` Yes/No prompt after viewer mode. Update any `.scr` scripts that answer `-chtml` prompts (insert `No` or `Yes` after `Measure`/`View`) — the bundled CLI examples already include `No`. Omitting the flag keeps legacy 2D-only HTML.
+:::
+
+::: info Opt-in HTML viewer host bridge
+Exported offline HTML viewers can opt into an origin-validated `postMessage` bridge for embedding in a parent app. Pass `hostBridge: { parentOrigin }` to `AcApHtmlExportOptions` / the HTML exporter (exact `http:` / `https:` origin only). Standalone exports omit the option and behave as before. Hosts may append `?toolbar=host` so a successful connect hides the built-in offline toolbar. See [HTML Viewer Host Bridge](./html-viewer-host-bridge).
+:::
+
+::: info PDF paper Layout plot and model-space Smart fit
+Paper-space PDF pages use the layout page-setup **paper size** when present (AutoCAD Plot Area = Layout: MediaBox from `plotPaperSize`, 1:1 paper units, origin at layout `(0,0)`). This requires `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` versions that import `LAYOUT.plotsettings`. When paper size is missing, framing falls back to clustered drawable extents (the old 1.5× viewport INSERT filter that cropped title blocks is removed).
+
+`AcExPdfExportOptions.modelSpaceFit` is now `'display' | 'extents' | 'smart'`. **`'extents'`** is a true geometric union (AutoCAD Extents). **`'smart'`** is the former outlier-cluster behaviour and is the **default** (replacing the old default of misnamed `'extents'`). Pass `'smart'` explicitly if you relied on clustering under the old `'extents'` name.
+:::
+
+::: info Write-mode Auto falls back from off-screen saved model views
+When `openViewMode` is **omitted** and Write mode resolves to Saved (the demo **Auto** choice), a model-space VPORT `*ACTIVE` that lies **entirely outside** converted drawing extents is reframed to those extents after geometry is ready. Passing `openViewMode: AcApOpenViewMode.Saved` explicitly still restores the saved view even when it is off-screen. Read/Review defaults (Extents) are unchanged. See [Integrate the Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
+:::
 
 ::: info `PICKBOX` matches AutoCAD height semantics
 Starting with the release that includes this change (and a matching `@mlightcad/data-model`), `PICKBOX` is the **full** object-selection target height in pixels — the same meaning as AutoCAD — not a half-size. The default changes from **10** to AutoCAD’s **3** (range **0–50**). The Options dialog preview, crosshair pickbox, and pick hit radius (`selectionBoxSize` = `PICKBOX / 2`) all follow that value. If you previously stored a large `PICKBOX` under the old half-size interpretation, re-tune it after upgrading.
@@ -20,6 +50,17 @@ Migrate hosts that relied on the old always-on culling default:
 - `configure({ defaults: { navigationQuality: 'performance' } })` before first accessing `AcApSettingManager.instance`.
 - Drop any use of the short-lived `isNavigationLodEnabled` setting if you adopted a preview build; stored copies are stripped on load.
   :::
+
+::: info Configurable mouse bindings
+The release also adds `AcApSettings.mouseBindings`. The built-in gestures
+preserve the previous controls. Code constructing a complete `AcApSettings`
+object must add `mouseBindings`, for example `mouseBindings:
+acapDefaultMouseBindings()`; callers using `Partial<AcApSettings>` need no
+change. Hosts can use `acapResolveMouseBindings` to validate partial defaults
+before passing them to `configure`. Saved mouse preferences override host
+defaults; restoring built-in defaults in the dialog saves those defaults as
+the user's preference.
+:::
 
 ## 1.8.2: Navigation and UCS preferences
 

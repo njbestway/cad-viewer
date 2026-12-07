@@ -106,8 +106,11 @@ export async function collectBlockRoots(
   }
   // Last await may have filled glyph/font caches while `roots` still hold
   // empty pre-await clones. One more sync walk so INSERT clones capture
-  // already-warm leaf ops.
-  return walkCollectPass(block, renderer)
+  // already-warm leaf ops. Pair begin/end so `_accumulateEntities` is not
+  // left false for later reuse of the same renderer.
+  roots = walkCollectPass(block, renderer)
+  renderer.endCollectPass()
+  return roots
 }
 
 function walkCollectPass(

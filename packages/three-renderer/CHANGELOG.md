@@ -1,5 +1,32 @@
 # @mlightcad/three-renderer
 
+## 1.8.3
+
+### Patch Changes
+
+- d03900c: Speed up HTML export's text-heavy phase (`asyncDraw`).
+
+  Batching no longer clones each leaf geometry before baking its transform: the
+  positions are transformed while they are copied, into a scratch buffer
+  (`AcTrBufferGeometryUtil.transformForAppend`), and for corrupt input still
+  drop non-finite primitives. Buffer regrowth copies only the packed extent,
+  and headless export opts into a 2x growth factor
+  (`AcTrBatchedGroup.bufferGrowthFactor`) instead of the memory-minded 1.25x.
+
+  On the MText side, repeated labels (block text under every INSERT, dimension
+  values, grid bubbles) now reuse one cached layout: `MText` caches the
+  anchored, placement-independent layout tree and only re-applies insertion
+  point and rotation. Cached geometry is copied by default; hosts that only read
+  it can opt into sharing. Output is byte-identical: on a 67k-entity drawing the
+  encoded geometry chunks match exactly with the cache disabled.
+
+  `asyncDraw` on the 问题五-2 test drawing drops from ~18 s to ~11 s, and on
+  问题五-1 from ~10 s to ~5 s.
+
+- d48d6ce: Fix mesh-glyph picking so title-block INSERTs with border text are not selectable via the empty interior of the glyph union AABB; precise picks use per-placement boxes.
+- 9736c9a: Add an Options dialog (`OPTIONS` / `OP`) for display and selection preferences, wire `SELECTIONEFFECTCOLOR` into selection highlight paint, and align `PICKBOX` / `CURSORSIZE` with AutoCAD semantics (including syncing cursor size from the document on open).
+- feat: adds an Options dialog for display, selection, and mouse bindings, plus HTML host bridge lifecycle signals and opt-in 3D navigation in exports. Open-file progress can hide branding, locale picker choices are host-configurable, and Layout PDF plot/margins are fixed. Speeds up HTML export asyncDraw and PDF group removals, restores frustum culling in the offline HTML viewer, and hardens mesh-glyph picking and runtime plugin import packaging
+
 ## 1.8.2
 
 ### Patch Changes

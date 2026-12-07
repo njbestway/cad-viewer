@@ -6,6 +6,7 @@ import {
   AcDbOpenDatabaseOptions,
   AcDbSystemVariables,
   AcDbSysVarManager,
+  AcGeBox2d,
   log
 } from '@mlightcad/data-model'
 import { FontManager } from '@mlightcad/mtext-renderer'
@@ -185,6 +186,7 @@ import {
 } from './AcApOpenFileDialog.js'
 import { AcApOpenFileProfiler } from './AcApOpenFileProfiler.js'
 import { AcApOpenFileProgressController } from './AcApOpenFileProgressController.js'
+import { acapInstallRolloverTipsSync } from './AcApRolloverTips.js'
 import {
   checkWebworkerReadiness,
   DEFAULT_WEBWORKER_FILE_URLS,
@@ -388,6 +390,12 @@ export interface AcApDocManagerOptions {
   busyIndicatorHost?: HTMLElement
 
   /**
+   * Whether the open-file progress overlay displays the mlightcad logo.
+   * Does not affect the general busy indicator. Defaults to true.
+   */
+  openFileProgressShowBrand?: boolean
+
+  /**
    * Configuration for automatic plugin loading.
    *
    * Plugins can be loaded automatically during initialization from:
@@ -485,6 +493,15 @@ export interface AcApDocManagerOptions {
    * product/UX gate, not a DRM boundary: drawing data still exists in memory.
    */
   disableExport?: boolean
+
+  /**
+   * Whether idle pointer movement detects and highlights CAD entities and
+   * emits hover details. Selection and command previews remain available.
+   * Defaults to `true`; change it later via {@link AcApDocManager.entityHoverEnabled}.
+   * Orthogonal to `isShowEntityInfo` (card visibility only) and narrower
+   * than view `entitySelectionEnabled` (selection and hover together).
+   */
+  entityHoverEnabled?: boolean
 
   /**
    * Default options for files opened through the built-in OPEN command dialog.
@@ -707,6 +724,7 @@ export class AcApDocManager {
       container: options.container,
       calculateSizeCallback: callback
     })
+    view.entityHoverEnabled = options.entityHoverEnabled ?? true
     this._mainView = view
     const context = new AcApContext(view, doc)
     this._activeSession = new AcApDocSession(
@@ -739,6 +757,11 @@ export class AcApDocManager {
     // Keep read-only RIBBONSTATE aligned with isShowRibbon (RIBBON /
     // RIBBONCLOSE, status-bar toggle, simple-UI session override).
     acapInstallRibbonStateSync()
+    // Keep ROLLOVERTIPS aligned with isShowEntityInfo (Options, status bar,
+    // SETVAR / command-line sysvar).
+    acapInstallRolloverTipsSync(
+      () => this._activeSession?.doc.database ?? this.curDocument?.database
+    )
     // Annotative display depends on CANNOSCALE / ANNOALLVISIBLE; redraw when
     // either changes (status bar, command line, or script).
     AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {
@@ -759,7 +782,10 @@ export class AcApDocManager {
     this._dataSourceManager.register(new AcApUrlDataSource())
     const busyHost = options.busyIndicatorHost ?? view.container
     this._busyIndicatorHost = busyHost
-    this._openFileProgress = new AcApOpenFileProgressController(busyHost)
+    this._openFileProgress = new AcApOpenFileProgressController(
+      busyHost,
+      options.openFileProgressShowBrand
+    )
     this._openFileProgress.setSceneBusyGate(() => {
       const view = this.openProgressView
       // Progressive open hides at CONVERSION END (see-through path) and does
@@ -1126,6 +1152,23 @@ export class AcApDocManager {
   }
 
   /**
+   * Whether idle pointer hover detection is enabled in all viewer panes.
+   * Disabling it clears active hover highlights and details without changing
+   * selection. Newly created split views inherit this value.
+   *
+   * Mirrors {@link AcEdBaseView.entityHoverEnabled} on every pane. View-level
+   * {@link AcEdBaseView.entitySelectionEnabled} still gates both selection and
+   * hover when turned off.
+   */
+  get entityHoverEnabled(): boolean {
+    return this._mainView.entityHoverEnabled
+  }
+  set entityHoverEnabled(value: boolean) {
+    this._mainView.entityHoverEnabled = value
+    if (this._splitView) this._splitView.entityHoverEnabled = value
+  }
+
+  /**
    * Creates a second WebGL view in `container` for side-by-side comparison.
    *
    * Each document is converted into one view and stays there. Use
@@ -1143,6 +1186,7 @@ export class AcApDocManager {
           height: Math.max(1, container.clientHeight)
         })
       })
+      this._splitView.entityHoverEnabled = this._mainView.entityHoverEnabled
       // Each viewer owns its chrome. Install the same draw-style session
       // accessory (and its floating shortcut toolbar) the main view gets, so
       // side-by-side panes show and hide their shortcut toolbar together via
@@ -2791,10 +2835,13 @@ export class AcApDocManager {
         acdbHostApplicationServices().layoutManager.getActiveLayout(db)
       const layoutLimits = activeLayout?.limits
       const openViewMode = this.resolveOpenViewMode(options)
-      view.setOpenViewMode(openViewMode)
+      const autoSavedViewFallback =
+        options?.openViewMode == null && openViewMode === AcApOpenViewMode.Saved
+      view.setOpenViewMode(openViewMode, autoSavedViewFallback)
 
       const progressiveRendering = options?.progressiveRendering ?? false
       let framedSynchronously = false
+      let savedModelViewBox: AcGeBox2d | undefined
       const startExtentsFit = () => {
         if (progressiveRendering) {
           view.beginProgressiveOpenFit()
@@ -2834,6 +2881,7 @@ export class AcApDocManager {
         if (activeModelViewBox) {
           view.zoomTo(activeModelViewBox)
           framedSynchronously = true
+          savedModelViewBox = activeModelViewBox
         } else {
           startExtentsFit()
         }
@@ -2853,6 +2901,9 @@ export class AcApDocManager {
       // its completion callback instead of here (pre-fit camera is wrong).
       if (framedSynchronously) {
         AcApZoomCmd.rememberOriginalView(view, db.currentSpaceId)
+      }
+      if (autoSavedViewFallback && savedModelViewBox) {
+        view.validateAutoSavedModelView(savedModelViewBox)
       }
       // R14 / remapped-handle opens can leave the active sheet with `isLoaded`
       // set but zero scene entities. After the open drain, force a BTR reload

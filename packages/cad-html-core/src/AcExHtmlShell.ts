@@ -73,6 +73,8 @@ export const ACEX_HTML_SHELL_CSS = `
     /* Drawing overlays stay under chrome, session panel, and modal dialogs. */
     --mlcad-z-measure: 1;
     --mlcad-z-markup: 2;
+    /* ViewCube sits above measure/markup; below chrome toolbars. */
+    --mlcad-z-viewcube: 6;
     --ml-ui-grip-size: 8px;
     --ml-ui-grip-normal: #0080ff;
     --ml-ui-grip-hot: #ff0000;
@@ -91,6 +93,10 @@ export const ACEX_HTML_SHELL_CSS = `
     min-height: 0;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* Mounted on #mlcad-root (not canvas-host) so child z-index can clear overlays. */
+  #mlcad-root > .ml-viewcube-compass {
+    z-index: var(--mlcad-z-viewcube) !important;
   }
   #mlcad-canvas-host canvas,
   #mlcad-root > canvas {
@@ -641,6 +647,17 @@ export const ACEX_HTML_SHELL_CSS = `
     width: min(320px, calc(100vw - 2 * var(--mlcad-ui-inset) - var(--mlcad-toolbar-width) - var(--mlcad-drawer-gap)));
     height: 100%;
     max-height: var(--mlcad-review-max-height);
+  }
+
+  @media (min-width: ${ML_UI_MOBILE_MAX_WIDTH + 1}px) {
+    #mlcad-root.mlcad-host-controls #mlcad-review-drawer,
+    #mlcad-root.mlcad-host-controls #mlcad-measure-drawer {
+      position: relative;
+      left: auto;
+      top: auto;
+      margin-left: 0;
+      height: min(420px, var(--mlcad-review-max-height));
+    }
   }
 
   /*

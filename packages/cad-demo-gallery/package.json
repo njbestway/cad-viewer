@@ -1,11 +1,11 @@
 {
   "name": "@mlightcad/cad-demo-gallery",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "private": true,
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git"
+    "url": "https://github.com/mlightcad/mlightcad.git"
   },
   "scripts": {
     "pre-serve": "node ./copyDist.js",
@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@mlightcad/cad-diff-viewer-example": "workspace:*",
+    "@mlightcad/cad-html-exporter": "workspace:*",
     "@mlightcad/cad-simple-viewer-demo": "workspace:*",
     "@mlightcad/cad-editor-demo": "workspace:*",
     "@types/fs-extra": "^11.0.4",

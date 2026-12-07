@@ -7,8 +7,8 @@ settings:
 overrides:
   '@mlightcad/data-model': file:./vendor/njbestway-data-model-1.16.16.tgz
   '@njbestway/acad-rust-converter': workspace:*
-  '@mlightcad/libredwg-converter': 3.16.13
-  '@mlightcad/libredwg-web': 0.9.6
+  '@mlightcad/libredwg-converter': 3.16.16
+  '@mlightcad/libredwg-web': 0.9.10
   '@mlightcad/mtext-input-box': 0.3.10
   '@mlightcad/mtext-parser': file:./.forks/mtext-parser
   '@mlightcad/mtext-renderer': file:./.forks/mtext-renderer/packages/mtext-renderer
@@ -228,6 +228,9 @@ importers:
       '@mlightcad/cad-editor-demo':
         specifier: workspace:*
         version: link:../cad-editor-demo
+      '@mlightcad/cad-html-exporter':
+        specifier: workspace:*
+        version: link:../cad-html-exporter
       '@mlightcad/cad-simple-viewer-demo':
         specifier: workspace:*
         version: link:../cad-simple-viewer-demo
@@ -266,8 +269,8 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -447,8 +450,8 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -631,11 +634,11 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/libredwg-web':
-        specifier: 0.9.6
-        version: 0.9.6
+        specifier: 0.9.10
+        version: 0.9.10
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -742,8 +745,8 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -833,11 +836,11 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/libredwg-web':
-        specifier: 0.9.6
-        version: 0.9.6
+        specifier: 0.9.10
+        version: 0.9.10
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -1021,8 +1024,8 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -1103,8 +1106,8 @@ importers:
         specifier: file:../../vendor/njbestway-data-model-1.16.16.tgz
         version: file:vendor/njbestway-data-model-1.16.16.tgz
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.13
-        version: 3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
+        specifier: 3.16.16
+        version: 3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)
       '@mlightcad/mtext-parser':
         specifier: file:../../.forks/mtext-parser
         version: file:.forks/mtext-parser
@@ -2845,14 +2848,14 @@ packages:
       '@mlightcad/common': ^1.16.16
       '@mlightcad/geometry-engine': ^3.16.16
 
-  '@mlightcad/libredwg-converter@3.16.13':
-    resolution: {integrity: sha512-LvU6dddGnQRem0VzhT1P4X59fi7MytPHZMuB8d4xo7J8LYfR0z8DOXdVaoIWz2pEic4G3pKYdAxAT9zl6WNLiw==}
-    version: 3.16.13
+  '@mlightcad/libredwg-converter@3.16.16':
+    resolution: {integrity: sha512-1hKNJLEpzLpPhYDxUcN1l/k00T+Cs0GY78/2W/yUyTVhdNA0ZpxxfZelKR3TTarC4MoUoUGwINz0jIQg/hoC5g==}
+    version: 3.16.16
     peerDependencies:
-      '@mlightcad/data-model': ^1.16.13
+      '@mlightcad/data-model': ^1.16.16
 
-  '@mlightcad/libredwg-web@0.9.6':
-    resolution: {integrity: sha512-mfjdRXH16r/KSgkjQ2JA/7SLHuWa9PyhtirRS1ltGUCfshxPRHVo9j55lNT5exGttbb71hqF7Tal//yOqoIlOw==}
+  '@mlightcad/libredwg-web@0.9.10':
+    resolution: {integrity: sha512-XS4f534X39mg6mRc4UGCxElO9AvT9sPb3SCvyRWznFLkMlP3o4rbejVm2SUBKX1Zqb+vpQWvWvng43h8MAfZMw==}
     engines: {node: '>=20'}
 
   '@mlightcad/mtext-input-box@0.3.10':
@@ -9560,12 +9563,12 @@ snapshots:
       '@mlightcad/common': 1.16.16
       '@mlightcad/geometry-engine': 3.16.16(@mlightcad/common@1.16.16)
 
-  '@mlightcad/libredwg-converter@3.16.13(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)':
+  '@mlightcad/libredwg-converter@3.16.16(@mlightcad/data-model@file:vendor/njbestway-data-model-1.16.16.tgz)':
     dependencies:
       '@mlightcad/data-model': file:vendor/njbestway-data-model-1.16.16.tgz
-      '@mlightcad/libredwg-web': 0.9.6
+      '@mlightcad/libredwg-web': 0.9.10
 
-  '@mlightcad/libredwg-web@0.9.6': {}
+  '@mlightcad/libredwg-web@0.9.10': {}
 
   '@mlightcad/mtext-input-box@0.3.10(@mlightcad/mtext-parser@file:.forks/mtext-parser)(@mlightcad/mtext-renderer@file:.forks/mtext-renderer/packages/mtext-renderer(@mlightcad/mtext-parser@file:.forks/mtext-parser)(three@0.186.1))(three@0.186.1)':
     dependencies:

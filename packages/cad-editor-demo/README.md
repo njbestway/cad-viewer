@@ -76,6 +76,13 @@ On the upload screen, choose **Sign in to OneDrive**. After the viewer opens, us
 
 On the upload screen, choose **Sign in to Google Drive**, then **Open from Google Drive** (two separate clicks).
 
+### Initial view
+
+With **Auto** in Write mode, the saved model view is restored unless it lies
+entirely outside the drawing extents, in which case the drawing is fitted.
+Choose **Saved** to keep an off-screen saved view, or **Extents** to fit the
+drawing.
+
 ### Navigation defaults
 
 The opening screen's **Open options** includes a **Pan and orbit** quality
@@ -99,6 +106,41 @@ The UCS icon is visible by default and pinned to the corner. Use
 **View → Coordinates → UCS Icon** in the ribbon to toggle it. The UCS manager
 and `UCSICON` command share the viewport settings for visibility, placement,
 and selectability; `UCSICON` → **Properties** controls its appearance.
+
+### Mouse bindings
+
+Open the **Options** dialog from the main menu and switch to the
+**Mouse bindings** tab to customize selection, pan, orbit, and command
+confirmation buttons separately for 2D and 3D. Existing keyboard shortcuts are
+unchanged, and the wheel always zooms. Preferences are saved locally; the
+reset button restores built-in defaults.
+
+Both demos can set initial defaults in `.env.local` or the build environment:
+
+```dotenv
+VITE_MOUSE_BINDINGS='{"2d":{"select":"right","pan":"left","confirm":"middle"}}'
+```
+
+Omitted bindings use built-in defaults. Conflicting or invalid bindings cause
+an error. Restart Vite after changing the value and rebuild for production.
+Saved preferences override these defaults.
+
+For an embedded host, validate partial defaults before the first settings read:
+
+```ts
+import {
+  acapResolveMouseBindings,
+  AcApSettingManager
+} from '@mlightcad/cad-simple-viewer'
+
+AcApSettingManager.configure({
+  defaults: {
+    mouseBindings: acapResolveMouseBindings({
+      '2d': { select: 'right', pan: 'left', confirm: 'middle' }
+    })
+  }
+})
+```
 
 ### Production
 

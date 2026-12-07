@@ -72,6 +72,7 @@ jest.mock('../src/view', () => ({
     clear: jest.fn(),
     zoomToFitDrawing: jest.fn(),
     zoomToSmartExtents: jest.fn(),
+    getSmartDrawingExtents: jest.fn(async () => undefined),
     zoomTo: jest.fn(),
     ensureLayoutView: jest.fn(),
     bindDrawDatabase: jest.fn(),
@@ -383,13 +384,17 @@ jest.mock('@mlightcad/data-model', () => ({
     MODELBKCOLOR: 'MODELBKCOLOR',
     PAPERBKCOLOR: 'PAPERBKCOLOR',
     CANNOSCALE: 'CANNOSCALE',
-    ANNOALLVISIBLE: 'ANNOALLVISIBLE'
+    ANNOALLVISIBLE: 'ANNOALLVISIBLE',
+    ROLLOVERTIPS: 'ROLLOVERTIPS'
   },
   AcDbSysVarManager: {
     instance: jest.fn(() => ({
       getAllDescriptors: jest.fn(() => []),
       getDescriptor: jest.fn(() => undefined),
       registerVar: jest.fn(),
+      getVar: jest.fn(() => 0),
+      setVar: jest.fn(),
+      setRibbonState: jest.fn(),
       events: {
         sysVarChanged: {
           addEventListener: jest.fn(),
@@ -409,9 +414,10 @@ jest.mock('@mlightcad/data-model', () => ({
 }))
 
 import { AcApDocManager } from '../src/app/AcApDocManager'
+import { AcApProgress } from '../src/app/AcApProgress'
 import { acapDisposeNotificationService } from '../src/app/notification'
 
-describe('AcApDocManager font URL configuration', () => {
+describe('AcApDocManager initialization', () => {
   beforeEach(() => {
     ;(AcApDocManager as unknown as { _instance: unknown })._instance = undefined
     acapDisposeNotificationService()
@@ -427,6 +433,53 @@ describe('AcApDocManager font URL configuration', () => {
     mockLoadFonts.mockClear()
     mockLoadFonts.mockResolvedValue([])
   })
+
+  it.each([
+    ['default', undefined, true],
+    ['disabled', false, false]
+  ])(
+    'applies %s entity hover settings to both views',
+    (_description, option, expected) => {
+      AcApDocManager.createInstance({
+        simpleUi: false,
+        entityHoverEnabled: option
+      })
+      const manager = AcApDocManager.instance
+
+      expect(manager.entityHoverEnabled).toBe(expected)
+      expect(manager.mainView.entityHoverEnabled).toBe(expected)
+
+      manager.entityHoverEnabled = !expected
+      const splitView = manager.ensureSplitView({} as HTMLElement)
+      expect(splitView.entityHoverEnabled).toBe(!expected)
+
+      manager.entityHoverEnabled = expected
+      expect(manager.mainView.entityHoverEnabled).toBe(expected)
+      expect(splitView.entityHoverEnabled).toBe(expected)
+    }
+  )
+
+  it.each([
+    ['default', undefined, true],
+    ['disabled', false, false]
+  ])(
+    'configures %s open-file branding without changing the busy indicator',
+    (_description, showBrand, expected) => {
+      const progress = jest.mocked(AcApProgress)
+      progress.mockClear()
+
+      AcApDocManager.createInstance({
+        simpleUi: false,
+        openFileProgressShowBrand: showBrand
+      })
+
+      expect(progress).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ showBrand: expected })
+      )
+      expect(progress).toHaveBeenNthCalledWith(2, { host: expect.anything() })
+    }
+  )
 
   it('configures the font loader to download fonts from the custom base URL', async () => {
     const baseUrl = 'https://cdn.example.com/cad-data/'

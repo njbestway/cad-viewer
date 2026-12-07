@@ -2098,6 +2098,7 @@ export default {
     background: '背景色',
     initialView: 'HTML を開いたときの初期ビュー',
     viewerMode: 'オフライン ビューアのモード',
+    enable3DNavigation: '書き出した HTML で 3D ナビゲーションを有効にする',
     chunkSizeMiB: 'チャンク サイズ (MiB、複数ファイル パッケージ)',
     compressChunks: 'チャンクを圧縮 (複数ファイル パッケージ)',
     keywords: {
@@ -2174,6 +2175,11 @@ export default {
         display: '画面表示(D)',
         local: '画面表示',
         global: 'Display'
+      },
+      smart: {
+        display: 'スマート(S)',
+        local: 'スマート',
+        global: 'Smart'
       },
       text: {
         display: '文字(T)',

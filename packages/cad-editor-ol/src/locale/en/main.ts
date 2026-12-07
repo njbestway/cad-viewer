@@ -7,6 +7,7 @@ export default {
     export: 'Export to DXF',
     exportImage: 'Export to Image',
     options: 'Options',
+    quit: 'Exit',
     save: 'Save',
     exportDwg: 'Export to DWG',
     exportHtml: 'Export to HTML',

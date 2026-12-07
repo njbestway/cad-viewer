@@ -1,11 +1,11 @@
 {
   "name": "@mlightcad/cad-svg-converter",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git"
+    "url": "https://github.com/mlightcad/mlightcad.git"
   },
   "files": [
     "dist",
@@ -31,11 +31,11 @@
     "lint:fix": "eslint --fix --quiet src/"
   },
   "devDependencies": {
-    "@mlightcad/data-model": "1.16.11",
+    "@mlightcad/data-model": "1.16.16",
     "@types/svg-parser": "2.0.6"
   },
   "peerDependencies": {
-    "@mlightcad/data-model": "1.16.11"
+    "@mlightcad/data-model": "1.16.16"
   },
   "dependencies": {
     "svg-parser": "2.1.0"

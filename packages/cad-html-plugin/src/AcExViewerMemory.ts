@@ -98,9 +98,10 @@ export function removeSnapshotElement(element: HTMLElement): void {
  * precedes {@link releaseLayerGroupsGeometryCpuArrays}.
  *
  * Frustum culling is a separate trap: the upload pass uses the opening camera
- * (`initialView: 'current'` may leave the title block off-screen). CAD batches
- * set `frustumCulled = false` in the viewer runtime so that pass still uploads
- * every mesh before CPU arrays are dropped.
+ * (`initialView: 'current'` may leave the title block off-screen). Wrap that
+ * pass in {@link acexHtmlWithFrustumCullingDisabled} so every mesh still
+ * reaches the GPU before CPU arrays are dropped — then leave culling on for
+ * interactive frames (critical for paper layouts with many viewports).
  */
 export function acexHtmlWithAllLayerGroupsVisible(
   layerGroupMaps: Iterable<Map<string, THREE.Group>>,
@@ -122,6 +123,71 @@ export function acexHtmlWithAllLayerGroupsVisible(
   }
 }
 
+function acexHtmlIsDrawable(object: THREE.Object3D): boolean {
+  const drawable = object as THREE.Object3D & {
+    isMesh?: boolean
+    isLineSegments?: boolean
+    isLine?: boolean
+    isPoints?: boolean
+    geometry?: THREE.BufferGeometry
+  }
+  return (
+    (drawable.isMesh === true ||
+      drawable.isLineSegments === true ||
+      drawable.isLine === true ||
+      drawable.isPoints === true) &&
+    drawable.geometry?.isBufferGeometry === true
+  )
+}
+
+/**
+ * Runs `fn` with frustum culling forced off on every drawable under `roots`,
+ * then restores prior flags.
+ *
+ * Use only for the one-shot GPU upload render before
+ * {@link releaseLayerGroupsGeometryCpuArrays}. Keeping culling disabled for
+ * every interactive frame makes paper-space layouts with many viewports
+ * re-draw the full model in each scissor pass.
+ */
+export function acexHtmlWithFrustumCullingDisabled(
+  roots: Iterable<THREE.Object3D>,
+  fn: () => void
+): void {
+  const restored: Array<[THREE.Object3D, boolean]> = []
+  for (const root of roots) {
+    root.traverse(object => {
+      if (!acexHtmlIsDrawable(object)) return
+      restored.push([object, object.frustumCulled])
+      object.frustumCulled = false
+    })
+  }
+  try {
+    fn()
+  } finally {
+    for (const [object, culled] of restored) {
+      object.frustumCulled = culled
+    }
+  }
+}
+
+/**
+ * Computes AABB / bounding spheres while CPU attribute arrays are still
+ * resident. Frustum culling after {@link releaseLayerGroupsGeometryCpuArrays}
+ * needs these volumes — Three.js cannot rebuild them from emptied buffers.
+ */
+export function acexHtmlEnsureGeometryBoundingVolumes(
+  layerGroups: Map<string, THREE.Group>
+): void {
+  for (const group of layerGroups.values()) {
+    group.traverse(object => {
+      if (!acexHtmlIsDrawable(object)) return
+      const geometry = (object as THREE.Mesh).geometry
+      if (!geometry.boundingBox) geometry.computeBoundingBox()
+      if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+    })
+  }
+}
+
 /**
  * Drops CPU-side typed arrays for static CAD geometry after the first GPU upload.
  *
@@ -135,27 +201,16 @@ export function acexHtmlWithAllLayerGroupsVisible(
 export function releaseLayerGroupsGeometryCpuArrays(
   layerGroups: Map<string, THREE.Group>
 ): void {
+  // Bounding volumes must be captured before attribute arrays are emptied;
+  // interactive frames rely on frustum culling after this release.
+  acexHtmlEnsureGeometryBoundingVolumes(layerGroups)
   for (const group of layerGroups.values()) {
     group.traverse(object => {
       // Use Three.js type flags instead of instanceof: objects created by a
       // second copy of Three.js (or by the Jest LineSegments2 mock) may not
       // share constructors with the copy imported in this module.
-      const drawable = object as THREE.Object3D & {
-        isMesh?: boolean
-        isLineSegments?: boolean
-        isLine?: boolean
-        isPoints?: boolean
-        geometry?: THREE.BufferGeometry
-      }
-      if (
-        (drawable.isMesh ||
-          drawable.isLineSegments ||
-          drawable.isLine ||
-          drawable.isPoints) &&
-        drawable.geometry?.isBufferGeometry === true
-      ) {
-        releaseBufferGeometryCpuArrays(drawable.geometry)
-      }
+      if (!acexHtmlIsDrawable(object)) return
+      releaseBufferGeometryCpuArrays((object as THREE.Mesh).geometry)
     })
   }
 }

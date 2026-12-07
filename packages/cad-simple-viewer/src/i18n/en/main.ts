@@ -1,3 +1,41 @@
+export const acapMouseBindingLabels = {
+  title: 'Mouse bindings',
+  close: 'Close',
+  mode2d: '2D view',
+  mode3d: '3D orbit mode',
+  select: 'Select / pick',
+  pan: 'Pan',
+  orbit: 'Orbit',
+  confirm: 'Confirm command',
+  button: 'Mouse button',
+  left: 'Left button',
+  middle: 'Middle button',
+  right: 'Right button',
+  hint: 'The mouse wheel always zooms. Click confirms; drag pans or orbits.',
+  conflict: 'These actions cannot use the same mouse button:',
+  reset: 'Restore built-in defaults',
+  cancel: 'Cancel',
+  save: 'Save'
+}
+
+export const acapViewCubeLabels = {
+  top: 'TOP',
+  bottom: 'BOTTOM',
+  front: 'FRONT',
+  back: 'BACK',
+  left: 'LEFT',
+  right: 'RIGHT',
+  compassAria: 'ViewCube compass',
+  home: 'Home view',
+  setHome: 'Set Current View as Home',
+  rollCw: 'Roll view clockwise',
+  rollCcw: 'Roll view counterclockwise',
+  ucsMenu: 'UCS menu',
+  ucsWorld: 'World',
+  ucsPrevious: 'Previous',
+  ucsUnnamed: 'Unnamed'
+}
+
 export default {
   document: {
     untitled: 'Untitled'
@@ -141,6 +179,7 @@ export default {
     copyright: '© {year} mlightcad. All rights reserved.',
     ok: 'OK'
   },
+  mouseBindings: acapMouseBindingLabels,
   optionsDlg: {
     title: 'Options',
     close: 'Close',
@@ -153,6 +192,9 @@ export default {
     colorTheme: 'Color theme',
     themeDark: 'Dark',
     themeLight: 'Light',
+    showRolloverToolTips: 'Show rollover ToolTips',
+    showRolloverToolTipsHint:
+      'Show entity details when the cursor pauses over an object (ROLLOVERTIPS).',
     layoutElements: 'Layout Elements',
     displayLayoutTabs: 'Display Layout and Model tabs',
     crosshairSize: 'Crosshair size',
@@ -282,21 +324,5 @@ export default {
       measurements: 'Measurements'
     }
   },
-  viewCube: {
-    top: 'TOP',
-    bottom: 'BOTTOM',
-    front: 'FRONT',
-    back: 'BACK',
-    left: 'LEFT',
-    right: 'RIGHT',
-    compassAria: 'ViewCube compass',
-    home: 'Home view',
-    setHome: 'Set Current View as Home',
-    rollCw: 'Roll view clockwise',
-    rollCcw: 'Roll view counterclockwise',
-    ucsMenu: 'UCS menu',
-    ucsWorld: 'World',
-    ucsPrevious: 'Previous',
-    ucsUnnamed: 'Unnamed'
-  }
+  viewCube: acapViewCubeLabels
 }

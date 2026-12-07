@@ -41,6 +41,33 @@ jest.mock('../src/i18n', () => ({
 }))
 
 import { AcApOpenFileProgressController } from '../src/app/AcApOpenFileProgressController'
+import { AcApProgress } from '../src/app/AcApProgress'
+
+describe('AcApOpenFileProgressController branding', () => {
+  beforeEach(() => {
+    mockProgressInstances.length = 0
+    jest.mocked(AcApProgress).mockClear()
+  })
+
+  it.each([
+    ['default', undefined, true],
+    ['disabled', false, false],
+    ['enabled', true, true]
+  ] as const)(
+    'passes %s showBrand through to AcApProgress',
+    (_description, showBrand, expected) => {
+      if (showBrand === undefined) {
+        new AcApOpenFileProgressController({} as HTMLElement)
+      } else {
+        new AcApOpenFileProgressController({} as HTMLElement, showBrand)
+      }
+
+      expect(AcApProgress).toHaveBeenCalledWith(
+        expect.objectContaining({ showBrand: expected })
+      )
+    }
+  )
+})
 
 describe('AcApOpenFileProgressController', () => {
   let controller: AcApOpenFileProgressController

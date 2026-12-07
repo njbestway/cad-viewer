@@ -4,7 +4,9 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 
 import {
+  acexHtmlEnsureGeometryBoundingVolumes,
   acexHtmlWithAllLayerGroupsVisible,
+  acexHtmlWithFrustumCullingDisabled,
   assignLayoutGeometryFrom,
   layoutHasBatchGeometry,
   releaseInactiveLayoutBatchBuffers,
@@ -183,6 +185,41 @@ describe('AcExViewerMemory', () => {
     expect(shown.visible).toBe(true)
   })
 
+  it('acexHtmlWithFrustumCullingDisabled forces culling off during fn then restores', () => {
+    const root = new THREE.Group()
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(f32([0, 0, 0, 1, 0, 0]), 3)
+    )
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial())
+    mesh.frustumCulled = true
+    root.add(mesh)
+    const seen: boolean[] = []
+
+    acexHtmlWithFrustumCullingDisabled([root], () => {
+      seen.push(mesh.frustumCulled)
+    })
+
+    expect(seen).toEqual([false])
+    expect(mesh.frustumCulled).toBe(true)
+  })
+
+  it('acexHtmlEnsureGeometryBoundingVolumes computes spheres before CPU release', () => {
+    const group = new THREE.Group()
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(f32([0, 0, 0, 2, 0, 0]), 3)
+    )
+    group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()))
+
+    expect(geometry.boundingSphere).toBeNull()
+    acexHtmlEnsureGeometryBoundingVolumes(new Map([['0', group]]))
+    expect(geometry.boundingSphere).not.toBeNull()
+    expect(geometry.boundingSphere!.radius).toBeGreaterThan(0)
+  })
+
   it('releaseLayerGroupsGeometryCpuArrays empties geometry attribute arrays', () => {
     const group = new THREE.Group()
     const geometry = new THREE.BufferGeometry()
@@ -196,6 +233,7 @@ describe('AcExViewerMemory', () => {
 
     const position = geometry.getAttribute('position') as THREE.BufferAttribute
     expect(position.array).toHaveLength(0)
+    expect(geometry.boundingSphere).not.toBeNull()
   })
 
   it('releaseLayerGroupsGeometryCpuArrays empties LineSegments2 geometry buffers', () => {

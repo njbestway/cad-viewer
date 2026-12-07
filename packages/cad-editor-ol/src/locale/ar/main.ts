@@ -11,7 +11,8 @@ export default {
     exportDwg: 'تصدير إلى DWG',
     exportHtml: 'تصدير إلى HTML',
     exportPdf: 'تصدير إلى PDF',
-    exportSvg: 'تصدير إلى SVG'
+    exportSvg: 'تصدير إلى SVG',
+    quit: 'خروج'
   },
   ribbon: {
     tab: {

@@ -2,13 +2,14 @@
 
 import './helpers/installTextCodecs'
 
+import { AcExHtmlI18n } from '@mlightcad/cad-html-core'
+
 import {
   ACEX_HTML_MAX_PASSWORD_ATTEMPTS,
   lockAcExHtmlAccessGate,
   promptAcExHtmlAccessPassword,
   showAcExHtmlAccessExpired
 } from '../src/AcExHtmlAccessGate'
-import { AcExHtmlI18n } from '@mlightcad/cad-html-core'
 
 describe('AcExHtmlAccessGate', () => {
   beforeEach(() => {
@@ -64,6 +65,26 @@ describe('AcExHtmlAccessGate', () => {
     jest.useRealTimers()
   })
 
+  it('notifies once when access expires while waiting for a password', async () => {
+    jest.useFakeTimers()
+    const onExpire = jest.fn()
+    const promptPromise = promptAcExHtmlAccessPassword(new AcExHtmlI18n('en'), {
+      expiresAt: Date.now() + 1500,
+      onExpire
+    })
+    const rejection = expect(promptPromise).rejects.toThrow('Access expired.')
+    await jest.advanceTimersByTimeAsync(4000)
+    await rejection
+    expect(onExpire).toHaveBeenCalledTimes(1)
+    expect(
+      document
+        .getElementById('mlcad-access-gate')
+        ?.classList.contains('mlcad-access-gate--expired')
+    ).toBe(true)
+    expect(document.getElementById('mlcad-access-gate')?.hidden).toBe(false)
+    jest.useRealTimers()
+  })
+
   it('shows expiry info and a wrong-password error on the next prompt', async () => {
     const i18n = new AcExHtmlI18n('zh')
     const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000
@@ -84,9 +105,9 @@ describe('AcExHtmlAccessGate', () => {
       'mlcad-access-password'
     ) as HTMLInputElement
     input.value = 'secret'
-    document.getElementById('mlcad-access-form')?.dispatchEvent(
-      new Event('submit', { cancelable: true })
-    )
+    document
+      .getElementById('mlcad-access-form')
+      ?.dispatchEvent(new Event('submit', { cancelable: true }))
 
     await expect(promptPromise).resolves.toBe('secret')
   })

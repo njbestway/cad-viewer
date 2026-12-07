@@ -6,7 +6,37 @@ title: 'リリース別アップグレード変更履歴'
 
 本書は `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` および関連パッケージの公開 API とモジュールのアップグレード変更をリリースごとに記録します。パッケージ一式を対象バージョンへアップグレードする手順は[同期アップグレードガイド](./upgrade-guide)を参照してください。
 
-## 1.9.0: オプション、PICKBOX、既定のナビゲーション品質
+## 1.8.3: オプション、PICKBOX、既定のナビゲーション品質
+
+::: info ブランドなしの開図プログレス（任意）
+`AcApDocManagerOptions.openFileProgressShowBrand`（既定 **`true`**）は、ファイルを開く進捗オーバーレイに mlightcad ロゴを出すかどうかを制御します。ホワイトラベル向けには `false` にしてください。一般的なビジーインジケータには影響しません。
+:::
+
+::: info シンプル UI の言語ピッカーを制限する
+`AcUiSimpleUiOptions.localeChoices` により、ホストは組み込み言語メニューを制限できます（例: `simpleUi: { localeChoices: ['en', 'ja'] }`）。翻訳カタログは削除されず、`AcApI18n.setCurrentLocale` もブロックされません。省略時は従来どおり 7 言語すべてです。無効なリスト（空、重複、未知コード）は chrome の正規化 / `start` 時に例外を投げます。
+:::
+
+::: info HTML ビューア ホストのライフサイクル シグナル
+信頼されたホストへの埋め込みは、起動、アクセス ゲート、コマンド準備完了、最初に描画されたシーン、読み込み失敗について、追加の `lifecycle` `postMessage` イベント（`@mlightcad/cad-html-core` の `AcExHtmlHostLifecycleState`）を受け取ります。`hello` は現在のライフサイクルを再送します。シーンの準備完了は他のレイアウト、OSNAP、非同期テクスチャを待ちません。iframe はオーバーレイの下でサイズを保ってください。既存の `ready` / コマンド通信は変わりません。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge#lifecycle-stages) を参照してください。
+:::
+
+::: info オプトインの HTML 3D ナビゲーション
+HTML 書き出しに **`enable3DNavigation`**（既定 **`false`**）が追加されました。true の場合、オフライン ビューアは 2D からモデル空間オービットへ切り替えでき、共有の ViewCube/コンパスを使えます。ファイルは引き続き 2D で開きます。`AcApHtmlExportOptions` / HTML エクスポーター、`chtml` ダイアログの表示タブ、またはビューアモードの後の新しい `-chtml` の Yes/No プロンプトで設定します。`-chtml` に答える `.scr` スクリプトを更新してください（`Measure`/`View` の後に `No` または `Yes` を挿入）。同梱の CLI サンプルには既に `No` があります。フラグを省略すると従来どおり 2D 専用 HTML のままです。
+:::
+
+::: info オプトインの HTML ビューア ホスト ブリッジ
+エクスポートしたオフライン HTML ビューアは、親アプリ埋め込み用に origin 検証付き `postMessage` ブリッジをオプトインできます。`AcApHtmlExportOptions` / HTML エクスポーターに `hostBridge: { parentOrigin }` を渡します（正確な `http:` / `https:` origin のみ）。スタンドアロン出力ではオプションを省略し、従来どおりです。ホストは `?toolbar=host` を付けると、接続成功後に組み込みオフライン ツールバーを隠せます。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge) を参照してください。
+:::
+
+::: info PDF のペーパ Layout プロットとモデル空間 Smart フィット
+ペーパ空間の PDF ページは、ページ設定の**用紙サイズ**がある場合 AutoCAD の Plot Area = Layout と同様に扱います（MediaBox は `plotPaperSize`、用紙単位 1:1、原点はレイアウト `(0,0)`）。`LAYOUT.plotsettings` を取り込む `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` が必要です。用紙サイズがない場合は、クラスタ化した描画範囲にフォールバックします（タイトルブロックを切り落としていた旧来の 1.5× ビューポート INSERT フィルタは削除済み）。
+
+`AcExPdfExportOptions.modelSpaceFit` は `'display' | 'extents' | 'smart'` になりました。**`'extents'`** は真の幾何和集合（AutoCAD Extents）です。**`'smart'`** は従来の外れ値クラスタ動作で、**デフォルト**です（旧デフォルトの誤称 `'extents'` を置き換え）。旧 `'extents'` 名でクラスタを使っていた場合は `'smart'` を明示してください。
+:::
+
+::: info Write モードの Auto は画面外の保存モデルビューからフォールバックします
+`openViewMode` を省略し Write モードが Saved に解決される場合（デモの **Auto**）、モデル空間の VPORT `*ACTIVE` が変換済み図面範囲の**完全に外側**にあると、ジオメトリ準備後にその範囲へ再フレーミングします。`openViewMode: AcApOpenViewMode.Saved` を明示した場合は、画面外でも保存ビューを復元します。Read/Review の既定（Extents）は変わりません。詳細は[シンプル CAD ビューアの統合](./integrate-simple-cad-viewer.md#viewer-options)を参照してください。
+:::
 
 ::: info `PICKBOX` は AutoCAD の高さ意味に合わせます
 この変更を含むリリース以降（対応する `@mlightcad/data-model` も必要）、`PICKBOX` はオブジェクト選択ターゲットの**全高**（ピクセル）を表し、AutoCAD と同じ意味です（半分サイズではありません）。既定値は **10** から AutoCAD の **3** に変わります（範囲 **0–50**）。オプションダイアログのプレビュー、十字カーソルのピックボックス、ピックヒット半径（`selectionBoxSize` = `PICKBOX / 2`）はすべてこの値に従います。以前の半分サイズ解釈で大きな `PICKBOX` を保存していた場合は、アップグレード後に再調整してください。
@@ -20,6 +50,10 @@ title: 'リリース別アップグレード変更履歴'
 - `AcApSettingManager.instance` に初めてアクセスする前に `configure({ defaults: { navigationQuality: 'performance' } })` を呼び出してください。
 - プレビュー版の `isNavigationLodEnabled` を使っていた場合は削除してください。保存済みの値は読み込み時に除去されます。
   :::
+
+::: info 設定可能なマウスの割り当て
+このリリースでは `AcApSettings.mouseBindings` も追加します。組み込みの操作は従来どおりです。完全な `AcApSettings` オブジェクトを作成するコードには、たとえば `mouseBindings: acapDefaultMouseBindings()` のように `mouseBindings` を追加してください。`Partial<AcApSettings>` を使う場合は変更不要です。ホストは `acapResolveMouseBindings` で部分的な既定値を検証してから `configure` に渡せます。保存済みのマウス設定はホストの既定値より優先され、ダイアログで組み込みの既定値に戻して保存すると、その値がユーザー設定になります。
+:::
 
 ## 1.8.2: ナビゲーションと UCS の設定
 

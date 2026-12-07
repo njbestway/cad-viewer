@@ -1,6 +1,9 @@
 import type { AcExHtmlPackageManifest } from '@mlightcad/cad-html-core'
 import type {
   AcExHtmlExtents,
+  AcExHtmlHostCommand,
+  AcExHtmlHostLifecycleState,
+  AcExHtmlHostState,
   AcExHtmlLayoutSnapshot,
   AcExHtmlLineBatch,
   AcExHtmlMeshBatch,
@@ -22,7 +25,11 @@ import {
   acexHtmlDecryptEmbeddedManifest,
   acexHtmlParseEmbeddedPackageConfig
 } from '@mlightcad/cad-html-core'
-import { acexHtmlDetectLocale, AcExHtmlI18n } from '@mlightcad/cad-html-core'
+import {
+  acexHtmlDetectLocale,
+  AcExHtmlI18n,
+  acexHtmlNormalizeHostBridgeConfig
+} from '@mlightcad/cad-html-core'
 import { AcExHtmlIcons } from '@mlightcad/cad-html-core'
 import {
   ACEX_PACKAGE_DIRECTORY_ORIGIN,
@@ -63,7 +70,7 @@ import {
   acexHtmlSnapshotPayloadToCompressedBytes
 } from '@mlightcad/cad-html-core'
 import { ACEX_MAX_COMPRESSED_BYTES } from '@mlightcad/cad-html-core'
-import { accmYieldForPaint, FLOAT_TOL } from '@mlightcad/data-model'
+import { accmYieldForPaint, FLOAT_TOL, log } from '@mlightcad/data-model'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
@@ -87,17 +94,48 @@ import {
 } from './AcExHtmlDrawerSheet.js'
 import { setupAcExHtmlExpiryMonitor } from './AcExHtmlExpiryUi.js'
 import {
+  AcExHtmlHostBridgeError,
+  type AcExHtmlHostLifecycleBridgeController,
+  setupAcExHtmlHostBridge,
+  setupAcExHtmlHostLifecycleBridge
+} from './AcExHtmlHostBridge.js'
+import {
   type AcExHtmlMainToolbarController,
+  type AcExHtmlMainToolbarHandlers,
   setupAcExHtmlMainToolbar
 } from './AcExHtmlMainToolbar.js'
 import { setupAcExHtmlMeasurePanel } from './AcExHtmlMeasurePanel.js'
 import { setupAcExHtmlMeasureSettings } from './AcExHtmlMeasureSettings.js'
+import { acexHtmlMouseButtons } from './AcExHtmlMouseButtons.js'
+import {
+  AcExHtmlMouseSettings,
+  acexHtmlReadMouseBindings
+} from './AcExHtmlMouseSettings.js'
 import { setupAcExHtmlNavTools } from './AcExHtmlNavTools.js'
+import {
+  acexHtmlCacheOrbitBounds,
+  acexHtmlComputeOrbitBounds,
+  acexHtmlFitOrbitCamera,
+  acexHtmlFitOrbitDepth
+} from './AcExHtmlOrbitCamera.js'
 import { promptAcExHtmlPackageSource } from './AcExHtmlPackageSourceGate.js'
 import { setupAcExHtmlReviewPanel } from './AcExHtmlReviewPanel.js'
-import { acexSyncHtmlShortCutSelection } from './AcExHtmlShortCutSelection.js'
+import {
+  type AcExHtmlShortCutSelectionContext,
+  acexOpenHtmlSelectionColor,
+  acexOpenHtmlSelectionTextHeight,
+  acexSyncHtmlShortCutSelection
+} from './AcExHtmlShortCutSelection.js'
 import { setupAcExHtmlShortCutToolbar } from './AcExHtmlShortCutToolbar.js'
 import {
+  acapMatchesMouseConfirm,
+  acapMatchesMouseSelection,
+  type AcApMouseBindings,
+  acapRegisterHtmlViewerControlsI18n,
+  acapResolveMouseNavigation,
+  AcApViewCubeCompassController,
+  AcApViewCubeCompassOverlay,
+  type AcApViewCubeOrientation,
   acedClearDomSelection,
   acedGuardCanvasTouchCallout
 } from './AcExHtmlSimpleViewerUi.js'
@@ -143,6 +181,7 @@ import {
 } from './AcExSnapLoupe.js'
 import {
   acexIsSimulatedMouseEnabled,
+  acexSetSimulatedMouseEnabled,
   type AcExTouchPickHudHost,
   acexTouchPickStrategy
 } from './AcExTouchPickStrategy.js'
@@ -154,6 +193,7 @@ import {
 import { acexMaybeShowTouchPointTutorial } from './AcExTouchPointTutorial.js'
 import {
   acexHtmlWithAllLayerGroupsVisible,
+  acexHtmlWithFrustumCullingDisabled,
   assignLayoutGeometryFrom,
   layoutHasBatchGeometry,
   releaseInactiveLayoutBatchBuffers,
@@ -220,6 +260,7 @@ function wireStatusBarVisibility(el: HTMLElement): void {
 }
 
 const ACEX_HTML_THEME_STORAGE_KEY = 'mlcad-html-theme'
+const ACEX_HTML_VIEWCUBE_STORAGE_KEY = 'mlcad-html-viewcube-compass'
 
 type AcExHtmlTheme = 'dark' | 'light'
 
@@ -231,6 +272,25 @@ function loadStoredTheme(): AcExHtmlTheme {
     /* private mode */
   }
   return 'dark'
+}
+
+function loadStoredViewCubeVisible(): boolean {
+  try {
+    const raw = localStorage.getItem(ACEX_HTML_VIEWCUBE_STORAGE_KEY)
+    if (raw === '0' || raw === 'false') return false
+    if (raw === '1' || raw === 'true') return true
+  } catch {
+    /* private mode */
+  }
+  return true
+}
+
+function storeViewCubeVisible(visible: boolean): void {
+  try {
+    localStorage.setItem(ACEX_HTML_VIEWCUBE_STORAGE_KEY, visible ? '1' : '0')
+  } catch {
+    /* private mode */
+  }
 }
 
 function applyHtmlTheme(theme: AcExHtmlTheme): void {
@@ -349,6 +409,42 @@ function flipNearBlackWhiteMaterials(root: THREE.Object3D): void {
   })
 }
 
+interface AcExHtmlHostContext {
+  parentOrigin: string
+  lifecycle: AcExHtmlHostLifecycleBridgeController
+}
+
+function setLifecycleGate(
+  host: AcExHtmlHostContext | null,
+  gate: Extract<AcExHtmlHostLifecycleState, { stage: 'access-gate' }>['gate']
+): void {
+  host?.lifecycle.update({ stage: 'access-gate', gate, failure: null })
+}
+
+function failLifecycle(
+  host: AcExHtmlHostContext | null,
+  failure: Extract<AcExHtmlHostLifecycleState, { stage: 'failed' }>['failure']
+): void {
+  host?.lifecycle.update({ stage: 'failed', gate: null, failure })
+}
+
+function resumeLifecycle(host: AcExHtmlHostContext | null): void {
+  host?.lifecycle.update({ stage: 'started', gate: null, failure: null })
+}
+
+function isLifecycleAccessExpired(host: AcExHtmlHostContext | null): boolean {
+  const state = host?.lifecycle.getState()
+  return state?.stage === 'access-gate' && state.gate === 'expired'
+}
+
+function isAccessGateExpired(): boolean {
+  return (
+    document
+      .getElementById('mlcad-access-gate')
+      ?.classList.contains('mlcad-access-gate--expired') === true
+  )
+}
+
 /**
  * Opens a self-contained HTML that embeds progressive ACEX chunks
  * (`#mlcad-package` with `mode: "embedded"`).
@@ -358,7 +454,8 @@ function flipNearBlackWhiteMaterials(root: THREE.Object3D): void {
  */
 async function openAcExHtmlEmbeddedPackageSession(
   packageEl: HTMLElement,
-  i18n: AcExHtmlI18n
+  i18n: AcExHtmlI18n,
+  host: AcExHtmlHostContext | null
 ): Promise<{
   manifest: AcExHtmlPackageManifest
   decryptKey: CryptoKey | null
@@ -369,6 +466,7 @@ async function openAcExHtmlEmbeddedPackageSession(
     showViewerError(
       i18n.t('status.loadFailed', { error: 'Invalid embedded package.' })
     )
+    failLifecycle(host, 'startup')
     return null
   }
 
@@ -378,6 +476,7 @@ async function openAcExHtmlEmbeddedPackageSession(
 
   if (access && acexHtmlIsAccessExpired(access)) {
     showAcExHtmlAccessExpired(i18n, expiresAt)
+    setLifecycleGate(host, 'expired')
     return null
   }
 
@@ -389,17 +488,20 @@ async function openAcExHtmlEmbeddedPackageSession(
       showViewerError(
         i18n.t('status.loadFailed', { error: 'Missing access metadata.' })
       )
+      failLifecycle(host, 'startup')
       return null
     }
 
     let failedAttempts = 0
     let pendingError: 'access.wrongPassword' | undefined
 
+    setLifecycleGate(host, 'password')
     while (failedAttempts < ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
       try {
         const password = await promptAcExHtmlAccessPassword(i18n, {
           errorKey: pendingError,
-          expiresAt
+          expiresAt,
+          onExpire: () => setLifecycleGate(host, 'expired')
         })
         pendingError = undefined
         try {
@@ -411,20 +513,43 @@ async function openAcExHtmlEmbeddedPackageSession(
           decryptKey = key
           break
         } catch {
+          if (expiresAt != null && Date.now() > expiresAt) {
+            showAcExHtmlAccessExpired(i18n, expiresAt)
+            setLifecycleGate(host, 'expired')
+            return null
+          }
           failedAttempts++
           if (failedAttempts >= ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
             lockAcExHtmlAccessGate(i18n)
+            setLifecycleGate(host, 'locked')
             return null
           }
           pendingError = 'access.wrongPassword'
         }
       } catch {
+        // Expiry cancels the password prompt after the gate is already marked.
+        if (isLifecycleAccessExpired(host) || isAccessGateExpired()) {
+          setLifecycleGate(host, 'expired')
+          return null
+        }
+        failLifecycle(host, 'startup')
         return null
       }
     }
     if (!manifest || !decryptKey) {
+      if (isLifecycleAccessExpired(host) || isAccessGateExpired()) {
+        setLifecycleGate(host, 'expired')
+        return null
+      }
+      failLifecycle(host, 'startup')
       return null
     }
+    if (expiresAt != null && Date.now() > expiresAt) {
+      showAcExHtmlAccessExpired(i18n, expiresAt)
+      setLifecycleGate(host, 'expired')
+      return null
+    }
+    resumeLifecycle(host)
   } else {
     manifest = config.manifest
   }
@@ -446,12 +571,13 @@ async function openAcExHtmlPackageSession(options: {
   search: string
   configManifestUrl?: string
   i18n: AcExHtmlI18n
+  host: AcExHtmlHostContext | null
 }): Promise<{
   manifest: AcExHtmlPackageManifest
   manifestUrl: string
   fetchImpl: typeof fetch
 } | null> {
-  const { i18n } = options
+  const { host, i18n } = options
   const initial = acexHtmlChooseInitialManifestHref({
     search: options.search,
     configManifestUrl: options.configManifestUrl
@@ -497,6 +623,7 @@ async function openAcExHtmlPackageSession(options: {
         ? i18n.t('package.invalidManifest', { error: first.error.message })
         : i18n.t('package.loadFailed', { error: first.error.message })
     showViewerError(message)
+    failLifecycle(host, 'startup')
     return null
   }
 
@@ -509,6 +636,7 @@ async function openAcExHtmlPackageSession(options: {
     | undefined = 'package.manifestNotFound'
   let gateErrorMessage: string | undefined
 
+  setLifecycleGate(host, 'package-source')
   for (;;) {
     let choice: Awaited<ReturnType<typeof promptAcExHtmlPackageSource>>
     try {
@@ -518,12 +646,14 @@ async function openAcExHtmlPackageSession(options: {
       })
     } catch {
       showViewerError(i18n.t('package.manifestNotFound'))
+      failLifecycle(host, 'startup')
       return null
     }
 
     if (choice.kind === 'url') {
       const loaded = await tryUrl(choice.href)
       if (loaded.ok) {
+        resumeLifecycle(host)
         return {
           manifest: loaded.manifest,
           manifestUrl: loaded.manifestUrl,
@@ -542,6 +672,7 @@ async function openAcExHtmlPackageSession(options: {
 
     const loaded = await tryUrl(choice.manifestUrl, choice.fetchImpl)
     if (loaded.ok) {
+      resumeLifecycle(host)
       return {
         manifest: loaded.manifest,
         manifestUrl: loaded.manifestUrl,
@@ -559,12 +690,46 @@ async function openAcExHtmlPackageSession(options: {
 }
 
 function bootstrap(): void {
-  void accmYieldForPaint().then(() => startViewer())
+  let host: AcExHtmlHostContext | null = null
+  const configElement = document.getElementById('mlcad-host-bridge')
+  if (configElement && window.parent !== window) {
+    try {
+      const config: unknown = JSON.parse(configElement.textContent ?? '')
+      if (
+        typeof config !== 'object' ||
+        config === null ||
+        !('parentOrigin' in config) ||
+        typeof config.parentOrigin !== 'string'
+      ) {
+        throw new Error('Invalid host bridge configuration')
+      }
+      const { parentOrigin } = acexHtmlNormalizeHostBridgeConfig({
+        parentOrigin: config.parentOrigin
+      })
+      const lifecycle = setupAcExHtmlHostLifecycleBridge({
+        window,
+        parentOrigin
+      })
+      host = { parentOrigin, lifecycle }
+      window.addEventListener('pagehide', lifecycle.dispose, { once: true })
+    } catch (error) {
+      console.error('Could not start HTML host bridge', error)
+    }
+  }
+  void accmYieldForPaint()
+    .then(() => startViewer(host))
+    .catch(error => {
+      console.error('Could not start HTML viewer', error)
+      const i18n = new AcExHtmlI18n(acexHtmlDetectLocale())
+      showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
+      failLifecycle(host, 'startup')
+    })
 }
 
 async function resolveSnapshotPayload(
   snapshotEl: HTMLElement,
-  i18n: AcExHtmlI18n
+  i18n: AcExHtmlI18n,
+  host: AcExHtmlHostContext | null
 ): Promise<{ payload: string; expiresAt: number | null } | null> {
   const accessEl = document.getElementById('mlcad-access')
   const manifest = acexHtmlParseAccessManifest(accessEl?.textContent)
@@ -572,6 +737,7 @@ async function resolveSnapshotPayload(
 
   if (manifest && acexHtmlIsAccessExpired(manifest)) {
     showAcExHtmlAccessExpired(i18n, expiresAt)
+    setLifecycleGate(host, 'expired')
     return null
   }
 
@@ -585,41 +751,60 @@ async function resolveSnapshotPayload(
     showViewerError(
       i18n.t('status.loadFailed', { error: 'Missing access metadata.' })
     )
+    failLifecycle(host, 'startup')
     return null
   }
 
   let failedAttempts = 0
   let pendingError: 'access.wrongPassword' | undefined
 
+  setLifecycleGate(host, 'password')
   while (failedAttempts < ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
     try {
       const password = await promptAcExHtmlAccessPassword(i18n, {
         errorKey: pendingError,
-        expiresAt
+        expiresAt,
+        onExpire: () => setLifecycleGate(host, 'expired')
       })
       pendingError = undefined
       try {
         const encoding = acexHtmlParseBinaryEncoding(
           snapshotEl.getAttribute('type')
         )
-        return {
-          payload: await acexHtmlDecryptSnapshotPayload(
-            password,
-            payload,
-            manifest.salt,
-            encoding
-          ),
-          expiresAt
+        const decrypted = await acexHtmlDecryptSnapshotPayload(
+          password,
+          payload,
+          manifest.salt,
+          encoding
+        )
+        if (expiresAt != null && Date.now() > expiresAt) {
+          showAcExHtmlAccessExpired(i18n, expiresAt)
+          setLifecycleGate(host, 'expired')
+          return null
         }
+        resumeLifecycle(host)
+        return { payload: decrypted, expiresAt }
       } catch {
+        if (expiresAt != null && Date.now() > expiresAt) {
+          showAcExHtmlAccessExpired(i18n, expiresAt)
+          setLifecycleGate(host, 'expired')
+          return null
+        }
         failedAttempts++
         if (failedAttempts >= ACEX_HTML_MAX_PASSWORD_ATTEMPTS) {
           lockAcExHtmlAccessGate(i18n)
+          setLifecycleGate(host, 'locked')
           return null
         }
         pendingError = 'access.wrongPassword'
       }
     } catch {
+      // Expiry cancels the password prompt after the gate is already marked.
+      if (isLifecycleAccessExpired(host) || isAccessGateExpired()) {
+        setLifecycleGate(host, 'expired')
+        return null
+      }
+      failLifecycle(host, 'startup')
       return null
     }
   }
@@ -627,12 +812,13 @@ async function resolveSnapshotPayload(
   return null
 }
 
-async function startViewer(): Promise<void> {
+async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
   const root = document.getElementById('mlcad-root')
   const snapshotEl = document.getElementById('mlcad-snapshot')
   const packageEl = document.getElementById('mlcad-package')
   if (!root || (!snapshotEl && !packageEl)) {
     hideLoading()
+    failLifecycle(host, 'startup')
     return
   }
 
@@ -672,7 +858,11 @@ async function startViewer(): Promise<void> {
       }
 
       if (packageMode === 'embedded') {
-        const opened = await openAcExHtmlEmbeddedPackageSession(packageEl, i18n)
+        const opened = await openAcExHtmlEmbeddedPackageSession(
+          packageEl,
+          i18n,
+          host
+        )
         if (!opened) {
           return
         }
@@ -688,7 +878,8 @@ async function startViewer(): Promise<void> {
           pageUrl: window.location.href,
           search: window.location.search,
           configManifestUrl: config.manifestUrl,
-          i18n
+          i18n,
+          host
         })
         if (!opened) {
           return
@@ -704,7 +895,7 @@ async function startViewer(): Promise<void> {
         removeSnapshotElement(packageEl)
       }
     } else if (snapshotEl) {
-      const resolved = await resolveSnapshotPayload(snapshotEl, i18n)
+      const resolved = await resolveSnapshotPayload(snapshotEl, i18n, host)
       if (!resolved) {
         return
       }
@@ -722,10 +913,12 @@ async function startViewer(): Promise<void> {
     }
   } catch (error) {
     showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
+    failLifecycle(host, 'startup')
     return
   }
 
   const viewerMode: AcExHtmlViewerMode = snapshot.meta.viewerMode ?? 'measure'
+  const enable3DNavigation = snapshot.meta.enable3DNavigation === true
   const measureEnabled = viewerMode === 'measure'
 
   if (snapshot.meta.docsBaseUrl) {
@@ -740,12 +933,18 @@ async function startViewer(): Promise<void> {
   applyHtmlTheme(loadStoredTheme())
   syncSimulatedMouseButton(acexIsSimulatedMouseEnabled(), i18n)
   i18n.applyToDocument()
+  acapRegisterHtmlViewerControlsI18n(i18n.locale)
+  let mouseBindings = acexHtmlReadMouseBindings(error => {
+    log.warn('Unable to load HTML viewer mouse bindings', error)
+    statusEl.textContent = i18n.t('mouseBindings.storageError')
+  })
 
   const initialLayout =
     snapshot.layouts.find(l => l.btrId === snapshot.activeLayoutBtrId) ??
     snapshot.layouts[0]
   if (!initialLayout) {
     showViewerError(i18n.t('status.noLayout'))
+    failLifecycle(host, 'startup')
     return
   }
   let layout = initialLayout
@@ -787,6 +986,18 @@ async function startViewer(): Promise<void> {
   })
 
   const { width: initialWidth, height: initialHeight } = getCanvasSize()
+  let is3DOrbitEnabled = false
+  const readiness = { geometry: false, osnap: false }
+  let viewCube: AcApViewCubeCompassController | null = null
+  let viewCubeOverlay: AcApViewCubeCompassOverlay | null = null
+  let resetOrbitControlsFn: (() => void) | null = null
+  const orbitSceneSphere = new THREE.Sphere()
+  let saved2DView: {
+    centerX: number
+    centerY: number
+    zoom: number
+    navMode: 'select' | 'pan' | 'zoom-window'
+  } | null = null
   const camera = new THREE.OrthographicCamera(
     -initialWidth / 2,
     initialWidth / 2,
@@ -799,7 +1010,30 @@ async function startViewer(): Promise<void> {
   camera.up.set(0, 1, 0)
   camera.updateProjectionMatrix()
 
-  const controls = createOrbitControls(camera, renderer.domElement)
+  const controls = createOrbitControls(
+    camera,
+    renderer.domElement,
+    mouseBindings
+  )
+  const orbitCamera = new THREE.OrthographicCamera(
+    -initialWidth / 2,
+    initialWidth / 2,
+    initialHeight / 2,
+    -initialHeight / 2,
+    ACEX_HTML_CAMERA_NEAR,
+    2 * ACEX_CAMERA_DISTANCE
+  )
+  orbitCamera.up.set(0, 0, 1)
+  let orbitControls = new OrbitControls(orbitCamera, renderer.domElement)
+  orbitControls.enabled = false
+  orbitControls.enableDamping = false
+  orbitControls.zoomSpeed = 5
+  orbitControls.zoomToCursor = true
+  orbitControls.mouseButtons = acexHtmlMouseButtons(mouseBindings, '3d', true)
+  orbitControls.touches = {
+    ONE: THREE.TOUCH.ROTATE,
+    TWO: THREE.TOUCH.DOLLY_PAN
+  }
 
   const modelLayout = snapshot.layouts.find(item => item.isModelSpace)
   const hasPaperViewports = snapshotHasPaperViewports(snapshot.layouts)
@@ -1043,10 +1277,15 @@ async function startViewer(): Promise<void> {
    * with every layer group visible before releasing CPU arrays.
    */
   const releaseCpuAfterGpuUpload = () => {
+    // Opening camera (`initialView: 'current'`) may leave title-block /
+    // off-screen batches outside the frustum. Disable culling only for this
+    // upload pass so every mesh reaches the GPU before CPU arrays drop.
     acexHtmlWithAllLayerGroupsVisible(
       [paperLayerGroups, modelLayerGroups],
       () => {
-        render()
+        acexHtmlWithFrustumCullingDisabled([paperRoot, modelRoot], () => {
+          render()
+        })
       }
     )
     // Paint the correct visibility; the upload pass above may have drawn
@@ -1057,12 +1296,14 @@ async function startViewer(): Promise<void> {
     for (const target of snapshot.layouts) {
       refreshBatchExtentCache(target)
     }
+    acexHtmlCacheOrbitBounds(modelRoot)
     releaseLayerGroupsGeometryCpuArrays(paperLayerGroups)
     releaseLayerGroupsGeometryCpuArrays(modelLayerGroups)
     releaseSnapshotBatchBuffers(snapshot)
     releaseSnapshotOsnapCatalogs(snapshot)
     // Force ACEO re-fetch when geometry is rehydrated for a later rebuild.
     packageSession?.loadedOsnapLayouts.clear()
+    if (is3DOrbitEnabled) refreshOrbitDepthBounds()
   }
 
   const disposePaperGeometry = () => {
@@ -1118,16 +1359,20 @@ async function startViewer(): Promise<void> {
       item => item.btrId === target.btrId
     )
     if (!layoutRef) {
-      session.loadedLayouts.add(target.btrId)
-      return
+      throw new Error('Package layout is missing')
     }
 
     const chunkById = new Map(
       session.manifest.chunks.map(chunk => [chunk.id, chunk])
     )
-    const chunks = layoutRef.chunkIds
-      .map(id => chunkById.get(id))
-      .filter((chunk): chunk is NonNullable<typeof chunk> => chunk != null)
+    const chunks = layoutRef.chunkIds.map(id => {
+      const chunk = chunkById.get(id)
+      if (!chunk) throw new Error('Package geometry chunk reference is missing')
+      if (chunk.layoutBtrId !== target.btrId) {
+        throw new Error('Package geometry chunk reference has the wrong layout')
+      }
+      return chunk
+    })
 
     // Parallel download window; bytes may arrive out of order but the
     // prefetcher hands them back in manifest (paint) order.
@@ -1169,6 +1414,9 @@ async function startViewer(): Promise<void> {
         total: String(chunks.length)
       })
       const decoded = acexHtmlDecodeChunkPayload(entry.bytes)
+      if (decoded.layoutBtrId !== target.btrId) {
+        throw new Error('Package geometry chunk has the wrong layout')
+      }
       const lineStart = target.lineBatches.length
       const meshStart = target.meshBatches.length
       target.lineBatches.push(...decoded.lineBatches)
@@ -1215,8 +1463,7 @@ async function startViewer(): Promise<void> {
       item => item.btrId === target.btrId
     )
     if (!layoutRef) {
-      packageSession.loadedLayouts.add(target.btrId)
-      return
+      throw new Error('Package layout is missing')
     }
     clearLayoutSceneGeometry(target)
     target.lineBatches.length = 0
@@ -1275,6 +1522,23 @@ async function startViewer(): Promise<void> {
       target.osnap != null
     ) {
       return
+    }
+    const layoutRef = packageSession.manifest.layouts.find(
+      item => item.btrId === target.btrId
+    )
+    if (!layoutRef) throw new Error('Package layout is missing')
+    const osnapById = new Map(
+      (packageSession.manifest.osnapChunks ?? []).map(chunk => [
+        chunk.id,
+        chunk
+      ])
+    )
+    for (const id of layoutRef.osnapChunkIds ?? []) {
+      const chunk = osnapById.get(id)
+      if (!chunk) throw new Error('Package OSNAP chunk reference is missing')
+      if (chunk.layoutBtrId !== target.btrId) {
+        throw new Error('Package OSNAP chunk reference has the wrong layout')
+      }
     }
     packageSession.loadedOsnapLayouts.delete(target.btrId)
     await acexHtmlLoadPackageLayoutOsnap(
@@ -1491,8 +1755,34 @@ async function startViewer(): Promise<void> {
     camera.top = ACEX_CAMERA_FRUSTUM
     camera.bottom = -ACEX_CAMERA_FRUSTUM
     camera.updateProjectionMatrix()
-    AcExHtmlCameraZoomUniform.value = camera.zoom
+    orbitCamera.left = camera.left
+    orbitCamera.right = camera.right
+    orbitCamera.top = camera.top
+    orbitCamera.bottom = camera.bottom
+    orbitCamera.updateProjectionMatrix()
+    updateCameraZoomUniform()
     controls.update()
+    orbitControls.update()
+  }
+
+  const updateCameraZoomUniform = () => {
+    if (!is3DOrbitEnabled) {
+      AcExHtmlCameraZoomUniform.value = camera.zoom
+      return
+    }
+
+    AcExHtmlCameraZoomUniform.value = orbitCamera.zoom
+  }
+
+  const fit3DOrbitView = (bounds: THREE.Box3) => {
+    const { width, height } = getCanvasSize()
+    const direction = orbitCamera.position.clone().sub(orbitControls.target)
+    orbitControls.target.copy(
+      acexHtmlFitOrbitCamera(orbitCamera, bounds, width, height, direction)
+    )
+    if (resetOrbitControlsFn) resetOrbitControlsFn()
+    else orbitControls.update()
+    updateCameraZoomUniform()
   }
 
   const flyTo = (centerX: number, centerY: number, zoom?: number) => {
@@ -1529,6 +1819,14 @@ async function startViewer(): Promise<void> {
   }
 
   const zoomToExtents = (extents: AcExHtmlExtents, margin = 0.9) => {
+    if (is3DOrbitEnabled) {
+      fit3DOrbitView(
+        acexHtmlComputeOrbitBounds(modelRoot, extents, { clipToExtents: true })
+      )
+      render()
+      return
+    }
+
     const { width, height } = getCanvasSize()
     const spanX = Math.max(extents.maxX - extents.minX, FLOAT_TOL)
     const spanY = Math.max(extents.maxY - extents.minY, FLOAT_TOL)
@@ -1552,9 +1850,25 @@ async function startViewer(): Promise<void> {
   ): AcExHtmlExtents =>
     acexHtmlResolveLayoutViewExtents(target, fallbackExtentsForLayout(target))
 
+  const refreshOrbitDepthBounds = () => {
+    acexHtmlComputeOrbitBounds(
+      modelRoot,
+      viewExtentsForLayout(layout)
+    ).getBoundingSphere(orbitSceneSphere)
+  }
+
   const fit = () => {
     // Initial open and toolbar "Zoom extents" both frame the same export-time
     // layout box (viewport frames + geometry), never a partially painted one.
+    if (is3DOrbitEnabled) {
+      fit3DOrbitView(
+        acexHtmlComputeOrbitBounds(modelRoot, viewExtentsForLayout(layout), {
+          clipToExtents: true
+        })
+      )
+      render()
+      return
+    }
     zoomToExtents(viewExtentsForLayout(layout))
   }
 
@@ -1597,6 +1911,20 @@ async function startViewer(): Promise<void> {
     // captured when the layout was first framed (previous "Original" behavior).
     const saved = originalByLayout.get(layout.btrId)
     if (saved) {
+      if (is3DOrbitEnabled) {
+        const halfWidth = (camera.right - camera.left) / (2 * saved.zoom)
+        const halfHeight = (camera.top - camera.bottom) / (2 * saved.zoom)
+        zoomToExtents(
+          {
+            minX: saved.centerX - halfWidth,
+            minY: saved.centerY - halfHeight,
+            maxX: saved.centerX + halfWidth,
+            maxY: saved.centerY + halfHeight
+          },
+          1
+        )
+        return
+      }
       flyTo(saved.centerX, saved.centerY, saved.zoom)
       render()
       return
@@ -1720,6 +2048,15 @@ async function startViewer(): Promise<void> {
 
   let measure: AcExMeasureController | null = null
   let markup: AcExMarkupController | null = null
+  let hostBridge: ReturnType<typeof setupAcExHtmlHostBridge> | null = null
+  let hostStateTimer: number | null = null
+  const scheduleHostStateNotification = () => {
+    if (!hostBridge || hostStateTimer !== null) return
+    hostStateTimer = window.setTimeout(() => {
+      hostStateTimer = null
+      hostBridge?.notifyState()
+    }, 50)
+  }
   const sessionHistory = createAcExSessionHistory()
   let measureSession: AcExCommandSessionUiState | null = null
   let markupSession: AcExCommandSessionUiState | null = null
@@ -1755,42 +2092,46 @@ async function startViewer(): Promise<void> {
   }
   sessionHistory.subscribe(() => {
     shortCutToolbarRef.current?.syncActionState()
+    hostBridge?.notifyState()
   })
 
+  const shortCutSelection: AcExHtmlShortCutSelectionContext = {
+    i18n,
+    getKind: () => {
+      if (measure?.isActive) return 'measure'
+      if (markup?.isActive) return 'markup'
+      if (measure?.hasSelection) return 'measure'
+      if (markup?.hasSelection) return 'markup'
+      return undefined
+    },
+    hasSelection: kind =>
+      kind === 'measure'
+        ? measure?.hasSelection === true
+        : markup?.hasSelection === true,
+    getStyle: kind => {
+      const style =
+        kind === 'measure' ? measure!.getDrawStyle() : markup!.getDrawStyle()
+      return {
+        color: style.color,
+        fontSize: style.fontSize,
+        textHeightMode: style.textHeightMode,
+        textHeightWcs: style.textHeightWcs
+      }
+    },
+    applyStyle: (kind, patch) => {
+      if (kind === 'measure') measure!.setDrawStyle(patch)
+      else markup!.setDrawStyle(patch)
+    },
+    wcsToScreen: p => wcsToScreen(new THREE.Vector2(p.x, p.y)),
+    setExtensionItems: items =>
+      shortCutToolbarRef.current?.setExtensionItems(items)
+  }
   const syncHtmlShortCutSelection = () => {
-    const toolbar = shortCutToolbarRef.current
-    if (!toolbar) return
-    acexSyncHtmlShortCutSelection({
-      i18n,
-      getKind: () => {
-        if (measure?.isActive) return 'measure'
-        if (markup?.isActive) return 'markup'
-        if (measure?.hasSelection) return 'measure'
-        if (markup?.hasSelection) return 'markup'
-        return undefined
-      },
-      hasSelection: kind =>
-        kind === 'measure'
-          ? measure?.hasSelection === true
-          : markup?.hasSelection === true,
-      getStyle: kind => {
-        const style =
-          kind === 'measure' ? measure!.getDrawStyle() : markup!.getDrawStyle()
-        return {
-          color: style.color,
-          fontSize: style.fontSize,
-          textHeightMode: style.textHeightMode,
-          textHeightWcs: style.textHeightWcs
-        }
-      },
-      applyStyle: (kind, patch) => {
-        if (kind === 'measure') measure!.setDrawStyle(patch)
-        else markup!.setDrawStyle(patch)
-      },
-      wcsToScreen: p => wcsToScreen(new THREE.Vector2(p.x, p.y)),
-      setExtensionItems: items => toolbar.setExtensionItems(items)
-    })
-    toolbar.syncActionState()
+    if (shortCutToolbarRef.current) {
+      acexSyncHtmlShortCutSelection(shortCutSelection)
+      shortCutToolbarRef.current.syncActionState()
+    }
+    hostBridge?.notifyState()
   }
 
   /** Saved side panels closed for canvas space during a draw session. */
@@ -1829,10 +2170,15 @@ async function startViewer(): Promise<void> {
     sessionPanelVisible = nowVisible
     shortCutToolbarRef.current?.syncActionState()
   }
+  const confirmDrawingSession = () => {
+    if (sessionPanel && markup?.confirmSession(sessionPanel.getStringValue())) {
+      return true
+    }
+    return measure?.confirmSession() ?? false
+  }
   sessionPanel?.setHandlers({
     onConfirm: () => {
-      if (markup?.confirmSession(sessionPanel.getStringValue())) return
-      measure?.confirmSession()
+      confirmDrawingSession()
     },
     onCancel: () => {
       if (measure?.isActive) measure.cancelSession()
@@ -1876,11 +2222,22 @@ async function startViewer(): Promise<void> {
     const idleTouchPan =
       navMode != null && acexIdlePointerStrategy().enablesIdleTouchPan(navMode)
     setOrbitPanButtons(controls, {
-      leftMousePan: idlePan,
+      bindings: mouseBindings,
+      selectionPans: idlePan,
       oneFingerPan:
         (idlePan || drawing || idleTouchPan) && !preciseCaptureActive
     })
-    controls.enabled = !preciseCaptureActive
+    controls.enabled = !is3DOrbitEnabled && !preciseCaptureActive
+    orbitControls.enabled = is3DOrbitEnabled
+    orbitControls.mouseButtons = acexHtmlMouseButtons(
+      mouseBindings,
+      '3d',
+      idlePan
+    )
+    orbitControls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN
+    }
     sessionDrawStyleRef.current?.refresh()
     navToolsRef.current?.syncButtons()
   }
@@ -2149,12 +2506,206 @@ async function startViewer(): Promise<void> {
   const render = () => {
     // Keep near/far in sync every frame (OrbitControls / flyTo only move XY).
     fitCamerasDepth()
+    viewCube?.sync()
+    if (is3DOrbitEnabled) {
+      acexHtmlFitOrbitDepth(orbitCamera, orbitSceneSphere)
+      updateCameraZoomUniform()
+      renderer.render(scene, orbitCamera)
+      return
+    }
+
     measure?.syncOverlays()
     markup?.syncOverlays()
     renderer.render(scene, camera)
     renderPaperViewports()
     renderSnapLoupe()
   }
+
+  const toggle3DOrbit = () => {
+    if (!enable3DNavigation) return
+    if (is3DOrbitEnabled) {
+      is3DOrbitEnabled = false
+      orbitControls.enabled = false
+      controls.enabled = true
+      if (saved2DView) {
+        const saved = saved2DView
+        saved2DView = null
+        flyTo(saved.centerX, saved.centerY, saved.zoom)
+        navToolsRef.current?.setMode(saved.navMode)
+      }
+    } else {
+      if (!layout.isModelSpace || !readiness.geometry) return
+      navToolsRef.current?.cancelZoomWindow()
+      const currentMode = navToolsRef.current?.getMode() ?? 'pan'
+      saved2DView = {
+        centerX: controls.target.x,
+        centerY: controls.target.y,
+        zoom: camera.zoom,
+        navMode: currentMode === 'zoom-window' ? 'select' : currentMode
+      }
+      measure?.cancelMode()
+      markup?.cancelMode()
+      if (measure?.hasSelection) measure.clearSelection()
+      if (markup?.hasSelection) markup.clearSelection()
+      navToolsRef.current?.setMode('pan')
+      is3DOrbitEnabled = true
+      controls.enabled = false
+      orbitControls.enabled = true
+      refreshOrbitDepthBounds()
+      orbitCamera.up.copy(camera.up)
+      orbitCamera.position.copy(camera.position)
+      orbitControls.target.copy(controls.target)
+      fit3DOrbitView(
+        acexHtmlComputeOrbitBounds(modelRoot, viewExtentsForLayout(layout), {
+          clipToExtents: true
+        })
+      )
+    }
+
+    for (const id of ['mlcad-measure-overlays', 'mlcad-markup-overlays']) {
+      const overlay = document.getElementById(id)
+      if (overlay) overlay.hidden = is3DOrbitEnabled
+    }
+    setLeftPanForTools()
+    mainToolbarRef.current?.refresh()
+    render()
+  }
+
+  const getOrbitOrientation = (): AcApViewCubeOrientation =>
+    is3DOrbitEnabled
+      ? {
+          directionFromTarget: orbitCamera.position
+            .clone()
+            .sub(orbitControls.target)
+            .normalize(),
+          up: new THREE.Vector3(0, 1, 0).applyQuaternion(orbitCamera.quaternion)
+        }
+      : {
+          directionFromTarget: { x: 0, y: 0, z: 1 },
+          up: { x: 0, y: 1, z: 0 }
+        }
+
+  const onOrbitControlsChange = () => {
+    if (!is3DOrbitEnabled) return
+    updateCameraZoomUniform()
+    recomputeOsnapThresholdWcs()
+    bumpSnapCacheKey()
+    render()
+    scheduleHostStateNotification()
+  }
+  const resetOrbitControls = () => {
+    const target = orbitControls.target.clone()
+    // OrbitControls caches its up-axis quaternion when constructed.
+    orbitControls.dispose()
+    orbitControls = new OrbitControls(orbitCamera, renderer.domElement)
+    orbitControls.target.copy(target)
+    orbitControls.enabled = is3DOrbitEnabled
+    orbitControls.enableDamping = false
+    orbitControls.zoomSpeed = 5
+    orbitControls.zoomToCursor = true
+    const selectionPans = navToolsRef.current?.isPanEnabled() ?? true
+    orbitControls.mouseButtons = acexHtmlMouseButtons(
+      mouseBindings,
+      '3d',
+      selectionPans
+    )
+    orbitControls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN
+    }
+    orbitControls.addEventListener('change', onOrbitControlsChange)
+    orbitControls.update()
+  }
+  resetOrbitControlsFn = resetOrbitControls
+
+  const prepareOrbitAxis = () => {
+    if (orbitCamera.up.equals(new THREE.Vector3(0, 0, 1))) return
+    const target = orbitControls.target
+    const direction = orbitCamera.position.clone().sub(target)
+    const distance = direction.length()
+    if (distance > 0 && Math.abs(direction.z / distance) > 0.9999999999) {
+      const screenUp = new THREE.Vector3(0, 1, 0).applyQuaternion(
+        orbitCamera.quaternion
+      )
+      screenUp.z = 0
+      if (screenUp.lengthSq() < 1e-12) screenUp.set(0, 1, 0)
+      screenUp.normalize()
+      const tilt = THREE.MathUtils.degToRad(0.001)
+      const sign = direction.z >= 0 ? 1 : -1
+      orbitCamera.position
+        .copy(target)
+        .addScaledVector(screenUp, -sign * Math.sin(tilt) * distance)
+        .addScaledVector(
+          new THREE.Vector3(0, 0, 1),
+          sign * Math.cos(tilt) * distance
+        )
+    }
+    orbitCamera.up.set(0, 0, 1)
+    orbitCamera.lookAt(target)
+    resetOrbitControls()
+  }
+
+  const applyOrbitOrientation = (
+    orientation: AcApViewCubeOrientation,
+    finalize: boolean
+  ): void => {
+    const direction = new THREE.Vector3()
+      .copy(orientation.directionFromTarget)
+      .normalize()
+    const up = new THREE.Vector3()
+      .copy(orientation.up)
+      .addScaledVector(direction, -direction.dot(orientation.up))
+      .normalize()
+    if (direction.lengthSq() === 0 || up.lengthSq() === 0) return
+
+    const distance = Math.max(
+      orbitCamera.position.distanceTo(orbitControls.target),
+      1
+    )
+    orbitCamera.up.copy(up)
+    orbitCamera.position
+      .copy(orbitControls.target)
+      .addScaledVector(direction, distance)
+    orbitCamera.lookAt(orbitControls.target)
+    if (finalize) resetOrbitControls()
+    updateCameraZoomUniform()
+  }
+
+  let isViewCubeCompassVisible = loadStoredViewCubeVisible()
+
+  if (enable3DNavigation) {
+    // Mount on #mlcad-root so the widget can stack above measure/markup
+    // overlays (canvas-host has no z-index and would trap child stacking).
+    viewCubeOverlay = new AcApViewCubeCompassOverlay(root)
+    viewCubeOverlay.element.style.zIndex = '6'
+    viewCube = new AcApViewCubeCompassController(viewCubeOverlay, {
+      getViewOrientation: getOrbitOrientation,
+      setViewOrientation: (orientation, options) => {
+        if (!is3DOrbitEnabled) toggle3DOrbit()
+        if (!is3DOrbitEnabled) return
+        applyOrbitOrientation(orientation, options?.persistVportTwist === true)
+        render()
+      },
+      isModelSpace: () => layout.isModelSpace,
+      isFreeOrbitEnabled: () => is3DOrbitEnabled,
+      isCompassEnabled: () => readiness.geometry && isViewCubeCompassVisible,
+      getWidth: () => getCanvasSize().width,
+      getTop: () => {
+        const shortcut = root.querySelector<HTMLElement>(
+          '.ml-ui-shortcut-toolbar-shell'
+        )
+        const bar = shortcut?.getBoundingClientRect()
+        const rootTop = root.getBoundingClientRect().top
+        return bar && bar.width > 0
+          ? Math.max(12, bar.bottom - rootTop + 8)
+          : 12
+      },
+      getCanvas: () => renderer.domElement,
+      worldOnly: true
+    })
+  }
+
+  orbitControls.addEventListener('change', onOrbitControlsChange)
 
   paintPackageChunk = () => {
     const next = acexHtmlComputeLayerExtentsMap(
@@ -2168,6 +2719,7 @@ async function startViewer(): Promise<void> {
     layerExtentsByLayout.set(layout.btrId, new Map(layerExtents))
     refreshBatchExtentCache(layout)
     layerPanel?.syncLayerZoomButtons()
+    if (is3DOrbitEnabled) refreshOrbitDepthBounds()
     render()
   }
   requestViewerTextureRepaint = () => {
@@ -2193,6 +2745,7 @@ async function startViewer(): Promise<void> {
       onActiveChange: () => {
         setLeftPanForTools()
         markup?.setPeerToolActive(measure?.isActive === true)
+        hostBridge?.notifyState()
       },
       onSessionUi: state => {
         measureSession = state
@@ -2287,6 +2840,7 @@ async function startViewer(): Promise<void> {
       onActiveChange: () => {
         setLeftPanForTools()
         measure?.setPeerToolActive(markup?.isActive === true)
+        hostBridge?.notifyState()
       },
       onSessionUi: state => {
         markupSession = state
@@ -2350,6 +2904,16 @@ async function startViewer(): Promise<void> {
     syncHtmlShortCutSelection()
   }
 
+  const eraseSelected = () => {
+    if (markup?.hasSelection) {
+      markup.deleteSelected()
+      return
+    }
+    if (measure?.hasSelection) {
+      measure.handleSelectionKeyDown('Delete')
+    }
+  }
+
   if (!shortCutToolbarRef.current) {
     shortCutToolbarRef.current = setupAcExHtmlShortCutToolbar({
       i18n,
@@ -2358,15 +2922,7 @@ async function startViewer(): Promise<void> {
       actions: {
         undo: () => runSessionUndo(),
         redo: () => runSessionRedo(),
-        erase: () => {
-          if (markup?.hasSelection) {
-            markup.deleteSelected()
-            return
-          }
-          if (measure?.hasSelection) {
-            measure.handleSelectionKeyDown('Delete')
-          }
-        }
+        erase: eraseSelected
       },
       getActionState: () => ({
         undo: measure?.canUndoLastVertex() === true || sessionHistory.canUndo(),
@@ -2412,164 +2968,217 @@ async function startViewer(): Promise<void> {
     render()
   }
 
+  let layoutSwitchInProgress = false
   const switchLayout = (btrId: string) => {
-    void switchLayoutAsync(btrId)
+    void switchLayoutAsync(btrId).catch(error => {
+      statusEl.textContent = i18n.t('status.loadFailed', {
+        error: String(error)
+      })
+    })
+  }
+
+  const toolbarHandlers: AcExHtmlMainToolbarHandlers = {
+    toggle3DOrbit,
+    is3DOrbit: () => is3DOrbitEnabled,
+    canOrbit3D: () => enable3DNavigation && layout.isModelSpace,
+    openMouseBindings: () => {
+      AcExHtmlMouseSettings.open(
+        root,
+        i18n,
+        mouseBindings,
+        value => {
+          mouseBindings = value
+          setLeftPanForTools()
+        },
+        enable3DNavigation
+      )
+    },
+    toggleViewCubeCompass: () => {
+      if (!enable3DNavigation) return
+      isViewCubeCompassVisible = !isViewCubeCompassVisible
+      storeViewCubeVisible(isViewCubeCompassVisible)
+      viewCube?.sync()
+    },
+    isViewCubeCompassVisible: () => isViewCubeCompassVisible,
+    setNavMode: mode => {
+      if (is3DOrbitEnabled && mode !== 'pan') toggle3DOrbit()
+      navToolsRef.current?.setMode(mode)
+    },
+    fit: () => {
+      navToolsRef.current?.cancelZoomWindow()
+      measure?.cancelMode()
+      markup?.cancelMode()
+      fit()
+    },
+    fitSmart: () => {
+      navToolsRef.current?.cancelZoomWindow()
+      measure?.cancelMode()
+      markup?.cancelMode()
+      fitSmart()
+    },
+    restoreSavedView: () => {
+      navToolsRef.current?.cancelZoomWindow()
+      measure?.cancelMode()
+      markup?.cancelMode()
+      restoreSavedView()
+    },
+    cancelZoomWindow: () => navToolsRef.current?.cancelZoomWindow(),
+    toggleLayerDrawer: () => {
+      if (layerPanel) {
+        layerPanel.setOpen(!layerPanel.isOpen())
+        return
+      }
+      const drawer = document.getElementById('mlcad-layer-drawer')
+      if (!drawer) return
+      const open = drawer.hidden
+      if (open) {
+        reviewPanel?.close()
+        measurePanel?.close()
+        if (acexHtmlIsPhoneLayout()) drawerSheets.preparePhoneOpen(drawer)
+      }
+      drawer.hidden = !open
+      const layersBtn = document.getElementById('mlcad-layers-btn')
+      layersBtn?.classList.toggle('active', open)
+      layersBtn?.setAttribute('aria-expanded', String(open))
+    },
+    switchLayout,
+    setMeasureMode: mode => {
+      if (is3DOrbitEnabled) toggle3DOrbit()
+      markup?.cancelMode()
+      measure?.setMode(mode)
+    },
+    toggleMeasurePanel: () => {
+      measure?.cancelMode()
+      markup?.cancelMode()
+      const drawer = document.getElementById('mlcad-measure-drawer')
+      measurePanel?.setOpen(Boolean(drawer?.hidden))
+    },
+    toggleMeasureVisibility: () => {
+      measure?.toggleVisible()
+    },
+    isMeasureVisible: () => measure?.visible !== false,
+    clearMeasurements: () => {
+      measure?.clearAll()
+    },
+    importMeasurements: () => {
+      measure?.importSidecar()
+    },
+    exportMeasurements: () => {
+      measure?.exportSidecar()
+    },
+    setMarkupMode: mode => {
+      if (is3DOrbitEnabled) toggle3DOrbit()
+      measure?.cancelMode()
+      markup?.setMode(mode)
+    },
+    toggleMarkupPanel: () => {
+      measure?.cancelMode()
+      markup?.cancelMode()
+      const drawer = document.getElementById('mlcad-review-drawer')
+      reviewPanel?.setOpen(Boolean(drawer?.hidden))
+    },
+    toggleMarkupVisibility: () => {
+      markup?.toggleVisible()
+    },
+    isMarkupVisible: () => markup?.visible !== false,
+    clearMarkups: () => {
+      markup?.clearAll()
+    },
+    importMarkups: () => {
+      markup?.importSidecar()
+    },
+    exportMarkups: () => {
+      markup?.exportSidecar()
+    },
+    applyTheme: theme => {
+      applyHtmlTheme(theme)
+      i18n.applyToDocument()
+      mainToolbarRef.current?.refresh()
+    },
+    getTheme: () =>
+      (document.documentElement.getAttribute(
+        'data-mlcad-theme'
+      ) as AcExHtmlTheme | null) ?? 'dark',
+    switchBackground: () => {
+      switchDrawingBackground()
+    },
+    toggleOrtho: () => {
+      measureSettingsRef.current?.toggleOrtho()
+      mainToolbarRef.current?.refresh()
+    },
+    isOrtho: () => measureSettingsRef.current?.isOrtho() === true,
+    togglePolarPanel: () => {
+      const open = measureSettingsRef.current?.togglePolarPanel() ?? false
+      mainToolbarRef.current?.refresh()
+      return open
+    },
+    isPolarPanelOpen: () =>
+      measureSettingsRef.current?.isPolarPanelOpen() === true,
+    onChromeChange: onToolbarChromeChange,
+    onExclusiveOpen: () => {
+      if (!acexHtmlIsPhoneLayout()) return
+      closeLayerDrawer()
+      reviewPanel?.close()
+      measurePanel?.close()
+    },
+    onCollapse: () => {
+      dismissToolbarChrome()
+      closeLayerDrawer()
+      reviewPanel?.close()
+      measurePanel?.close()
+    }
   }
 
   const toolbarHost = document.getElementById('mlcad-toolbar')
+  const toolbarReadiness = { geometry: false, osnap: false }
   if (toolbarHost) {
     mainToolbarRef.current = setupAcExHtmlMainToolbar({
       host: toolbarHost,
       themeHost: root,
       i18n,
       viewerMode,
+      enable3DNavigation,
       exportLayouts: snapshot.meta.exportLayouts !== false,
       layouts: snapshot.layouts.map(item => ({
         btrId: item.btrId,
         name: item.name
       })),
       getActiveLayoutBtrId: () => layout.btrId,
-      handlers: {
-        setNavMode: mode => {
-          navToolsRef.current?.setMode(mode)
-        },
-        fit: () => {
-          navToolsRef.current?.cancelZoomWindow()
-          measure?.cancelMode()
-          markup?.cancelMode()
-          fit()
-        },
-        fitSmart: () => {
-          navToolsRef.current?.cancelZoomWindow()
-          measure?.cancelMode()
-          markup?.cancelMode()
-          fitSmart()
-        },
-        restoreSavedView: () => {
-          navToolsRef.current?.cancelZoomWindow()
-          measure?.cancelMode()
-          markup?.cancelMode()
-          restoreSavedView()
-        },
-        cancelZoomWindow: () => navToolsRef.current?.cancelZoomWindow(),
-        toggleLayerDrawer: () => {
-          if (layerPanel) {
-            layerPanel.setOpen(!layerPanel.isOpen())
-            return
-          }
-          const drawer = document.getElementById('mlcad-layer-drawer')
-          if (!drawer) return
-          const open = drawer.hidden
-          if (open) {
-            reviewPanel?.close()
-            measurePanel?.close()
-            if (acexHtmlIsPhoneLayout()) drawerSheets.preparePhoneOpen(drawer)
-          }
-          drawer.hidden = !open
-          const layersBtn = document.getElementById('mlcad-layers-btn')
-          layersBtn?.classList.toggle('active', open)
-          layersBtn?.setAttribute('aria-expanded', String(open))
-        },
-        switchLayout,
-        setMeasureMode: mode => {
-          markup?.cancelMode()
-          measure?.setMode(mode)
-        },
-        toggleMeasurePanel: () => {
-          measure?.cancelMode()
-          markup?.cancelMode()
-          const drawer = document.getElementById('mlcad-measure-drawer')
-          measurePanel?.setOpen(Boolean(drawer?.hidden))
-        },
-        toggleMeasureVisibility: () => {
-          measure?.toggleVisible()
-        },
-        isMeasureVisible: () => measure?.visible !== false,
-        clearMeasurements: () => {
-          measure?.clearAll()
-        },
-        importMeasurements: () => {
-          measure?.importSidecar()
-        },
-        exportMeasurements: () => {
-          measure?.exportSidecar()
-        },
-        setMarkupMode: mode => {
-          measure?.cancelMode()
-          markup?.setMode(mode)
-        },
-        toggleMarkupPanel: () => {
-          measure?.cancelMode()
-          markup?.cancelMode()
-          const drawer = document.getElementById('mlcad-review-drawer')
-          reviewPanel?.setOpen(Boolean(drawer?.hidden))
-        },
-        toggleMarkupVisibility: () => {
-          markup?.toggleVisible()
-        },
-        isMarkupVisible: () => markup?.visible !== false,
-        clearMarkups: () => {
-          markup?.clearAll()
-        },
-        importMarkups: () => {
-          markup?.importSidecar()
-        },
-        exportMarkups: () => {
-          markup?.exportSidecar()
-        },
-        applyTheme: theme => {
-          applyHtmlTheme(theme)
-          i18n.applyToDocument()
-          mainToolbarRef.current?.refresh()
-        },
-        getTheme: () =>
-          (document.documentElement.getAttribute(
-            'data-mlcad-theme'
-          ) as AcExHtmlTheme | null) ?? 'dark',
-        switchBackground: () => {
-          switchDrawingBackground()
-        },
-        toggleOrtho: () => {
-          measureSettingsRef.current?.toggleOrtho()
-          mainToolbarRef.current?.refresh()
-        },
-        isOrtho: () => measureSettingsRef.current?.isOrtho() === true,
-        togglePolarPanel: () => {
-          const open = measureSettingsRef.current?.togglePolarPanel() ?? false
-          mainToolbarRef.current?.refresh()
-          return open
-        },
-        isPolarPanelOpen: () =>
-          measureSettingsRef.current?.isPolarPanelOpen() === true,
-        onChromeChange: onToolbarChromeChange,
-        onExclusiveOpen: () => {
-          if (!acexHtmlIsPhoneLayout()) return
-          closeLayerDrawer()
-          reviewPanel?.close()
-          measurePanel?.close()
-        },
-        onCollapse: () => {
-          dismissToolbarChrome()
-          closeLayerDrawer()
-          reviewPanel?.close()
-          measurePanel?.close()
-        }
-      }
+      readiness: toolbarReadiness,
+      handlers: toolbarHandlers
     })
   }
 
-  const markGeometryReady = (ready: boolean) => {
+  const markGeometryReady = (
+    geometryLoaded: boolean,
+    ready = geometryLoaded
+  ) => {
+    readiness.geometry = geometryLoaded
     mainToolbarRef.current?.setGeometryReady(ready)
+    viewCube?.sync()
+    hostBridge?.notifyState()
   }
-  const markOsnapReady = (ready: boolean) => {
+  const markOsnapReady = (ready: boolean, controlsReady = ready) => {
     // View-only HTML has no measure/annotation buttons; treat OSNAP as ready
     // whenever geometry is ready so readiness stays consistent.
     if (!measureEnabled) {
+      readiness.osnap = true
       mainToolbarRef.current?.setOsnapReady(true)
+      hostBridge?.notifyState()
       return
     }
-    mainToolbarRef.current?.setOsnapReady(ready)
+    readiness.osnap = ready
+    mainToolbarRef.current?.setOsnapReady(controlsReady)
+    hostBridge?.notifyState()
   }
+
+  const sortedLayerNames = [
+    ...new Set([
+      ...snapshot.layers.map(layer => layer.name),
+      ...paperLayerGroups.keys(),
+      ...modelLayerGroups.keys()
+    ])
+  ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
 
   layerPanel = setupLayerPanel({
     snapshot,
@@ -2579,18 +3188,29 @@ async function startViewer(): Promise<void> {
     statusEl,
     i18n,
     render,
-    zoomToExtents,
+    onVisibilityChange: () => {
+      if (is3DOrbitEnabled) refreshOrbitDepthBounds()
+    },
+    zoomToLayer: (name, extents) => {
+      if (!is3DOrbitEnabled) {
+        zoomToExtents(extents)
+        return
+      }
+      const layerRoot = modelLayerGroups.get(name)
+      fit3DOrbitView(
+        acexHtmlComputeOrbitBounds(layerRoot ?? modelRoot, extents, {
+          includeHidden: layerRoot != null,
+          clipToExtents: layerRoot == null
+        })
+      )
+      render()
+    },
     cancelZoomWindow: () => navToolsRef.current?.cancelZoomWindow(),
     osnapIndexes: [osnapIndex, modelOsnapIndex].filter(
       (index): index is AcExOsnapIndex => index != null
     ),
-    sortedLayerNames: [
-      ...new Set([
-        ...snapshot.layers.map(layer => layer.name),
-        ...paperLayerGroups.keys(),
-        ...modelLayerGroups.keys()
-      ])
-    ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    sortedLayerNames,
+    onChange: () => hostBridge?.notifyState(),
     closeOtherDrawers: () => {
       reviewPanel?.close()
       measurePanel?.close()
@@ -2688,12 +3308,34 @@ async function startViewer(): Promise<void> {
     return 'resident'
   }
 
-  const switchLayoutAsync = async (btrId: string) => {
+  const switchLayoutAsync = async (btrId: string, reportFailures = false) => {
+    if (layoutSwitchInProgress) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'A layout switch is in progress'
+      )
+    }
+    layoutSwitchInProgress = true
+    try {
+      await performSwitchLayoutAsync(btrId, reportFailures)
+    } finally {
+      layoutSwitchInProgress = false
+      hostBridge?.notifyState()
+    }
+  }
+
+  const performSwitchLayoutAsync = async (
+    btrId: string,
+    reportFailures: boolean
+  ) => {
     if (btrId === layout.btrId) return
     const next = snapshot.layouts.find(item => item.btrId === btrId)
     if (!next) return
 
+    if (is3DOrbitEnabled) toggle3DOrbit()
+
     const previousLayout = layout
+    const previousReadiness = { ...readiness }
     const previousWasPaper = !previousLayout.isModelSpace
 
     lastViewByLayout.set(layout.btrId, captureViewState())
@@ -2776,10 +3418,15 @@ async function startViewer(): Promise<void> {
       }
       paperRoot.removeFromParent()
       modelRoot.removeFromParent()
+      let recoveredGeometry = true
       try {
         await ensureLayoutGeometrySource(previousLayout)
-      } catch {
-        // Fall through to remount whatever is left.
+      } catch (restoreError) {
+        recoveredGeometry = false
+        console.error(
+          'Could not restore previous layout geometry',
+          restoreError
+        )
       }
       remountLayoutRoots(
         previousLayout,
@@ -2813,13 +3460,14 @@ async function startViewer(): Promise<void> {
 
       measure?.syncLayoutVisibility()
       markup?.syncLayoutVisibility()
-      markGeometryReady(true)
-      // Unlock measure even if snap rebuild is skipped; avoid leaving chrome gated.
-      markOsnapReady(true)
+      markGeometryReady(recoveredGeometry && previousReadiness.geometry, true)
+      markOsnapReady(recoveredGeometry && previousReadiness.osnap, true)
+      if (!recoveredGeometry) failLifecycle(host, 'geometry')
       mainToolbarRef.current?.refresh()
       recomputeOsnapThresholdWcs()
       bumpSnapCacheKey()
       render()
+      if (reportFailures) throw error
       return
     }
 
@@ -2869,6 +3517,7 @@ async function startViewer(): Promise<void> {
 
     // Hybrid OSNAP indexes lineBatches; restore CPU when GPU stayed resident
     // (e.g. model space kept under paper viewports) after releaseCpuAfterGpuUpload.
+    let layoutFailure: Error | undefined
     if (measureEnabled) {
       try {
         await ensureLayoutCpuBatches(layout)
@@ -2876,6 +3525,8 @@ async function startViewer(): Promise<void> {
           await ensureLayoutCpuBatches(modelLayout)
         }
       } catch (error) {
+        layoutFailure =
+          error instanceof Error ? error : new Error(String(error))
         statusEl.textContent = i18n.t('status.loadFailed', {
           error: String(error)
         })
@@ -2928,6 +3579,8 @@ async function startViewer(): Promise<void> {
           }
           clearStatusBar()
         } catch (error) {
+          layoutFailure =
+            error instanceof Error ? error : new Error(String(error))
           statusEl.textContent = i18n.t('status.loadFailed', {
             error: String(error)
           })
@@ -2955,24 +3608,32 @@ async function startViewer(): Promise<void> {
         bumpSnapCacheKey()
         render()
         measure?.refreshIdleStatus()
-        markOsnapReady(true)
+        markOsnapReady(!layoutFailure, true)
       } catch (error) {
+        layoutFailure =
+          error instanceof Error ? error : new Error(String(error))
         statusEl.textContent = i18n.t('status.loadFailed', {
           error: String(error)
         })
-        markOsnapReady(true)
+        markOsnapReady(false, true)
       }
     } else if (measureEnabled) {
       try {
         await rebuildOsnapForLoadedGeometry()
-        markOsnapReady(true)
-      } catch {
-        markOsnapReady(true)
+        markOsnapReady(!layoutFailure, true)
+      } catch (error) {
+        layoutFailure =
+          error instanceof Error ? error : new Error(String(error))
+        statusEl.textContent = i18n.t('status.loadFailed', {
+          error: String(error)
+        })
+        markOsnapReady(false, true)
       }
     }
 
     // Drop CPU again now that the new layout is on GPU (+ snap index ready).
     releaseCpuAfterGpuUpload()
+    if (reportFailures && layoutFailure) throw layoutFailure
   }
 
   controls.addEventListener('change', () => {
@@ -2980,6 +3641,7 @@ async function startViewer(): Promise<void> {
     recomputeOsnapThresholdWcs()
     bumpSnapCacheKey()
     render()
+    scheduleHostStateNotification()
   })
 
   const navTools = setupAcExHtmlNavTools({
@@ -2992,7 +3654,10 @@ async function startViewer(): Promise<void> {
       markup?.cancelMode()
     },
     isDrawingActive: isToolActive,
-    onModeChange: () => setLeftPanForTools(),
+    onModeChange: () => {
+      setLeftPanForTools()
+      hostBridge?.notifyState()
+    },
     getReadyStatus: () => readyStatus,
     statusEl
   })
@@ -3006,19 +3671,34 @@ async function startViewer(): Promise<void> {
     getMeasure: () => measure,
     getMarkup: () => markup,
     getNavTools: () => navToolsRef.current,
+    getMouseBindings: () => mouseBindings,
+    is3DOrbitEnabled: () => is3DOrbitEnabled,
+    prepareOrbitAxis,
+    confirmDrawingSession,
     render
   })
 
-  setupPanCursorFeedback(
-    renderer.domElement,
-    () => navToolsRef.current?.isPanEnabled() ?? !isToolActive()
-  )
+  setupPanCursorFeedback(renderer.domElement, event => {
+    const mode = is3DOrbitEnabled ? '3d' : '2d'
+    const selectionPans = navToolsRef.current?.isPanEnabled() ?? !isToolActive()
+    if (
+      selectionPans &&
+      !event.shiftKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      acapMatchesMouseSelection(mouseBindings, mode, event)
+    ) {
+      return true
+    }
+    return acapResolveMouseNavigation(mouseBindings, mode, event) === 'pan'
+  })
 
   renderer.domElement.addEventListener('contextmenu', event => {
     event.preventDefault()
   })
 
   i18n.setOnChange(() => {
+    acapRegisterHtmlViewerControlsI18n(i18n.locale)
     readyStatus = ''
     if (!measure?.isActive && !markup?.isActive) {
       measure?.refreshIdleStatus()
@@ -3031,6 +3711,7 @@ async function startViewer(): Promise<void> {
     measureSettingsRef.current?.refreshLabels()
     sessionDrawStyleRef.current?.refreshLabels()
     mainToolbarRef.current?.refreshLabels()
+    viewCube?.refreshLabels()
     expiryMonitor?.refreshLabels()
     // Re-apply visibility button label after i18n DOM refresh.
     if (markup) {
@@ -3050,7 +3731,474 @@ async function startViewer(): Promise<void> {
     // Refresh rebuilds toolbar DOM; restore nav pressed state afterward.
     navToolsRef.current?.syncButtons()
     sessionDrawStyleRef.current?.refresh()
+    hostBridge?.notifyState()
   })
+
+  let pendingFileDialog: HTMLDialogElement | null = null
+  const isHostAccessOpen = () => {
+    const loading = document.getElementById('mlcad-loading')
+    return (
+      loading?.classList.contains('mlcad-loading--done') === true &&
+      (expiresAt == null || Date.now() <= expiresAt)
+    )
+  }
+
+  const signalInitialSceneReady = () => {
+    if (!host) return
+    window.requestAnimationFrame(() => {
+      if (
+        host.lifecycle.getState().stage === 'command-ready' &&
+        isHostAccessOpen()
+      ) {
+        host.lifecycle.update({
+          stage: 'initial-scene-ready',
+          gate: null,
+          failure: null
+        })
+      }
+    })
+  }
+
+  const getHostState = (): AcExHtmlHostState => ({
+    viewerMode,
+    readiness: { ...readiness },
+    exportLayouts: snapshot.meta.exportLayouts !== false,
+    activeLayoutId: layout.btrId,
+    layouts: snapshot.layouts.map(item => ({
+      id: item.btrId,
+      name: item.name,
+      isModelSpace: item.isModelSpace
+    })),
+    layers: sortedLayerNames.map(name => ({
+      name,
+      visible: layerVisible.get(name) !== false
+    })),
+    layerPanelOpen: layerPanel?.isOpen() === true,
+    navigation: navTools.getMode(),
+    camera: is3DOrbitEnabled
+      ? {
+          centerX: orbitControls.target.x,
+          centerY: orbitControls.target.y,
+          zoom: orbitCamera.zoom
+        }
+      : captureViewState(),
+    measurement: measure
+      ? {
+          mode: measure.mode,
+          visible: measure.visible,
+          panelOpen:
+            document.getElementById('mlcad-measure-drawer')?.hidden === false
+        }
+      : null,
+    markup: markup
+      ? {
+          mode: markup.mode,
+          visible: markup.visible,
+          panelOpen:
+            document.getElementById('mlcad-review-drawer')?.hidden === false
+        }
+      : null,
+    history: {
+      canUndo:
+        measure?.canUndoLastVertex() === true || sessionHistory.canUndo(),
+      canRedo: sessionHistory.canRedo(),
+      canErase: markup?.hasSelection === true || measure?.hasSelection === true
+    },
+    settings: {
+      theme: toolbarHandlers.getTheme(),
+      locale: i18n.locale,
+      simulatedMouse: acexIsSimulatedMouseEnabled(),
+      backgroundSwapped,
+      ortho: measureSettingsRef.current?.state.ortho === true,
+      polar: measureSettingsRef.current?.state.polar === true,
+      polarAngle: measureSettingsRef.current?.state.polarAng ?? null,
+      polarPanelOpen: measureSettingsRef.current?.isPolarPanelOpen() === true
+    }
+  })
+
+  const requireGeometry = () => {
+    if (layoutSwitchInProgress) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'A layout switch is in progress'
+      )
+    }
+    if (!readiness.geometry) {
+      throw new AcExHtmlHostBridgeError(
+        'not-ready',
+        'Drawing geometry is not ready'
+      )
+    }
+  }
+
+  const requireReview = () => {
+    if (!measure || !markup || !measureSettingsRef.current) {
+      throw new AcExHtmlHostBridgeError(
+        'unsupported',
+        'Measurement and markup are not available in this viewer'
+      )
+    }
+    return { measure, markup, settings: measureSettingsRef.current }
+  }
+
+  const requireReviewReady = () => {
+    const review = requireReview()
+    requireGeometry()
+    if (!readiness.osnap) {
+      throw new AcExHtmlHostBridgeError(
+        'not-ready',
+        'Measurement and markup are not ready'
+      )
+    }
+    return review
+  }
+
+  const requestFileAction = (
+    key:
+      | 'toolbar.measureImport'
+      | 'toolbar.measureExport'
+      | 'toolbar.markupImport'
+      | 'toolbar.markupExport',
+    action: () => void
+  ): 'awaiting-user' => {
+    if (pendingFileDialog) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'Another file interaction is already open'
+      )
+    }
+    const dialog = document.createElement('dialog')
+    const label = i18n.t(key)
+    dialog.setAttribute('aria-label', label)
+    dialog.style.cssText =
+      'background:var(--mlcad-ui-bg-elevated);color:var(--mlcad-ui-text);border:1px solid var(--mlcad-ui-border);border-radius:8px;padding:20px;'
+    const confirm = document.createElement('button')
+    confirm.type = 'button'
+    confirm.textContent = label
+    const cancel = document.createElement('button')
+    cancel.type = 'button'
+    cancel.textContent = i18n.t('drawStyle.cancel')
+    cancel.style.marginInlineStart = '8px'
+    dialog.append(confirm, cancel)
+    root.appendChild(dialog)
+    pendingFileDialog = dialog
+    dialog.addEventListener('close', () => {
+      if (pendingFileDialog === dialog) pendingFileDialog = null
+      dialog.remove()
+    })
+    cancel.addEventListener('click', () => dialog.close())
+    confirm.addEventListener('click', () => {
+      try {
+        if (!isHostAccessOpen()) {
+          throw new AcExHtmlHostBridgeError(
+            'access-blocked',
+            'The viewer access gate is closed'
+          )
+        }
+        action()
+      } catch (error) {
+        console.error('HTML host bridge file interaction failed', error)
+        statusEl.textContent = i18n.t('status.loadFailed', {
+          error: String(error)
+        })
+      } finally {
+        dialog.close()
+      }
+    })
+    try {
+      dialog.showModal()
+    } catch (error) {
+      pendingFileDialog = null
+      dialog.remove()
+      throw error
+    }
+    return 'awaiting-user'
+  }
+
+  const executeHostCommand = async (
+    command: AcExHtmlHostCommand
+  ): Promise<void | 'awaiting-user'> => {
+    switch (command.type) {
+      case 'get-state':
+        return
+      case 'set-navigation':
+        requireGeometry()
+        toolbarHandlers.setNavMode(command.mode)
+        break
+      case 'zoom':
+        requireGeometry()
+        if (command.mode === 'saved') toolbarHandlers.restoreSavedView()
+        else if (command.mode === 'extents') toolbarHandlers.fit()
+        else if (command.mode === 'smart') toolbarHandlers.fitSmart()
+        else {
+          const factor = command.mode === 'in' ? 1.2 : 1 / 1.2
+          const activeCamera = is3DOrbitEnabled ? orbitCamera : camera
+          const activeControls = is3DOrbitEnabled ? orbitControls : controls
+          const zoom = Math.min(
+            activeControls.maxZoom,
+            Math.max(activeControls.minZoom, activeCamera.zoom * factor)
+          )
+          if (!Number.isFinite(zoom) || zoom <= 0) {
+            throw new AcExHtmlHostBridgeError(
+              'operation-failed',
+              'Cannot apply the requested zoom'
+            )
+          }
+          if (is3DOrbitEnabled) {
+            orbitCamera.zoom = zoom
+            orbitCamera.updateProjectionMatrix()
+            orbitControls.update()
+            scheduleHostStateNotification()
+          } else {
+            flyTo(controls.target.x, controls.target.y, zoom)
+          }
+          render()
+        }
+        break
+      case 'cancel':
+        navTools.cancelZoomWindow()
+        measure?.cancelMode()
+        markup?.cancelMode()
+        break
+      case 'layer-panel':
+        requireGeometry()
+        if (!layerPanel) {
+          throw new AcExHtmlHostBridgeError('unsupported', 'Layers unavailable')
+        }
+        layerPanel.setOpen(command.open)
+        break
+      case 'set-layer':
+        requireGeometry()
+        if (!layerPanel?.setLayerVisible(command.name, command.visible)) {
+          throw new AcExHtmlHostBridgeError('invalid-command', 'Unknown layer')
+        }
+        break
+      case 'set-all-layers':
+        requireGeometry()
+        if (!layerPanel) {
+          throw new AcExHtmlHostBridgeError('unsupported', 'Layers unavailable')
+        }
+        layerPanel.setAllLayersVisible(command.visible)
+        break
+      case 'zoom-layer':
+        requireGeometry()
+        if (!sortedLayerNames.includes(command.name)) {
+          throw new AcExHtmlHostBridgeError('invalid-command', 'Unknown layer')
+        }
+        if (!layerPanel?.zoomToLayer(command.name)) {
+          throw new AcExHtmlHostBridgeError(
+            'not-ready',
+            'Layer has no available extents'
+          )
+        }
+        break
+      case 'set-layout':
+        requireGeometry()
+        if (snapshot.meta.exportLayouts === false) {
+          throw new AcExHtmlHostBridgeError(
+            'unsupported',
+            'Layout switching was not exported'
+          )
+        }
+        if (!snapshot.layouts.some(item => item.btrId === command.id)) {
+          throw new AcExHtmlHostBridgeError('invalid-command', 'Unknown layout')
+        }
+        if (measureEnabled && !readiness.osnap) {
+          throw new AcExHtmlHostBridgeError(
+            'not-ready',
+            'Object-snap indexing is not ready'
+          )
+        }
+        await switchLayoutAsync(command.id, true)
+        break
+      case 'measure-mode':
+        requireReviewReady()
+        toolbarHandlers.setMeasureMode(command.mode)
+        break
+      case 'measure-panel': {
+        requireReviewReady()
+        const drawer = document.getElementById('mlcad-measure-drawer')
+        if (!drawer || !measurePanel) {
+          throw new AcExHtmlHostBridgeError(
+            'unsupported',
+            'Measurement panel unavailable'
+          )
+        }
+        if (drawer.hidden === command.open) toolbarHandlers.toggleMeasurePanel()
+        break
+      }
+      case 'measure-visible': {
+        const review = requireReviewReady()
+        if (review.measure.visible !== command.visible) {
+          toolbarHandlers.toggleMeasureVisibility()
+        }
+        break
+      }
+      case 'measure-clear':
+        requireReviewReady()
+        toolbarHandlers.clearMeasurements()
+        break
+      case 'measure-import':
+        requireReviewReady()
+        return requestFileAction('toolbar.measureImport', () =>
+          toolbarHandlers.importMeasurements()
+        )
+      case 'measure-export':
+        requireReviewReady()
+        return requestFileAction('toolbar.measureExport', () =>
+          toolbarHandlers.exportMeasurements()
+        )
+      case 'markup-mode':
+        requireReviewReady()
+        toolbarHandlers.setMarkupMode(command.mode)
+        break
+      case 'markup-panel': {
+        requireReviewReady()
+        const drawer = document.getElementById('mlcad-review-drawer')
+        if (!drawer || !reviewPanel) {
+          throw new AcExHtmlHostBridgeError(
+            'unsupported',
+            'Markup panel unavailable'
+          )
+        }
+        if (drawer.hidden === command.open) toolbarHandlers.toggleMarkupPanel()
+        break
+      }
+      case 'markup-visible': {
+        const review = requireReviewReady()
+        if (review.markup.visible !== command.visible) {
+          toolbarHandlers.toggleMarkupVisibility()
+        }
+        break
+      }
+      case 'markup-clear':
+        requireReviewReady()
+        toolbarHandlers.clearMarkups()
+        break
+      case 'markup-import':
+        requireReviewReady()
+        return requestFileAction('toolbar.markupImport', () =>
+          toolbarHandlers.importMarkups()
+        )
+      case 'markup-export':
+        requireReviewReady()
+        return requestFileAction('toolbar.markupExport', () =>
+          toolbarHandlers.exportMarkups()
+        )
+      case 'undo':
+        requireReviewReady()
+        if (!getHostState().history.canUndo) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing to undo')
+        }
+        runSessionUndo()
+        break
+      case 'redo':
+        requireReviewReady()
+        if (!sessionHistory.canRedo()) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing to redo')
+        }
+        runSessionRedo()
+        break
+      case 'erase':
+        requireReviewReady()
+        if (!getHostState().history.canErase) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing is selected')
+        }
+        eraseSelected()
+        break
+      case 'selection-color':
+      case 'selection-text-height': {
+        requireReviewReady()
+        const dialog =
+          command.type === 'selection-color'
+            ? acexOpenHtmlSelectionColor(shortCutSelection)
+            : acexOpenHtmlSelectionTextHeight(shortCutSelection)
+        if (!dialog) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing is selected')
+        }
+        void dialog.catch(error => {
+          console.error('HTML host bridge selection dialog failed', error)
+          statusEl.textContent = i18n.t('status.loadFailed', {
+            error: String(error)
+          })
+        })
+        return 'awaiting-user'
+      }
+      case 'set-theme':
+        toolbarHandlers.applyTheme(command.theme)
+        break
+      case 'toggle-background':
+        toolbarHandlers.switchBackground()
+        break
+      case 'set-locale':
+        i18n.setLocale(command.locale)
+        break
+      case 'set-simulated-mouse':
+        acexSetSimulatedMouseEnabled(command.enabled)
+        if (acexIsSimulatedMouseEnabled() !== command.enabled) {
+          throw new AcExHtmlHostBridgeError(
+            'operation-failed',
+            'Could not save the simulated mouse setting'
+          )
+        }
+        syncSimulatedMouseButton(command.enabled, i18n)
+        break
+      case 'set-ortho': {
+        const { settings } = requireReview()
+        if (settings.isOrtho() !== command.enabled) settings.toggleOrtho()
+        break
+      }
+      case 'polar-panel':
+        requireReview().settings.setPolarPanelOpen(command.open)
+        break
+      case 'set-polar':
+        requireReview().settings.setPolarAngle(command.angle)
+        break
+    }
+    mainToolbarRef.current?.refresh()
+  }
+
+  const initializeHostBridge = () => {
+    if (!host) return
+    try {
+      hostBridge = setupAcExHtmlHostBridge({
+        window,
+        parentOrigin: host.parentOrigin,
+        getState: getHostState,
+        execute: executeHostCommand,
+        isAccessible: isHostAccessOpen,
+        onConnect: () => {
+          if (
+            new URLSearchParams(window.location.search).get('toolbar') !==
+            'host'
+          ) {
+            return
+          }
+          mainToolbarRef.current?.dismissOpenChildren()
+          measureSettingsRef.current?.close()
+          mainToolbarRef.current?.destroy()
+          mainToolbarRef.current = null
+          if (toolbarHost) toolbarHost.style.display = 'none'
+          root.classList.add('mlcad-host-controls')
+          shortCutToolbarRef.current?.dispose()
+          shortCutToolbarRef.current = null
+          drawerSheets.syncInset()
+          resize()
+          render()
+        }
+      })
+      host.lifecycle.update({
+        stage: 'command-ready',
+        gate: null,
+        failure: null
+      })
+      root.addEventListener('click', scheduleHostStateNotification, true)
+      root.addEventListener('change', scheduleHostStateNotification, true)
+    } catch (error) {
+      console.error('Could not start HTML host bridge', error)
+      failLifecycle(host, 'startup')
+    }
+  }
 
   window.addEventListener('keydown', event => {
     // Don't steal keys from real text fields; markup inline edit uses
@@ -3098,6 +4246,13 @@ async function startViewer(): Promise<void> {
   })
 
   window.addEventListener('pagehide', () => {
+    viewCube?.dispose()
+    viewCubeOverlay?.dispose()
+    hostBridge?.dispose()
+    hostBridge = null
+    if (hostStateTimer !== null) window.clearTimeout(hostStateTimer)
+    expiryMonitor?.dispose()
+    pendingFileDialog?.close()
     mainToolbarRef.current?.destroy()
     mainToolbarRef.current = null
   })
@@ -3128,17 +4283,25 @@ async function startViewer(): Promise<void> {
         // Keep the canvas mounted under the expired gate; interaction is blocked
         // by the loading overlay.
         shortCutToolbarRef.current?.syncTopOffset()
+        pendingFileDialog?.close()
+        setLifecycleGate(host, 'expired')
       }
     })
     shortCutToolbarRef.current?.syncTopOffset()
+  }
+  if (expiresAt != null && Date.now() > expiresAt) {
+    return
   }
   // Reveal the canvas before package chunks / OSNAP indexing finish so the
   // drawing paints while background work continues. Toolbar stays disabled
   // until geometry is ready; canvas wheel / pinch zoom still works.
   hideLoading()
+  initializeHostBridge()
 
   if (!packageSession) {
+    render()
     markGeometryReady(true)
+    signalInitialSceneReady()
     if (measureEnabled) {
       markOsnapReady(false)
       try {
@@ -3149,9 +4312,15 @@ async function startViewer(): Promise<void> {
         render()
         markOsnapReady(true)
       } catch (error) {
+        if (expiresAt != null && Date.now() > expiresAt) {
+          console.error('HTML viewer OSNAP loading failed after expiry', error)
+          showAcExHtmlAccessExpired(i18n, expiresAt)
+          setLifecycleGate(host, 'expired')
+          return
+        }
         showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
-        // Drawing is visible; allow measure/annotation without a full snap index.
-        markOsnapReady(true)
+        failLifecycle(host, 'osnap')
+        markOsnapReady(false, true)
       }
       releaseCpuAfterGpuUpload()
     } else {
@@ -3160,6 +4329,7 @@ async function startViewer(): Promise<void> {
   }
 
   if (packageSession) {
+    let initialGeometryLoaded = false
     try {
       const firstPaintLayouts: AcExHtmlLayoutSnapshot[] = [layout]
       if (!layout.isModelSpace && hasPaperViewports && modelLayout) {
@@ -3177,6 +4347,8 @@ async function startViewer(): Promise<void> {
       measure?.refreshIdleStatus()
       render()
       markGeometryReady(true)
+      initialGeometryLoaded = true
+      signalInitialSceneReady()
 
       // Cache per-layer extents while CPU batches are still resident.
       const paintedExtents = acexHtmlComputeLayerExtentsMap(
@@ -3211,11 +4383,16 @@ async function startViewer(): Promise<void> {
 
       releaseCpuAfterGpuUpload()
     } catch (error) {
+      if (expiresAt != null && Date.now() > expiresAt) {
+        console.error('HTML viewer package loading failed after expiry', error)
+        showAcExHtmlAccessExpired(i18n, expiresAt)
+        setLifecycleGate(host, 'expired')
+        return
+      }
       showViewerError(i18n.t('status.loadFailed', { error: String(error) }))
-      // Unlock chrome even when package geometry / OSNAP failed mid-stream so
-      // the toolbar does not stay permanently disabled after the error gate.
-      markGeometryReady(true)
-      markOsnapReady(true)
+      failLifecycle(host, initialGeometryLoaded ? 'osnap' : 'geometry')
+      markGeometryReady(initialGeometryLoaded, true)
+      markOsnapReady(false, true)
     }
   }
 }
@@ -3243,8 +4420,10 @@ interface AcExLayerPanelContext {
   i18n: AcExHtmlI18n
   /** Redraws the WebGL canvas after visibility changes. */
   render: () => void
-  /** Fits the camera to the given extents and redraws. */
-  zoomToExtents: (extents: AcExHtmlExtents) => void
+  /** Refreshes any cached bounds affected by a visibility change. */
+  onVisibilityChange: () => void
+  /** Fits the camera to the given layer extents and redraws. */
+  zoomToLayer: (name: string, extents: AcExHtmlExtents) => void
   /** Clears an in-progress zoom-window rubber band / mode before layer zoom. */
   cancelZoomWindow: () => void
   /** Object-snap indexes updated when layer visibility changes. */
@@ -3255,6 +4434,8 @@ interface AcExLayerPanelContext {
   closeOtherDrawers?: () => void
   /** Phone: park the drawer and dismiss open strips. */
   onPhoneOpen?: (drawer: HTMLElement) => void
+  /** Reports layer visibility or drawer changes to an embedding host. */
+  onChange?: () => void
 }
 
 /** Handles returned by {@link setupLayerPanel} for locale-driven UI updates. */
@@ -3269,6 +4450,12 @@ interface AcExLayerPanelController {
   close: () => void
   /** Whether the layer drawer is currently open. */
   isOpen: () => boolean
+  /** Sets one known layer's visibility; returns false for an unknown layer. */
+  setLayerVisible: (name: string, visible: boolean) => boolean
+  /** Sets the visibility of every exported layer. */
+  setAllLayersVisible: (visible: boolean) => void
+  /** Zooms to a layer with available extents. */
+  zoomToLayer: (name: string) => boolean
 }
 
 function setupLayerPanel(
@@ -3282,12 +4469,14 @@ function setupLayerPanel(
     statusEl,
     i18n,
     render,
-    zoomToExtents,
+    onVisibilityChange,
+    zoomToLayer: fitLayer,
     cancelZoomWindow,
     osnapIndexes,
     sortedLayerNames,
     closeOtherDrawers,
-    onPhoneOpen
+    onPhoneOpen,
+    onChange
   } = ctx
 
   const layersBtn = document.getElementById('mlcad-layers-btn')
@@ -3301,10 +4490,11 @@ function setupLayerPanel(
   const layerRows: AcExLayerRowRefs[] = []
 
   const sortedLayers = sortedLayerNames
+  const layerNames = new Set(sortedLayers)
 
   const layerMeta = new Map(snapshot.layers.map(layer => [layer.name, layer]))
 
-  const checkboxes: HTMLInputElement[] = []
+  const checkboxes = new Map<string, HTMLInputElement>()
 
   const setGroupsVisible = (name: string, visible: boolean) => {
     for (const groups of layerGroupMaps) {
@@ -3314,11 +4504,18 @@ function setupLayerPanel(
   }
 
   const setLayerVisible = (name: string, visible: boolean) => {
+    if (!layerNames.has(name)) return false
     layerVisible.set(name, visible)
     setGroupsVisible(name, visible)
     for (const index of osnapIndexes) {
       index.setLayerHidden(name, !visible)
     }
+    onVisibilityChange()
+    const checkbox = checkboxes.get(name)
+    if (checkbox) checkbox.checked = visible
+    render()
+    onChange?.()
+    return true
   }
 
   const setAllLayersVisible = (visible: boolean) => {
@@ -3335,10 +4532,21 @@ function setupLayerPanel(
         index.hideAllLayers(sortedLayers)
       }
     }
-    for (const checkbox of checkboxes) {
+    for (const checkbox of checkboxes.values()) {
       checkbox.checked = visible
     }
+    onVisibilityChange()
     render()
+    onChange?.()
+  }
+
+  const zoomToLayer = (name: string) => {
+    const extents = layerExtents.get(name)
+    if (!extents) return false
+    cancelZoomWindow()
+    fitLayer(name, extents)
+    statusEl.textContent = i18n.t('status.zoomLayer', { name })
+    return true
   }
 
   for (const name of sortedLayers) {
@@ -3351,9 +4559,8 @@ function setupLayerPanel(
     checkbox.checked = layerVisible.get(name) !== false
     checkbox.addEventListener('change', () => {
       setLayerVisible(name, checkbox.checked)
-      render()
     })
-    checkboxes.push(checkbox)
+    checkboxes.set(name, checkbox)
 
     const swatch = document.createElement('span')
     swatch.className = 'mlcad-layer-swatch'
@@ -3380,11 +4587,7 @@ function setupLayerPanel(
     zoomBtn.addEventListener('click', event => {
       event.preventDefault()
       event.stopPropagation()
-      const liveExtents = layerExtents.get(name)
-      if (!liveExtents) return
-      cancelZoomWindow()
-      zoomToExtents(liveExtents)
-      statusEl.textContent = i18n.t('status.zoomLayer', { name })
+      zoomToLayer(name)
     })
     layerRows.push({ name, zoomBtn })
 
@@ -3400,6 +4603,7 @@ function setupLayerPanel(
     layerDrawer.hidden = !open
     layersBtn?.classList.toggle('active', open)
     layersBtn?.setAttribute('aria-expanded', String(open))
+    onChange?.()
   }
 
   // Layer open/close is driven by MainToolbar `layer` action via
@@ -3438,7 +4642,10 @@ function setupLayerPanel(
     },
     setOpen: setDrawerOpen,
     close: () => setDrawerOpen(false),
-    isOpen: () => !layerDrawer.hidden
+    isOpen: () => !layerDrawer.hidden,
+    setLayerVisible,
+    setAllLayersVisible,
+    zoomToLayer
   }
 }
 
@@ -3450,11 +4657,6 @@ function applyBatchPose(
   if (batch.renderOrder != null) {
     object.renderOrder = batch.renderOrder
   }
-  // Match live AcTrBatched* / mesh-glyph InstancedMeshes. The post-load
-  // "upload then drop CPU arrays" pass renders once under the opening camera;
-  // with `initialView: 'current'` that frustum often excludes the title block,
-  // so frustum-culled meshes never reach the GPU and vanish after CPU release.
-  object.frustumCulled = false
 }
 
 /**
@@ -3516,11 +4718,11 @@ function createLineObject(
   return object
 }
 
-/** Same defaults as {@link AcTrBaseView#createCameraControls}, plus left-button pan
- * for mouse and macOS trackpad three-finger drag. */
+/** Creates the 2D controls using the active CAD mouse assignments. */
 function createOrbitControls(
   camera: THREE.OrthographicCamera,
-  domElement: HTMLElement
+  domElement: HTMLElement,
+  bindings: AcApMouseBindings
 ): OrbitControls {
   const controls = new OrbitControls(camera, domElement)
   controls.enableDamping = false
@@ -3528,7 +4730,11 @@ function createOrbitControls(
   controls.enableRotate = false
   controls.zoomSpeed = 5
   controls.zoomToCursor = true
-  setOrbitPanButtons(controls, { leftMousePan: true, oneFingerPan: true })
+  setOrbitPanButtons(controls, {
+    bindings,
+    selectionPans: true,
+    oneFingerPan: true
+  })
   controls.update()
   return controls
 }
@@ -3536,22 +4742,22 @@ function createOrbitControls(
 /**
  * Configures OrbitControls mouse and touch pan independently.
  *
- * Idle pan: left mouse + one-finger touch. Drawing tools: one-finger touch
- * pan until precise capture, but no left-mouse pan so clicks still pick.
- * Select / loupe: middle mouse and two-finger gestures only.
+ * The pan tool temporarily maps the selection button to pan; drawing tools
+ * keep that button free for picks. Touch handling remains independent.
  */
 function setOrbitPanButtons(
   controls: OrbitControls,
-  options: { leftMousePan: boolean; oneFingerPan: boolean }
+  options: {
+    bindings: AcApMouseBindings
+    selectionPans: boolean
+    oneFingerPan: boolean
+  }
 ): void {
-  controls.mouseButtons = options.leftMousePan
-    ? {
-        LEFT: THREE.MOUSE.PAN,
-        MIDDLE: THREE.MOUSE.PAN
-      }
-    : {
-        MIDDLE: THREE.MOUSE.PAN
-      }
+  controls.mouseButtons = acexHtmlMouseButtons(
+    options.bindings,
+    '2d',
+    options.selectionPans
+  )
   controls.touches = options.oneFingerPan
     ? {
         ONE: THREE.TOUCH.PAN,
@@ -3562,10 +4768,10 @@ function setOrbitPanButtons(
       }
 }
 
-/** Grabbing cursor while middle-button or idle left-button pan is held. */
+/** Grabbing cursor while a configured pan gesture is held. */
 function setupPanCursorFeedback(
   domElement: HTMLElement,
-  isLeftPanEnabled: () => boolean
+  isPan: (event: PointerEvent) => boolean
 ): void {
   let panPointerId: number | null = null
 
@@ -3576,9 +4782,7 @@ function setupPanCursorFeedback(
   }
 
   domElement.addEventListener('pointerdown', event => {
-    const isMiddlePan = event.button === 1
-    const isLeftPan = event.button === 0 && isLeftPanEnabled()
-    if (!isMiddlePan && !isLeftPan) return
+    if (event.pointerType === 'touch' || !isPan(event)) return
     panPointerId = event.pointerId
     domElement.style.cursor = 'grabbing'
   })
@@ -3603,13 +4807,21 @@ interface AcExToolPointerInputOptions {
   getMarkup: () => AcExMarkupController | null
   /** Navigation tools (zoom-window, etc.), or `null` before they are created. */
   getNavTools: () => ReturnType<typeof setupAcExHtmlNavTools> | null
+  /** Current mouse-button assignments. */
+  getMouseBindings: () => AcApMouseBindings
+  /** True while the orbit camera owns pointer input. */
+  is3DOrbitEnabled: () => boolean
+  /** Restore the CAD world-Z axis before beginning a canvas orbit. */
+  prepareOrbitAxis: () => void
+  /** Confirm the active measurement or markup session. */
+  confirmDrawingSession: () => boolean
   /** Redraws the scene, overlays, paper viewports, and snap loupe. */
   render: () => void
 }
 
 /**
- * Left-button tool picking / selection on capture so selection can block
- * OrbitControls pan. While a drawing tool is active, mouse left-pan is off
+ * Tool picking / selection on capture so selection can block OrbitControls
+ * pan. While a drawing tool is active, selection-button pan is off
  * (clicks pick) but one-finger touch pan stays on until the snap loupe opens.
  * Touch drawing tools defer commit until pointerup so a long-press can open
  * the loupe; jig preview also waits until that precise-capture phase.
@@ -3627,8 +4839,18 @@ function setupToolPointerInput(options: AcExToolPointerInputOptions): void {
     getMeasure,
     getMarkup,
     getNavTools,
+    getMouseBindings,
+    is3DOrbitEnabled,
+    prepareOrbitAxis,
+    confirmDrawingSession,
     render
   } = options
+  let confirmGesture: {
+    pointerId: number
+    startX: number
+    startY: number
+    moved: boolean
+  } | null = null
   let pendingMove: { clientX: number; clientY: number } | null = null
   let moveRaf = 0
   const touchSession = new AcExTouchPointSession()
@@ -4056,7 +5278,36 @@ function setupToolPointerInput(options: AcExToolPointerInputOptions): void {
   domElement.addEventListener(
     'pointerdown',
     event => {
-      if (event.button !== 0) return
+      if (is3DOrbitEnabled()) {
+        const bindings = getMouseBindings()
+        const selectionPans = getNavTools()?.isPanEnabled() ?? true
+        const swapped = event.shiftKey || event.ctrlKey || event.metaKey
+        if (
+          event.pointerType === 'touch' ||
+          acapResolveMouseNavigation(bindings, '3d', event) === 'orbit' ||
+          (selectionPans &&
+            swapped &&
+            acapMatchesMouseSelection(bindings, '3d', event))
+        ) {
+          prepareOrbitAxis()
+        }
+        return
+      }
+      if (event.pointerType !== 'touch') {
+        const bindings = getMouseBindings()
+        if (
+          isDrawingToolActive() &&
+          acapMatchesMouseConfirm(bindings, '2d', event)
+        ) {
+          confirmGesture = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            moved: false
+          }
+        }
+        if (!acapMatchesMouseSelection(bindings, '2d', event)) return
+      }
       if (event.pointerType !== 'touch' && acexShouldIgnoreCompatMouse()) {
         event.stopImmediatePropagation()
         return
@@ -4102,6 +5353,17 @@ function setupToolPointerInput(options: AcExToolPointerInputOptions): void {
     },
     true
   )
+  window.addEventListener('pointermove', event => {
+    if (
+      confirmGesture?.pointerId === event.pointerId &&
+      Math.hypot(
+        event.clientX - confirmGesture.startX,
+        event.clientY - confirmGesture.startY
+      ) >= 8
+    ) {
+      confirmGesture.moved = true
+    }
+  })
   domElement.addEventListener('pointermove', event => {
     const measure = getMeasure()
     const markup = getMarkup()
@@ -4135,10 +5397,23 @@ function setupToolPointerInput(options: AcExToolPointerInputOptions): void {
     }
   })
   window.addEventListener('pointerup', event => {
+    if (confirmGesture?.pointerId === event.pointerId) {
+      const moved =
+        confirmGesture.moved ||
+        Math.hypot(
+          event.clientX - confirmGesture.startX,
+          event.clientY - confirmGesture.startY
+        ) >= 8
+      confirmGesture = null
+      if (!moved && !is3DOrbitEnabled() && confirmDrawingSession()) {
+        render()
+      }
+    }
     if (acexIdlePointerStrategy().onPointerUp(event, idlePointerHost)) return
     endTouchPick(event, true)
   })
   window.addEventListener('pointercancel', event => {
+    if (confirmGesture?.pointerId === event.pointerId) confirmGesture = null
     if (acexIdlePointerStrategy().onPointerCancel(event, idlePointerHost)) {
       return
     }

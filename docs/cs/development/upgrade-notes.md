@@ -6,7 +6,37 @@ title: 'Poznámky k upgradu podle verzí'
 
 Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` a související balíčky, uspořádané podle vydání. Postup, jak upgradovat celou sadu balíčků na cílovou verzi, najdete v [průvodci synchronizovaným upgradem](./upgrade-guide).
 
-## 1.9.0: Možnosti, PICKBOX a výchozí kvalita navigace
+## 1.8.3: Možnosti, PICKBOX a výchozí kvalita navigace
+
+::: info Volitelný progress otevření souboru bez značky
+`AcApDocManagerOptions.openFileProgressShowBrand` (výchozí **`true`**) řídí, zda překryv průběhu otevření souboru zobrazí logo mlightcad. Pro white-label hostitele nastavte `false`. Obecný indikátor zaneprázdnění se nemění.
+:::
+
+::: info Omezení výběru jazyka jednoduchého UI
+`AcUiSimpleUiOptions.localeChoices` umožňuje hostiteli omezit vestavěnou nabídku jazyků (např. `simpleUi: { localeChoices: ['en', 'ja'] }`) bez odstranění katalogů překladů nebo blokování `AcApI18n.setCurrentLocale`. Při vynechání zůstane všech sedm locale. Neplatné seznamy (prázdné, duplicity nebo neznámé kódy) vyvolají výjimku při normalizaci chrome / `start`.
+:::
+
+::: info Signály životního cyklu hostitelského mostu HTML prohlížeče
+Vložení u důvěryhodného hostitele nyní dostávají přídavné události `lifecycle` `postMessage` (`AcExHtmlHostLifecycleState` v `@mlightcad/cad-html-core`) pro start, přístupové brány, připravenost příkazů, první vykreslenou scénu a selhání načtení. `hello` zopakuje aktuální životní cyklus. Připravenost scény nečeká na ostatní rozvržení, OSNAP ani asynchronní textury. Nechte iframe o velikosti pod překryvem. Stávající provoz `ready` / příkazů se nemění. Viz [Hostitelský most HTML prohlížeče](./html-viewer-host-bridge#lifecycle-stages).
+:::
+
+::: info Volitelná 3D navigace v HTML
+Export HTML získává **`enable3DNavigation`** (výchozí **`false`**). Je-li true, může offline prohlížeč přepnout z 2D do orbitu v modelovém prostoru se sdíleným ViewCube/kompasem; soubor se stále otevírá ve 2D. Nastavte přes `AcApHtmlExportOptions` / HTML exporter, záložku Zobrazení v dialogu `chtml`, nebo nový Yes/No prompt `-chtml` po režimu prohlížeče. Aktualizujte skripty `.scr`, které odpovídají na prompty `-chtml` (za `Measure`/`View` vložte `No` nebo `Yes`) — přiložené CLI příklady už obsahují `No`. Vynechání příznaku ponechá staré HTML pouze ve 2D.
+:::
+
+::: info Volitelný hostitelský most HTML prohlížeče
+Exportované offline HTML prohlížeče mohou zapnout `postMessage` most ověřený podle originu pro vložení do nadřazené aplikace. Předáte `hostBridge: { parentOrigin }` do `AcApHtmlExportOptions` / HTML exporteru (pouze přesný `http:` / `https:` origin). Samostatný export volbu vynechá a chová se jako dřív. Hostitel může přidat `?toolbar=host`, aby se po úspěšném připojení skryl vestavěný offline panel nástrojů. Viz [Hostitelský most HTML prohlížeče](./html-viewer-host-bridge).
+:::
+
+::: info PDF Layout plot ve výkresovém prostoru a Smart rám v modelu
+Stránky PDF ve výkresovém prostoru použijí **velikost papíru** z nastavení stránky, pokud je k dispozici (AutoCAD Plot Area = Layout: MediaBox z `plotPaperSize`, 1:1 papírové jednotky, počátek v layoutu `(0,0)`). Vyžaduje `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`, které importují `LAYOUT.plotsettings`. Bez velikosti papíru se použije shlukovaný rozsah kresby (starý filtr 1.5× INSERT viewportů, který ořezával popisová pole, byl odstraněn).
+
+`AcExPdfExportOptions.modelSpaceFit` je nyní `'display' | 'extents' | 'smart'`. **`'extents'`** je skutečné geometrické sjednocení (AutoCAD Extents). **`'smart'`** je dřívější chování se shlukováním odlehlých hodnot a je **výchozí** (nahrazuje starý výchozí, chybně pojmenovaný `'extents'`). Pokud jste spoléhali na shlukování pod starým názvem `'extents'`, zadejte výslovně `'smart'`.
+:::
+
+::: info Režim Write s Auto ustoupí od uložených modelových pohledů mimo obrazovku
+Když je `openViewMode` **vynecháno** a režim Write se vyhodnotí jako Saved (volba **Auto** v demu), modelový VPORT `*ACTIVE`, který leží **zcela mimo** převedené rozsahy výkresu, se po připravení geometrie přerámuje na tyto rozsahy. Explicitní `openViewMode: AcApOpenViewMode.Saved` stále obnoví uložený pohled i mimo obrazovku. Výchozí hodnoty Read/Review (Extents) se nemění. Viz [Integrace Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
+:::
 
 ::: info `PICKBOX` odpovídá významu výšky v AutoCADu
 Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PICKBOX` **plná** výška cíle výběru objektů v pixelech — stejný význam jako v AutoCADu, nikoli poloviční velikost. Výchozí hodnota se mění z **10** na AutoCADovských **3** (rozsah **0–50**). Náhled v dialogu Možnosti, pickbox křížového kurzoru i poloměr zásahu výběru (`selectionBoxSize` = `PICKBOX / 2`) se řídí touto hodnotou. Pokud jste dříve uložili velké `PICKBOX` podle starého významu poloviční velikosti, po upgradu jej znovu nastavte.
@@ -20,6 +50,10 @@ Hostitelé závislí na dřívějším výchozím vždy zapnutém zjednodušení
 - Před prvním přístupem k `AcApSettingManager.instance` volejte `configure({ defaults: { navigationQuality: 'performance' } })`.
 - Pokud jste používali krátkodobé `isNavigationLodEnabled`, odstraňte je; uložené hodnoty se při načtení smažou.
   :::
+
+::: info Konfigurovatelná přiřazení myši
+Vydání přidává také `AcApSettings.mouseBindings`. Vestavěná gesta zachovávají dosavadní ovládání. Kód vytvářející úplný objekt `AcApSettings` musí přidat `mouseBindings`, například `mouseBindings: acapDefaultMouseBindings()`; při použití `Partial<AcApSettings>` není změna nutná. Hostitel může částečné výchozí hodnoty před předáním do `configure` ověřit pomocí `acapResolveMouseBindings`. Uložené nastavení myši má přednost před hodnotami hostitele; obnovením vestavěných hodnot a uložením dialogu se tyto hodnoty stanou uživatelskou předvolbou.
+:::
 
 ## 1.8.2: Předvolby navigace a UCS
 

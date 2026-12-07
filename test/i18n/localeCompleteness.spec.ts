@@ -106,6 +106,10 @@ const CATALOG_LOCALES: Record<string, readonly Locale[]> = {
 /** Values that are identical to English in every language. */
 const NEUTRAL_VALUES = new Set<string>([
   'GitHub',
+  '© MLightCAD',
+  'M',
+  'MLightCAD',
+  'v{version}',
   'OneDrive',
   'Google Drive',
   'DeepSeek',

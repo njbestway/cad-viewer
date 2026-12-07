@@ -90,6 +90,8 @@ Pořadí načítání poté, co uživatel přistoupí na `viewer.html`:
 
 Běhové prostředí prohlížeče je již vloženo v `viewer.html`, takže adresář **neobsahuje žádné další závislosti JavaScriptu**. Mezi funkce patří: výběr / posun / přiblížení (rozsahy, okno, původní zobrazení), panel hladin, přepínání rozvržení, měření, značky (značky Design Review), objektový snapping a vestavěné vícejazyčné rozhraní v čínštině / angličtině / češtině / turečtině.
 
+Chcete-li tento prohlížeč ovládat z nadřazené webové aplikace přes `postMessage` (vrstvy, nástroje, motiv atd.), exportujte s `hostBridge` a postupujte podle [Hostitelského mostu HTML prohlížeče](./html-viewer-host-bridge).
+
 ---
 
 ## 3. Tři způsoby, jak vytvořit multi balíček
@@ -122,15 +124,18 @@ Export vyžaduje skript `.scr`, který odpovídá na výzvy `-chtml` řádek po 
 
 ```text
 ; Export a multi-file ACEX package (zip)
-; Prompt order: export format / hidden layers / layouts / background /
-; initial view / viewer mode / chunk size MiB / compress chunks
+; Prompt order: export format / hidden layers / layouts / empty layouts /
+; background / initial view / viewer mode / 3D navigation /
+; chunk size MiB / compress chunks
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit
@@ -280,6 +285,7 @@ Pokud se výkres zobrazí správně a můžete přepínat rozvržení a provád�
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `exportFormat: 'multi'` | Přístup popsaný v tomto článku. `'single'` je samostatné jednostránkové HTML                                                                                                              |
 | `viewerMode`            | `'measure'` (výchozí): zahrnuje měření, značky a objektový snapping s daty `*.osnap.gz`; `'view'`: pouze prohlížení (posun/přiblížení/hladiny), výsledkem je menší balíček a rychlejší počáteční vykreslení |
+| `enable3DNavigation`    | `false` (default): 2D-only offline viewer; `true` adds model-space orbit / ViewCube (still opens in 2D)                                                                                              |
 | `exportLayouts`         | `true` (výchozí) exportuje rozvržení papírového prostoru; `false` exportuje pouze modelový prostor a panel nástrojů nezobrazuje přepínání rozvržení                                                                    |
 | `exportInvisibleLayers` | `true` (výchozí) exportuje také vypnuté/zmrazené hladiny; `false` exportuje pouze viditelné hladiny, výsledkem je menší balíček                                                                                 |
 | `initialView`           | `'fit'` (výchozí, při otevření přizpůsobí výkres celému zobrazení) nebo `'current'` (zachová pozici zobrazení v okamžiku exportu)                                                                           |

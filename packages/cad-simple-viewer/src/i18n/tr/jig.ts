@@ -2211,6 +2211,7 @@ export default {
     background: 'Arka plan rengi',
     initialView: 'HTML açılırken başlangıç görünümü',
     viewerMode: 'Çevrimdışı görüntüleyici modu',
+    enable3DNavigation: 'Dışa aktarılan HTML içinde 3B gezinmeyi etkinleştir',
     chunkSizeMiB: 'Parça boyutu (MiB, çok dosyalı paket)',
     compressChunks: 'Parçaları sıkıştır (çok dosyalı paket)',
     keywords: {
@@ -2287,6 +2288,11 @@ export default {
         display: 'Görüntü(G)',
         local: 'Görüntü',
         global: 'Display'
+      },
+      smart: {
+        display: 'Akıllı(S)',
+        local: 'Akıllı',
+        global: 'Smart'
       },
       text: {
         display: 'Metin(M)',

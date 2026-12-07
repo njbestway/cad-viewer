@@ -32,7 +32,12 @@
 </template>
 
 <script setup lang="ts">
-import { AcApSettingManager } from '@mlightcad/cad-simple-viewer'
+import {
+  AcApMouseBindingError,
+  acapResolveMouseBindings,
+  AcApSettingManager,
+  type AcApSettings
+} from '@mlightcad/cad-simple-viewer'
 import {
   AcApDataSourceManager,
   AcApOpenViewMode,
@@ -116,9 +121,7 @@ let viewerRuntimeReady = false
 
 const viewerPrepared = ref(false)
 
-const settingsDefaults: {
-  navigationQuality?: 'performance' | 'balanced' | 'quality'
-} = {}
+const settingsDefaults: Partial<AcApSettings> = {}
 const navigationQuality = (
   import.meta.env.VITE_NAVIGATION_QUALITY as string | undefined
 )
@@ -134,6 +137,21 @@ if (
   throw new Error(
     'VITE_NAVIGATION_QUALITY must be performance, balanced, or quality.'
   )
+}
+const mouseBindingsEnv = (
+  import.meta.env.VITE_MOUSE_BINDINGS as string | undefined
+)?.trim()
+if (mouseBindingsEnv) {
+  try {
+    settingsDefaults.mouseBindings = acapResolveMouseBindings(
+      JSON.parse(mouseBindingsEnv)
+    )
+  } catch (error) {
+    if (error instanceof SyntaxError || error instanceof AcApMouseBindingError) {
+      throw new Error(`Invalid VITE_MOUSE_BINDINGS: ${error.message}`)
+    }
+    throw error
+  }
 }
 
 // Configure before FileUpload reads preferences for the opening screen.
@@ -526,7 +544,7 @@ const handleNewDrawing = (
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--ml-ui-bg-page, #141414);
+  background: #070c16;
 }
 
 .upload-screen {
@@ -534,15 +552,13 @@ const handleNewDrawing = (
   inset: 0;
   width: 100%;
   height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: safe center;
+  display: block;
   overflow-x: hidden;
   overflow-y: auto;
   margin: 0;
-  padding: 16px;
+  padding: 0;
   box-sizing: border-box;
-  background: var(--ml-ui-bg-page, #141414);
+  background: #070c16;
   z-index: 1000;
   pointer-events: auto;
 }

@@ -2103,6 +2103,7 @@ export default {
     background: 'Barva pozadí',
     initialView: 'Počáteční pohled při otevření HTML',
     viewerMode: 'Režim offline prohlížeče',
+    enable3DNavigation: 'Povolit 3D navigaci v exportovaném HTML',
     chunkSizeMiB: 'Velikost části v MiB (vícesouborový balíček)',
     compressChunks: 'Komprimovat části (vícesouborový balíček)',
     keywords: {
@@ -2179,6 +2180,11 @@ export default {
         display: 'Zobrazení(D)',
         local: 'Zobrazení',
         global: 'Display'
+      },
+      smart: {
+        display: 'Chytrý(S)',
+        local: 'Chytrý',
+        global: 'Smart'
       },
       text: {
         display: 'Text(T)',

@@ -315,6 +315,14 @@ export const ICON_SETTINGS =
   '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20"><path fill="currentColor" d="M8.08 2.1h3.84l.32 1.52a6.4 6.4 0 0 1 1.36.78l1.48-.64 1.92 1.92-.64 1.48c.3.42.54.88.78 1.36l1.52.32v3.84l-1.52.32a6.4 6.4 0 0 1-.78 1.36l.64 1.48-1.92 1.92-1.48-.64a6.4 6.4 0 0 1-1.36.78l-.32 1.52H8.08l-.32-1.52a6.4 6.4 0 0 1-1.36-.78l-1.48.64-1.92-1.92.64-1.48a6.4 6.4 0 0 1-.78-1.36L1.34 11.92V8.08l1.52-.32c.24-.48.48-.94.78-1.36l-.64-1.48 1.92-1.92 1.48.64c.42-.3.88-.54 1.36-.78L8.08 2.1ZM10 7.2A2.8 2.8 0 1 0 10 12.8 2.8 2.8 0 0 0 10 7.2Z"/></svg>'
 
 /**
+ * Mouse button bindings: computer mouse with left / right split and a scroll
+ * wheel so the settings entry reads as mouse-button assignment, not generic
+ * preferences.
+ */
+export const ICON_MOUSE_BINDINGS =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20" fill="none"><path stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M5.5 8c0-2.6 2-4.75 4.5-4.75S14.5 5.4 14.5 8v5.25c0 2.5-2 4.5-4.5 4.5s-4.5-2-4.5-4.5V8Z"/><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M10 3.25V9"/><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M5.5 9h9"/><rect x="9.15" y="5.15" width="1.7" height="2.7" rx="0.85" fill="currentColor"/></svg>'
+
+/**
  * Simulated-mouse touch pick toggle: crosshair above a touch contact so the
  * fingertip does not obscure the sample point.
  */

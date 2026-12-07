@@ -61,6 +61,14 @@ export interface AcUiSimpleUiOptions {
   /** @deprecated Locale follows {@link AcApI18n.currentLocale} automatically. */
   locale?: AcUiLocale
   /**
+   * Locales offered by the built-in language picker. Defaults to all supported
+   * locales. The list must be nonempty and contain no duplicates.
+   *
+   * This only changes the picker; it does not remove translation catalogs or
+   * restrict locales selected programmatically.
+   */
+  localeChoices?: readonly AcApLocale[]
+  /**
    * Layout mode. `'auto'` follows viewport width; otherwise forces one kind.
    * @default 'auto'
    */

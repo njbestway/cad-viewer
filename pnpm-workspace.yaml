@@ -33,8 +33,8 @@ overrides:
   # so its published artifact resolves on npm; this workspace override keeps
   # every local consumer (incl. the CLI) linked to the in-tree 0.2.0 sources.
   '@njbestway/acad-rust-converter': 'workspace:*'
-  '@mlightcad/libredwg-converter': '3.16.13'
-  '@mlightcad/libredwg-web': '0.9.6'
+  '@mlightcad/libredwg-converter': '3.16.16'
+  '@mlightcad/libredwg-web': '0.9.10'
   '@mlightcad/mtext-input-box': '0.3.10'
   '@mlightcad/mtext-parser': 'file:./.forks/mtext-parser'
   '@mlightcad/mtext-renderer': 'file:./.forks/mtext-renderer/packages/mtext-renderer'

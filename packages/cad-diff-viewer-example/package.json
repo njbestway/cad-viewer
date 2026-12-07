@@ -1,11 +1,11 @@
 {
   "name": "@mlightcad/cad-diff-viewer-example",
   "private": true,
-  "version": "1.8.2",
+  "version": "1.8.3",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git"
+    "url": "https://github.com/mlightcad/mlightcad.git"
   },
   "scripts": {
     "build": "tsc && vite build",
@@ -19,8 +19,8 @@
   "dependencies": {
     "@mlightcad/cad-diff-viewer": "workspace:*",
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/libredwg-converter": "3.16.13",
+    "@mlightcad/data-model": "1.16.16",
+    "@mlightcad/libredwg-converter": "3.16.16",
     "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/mtext-renderer": "0.13.13",
     "@mlightcad/three-renderer": "workspace:*",

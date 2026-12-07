@@ -94,6 +94,7 @@ import {
   acedComputeSessionMetrics,
   type AcEdMobileSessionMetrics
 } from './AcEdMobileSessionMetrics.js'
+import { acedAttachMouseConfirm } from './AcEdMouseConfirm.js'
 import { AcEdSessionAccessoryController } from './AcEdSessionAccessoryController.js'
 import {
   acedIsTouchDerivedMouseEvent,
@@ -1608,6 +1609,8 @@ export class AcEdInputManager {
           let previewEl: HTMLDivElement | null = null
           let lastDragEvent: MouseEvent | null = null
           let disposeGesture: (() => void) | null = null
+          let disposeMouseConfirm: (() => void) | null = null
+          let selectionButton: number | null = null
 
           /** Re-syncs the local set from the view after a built-in operation. */
           const syncSelected = () => {
@@ -1770,6 +1773,7 @@ export class AcEdInputManager {
             this.endMobilePrompt()
             disposeGesture?.()
             disposeGesture = null
+            disposeMouseConfirm?.()
             this.view.setNavigationEnabled(true)
             this.view.allowSelectOnLockedLayer = previousAllowLocked
             this.view.allowGroupSelection = previousAllowGroup
@@ -1839,7 +1843,11 @@ export class AcEdInputManager {
 
           /** ---------- Mouse ---------- */
           const contextMenuHandler = (e: MouseEvent) => {
-            if (this.shouldUseRightClickEnter()) {
+            if (
+              this.shouldUseRightClickEnter() ||
+              this.view.isMouseSelectionGesture(e) ||
+              this.view.isMouseNavigationGesture(e)
+            ) {
               e.preventDefault()
             }
           }
@@ -1930,14 +1938,7 @@ export class AcEdInputManager {
           }
 
           const mouseDown = (e: MouseEvent) => {
-            if (e.button === 2) {
-              if (this.shouldUseRightClickEnter()) {
-                e.preventDefault()
-                acceptSelection()
-              }
-              return
-            }
-            if (e.button !== 0) return
+            if (!this.view.isMouseSelectionGesture(e)) return
             if (
               acedIsTouchDerivedMouseEvent(e) ||
               acedShouldIgnoreCompatMouse()
@@ -1945,6 +1946,7 @@ export class AcEdInputManager {
               return
             }
 
+            selectionButton = e.button
             beginPreview(e.clientX, e.clientY)
             attachDocumentDrag()
           }
@@ -1967,7 +1969,8 @@ export class AcEdInputManager {
           }
 
           const mouseUp = (e: MouseEvent) => {
-            if (e.button !== 0) return
+            if (e.button !== selectionButton) return
+            selectionButton = null
             if (!startWcs || !startCanvas) {
               detachDocumentDrag()
               return
@@ -2034,6 +2037,12 @@ export class AcEdInputManager {
           document.addEventListener('keydown', keyHandler)
           this.view.canvas.addEventListener('mousedown', mouseDown)
           this.view.canvas.addEventListener('contextmenu', contextMenuHandler)
+          disposeMouseConfirm = acedAttachMouseConfirm(
+            this.view,
+            e => e.button !== 2 || this.shouldUseRightClickEnter(),
+            // Right-click Enter must snapshot `Previous` like every OK path.
+            () => acceptSelection()
+          )
           this.view.events.viewChanged.addEventListener(onViewChanged)
           this.view.events.viewResize.addEventListener(onViewChanged)
 
@@ -2107,6 +2116,7 @@ export class AcEdInputManager {
             this._commandLine.setPrompt(options.getDisplayMessage())
           }
           let settled = false
+          let disposeMouseConfirm: (() => void) | null = null
           /**
            * Entity currently hover-highlighted as a pick candidate. The
            * view-level hover controller is suspended during input
@@ -2137,10 +2147,10 @@ export class AcEdInputManager {
             document.removeEventListener('keydown', keyHandler)
             document.removeEventListener('keydown', modifierHandler)
             document.removeEventListener('keyup', modifierHandler)
-            this.view.canvas.removeEventListener('mousedown', mouseDownHandler)
             this.view.canvas.removeEventListener('mousemove', mouseMoveHandler)
             this.view.canvas.removeEventListener('mouseleave', mouseLeaveHandler)
             this.view.canvas.removeEventListener('click', clickHandler)
+            this.view.canvas.removeEventListener('auxclick', clickHandler)
             this.view.canvas.removeEventListener(
               'contextmenu',
               contextMenuHandler
@@ -2150,6 +2160,7 @@ export class AcEdInputManager {
             this._commandLine.clear()
             this.hideEntityPickCancel()
             this.endMobilePrompt()
+            disposeMouseConfirm?.()
           }
           this._activeRejector = rejector
 
@@ -2181,17 +2192,6 @@ export class AcEdInputManager {
 
           // Declared early so cleanup can remove listeners; body assigned below.
           let modifierHandler: (e: KeyboardEvent) => void = () => {}
-
-          const mouseDownHandler = (e: MouseEvent) => {
-            if (e.button === 2) {
-              if (this.shouldUseRightClickEnter() && options.allowNone) {
-                e.preventDefault()
-                cleanup()
-                resolve(null)
-              }
-              return
-            }
-          }
 
           /**
            * Last hover sample for COMMANDPREVIEW jigs. Kept so Shift / other
@@ -2247,7 +2247,12 @@ export class AcEdInputManager {
 
           /** Mouse click → try select entity */
           const clickHandler = (e: MouseEvent) => {
-            if (e.button !== 0) return
+            if (
+              !this.view.isMouseSelectionGesture(e) &&
+              !(e.button === 0 && acedIsTouchDerivedMouseEvent(e))
+            ) {
+              return
+            }
 
             // Capture Shift/Ctrl at pick time (FILLET/CHAMFER shift-corner).
             this.updateModifierStateFromEvent(e)
@@ -2310,7 +2315,11 @@ export class AcEdInputManager {
           }
 
           const contextMenuHandler = (e: MouseEvent) => {
-            if (this.shouldUseRightClickEnter()) {
+            if (
+              this.shouldUseRightClickEnter() ||
+              this.view.isMouseSelectionGesture(e) ||
+              this.view.isMouseNavigationGesture(e)
+            ) {
               e.preventDefault()
             }
           }
@@ -2322,9 +2331,19 @@ export class AcEdInputManager {
           }
           this.view.canvas.addEventListener('mousemove', mouseMoveHandler)
           this.view.canvas.addEventListener('mouseleave', mouseLeaveHandler)
-          this.view.canvas.addEventListener('mousedown', mouseDownHandler)
           this.view.canvas.addEventListener('click', clickHandler)
+          this.view.canvas.addEventListener('auxclick', clickHandler)
           this.view.canvas.addEventListener('contextmenu', contextMenuHandler)
+          disposeMouseConfirm = acedAttachMouseConfirm(
+            this.view,
+            e =>
+              options.allowNone &&
+              (e.button !== 2 || this.shouldUseRightClickEnter()),
+            () => {
+              cleanup()
+              resolve(null)
+            }
+          )
         }),
       value =>
         new AcEdPromptEntityResult(
@@ -2458,8 +2477,10 @@ export class AcEdInputManager {
       let previewEl: HTMLDivElement | null = null
       let settled = false
       let disposeGesture: (() => void) | null = null
+      let disposeMouseConfirm: (() => void) | null = null
       let firstCornerLocked = false
       let lastMouse: { clientX: number; clientY: number } | null = null
+      let selectionButton: number | null = null
 
       const clearPreview = () => {
         previewEl?.remove()
@@ -2539,6 +2560,7 @@ export class AcEdInputManager {
         }
         disposeGesture?.()
         disposeGesture = null
+        disposeMouseConfirm?.()
         resetBox()
         floatingMessage.dispose()
         keywordSession?.cancel()
@@ -2604,16 +2626,9 @@ export class AcEdInputManager {
         acedIsTouchDerivedMouseEvent(e) || acedShouldIgnoreCompatMouse()
 
       const mouseDown = (e: MouseEvent) => {
-        if (e.button === 2) {
-          if (this.shouldUseRightClickEnter() && options.allowNone) {
-            e.preventDefault()
-            cleanup()
-            resolve(new AcEdPromptBoxResult(AcEdPromptStatus.None))
-          }
-          return
-        }
-        if (e.button !== 0) return
+        if (!this.view.isMouseSelectionGesture(e)) return
         if (isCompatMouse(e)) return
+        selectionButton = e.button
         if (firstCornerLocked) return
         this.view.setNavigationEnabled(false)
         beginPreview(e.clientX, e.clientY)
@@ -2622,13 +2637,20 @@ export class AcEdInputManager {
       const mouseMove = (e: MouseEvent) => {
         if (!startWcs || !previewEl || !startCanvas) return
         if (isCompatMouse(e)) return
-        if (e.buttons !== 1 && !firstCornerLocked) return
+        if (
+          !firstCornerLocked &&
+          (selectionButton === null ||
+            (e.buttons & [1, 4, 2][selectionButton]) === 0)
+        ) {
+          return
+        }
         lastMouse = { clientX: e.clientX, clientY: e.clientY }
         updatePreview(e.clientX, e.clientY)
       }
 
       const mouseUp = (e: MouseEvent) => {
-        if (e.button !== 0) return
+        if (e.button !== selectionButton) return
+        selectionButton = null
         if (!startWcs || !startCanvas) return
         if (isCompatMouse(e)) return
         if (commitBoxIfMoved(e.clientX, e.clientY)) return
@@ -2671,6 +2693,16 @@ export class AcEdInputManager {
       this.view.canvas.addEventListener('mousemove', mouseMove)
       this.view.canvas.addEventListener('mouseup', mouseUp)
       this.view.canvas.addEventListener('contextmenu', contextMenuHandler)
+      disposeMouseConfirm = acedAttachMouseConfirm(
+        this.view,
+        e =>
+          options.allowNone &&
+          (e.button !== 2 || this.shouldUseRightClickEnter()),
+        () => {
+          cleanup()
+          resolve(new AcEdPromptBoxResult(AcEdPromptStatus.None))
+        }
+      )
       this.view.events.viewChanged.addEventListener(onViewChanged)
       this.view.events.viewResize.addEventListener(onViewChanged)
     })
@@ -3243,6 +3275,7 @@ export class AcEdInputManager {
         onNone: () => noneRejector()
       })
       options.onFloatingInputCreated?.(floatingInput)
+      let disposeMouseConfirm: (() => void) | null = null
       // Publish the jig's base geometry as soon as the prompt opens. The
       // previous prompt's cleanup() ended its jig, and drawPreview only runs
       // on pointermove — without this seed a stationary cursor would hide
@@ -3265,6 +3298,7 @@ export class AcEdInputManager {
         document.removeEventListener('keydown', modifierHandler)
         document.removeEventListener('keyup', modifierHandler)
         this.view.canvas.removeEventListener('contextmenu', contextMenuHandler)
+        disposeMouseConfirm?.()
         floatingInput.dispose()
         promptInputSession.cancel()
         this._commandLine.clear()
@@ -3375,15 +3409,25 @@ export class AcEdInputManager {
           e.preventDefault()
           return
         }
-        if (!this.shouldUseRightClickEnter()) return
-        e.preventDefault()
-        noneRejector()
+        if (
+          this.view.isMouseSelectionGesture(e) ||
+          this.view.isMouseNavigationGesture(e) ||
+          (this.view.isMouseConfirmGesture(e) &&
+            this.shouldUseRightClickEnter())
+        ) {
+          e.preventDefault()
+        }
       }
       document.addEventListener('keydown', escHandler)
       document.addEventListener('keydown', confirmHandler)
       document.addEventListener('keydown', modifierHandler)
       document.addEventListener('keyup', modifierHandler)
       this.view.canvas.addEventListener('contextmenu', contextMenuHandler)
+      disposeMouseConfirm = acedAttachMouseConfirm(
+        this.view,
+        e => e.button !== 2 || this.shouldUseRightClickEnter(),
+        noneRejector
+      )
       // showAt() expects viewport coordinates; curMousePos is canvas-local.
       // On touch, skip the dummy canvas-(0,0) seed until a real pointer sample.
       // Also skip leftover finger coords after a touch pick — those seed a

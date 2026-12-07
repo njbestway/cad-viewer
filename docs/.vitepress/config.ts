@@ -60,13 +60,33 @@ function guideSidebar(prefix: string, labels: Record<string, string>) {
         { text: labels.msResults, link: `${prefix}/guide/measure/results` }
       ]
     },
-    {
-      text: labels.pdfGroup,
-      collapsed: false,
-      items: [
-        { text: labels.pdfOverview, link: `${prefix}/guide/pdf/overview` }
-      ]
-    },
+    ...(labels.aiGroup
+      ? [
+          {
+            text: labels.aiGroup,
+            collapsed: false,
+            items: [
+              {
+                text: labels.aiModelSettings,
+                link: `${prefix}/guide/ai/model-settings`
+              },
+              { text: labels.aiAgent, link: `${prefix}/guide/ai/agent` },
+              ...(labels.aiSmartBlocks
+                ? [
+                    {
+                      text: labels.aiSmartBlocks,
+                      link: `${prefix}/guide/ai/smart-blocks`
+                    }
+                  ]
+                : []),
+              {
+                text: labels.aiPdfToCad,
+                link: `${prefix}/guide/ai/pdf-to-cad`
+              }
+            ]
+          }
+        ]
+      : []),
     {
       text: labels.scriptGroup,
       collapsed: false,
@@ -175,6 +195,10 @@ function developmentSidebar(prefix: string, labels: Record<string, string>) {
         {
           text: labels.fileOpenPanel,
           link: `${prefix}/development/file-open-panel`
+        },
+        {
+          text: labels.htmlHostBridge,
+          link: `${prefix}/development/html-viewer-host-bridge`
         }
       ]
     },
@@ -399,8 +423,11 @@ export default withMermaid({
               scApi: '脚本 API',
               scExamples: '脚本示例',
               scWriteWithAi: '用 AI 编写脚本',
-              pdfGroup: 'PDF 转 CAD',
-              pdfOverview: 'PDF 图纸转换'
+              aiGroup: 'AI 能力',
+              aiModelSettings: 'AI 模型设置',
+              aiAgent: 'CAD 智能助手',
+              aiSmartBlocks: '智能块',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/zh/development/': developmentSidebar('/zh', {
               groupGettingStarted: '快速上手',
@@ -429,6 +456,7 @@ export default withMermaid({
               builtInPlugins: '内置插件',
               dataSourcePlugin: '数据源插件',
               fileOpenPanel: '文件打开面板',
+              htmlHostBridge: 'HTML 查看器宿主桥接',
               debugging: '多仓库联合调试',
               tianzheng: '支持天正 DWG 图纸',
               cloudViewer: '构建云端 DWG Web 查看器',
@@ -487,8 +515,11 @@ export default withMermaid({
               scApi: 'Script API',
               scExamples: 'Script Examples',
               scWriteWithAi: 'Write Scripts with AI',
-              pdfGroup: 'PDF to CAD',
-              pdfOverview: 'Converting PDF Drawings'
+              aiGroup: 'AI Capabilities',
+              aiModelSettings: 'AI Model Settings',
+              aiAgent: 'CAD Agent',
+              aiSmartBlocks: 'Smart Blocks',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/development/': developmentSidebar('', {
               groupGettingStarted: 'Getting Started',
@@ -517,6 +548,7 @@ export default withMermaid({
               builtInPlugins: 'Built-in Plugins',
               dataSourcePlugin: 'Data Source Plugin',
               fileOpenPanel: 'File Open Panel',
+              htmlHostBridge: 'HTML Viewer Host Bridge',
               debugging: 'Debugging with Multiple Repo Changes',
               tianzheng: 'Supporting Tianzheng DWG Drawings',
               cloudViewer: 'Build a Cloud DWG Web Viewer',
@@ -575,8 +607,11 @@ export default withMermaid({
               scApi: 'スクリプト API',
               scExamples: 'スクリプト例',
               scWriteWithAi: 'AI でスクリプトを作成',
-              pdfGroup: 'PDF から CAD へ',
-              pdfOverview: 'PDF 図面の変換'
+              aiGroup: 'AI 機能',
+              aiModelSettings: 'AI モデル設定',
+              aiAgent: 'CAD エージェント',
+              aiSmartBlocks: 'スマート ブロック',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ja/development/': developmentSidebar('/ja', {
               groupGettingStarted: 'はじめに',
@@ -605,6 +640,7 @@ export default withMermaid({
               builtInPlugins: '組み込みプラグイン',
               dataSourcePlugin: 'データソースプラグイン',
               fileOpenPanel: 'ファイルオープンパネル',
+              htmlHostBridge: 'HTML ビューア ホストブリッジ',
               debugging: '複数リポジトリでのデバッグ',
               tianzheng: '天正 DWG 図面のサポート',
               cloudViewer: 'クラウド DWG Web ビューアの構築',
@@ -663,8 +699,11 @@ export default withMermaid({
               scApi: '스크립트 API',
               scExamples: '스크립트 예제',
               scWriteWithAi: 'AI로 스크립트 작성',
-              pdfGroup: 'PDF를 CAD로',
-              pdfOverview: 'PDF 도면 변환'
+              aiGroup: 'AI 기능',
+              aiModelSettings: 'AI 모델 설정',
+              aiAgent: 'CAD 에이전트',
+              aiSmartBlocks: '스마트 블록',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ko/development/': developmentSidebar('/ko', {
               groupGettingStarted: '시작하기',
@@ -693,6 +732,7 @@ export default withMermaid({
               builtInPlugins: '내장 플러그인',
               dataSourcePlugin: '데이터 소스 플러그인',
               fileOpenPanel: '파일 열기 패널',
+              htmlHostBridge: 'HTML 뷰어 호스트 브리지',
               debugging: '다중 저장소 디버깅',
               tianzheng: '톈정(Tianzheng) DWG 도면 지원',
               cloudViewer: '클라우드 DWG 웹 뷰어 구축',
@@ -752,8 +792,11 @@ export default withMermaid({
               scApi: 'API البرنامج النصي',
               scExamples: 'أمثلة البرنامج النصي',
               scWriteWithAi: 'كتابة البرامج النصية باستخدام الذكاء الاصطناعي',
-              pdfGroup: 'من PDF إلى CAD',
-              pdfOverview: 'تحويل رسومات PDF'
+              aiGroup: 'إمكانات الذكاء الاصطناعي',
+              aiModelSettings: 'إعدادات نموذج الذكاء الاصطناعي',
+              aiAgent: 'وكيل CAD',
+              aiSmartBlocks: 'الكتل الذكية',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ar/development/': developmentSidebar('/ar', {
               groupGettingStarted: 'البدء',
@@ -782,6 +825,7 @@ export default withMermaid({
               builtInPlugins: 'الإضافات المدمجة',
               dataSourcePlugin: 'إضافة مصدر البيانات',
               fileOpenPanel: 'لوحة فتح الملفات',
+              htmlHostBridge: 'جسر مضيف عارض HTML',
               debugging: 'تصحيح الأخطاء مع تغييرات متعددة للمستودعات',
               tianzheng: 'دعم رسومات Tianzheng DWG',
               cloudViewer: 'إنشاء عارض ويب سحابي لملفات DWG',
@@ -840,8 +884,11 @@ export default withMermaid({
               scApi: 'API skriptů',
               scExamples: 'Příklady skriptů',
               scWriteWithAi: 'Psaní skriptů pomocí AI',
-              pdfGroup: 'PDF do CAD',
-              pdfOverview: 'Převod výkresů PDF'
+              aiGroup: 'Funkce AI',
+              aiModelSettings: 'Nastavení modelu AI',
+              aiAgent: 'Agent AI',
+              aiSmartBlocks: 'Chytré bloky',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/cs/development/': developmentSidebar('/cs', {
               groupGettingStarted: 'Začínáme',
@@ -871,6 +918,7 @@ export default withMermaid({
               builtInPlugins: 'Vestavěné pluginy',
               dataSourcePlugin: 'Plugin datového zdroje',
               fileOpenPanel: 'Panel pro otevření souboru',
+              htmlHostBridge: 'Hostitelský most HTML prohlížeče',
               debugging: 'Ladění se změnami ve více repozitářích',
               tianzheng: 'Podpora výkresů Tianzheng DWG',
               cloudViewer: 'Vytvoření cloudového webového prohlížeče DWG',
@@ -929,8 +977,11 @@ export default withMermaid({
               scApi: "Betik API'si",
               scExamples: 'Betik Örnekleri',
               scWriteWithAi: 'AI ile Betik Yazma',
-              pdfGroup: "PDF'ten CAD'e",
-              pdfOverview: 'PDF Çizimlerini Dönüştürme'
+              aiGroup: 'Yapay Zekâ Yetenekleri',
+              aiModelSettings: 'Yapay Zekâ Modeli Ayarları',
+              aiAgent: 'CAD Ajanı',
+              aiSmartBlocks: 'Akıllı Bloklar',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/tr/development/': developmentSidebar('/tr', {
               groupGettingStarted: 'Başlangıç',
@@ -961,6 +1012,7 @@ export default withMermaid({
               builtInPlugins: 'Yerleşik Eklentiler',
               dataSourcePlugin: 'Veri Kaynağı Eklentisi',
               fileOpenPanel: 'Dosya Açma Paneli',
+              htmlHostBridge: 'HTML Görüntüleyici Ana Bilgisayar Köprüsü',
               debugging: 'Birden Fazla Depo Değişikliğiyle Hata Ayıklama',
               tianzheng: 'Tianzheng DWG Çizimlerini Destekleme',
               cloudViewer: 'Bulut DWG Web Görüntüleyici Oluşturma',

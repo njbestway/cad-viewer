@@ -90,6 +90,8 @@ my-drawing/
 
 ビューアランタイムはすでに `viewer.html` にインライン化されているため、ディレクトリには**追加の JavaScript 依存関係は含まれません**。機能には、選択 / パン / ズーム（範囲、ウィンドウ、元のビュー）、レイヤパネル、レイアウト切り替え、計測、マークアップ（Design Review マークアップ）、オブジェクトスナップ、および中国語 / 英語 / チェコ語 / トルコ語の組み込み多言語インターフェースが含まれます。
 
+親 Web アプリから `postMessage` でこのビューアを操作する（画層、ツール、テーマなど）場合は、`hostBridge` 付きでエクスポートし、[HTML ビューア ホストブリッジ](./html-viewer-host-bridge) に従ってください。
+
 ---
 
 ## 3. マルチパッケージを生成する 3 つの方法
@@ -122,15 +124,18 @@ npx playwright install chromium
 
 ```text
 ; Export a multi-file ACEX package (zip)
-; Prompt order: export format / hidden layers / layouts / background /
-; initial view / viewer mode / chunk size MiB / compress chunks
+; Prompt order: export format / hidden layers / layouts / empty layouts /
+; background / initial view / viewer mode / 3D navigation /
+; chunk size MiB / compress chunks
 -chtml
 Multi
 Yes
 Yes
+No
 Black
 Extents
 Measure
+No
 2
 Yes
 quit
@@ -280,6 +285,7 @@ npx serve .
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `exportFormat: 'multi'` | この記事で説明するアプローチ。`'single'` は自己完結型の単一ファイル HTML                                                                                                              |
 | `viewerMode`            | `'measure'`（既定）：計測、マークアップ、オブジェクトスナップを含み、`*.osnap.gz` データを生成。`'view'`：閲覧のみ（パン/ズーム/レイヤ）で、パッケージが小さくなり初回レンダリングが高速化 |
+| `enable3DNavigation`    | `false` (default): 2D-only offline viewer; `true` adds model-space orbit / ViewCube (still opens in 2D)                                                                                              |
 | `exportLayouts`         | `true`（既定）はペーパー空間のレイアウトをエクスポート。`false` はモデル空間のみをエクスポートし、ツールバーにレイアウト切り替えが表示されない                                                                    |
 | `exportInvisibleLayers` | `true`（既定）はオフ/フリーズされたレイヤもエクスポート。`false` は表示レイヤのみをエクスポートし、パッケージが小さくなる                                                                                 |
 | `initialView`           | `'fit'`（既定、開いたときに図面を全体表示に合わせる）または `'current'`（エクスポート時のビュー位置を保持）                                                                           |

@@ -2011,6 +2011,7 @@ export default {
     background: '背景颜色',
     initialView: '打开 HTML 时的初始视图',
     viewerMode: '离线查看器模式',
+    enable3DNavigation: '在导出的 HTML 中启用三维导航',
     chunkSizeMiB: '每个分片大小（MiB，多文件包）',
     compressChunks: '是否压缩分片（多文件包）',
     keywords: {
@@ -2087,6 +2088,11 @@ export default {
         display: '显示(D)',
         local: '显示',
         global: 'Display'
+      },
+      smart: {
+        display: '智能(S)',
+        local: '智能',
+        global: 'Smart'
       },
       text: {
         display: '文字(T)',

@@ -7,6 +7,7 @@ export default {
     export: "DXF'e Dışa Aktar",
     exportImage: 'Görüntüye Dışa Aktar',
     options: 'Seçenekler',
+    quit: 'Çıkış',
     save: 'Kaydet',
     exportDwg: 'DWG Olarak Dışa Aktar',
     exportHtml: "HTML'e Dışa Aktar",

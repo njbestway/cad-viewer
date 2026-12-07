@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-mcp-server",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "stdio MCP server for CAD drawings: open_drawing + execute_cad_script (cad-agent-core)",
   "license": "MIT",
   "type": "module",
@@ -24,12 +24,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer.git",
+    "url": "https://github.com/mlightcad/mlightcad.git",
     "directory": "packages/cad-mcp-server"
   },
-  "homepage": "https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-mcp-server",
+  "homepage": "https://github.com/mlightcad/mlightcad/tree/main/packages/cad-mcp-server",
   "bugs": {
-    "url": "https://github.com/mlightcad/cad-viewer/issues"
+    "url": "https://github.com/mlightcad/mlightcad/issues"
   },
   "keywords": [
     "autocad",
@@ -54,8 +54,8 @@
     "@mlightcad/cad-pdf-core": "workspace:*",
     "@mlightcad/cad-script-core": "workspace:*",
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/libredwg-converter": "3.16.13",
+    "@mlightcad/data-model": "1.16.16",
+    "@mlightcad/libredwg-converter": "3.16.16",
     "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/mtext-renderer": "0.13.13",
     "@mlightcad/pdf-renderer": "workspace:*",

@@ -98,8 +98,7 @@ import {
   AcEdViewMode,
   AcEdViewportBoxProjection,
   AcEdViewportCoordinateMapper,
-  eventBus,
-  resolvePointerSelectionAction
+  eventBus
 } from '../editor/index.js'
 import {
   acedBlockReferenceIntersectsSelectionBox,
@@ -117,7 +116,8 @@ import type { AcTrLazySpatialChildren } from '../spatialIndex/index.js'
 import { acapRunDatabaseEdit } from '../util/AcApDatabaseEdit.js'
 import {
   acapResolveContentFrameBox,
-  acapResolveLayoutFrameBox
+  acapResolveLayoutFrameBox,
+  acapResolveSavedModelViewFallback
 } from '../util/AcApLayoutViewFraming.js'
 import {
   collectTextStyleFontNames,
@@ -429,6 +429,16 @@ export class AcTrView2d extends AcEdBaseView {
    * **first visit** to every other layout the user has not framed yet.
    */
   private _openViewMode: AcApOpenViewMode = AcApOpenViewMode.Extents
+  private _autoSavedViewFallback = false
+  /**
+   * Pending Auto saved-view validation (waiter + layout `viewChanged`
+   * listener). Cancelled on document/session teardown so a parked layout
+   * view is not retained by the interval for up to the 120s timeout.
+   */
+  private _autoSavedViewValidation: {
+    waiter: AcEdConditionWaiter
+    dispose: () => void
+  } | null = null
   /**
    * Layout cameras captured by {@link clearForRegen}. Each entry is applied
    * (and dropped) when the regen recreates that layout's view.
@@ -901,9 +911,12 @@ export class AcTrView2d extends AcEdBaseView {
     // Pointer and wheel both claim shortcut focus so undo/erase still work
     // after zooming without a prior click, without stealing focus from host
     // inputs/textareas/contenteditable fields.
-    const onCanvasPointerDown = () => {
+    const onCanvasPointerDown = (event: PointerEvent) => {
       onProgressiveInput()
       this.focusViewerForShortcuts()
+      if (event.pointerType !== 'touch') {
+        this._layoutViewManager?.activeLayoutView?.configureMouseDown(event)
+      }
     }
     const onCanvasWheel = () => {
       onProgressiveInput()
@@ -1047,6 +1060,7 @@ export class AcTrView2d extends AcEdBaseView {
     let selectionStartWcs: AcGePoint2dLike | null = null
     let selectionStartCanvas: AcGePoint2dLike | null = null
     let selectionPreviewEl: HTMLDivElement | null = null
+    let selectionButton: number | null = null
 
     const canHandleIdlePointer = () => {
       return (
@@ -1076,6 +1090,7 @@ export class AcTrView2d extends AcEdBaseView {
     const resetSelectionDrag = () => {
       selectionStartWcs = null
       selectionStartCanvas = null
+      selectionButton = null
       clearSelectionPreview()
     }
 
@@ -1199,12 +1214,13 @@ export class AcTrView2d extends AcEdBaseView {
     this.canvas.addEventListener(
       'mousedown',
       e => {
-        if (e.button !== 0) return
+        if (!this.isMouseSelectionGesture(e)) return
         if (!canHandleSelectionGesture()) return
         if (acedIsTouchDerivedMouseEvent(e) || acedShouldIgnoreCompatMouse()) {
           return
         }
 
+        selectionButton = e.button
         beginSelectionPreview(e.clientX, e.clientY)
       },
       { signal: viewDomSignal }
@@ -1240,6 +1256,7 @@ export class AcTrView2d extends AcEdBaseView {
           resetSelectionDrag()
           return
         }
+        if (e.button !== selectionButton) return
         if (!selectionStartWcs || !selectionStartCanvas) return
         if (acedIsTouchDerivedMouseEvent(e) || acedShouldIgnoreCompatMouse()) {
           return
@@ -1256,6 +1273,7 @@ export class AcTrView2d extends AcEdBaseView {
           action,
           this.isSelectionClick(selectionStartCanvas, endCanvas)
         )
+        selectionButton = null
       },
       { signal: viewDomSignal }
     )
@@ -1289,18 +1307,58 @@ export class AcTrView2d extends AcEdBaseView {
       }
     })
 
+    const openDoubleClickedEntity = (e: MouseEvent) => {
+      if (!this.isMouseSelectionGesture(e)) return
+      if (!canHandleSelectionGesture()) return
+      if (!this.entitySelectionEnabled) return
+      if (AcApDocManager.instance.curDocument.openMode !== AcEdOpenMode.Write) {
+        return
+      }
+      void this.openPickedEntityEditor(e)
+    }
+    this.canvas.addEventListener('dblclick', openDoubleClickedEntity, {
+      signal: viewDomSignal
+    })
+    // Do not let the browser menu interrupt a right-button selection drag or
+    // a navigation gesture (e.g. right-button orbit in 3D).
     this.canvas.addEventListener(
-      'dblclick',
+      'contextmenu',
       e => {
-        if (e.button !== 0) return
-        if (!canHandleSelectionGesture()) return
-        if (!this.entitySelectionEnabled) return
         if (
-          AcApDocManager.instance.curDocument.openMode !== AcEdOpenMode.Write
+          this.isMouseSelectionGesture(e) ||
+          this.isMouseNavigationGesture(e)
         ) {
+          e.preventDefault()
+        }
+      },
+      { signal: viewDomSignal }
+    )
+    let lastAuxClick:
+      | { button: number; x: number; y: number; time: number }
+      | undefined
+    this.canvas.addEventListener(
+      'auxclick',
+      e => {
+        if (!this.isMouseSelectionGesture(e)) {
+          lastAuxClick = undefined
           return
         }
-        void this.openPickedEntityEditor(e)
+        e.preventDefault()
+        if (
+          lastAuxClick?.button === e.button &&
+          e.timeStamp - lastAuxClick.time <= 500 &&
+          Math.hypot(e.clientX - lastAuxClick.x, e.clientY - lastAuxClick.y) < 4
+        ) {
+          lastAuxClick = undefined
+          openDoubleClickedEntity(e)
+        } else {
+          lastAuxClick = {
+            button: e.button,
+            x: e.clientX,
+            y: e.clientY,
+            time: e.timeStamp
+          }
+        }
       },
       { signal: viewDomSignal }
     )
@@ -1479,7 +1537,7 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   private getPointerSelectionAction(e: MouseEvent) {
-    return resolvePointerSelectionAction(e)
+    return this.getSelectionActionFromEvent(e, 'add')
   }
 
   /**
@@ -1548,6 +1606,10 @@ export class AcTrView2d extends AcEdBaseView {
   /** Whether right-drag (or one-finger touch) rotates the active camera. */
   get isFreeOrbit(): boolean {
     return this.activeLayoutView?.freeOrbitEnabled ?? false
+  }
+
+  override get mouseBindingMode() {
+    return this.isFreeOrbit ? '3d' : '2d'
   }
 
   override isPlanView(): boolean {
@@ -3094,6 +3156,13 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   /**
+   * @inheritdoc
+   */
+  getSmartDrawingExtents(): Promise<AcGeBox2d | undefined> {
+    return this.resolveSmartFitBox()
+  }
+
+  /**
    * Resolves intelligent zoom extents from spatial-index entity boxes.
    * Reuses the layout cache until entity geometry extents are invalidated.
    * Collects and clusters cooperatively so the UI thread stays responsive.
@@ -3582,9 +3651,7 @@ export class AcTrView2d extends AcEdBaseView {
     const layoutView = this.activeLayoutView
     if (!layout || !layoutView) return
 
-    const selection = new AcGeBox2d()
-      .expandByPoint(start)
-      .expandByPoint(end)
+    const selection = new AcGeBox2d().expandByPoint(start).expandByPoint(end)
     const selected: AcDbObjectId[] = []
     const corners = Array.from({ length: 8 }, () => new THREE.Vector3())
     const ndc = new THREE.Vector3()
@@ -4794,8 +4861,69 @@ export class AcTrView2d extends AcEdBaseView {
    * Used by {@link applyInitialZoom} on the first visit to any layout that
    * was not already framed at open time.
    */
-  setOpenViewMode(mode: AcApOpenViewMode) {
+  setOpenViewMode(mode: AcApOpenViewMode, autoSavedViewFallback = false) {
     this._openViewMode = mode
+    this._autoSavedViewFallback = autoSavedViewFallback
+  }
+
+  /**
+   * Stops a pending {@link validateAutoSavedModelView} waiter and drops its
+   * layout `viewChanged` listener.
+   */
+  cancelAutoSavedViewValidation() {
+    const pending = this._autoSavedViewValidation
+    if (!pending) return
+    this._autoSavedViewValidation = null
+    pending.dispose()
+    pending.waiter.stop()
+  }
+
+  /**
+   * Validates Auto's saved model view once the converted geometry is ready.
+   * Manual camera changes and document/layout switches cancel the pending fit.
+   */
+  validateAutoSavedModelView(savedView: AcGeBox2d) {
+    this.cancelAutoSavedViewValidation()
+    const scene = this._scene
+    const layoutView = this.activeLayoutView
+    const layoutId = this.activeLayoutBtrId
+    let viewChanged = false
+    const onViewChanged = () => {
+      viewChanged = true
+    }
+    layoutView.events.viewChanged.addEventListener(onViewChanged)
+    const dispose = () => {
+      layoutView.events.viewChanged.removeEventListener(onViewChanged)
+      if (this._autoSavedViewValidation?.dispose === dispose) {
+        this._autoSavedViewValidation = null
+      }
+    }
+    const cancelled = () =>
+      viewChanged ||
+      this._scene !== scene ||
+      this.activeLayoutBtrId !== layoutId ||
+      this.activeLayoutView !== layoutView
+    const waiter = new AcEdConditionWaiter(
+      () =>
+        cancelled() ||
+        (!this.isProcessingEntities && this.getDrawingExtents() != null),
+      () => {
+        dispose()
+        if (cancelled() || this.isProcessingEntities) return
+        const box = acapResolveSavedModelViewFallback(
+          savedView,
+          this.getDrawingExtents()
+        )
+        if (box) {
+          this.zoomTo(box)
+          AcApZoomCmd.rememberOriginalView(this, layoutId)
+        }
+      },
+      300,
+      120_000
+    )
+    this._autoSavedViewValidation = { waiter, dispose }
+    waiter.start()
   }
 
   /**
@@ -4899,6 +5027,21 @@ export class AcTrView2d extends AcEdBaseView {
         }
         this._isDirty = true
         AcApZoomCmd.rememberOriginalView(this, btrId)
+
+        // Open-into-paper then first Model visit: converted extents may still
+        // be missing when *ACTIVE is applied. Mirror open-time Auto validation.
+        if (
+          this._autoSavedViewFallback &&
+          this._openViewMode === AcApOpenViewMode.Saved &&
+          btrId === this.modelSpaceBtrId
+        ) {
+          const db = AcApDocManager.instance.curDocument.database
+          const aspect = this.width / Math.max(this.height, 1)
+          const savedBox = db.tables.viewportTable.getActiveVportBox(aspect)
+          if (savedBox) {
+            this.validateAutoSavedModelView(savedBox)
+          }
+        }
       },
       300,
       0
@@ -4921,7 +5064,16 @@ export class AcTrView2d extends AcEdBaseView {
       const db = AcApDocManager.instance.curDocument.database
       const aspect = this.width / Math.max(this.height, 1)
       const savedBox = db.tables.viewportTable.getActiveVportBox(aspect)
-      if (savedBox) return savedBox
+      if (savedBox) {
+        return (
+          (this._autoSavedViewFallback &&
+            acapResolveSavedModelViewFallback(
+              savedBox,
+              this.getDrawingExtents()
+            )) ||
+          savedBox
+        )
+      }
     }
 
     const layoutView = this._layoutViewManager.getAt(btrId)
@@ -5026,9 +5178,11 @@ export class AcTrView2d extends AcEdBaseView {
     })
     const initializedLayouts = new Set(this._initializedLayouts)
     const openViewMode = this._openViewMode
+    const autoSavedViewFallback = this._autoSavedViewFallback
     this.resetScene()
     this._initializedLayouts = initializedLayouts
     this._openViewMode = openViewMode
+    this._autoSavedViewFallback = autoSavedViewFallback
   }
 
   /**
@@ -5037,6 +5191,7 @@ export class AcTrView2d extends AcEdBaseView {
    */
   private resetScene() {
     this.abortConversion()
+    this.cancelAutoSavedViewValidation()
     // Scene.clear keeps active/model BTR ids (regen reuses them). Capture
     // before layouts are dropped so we can rebind cameras afterward.
     const activeLayoutBtrId = this._scene.activeLayoutBtrId
@@ -5062,6 +5217,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._initializedLayouts.clear()
     this._externallyFramedLayouts.clear()
     this._openViewMode = AcApOpenViewMode.Extents
+    this._autoSavedViewFallback = false
     this._loadingLayouts.clear()
     this._convertingLayers.clear()
     this._renderer.dispose()
@@ -5083,6 +5239,7 @@ export class AcTrView2d extends AcEdBaseView {
       initializedLayouts: this._initializedLayouts,
       externallyFramedLayouts: this._externallyFramedLayouts,
       openViewMode: this._openViewMode,
+      autoSavedViewFallback: this._autoSavedViewFallback,
       loadingLayouts: this._loadingLayouts,
       missedImages: this._missedImages,
       missedFonts: this._renderer.snapshotMissedFonts(),
@@ -5104,6 +5261,7 @@ export class AcTrView2d extends AcEdBaseView {
     this.clearFontLoadedRedrawTimer()
     this.clearMeshGlyphFlushTimer()
     this.cancelOpenLineworkFrame()
+    this.cancelAutoSavedViewValidation()
     this._convertQueue.length = 0
     this._viewportRepairOwnerIds.clear()
     this._numOfEntitiesToProcess = 0
@@ -5119,6 +5277,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._initializedLayouts = state.initializedLayouts
     this._externallyFramedLayouts = state.externallyFramedLayouts
     this._openViewMode = state.openViewMode ?? AcApOpenViewMode.Extents
+    this._autoSavedViewFallback = state.autoSavedViewFallback ?? false
     this._loadingLayouts = state.loadingLayouts
     this._missedImages = state.missedImages
     this._lineWeightGeometryReady = state.lineWeightGeometryReady ?? false
@@ -5145,6 +5304,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._entityUpdateQueue.cancel()
     this.clearFontLoadedRedrawTimer()
     this.cancelOpenLineworkFrame()
+    this.cancelAutoSavedViewValidation()
     this._convertQueue.length = 0
     this._viewportRepairOwnerIds.clear()
     this._numOfEntitiesToProcess = 0
@@ -5161,6 +5321,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._initializedLayouts = new Set()
     this._externallyFramedLayouts = new Set()
     this._openViewMode = AcApOpenViewMode.Extents
+    this._autoSavedViewFallback = false
     this._loadingLayouts = new Set()
     this._missedImages = new Map()
     this._renderer.clearMissedFonts()

@@ -7,6 +7,7 @@ export default {
     export: '导出为DXF',
     exportImage: '导出图片',
     options: '选项',
+    quit: '退出',
     save: '保存',
     exportDwg: '导出为DWG',
     exportHtml: '导出为 HTML',
