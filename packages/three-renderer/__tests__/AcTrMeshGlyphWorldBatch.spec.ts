@@ -3,6 +3,30 @@ import * as THREE from 'three'
 import { AcTrMeshGlyphWorldBatch } from '../src/batch/AcTrMeshGlyphWorldBatch'
 import { getHighlightUserData } from '../src/util/AcTrObjectUserData'
 
+describe('AcTrMeshGlyphWorldBatch.hasObjectId', () => {
+  it('reports pending and flushed object ids', () => {
+    const batch = new AcTrMeshGlyphWorldBatch()
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial()
+    const matrix = new Float32Array(new THREE.Matrix4().identity().elements)
+
+    expect(batch.hasObjectId('A')).toBe(false)
+    batch.enqueue([matrix], geometry, material, {
+      objectId: 'A',
+      layerName: '0'
+    })
+    expect(batch.hasObjectId('A')).toBe(true)
+
+    batch.flush(new THREE.Group())
+    expect(batch.hasObjectId('A')).toBe(true)
+    expect(batch.hasObjectId('missing')).toBe(false)
+
+    batch.dispose()
+    geometry.dispose()
+    material.dispose()
+  })
+})
+
 describe('AcTrMeshGlyphWorldBatch layout owner', () => {
   it('parents the same layer under different layout owners', () => {
     const batch = new AcTrMeshGlyphWorldBatch()

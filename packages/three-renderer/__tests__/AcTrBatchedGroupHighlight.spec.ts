@@ -13,11 +13,17 @@ import {
   COMPARE_ROLE_ADDED,
   COMPARE_ROLE_DELETED
 } from '../src/batch/highlight'
+import { AcTrMeshGlyphWorldBatch } from '../src/batch/AcTrMeshGlyphWorldBatch'
 import { RTE_REBASE_THRESHOLD } from '../src/draw/AcTrBatchDrawPolicy'
 import { buildLineGeometry } from '../src/object/AcTrLineGeometryBuilder'
 import { AcTrEntity } from '../src/object/AcTrEntity'
 import { AcTrLine } from '../src/object/AcTrLine'
+import { AcTrMTextRenderer } from '../src/renderer/AcTrMTextRenderer'
 import { AcTrRenderContext } from '../src/renderer/AcTrRenderContext'
+import {
+  getMaterialMetadata,
+  setMaterialMetadata
+} from '../src/style/AcTrMaterialMetadata'
 import { AcTrSubEntityTraitsUtil } from '../src/util'
 import {
   HIGHLIGHT_HOVER_COLOR,
@@ -56,6 +62,66 @@ function findBatchedLine(group: AcTrBatchedGroup): AcTrBatchedLine | undefined {
     }
   })
   return result
+}
+
+function createUnitMesh(
+  color: number,
+  options?: { isBackgroundFill?: boolean; noBatch?: boolean }
+) {
+  const material = new THREE.MeshBasicMaterial({ color })
+  if (options?.isBackgroundFill) {
+    setMaterialMetadata(material, { isBackgroundFill: true })
+  }
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
+  if (options?.noBatch) {
+    getObjectUserData(mesh).noBatch = true
+  }
+  return mesh
+}
+
+function createCompositeFillEntity(
+  objectId: string,
+  options?: { unbatchedGlyph?: boolean }
+) {
+  const context = new AcTrRenderContext()
+  const entity = new AcTrEntity(context)
+  entity.objectId = objectId
+  entity.visible = true
+  entity.add(createUnitMesh(0xffffff, { isBackgroundFill: true }))
+  entity.add(
+    createUnitMesh(0xff0000, {
+      noBatch: options?.unbatchedGlyph === true
+    })
+  )
+  return entity
+}
+
+function createWipeoutLikeEntity(objectId: string) {
+  const context = new AcTrRenderContext()
+  const entity = new AcTrEntity(context)
+  entity.objectId = objectId
+  entity.visible = true
+  entity.add(createUnitMesh(0xffffff, { isBackgroundFill: true }))
+  return entity
+}
+
+function findBackgroundFillBatches(group: AcTrBatchedGroup) {
+  const batches: Array<THREE.Object3D & { _highlightState: AcTrBatchHighlightState }> =
+    []
+  group.traverse(child => {
+    if (
+      'material' in child &&
+      child.material &&
+      getMaterialMetadata(child.material as THREE.Material).isBackgroundFill ===
+        true &&
+      '_highlightState' in child
+    ) {
+      batches.push(
+        child as THREE.Object3D & { _highlightState: AcTrBatchHighlightState }
+      )
+    }
+  })
+  return batches
 }
 
 function appendIndexedLine(
@@ -512,5 +578,173 @@ describe('AcTrBatchedGroup slot-mask highlight', () => {
     const target = new Float32Array(4)
     copyArrayContents(src, target)
     expect(Array.from(target)).toEqual([448, 449, 0, 0])
+  })
+
+  it('keeps canvas-coloured MTEXT masks out of batched selection highlight', () => {
+    const group = new AcTrBatchedGroup()
+    group.addEntity(createCompositeFillEntity('mtext-mask'))
+
+    group.select('mtext-mask')
+
+    const bgBatches = findBackgroundFillBatches(group)
+    expect(bgBatches.length).toBeGreaterThan(0)
+    for (const batch of bgBatches) {
+      expect(batch._highlightState.selectedMask.some(flag => flag === 1)).toBe(
+        false
+      )
+    }
+
+    let glyphSelected = false
+    group.traverse(child => {
+      if (!('material' in child) || !child.material) return
+      if (
+        getMaterialMetadata(child.material as THREE.Material)
+          .isBackgroundFill === true
+      ) {
+        return
+      }
+      const state = (
+        child as THREE.Object3D & { _highlightState?: AcTrBatchHighlightState }
+      )._highlightState
+      if (state?.selectedMask.some(flag => flag === 1)) {
+        glyphSelected = true
+      }
+    })
+    expect(glyphSelected).toBe(true)
+  })
+
+  it('still highlights wipeout-only background fills', () => {
+    const group = new AcTrBatchedGroup()
+    group.addEntity(createWipeoutLikeEntity('wipeout-1'))
+
+    group.select('wipeout-1')
+
+    const bgBatches = findBackgroundFillBatches(group)
+    expect(bgBatches.length).toBeGreaterThan(0)
+    expect(
+      bgBatches.some(batch =>
+        batch._highlightState.selectedMask.some(flag => flag === 1)
+      )
+    ).toBe(true)
+  })
+
+  it('keeps unbatched background masks when sibling glyphs are selected', () => {
+    const group = new AcTrBatchedGroup()
+    group.addEntity(
+      createCompositeFillEntity('mtext-unbatched', { unbatchedGlyph: true })
+    )
+
+    group.select('mtext-unbatched')
+
+    const bgBatches = findBackgroundFillBatches(group)
+    expect(bgBatches.length).toBeGreaterThan(0)
+    for (const batch of bgBatches) {
+      expect(batch._highlightState.selectedMask.some(flag => flag === 1)).toBe(
+        false
+      )
+    }
+
+    let glyphHighlighted = false
+    group.traverse(child => {
+      if (!(child instanceof THREE.Mesh)) return
+      const objectData = getObjectUserData(child)
+      if (objectData.originalMaterial == null) return
+      if (
+        getMaterialMetadata(objectData.originalMaterial as THREE.Material)
+          .isBackgroundFill === true
+      ) {
+        throw new Error('background fill should not swap highlight material')
+      }
+      glyphHighlighted = true
+      expect((child.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+        HIGHLIGHT_SELECT_COLOR.getHex()
+      )
+    })
+    expect(glyphHighlighted).toBe(true)
+  })
+
+  it('keeps canvas masks when only mesh-glyph instances carry the tint', () => {
+    const objectId = 'mtext-mesh-glyph'
+    const group = new AcTrBatchedGroup()
+    // Mask-only in the batch — glyphs live in AcTrMeshGlyphWorldBatch.
+    group.addEntity(createWipeoutLikeEntity(objectId))
+
+    const glyphBatch = new AcTrMeshGlyphWorldBatch()
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial({ color: 0xff0000 })
+    const matrix = new Float32Array(new THREE.Matrix4().identity().elements)
+    glyphBatch.enqueue([matrix], geometry, material, {
+      objectId,
+      layerName: '0'
+    })
+    glyphBatch.flush(new THREE.Group())
+    const renderer = AcTrMTextRenderer.getInstance()
+    const previousMode = renderer.getRenderMode()
+    const previousBatch = renderer.detachMeshGlyphBatch()
+    // Instancing is main-thread only; singleton defaults to worker in tests.
+    renderer.setRenderMode('main')
+    renderer.attachMeshGlyphBatch(glyphBatch)
+
+    try {
+      group.select(objectId)
+      group.hover(objectId)
+
+      const bgBatches = findBackgroundFillBatches(group)
+      expect(bgBatches.length).toBeGreaterThan(0)
+      for (const batch of bgBatches) {
+        expect(
+          batch._highlightState.selectedMask.some(flag => flag === 1)
+        ).toBe(false)
+        expect(batch._highlightState.hoveredMask.some(flag => flag === 1)).toBe(
+          false
+        )
+      }
+    } finally {
+      // Restoring worker mode clears the attached batch; drop ours first.
+      renderer.attachMeshGlyphBatch(previousBatch)
+      renderer.setRenderMode(previousMode)
+      geometry.dispose()
+      material.dispose()
+    }
+  })
+})
+
+describe('AcTrEntity background-fill highlight', () => {
+  it('skips background masks when sibling geometry can carry the tint', () => {
+    const entity = createCompositeFillEntity('entity-mask')
+    const mask = entity.children[0] as THREE.Mesh
+    const glyph = entity.children[1] as THREE.Mesh
+    const maskColor = (mask.material as THREE.MeshBasicMaterial).color.getHex()
+
+    entity.highlight()
+
+    expect((mask.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+      maskColor
+    )
+    expect(getObjectUserData(mask).originalMaterial).toBeUndefined()
+    expect((glyph.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+      HIGHLIGHT_SELECT_COLOR.getHex()
+    )
+
+    entity.unhighlight()
+    expect(mask.material).toBeDefined()
+    expect((mask.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+      maskColor
+    )
+  })
+
+  it('highlights wipeout-only background fills', () => {
+    const entity = createWipeoutLikeEntity('entity-wipeout')
+    const fill = entity.children[0] as THREE.Mesh
+
+    entity.highlight()
+
+    expect((fill.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+      HIGHLIGHT_SELECT_COLOR.getHex()
+    )
+    entity.unhighlight()
+    expect((fill.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+      0xffffff
+    )
   })
 })

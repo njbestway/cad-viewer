@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import type { AcTrBatchDrawPolicy } from '../draw/AcTrBatchDrawPolicy.js'
 import type { AcTrDrawMode } from '../draw/AcTrDrawMode.js'
 import { AcTrRenderContext } from '../renderer/AcTrRenderContext.js'
+import { isBackgroundFillMaterial } from '../style/AcTrMaterialMetadata.js'
 import {
   type AcTrEntityUserData,
   getObjectUserData,
@@ -439,15 +440,28 @@ export class AcTrEntity extends AcTrObject implements AcGiEntity {
    * @inheritdoc
    */
   highlight() {
-    this.highlightObject(this)
+    // Preserve canvas-coloured MTEXT masks when glyphs (or other geometry)
+    // can carry the highlight. Pure wipeouts still tint normally.
+    const skipBackgroundFill = this.treeHasNonBackgroundFillMaterial(this)
+    this.highlightObject(this, skipBackgroundFill)
   }
 
   /**
    * Highlight the specified object.
+   *
+   * @param object - Drawable subtree node to tint.
+   * @param skipBackgroundFill - When true, leave `isBackgroundFill` materials
+   *   alone so MTEXT masks stay readable under selection/hover.
    */
-  protected highlightObject(object: THREE.Object3D) {
+  protected highlightObject(
+    object: THREE.Object3D,
+    skipBackgroundFill: boolean = false
+  ) {
     if ('material' in object) {
       const material = object.material as THREE.Material | THREE.Material[]
+      if (skipBackgroundFill && isBackgroundFillMaterial(material)) {
+        return
+      }
       const objectData = getObjectUserData(object)
       // If 'originalMaterial' isn't null, this object is already highlighted
       if (objectData.originalMaterial == null) {
@@ -458,7 +472,7 @@ export class AcTrEntity extends AcTrObject implements AcGiEntity {
       }
     } else if (object.children.length > 0) {
       object.children.forEach(child => {
-        this.highlightObject(child)
+        this.highlightObject(child, skipBackgroundFill)
       })
     }
   }
@@ -468,6 +482,25 @@ export class AcTrEntity extends AcTrObject implements AcGiEntity {
    */
   unhighlight() {
     this.unhighlightObject(this)
+  }
+
+  /**
+   * True when this drawable tree has at least one non-background-fill material
+   * that can carry selection/hover tint.
+   */
+  private treeHasNonBackgroundFillMaterial(object: THREE.Object3D): boolean {
+    if ('material' in object) {
+      const material = object.material as THREE.Material | THREE.Material[]
+      if (material != null && !isBackgroundFillMaterial(material)) {
+        return true
+      }
+    }
+    for (const child of object.children) {
+      if (this.treeHasNonBackgroundFillMaterial(child)) {
+        return true
+      }
+    }
+    return false
   }
 
   /**
@@ -537,9 +570,14 @@ export class AcTrEntity extends AcTrObject implements AcGiEntity {
    */
   protected unhighlightObject(object: THREE.Object3D) {
     if ('material' in object) {
-      const material = object.material as THREE.Material | THREE.Material[]
       const objectData = getObjectUserData(object)
-      object.material = objectData.originalMaterial!
+      // Background-fill leaves skipped by highlight() never store
+      // originalMaterial; restoring would assign `undefined`.
+      if (objectData.originalMaterial == null) {
+        return
+      }
+      const material = object.material as THREE.Material | THREE.Material[]
+      object.material = objectData.originalMaterial
       delete objectData.originalMaterial
 
       // clean up

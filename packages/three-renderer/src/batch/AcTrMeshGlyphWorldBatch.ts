@@ -390,6 +390,26 @@ export class AcTrMeshGlyphWorldBatch {
   }
 
   /**
+   * True when this batch owns live or pending mesh-glyph placements for
+   * `objectId`. Used by selection/hover so MTEXT canvas masks can skip
+   * tinting when glyphs live only in the world InstancedMesh path.
+   */
+  hasObjectId(objectId: string): boolean {
+    if (!objectId) {
+      return false
+    }
+    if (this._slotsByObjectId.has(objectId)) {
+      return true
+    }
+    for (const bucket of this._buckets.values()) {
+      if (bucket.objectIds.includes(objectId)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
    * Tints all mesh-glyph instances for one entity via overlay meshes.
    * Select wins over hover when both are active.
    *

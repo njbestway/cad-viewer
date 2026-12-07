@@ -14,10 +14,12 @@ import {
 } from '../draw/AcTrBatchDrawPolicy.js'
 import { AcTrPointSymbolCreator } from '../geometry/AcTrPointSymbolCreator.js'
 import { AcTrEntity } from '../object/index.js'
+import { AcTrMTextRenderer } from '../renderer/AcTrMTextRenderer.js'
 import { applyLineWeightDisplay } from '../style/AcTrLineMaterialManager.js'
 import {
   followsLayerStyle,
   getMaterialMetadata,
+  isBackgroundFillMaterial,
   setMaterialMetadata
 } from '../style/AcTrMaterialMetadata.js'
 import { AcTrStyleManager } from '../style/AcTrStyleManager.js'
@@ -2222,12 +2224,24 @@ export class AcTrBatchedGroup extends THREE.Group {
 
     const dirtyBatches = new Set<AcTrResolvedBatch>()
     for (const objectId of objectIds) {
+      // MTEXT canvas-coloured masks share `isBackgroundFill` with wipeouts.
+      // Skip tinting those slots only when the entity also has non-mask
+      // geometry that can carry the highlight; pure wipeouts still tint.
+      const skipBackgroundFill =
+        enabled && this.entityHasNonBackgroundFillGeometry(objectId)
+
       this.forEachEntitySlot(objectId, item => {
         const batchedObject = this.getOriginBatch(item.batchedObjectId)
+        if (!batchedObject) {
+          return
+        }
         if (
-          batchedObject &&
-          batchedObject.setHighlightAt(item.batchId, kind, enabled)
+          skipBackgroundFill &&
+          isBackgroundFillMaterial(batchedObject.material)
         ) {
+          return
+        }
+        if (batchedObject.setHighlightAt(item.batchId, kind, enabled)) {
           dirtyBatches.add(batchedObject)
         }
       })
@@ -2260,6 +2274,61 @@ export class AcTrBatchedGroup extends THREE.Group {
   }
 
   /**
+   * True when the entity has geometry that is not a canvas-background fill.
+   *
+   * Used to decide whether `isBackgroundFill` slots (MTEXT masks) should keep
+   * their colour under selection/hover.
+   */
+  private entityHasNonBackgroundFillGeometry(objectId: string): boolean {
+    let found = false
+    this.forEachEntitySlot(objectId, item => {
+      const batchedObject = this.getOriginBatch(item.batchedObjectId)
+      if (
+        batchedObject &&
+        !isBackgroundFillMaterial(batchedObject.material)
+      ) {
+        found = true
+        return true
+      }
+    })
+    if (found) {
+      return true
+    }
+
+    const unbatchedObjects = this._unbatchedEntities.get(objectId)
+    if (unbatchedObjects) {
+      for (const object of unbatchedObjects) {
+        if (this.objectTreeHasNonBackgroundFillMaterial(object)) {
+          return true
+        }
+      }
+    }
+
+    // TrueType MTEXT glyphs live in AcTrMeshGlyphWorldBatch, not entity slots.
+    return AcTrMTextRenderer.getInstance().hasMeshGlyphSlots(objectId)
+  }
+
+  /**
+   * Walks one unbatched drawable tree for a non-background-fill material.
+   */
+  private objectTreeHasNonBackgroundFillMaterial(
+    object: THREE.Object3D
+  ): boolean {
+    if ('material' in object) {
+      const material = object.material as THREE.Material | THREE.Material[]
+      if (material != null && !isBackgroundFillMaterial(material)) {
+        return true
+      }
+    }
+    for (const child of object.children) {
+      if (this.objectTreeHasNonBackgroundFillMaterial(child)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
    * Applies the effective unbatched highlight material for one entity id.
    *
    * Selection takes precedence over hover, matching batched slot-mask behavior.
@@ -2268,12 +2337,18 @@ export class AcTrBatchedGroup extends THREE.Group {
    * @param objectId - Database object id owning the drawable subtree.
    */
   private refreshUnbatchedHighlight(object: THREE.Object3D, objectId: string) {
+    const skipBackgroundFill =
+      this.entityHasNonBackgroundFillGeometry(objectId)
     if (this._unbatchedSelectedIds.has(objectId)) {
-      this.applyUnbatchedHighlightMaterial(object, 'select')
+      this.applyUnbatchedHighlightMaterial(
+        object,
+        'select',
+        skipBackgroundFill
+      )
       return
     }
     if (this._unbatchedHoveredIds.has(objectId)) {
-      this.applyUnbatchedHighlightMaterial(object, 'hover')
+      this.applyUnbatchedHighlightMaterial(object, 'hover', skipBackgroundFill)
       return
     }
     this.unhighlightUnbatchedObject(object)
@@ -2284,13 +2359,19 @@ export class AcTrBatchedGroup extends THREE.Group {
    *
    * @param object - Root of an unbatched drawable subtree.
    * @param kind - Whether to apply selection or hover tinting.
+   * @param skipBackgroundFill - When true, leave canvas-background fills alone
+   *   (MTEXT masks) so glyphs remain readable under highlight.
    */
   private applyUnbatchedHighlightMaterial(
     object: THREE.Object3D,
-    kind: AcTrBatchHighlightKind
+    kind: AcTrBatchHighlightKind,
+    skipBackgroundFill: boolean = false
   ) {
     if ('material' in object) {
       const material = object.material as THREE.Material | THREE.Material[]
+      if (skipBackgroundFill && isBackgroundFillMaterial(material)) {
+        return
+      }
       const objectData = getObjectUserData(object)
       if (objectData.originalMaterial == null) {
         objectData.originalMaterial = material
@@ -2300,7 +2381,7 @@ export class AcTrBatchedGroup extends THREE.Group {
     }
 
     for (const child of object.children) {
-      this.applyUnbatchedHighlightMaterial(child, kind)
+      this.applyUnbatchedHighlightMaterial(child, kind, skipBackgroundFill)
     }
   }
 

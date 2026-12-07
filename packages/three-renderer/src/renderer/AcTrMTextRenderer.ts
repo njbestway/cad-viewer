@@ -517,6 +517,20 @@ export class AcTrMTextRenderer {
   }
 
   /**
+   * True when mesh-glyph instancing is active and this entity has glyph
+   * placements in the world batch (live slots or pending enqueue).
+   *
+   * {@link AcTrBatchedGroup} uses this so MTEXT canvas masks are not tinted
+   * when the only highlightable geometry lives outside entity batch slots.
+   */
+  hasMeshGlyphSlots(objectId: string): boolean {
+    if (!this.getMeshGlyphInstancing() || !objectId) {
+      return false
+    }
+    return this._meshGlyphBatch.hasObjectId(objectId)
+  }
+
+  /**
    * Ray-tests scene-level mesh-glyph instances for one selectable object id.
    * Complements {@link AcTrBatchedGroup.isIntersectWith} after placements are
    * stolen into InstancedMeshes.
