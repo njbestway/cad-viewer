@@ -44,7 +44,13 @@ export class AcApHatchQuickPreviewJig extends AcEdPreviewJig<AcGePoint3dLike> {
   private readonly _view: AcEdBaseView
   private readonly _options: AcApHatchQuickPreviewJigOptions
   private _preview: AcDbHatch | undefined
-  private _renderedId: string | undefined
+  /**
+   * The preview object currently published as a transient. Tracked by object
+   * identity, not objectId: every rebuild mints a fresh TEMP id for the
+   * uncommitted preview, so id-based guards cannot recognise the published
+   * object and leak its transient as an unselectable ghost.
+   */
+  private _renderedPreview: AcDbHatch | undefined
   /** Last successfully previewed loop set (object identity). */
   private _lastLoops: ReadonlyArray<AcGeLoop2d> = []
   /** Last sampled cursor point, replayed when hatch settings change. */
@@ -120,9 +126,9 @@ export class AcApHatchQuickPreviewJig extends AcEdPreviewJig<AcGePoint3dLike> {
    */
   override render() {
     if (!this._preview) return
-    if (this._renderedId === this._preview.objectId) return
+    if (this._renderedPreview === this._preview) return
     this._view.addTransientEntity(this._preview)
-    this._renderedId = this._preview.objectId
+    this._renderedPreview = this._preview
   }
 
   /**
@@ -164,10 +170,10 @@ export class AcApHatchQuickPreviewJig extends AcEdPreviewJig<AcGePoint3dLike> {
   }
 
   private clearRendered() {
-    if (this._renderedId) {
-      this._view.removeTransientEntity(this._renderedId)
+    if (this._renderedPreview) {
+      this._view.removeTransientEntity(this._renderedPreview.objectId)
+      this._renderedPreview = undefined
     }
-    this._renderedId = undefined
     this._preview = undefined
   }
 

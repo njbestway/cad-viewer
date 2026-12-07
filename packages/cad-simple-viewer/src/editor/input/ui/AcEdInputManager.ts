@@ -2804,6 +2804,12 @@ export class AcEdInputManager {
     // tokens resume at the next prompt (e.g. circle \ Diameter).
     if (token.trim() === '\\') return undefined
 
+    // Scripted consumption resolves this prompt without entering
+    // makeFloatingInputPromise, whose cleanup ends the prompt jig. End it here
+    // so a preview created for the prompt (e.g. the MOVE/SCALE base-point
+    // static overlay) cannot outlive it and leak as an unselectable ghost.
+    options.jig?.end()
+
     const trimmed = token.trim()
     if (!trimmed && options.allowNone) {
       throw new AcEdNoneInputError()
@@ -2858,6 +2864,10 @@ export class AcEdInputManager {
     if (token === undefined) return undefined
     // AutoCAD macro backslash pause (see tryGetScriptedPoint).
     if (token.trim() === '\\') return undefined
+
+    // Same jig lifecycle as tryGetScriptedPoint: the scripted path never runs
+    // the floating-input cleanup that would end the prompt jig.
+    options?.jig?.end()
 
     const trimmed = token.trim()
     if (

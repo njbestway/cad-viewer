@@ -60,6 +60,7 @@ function makeView(
     addTransientEntity: () => {},
     removeTransientEntity: () => {},
     updateTransientPreviewTransforms: () => {},
+    updateEntity: () => {},
     selectionSet: { has: (id: string) => selected.has(id) },
     highlight: (ids: string[]) => {
       calls.push({ kind: 'highlight', ids })

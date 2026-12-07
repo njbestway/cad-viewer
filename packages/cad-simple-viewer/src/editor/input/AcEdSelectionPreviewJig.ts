@@ -220,14 +220,29 @@ export abstract class AcEdSelectionTransformPreviewJig<
     if (this._sourceVisibility.size === 0) return
     const doc = AcApDocManager.instance.curDocument
     const rehighlight: AcDbObjectId[] = []
+    const refreshed: AcDbEntity[] = []
     for (const [id, wasVisible] of this._sourceVisibility) {
       if (doc?.isObjectHidden(id)) continue
       this._view.setEntitySceneVisible(id, wasVisible)
       // Hiding also cleared the selection highlight; restore it for entities
       // still in the selection set (cancel paths keep the selection).
       if (wasVisible && this._view.selectionSet.has(id)) rehighlight.push(id)
+      // The update wave can skip entities that were hidden while it ran, leaving
+      // a stale drawable at the pre-transform geometry once visibility returns.
+      // Force a rebuild so a restored source never shows the old shape. On commit
+      // paths the following update wave rebuilds these entities once more; that
+      // extra rebuild is the accepted cost of cancel-path correctness.
+      if (wasVisible) {
+        const entity = doc?.database?.getObjectById(id) as
+          | AcDbEntity
+          | undefined
+        if (entity) refreshed.push(entity)
+      }
     }
     this._sourceVisibility.clear()
+    if (refreshed.length > 0) {
+      this._view.updateEntity(refreshed)
+    }
     if (rehighlight.length > 0) this._view.highlight(rehighlight)
   }
 

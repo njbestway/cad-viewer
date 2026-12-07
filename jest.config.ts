@@ -37,7 +37,7 @@ const config: Config = {
   // `three.core.js`), which Jest's CJS runtime cannot load. Let ts-jest
   // transpile those builds (and addons) to CommonJS.
   transformIgnorePatterns: [
-    '/node_modules/(?!.*(mtext-parser|rbush|quickselect|three/build/three))'
+    '/node_modules/(?!.*(mtext-parser|rbush|quickselect|three/build/three|three/examples))'
   ],
   testPathIgnorePatterns: [
     '/e2e/',

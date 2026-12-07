@@ -180,3 +180,56 @@ describe('AcApHatchQuickPreviewJig', () => {
     expect(view.transient.size).toBe(0)
   })
 })
+
+describe('AcApHatchQuickPreviewJig uncommitted preview (identity tracking)', () => {
+  const database = new AcDbDatabase()
+  const loop = {} as AcGeLoop2d
+
+  beforeEach(() => {
+    AcDbSysVarManager.instance().setVar(
+      AcDbSystemVariables.HPQUICKPREVIEW,
+      1,
+      database
+    )
+  })
+
+  // Rebuilt previews carry fresh TEMP ids; an id-based render / clear guard
+  // cannot recognise the published object and leaks transients as ghosts.
+  test('end removes the transient of an uncommitted preview', () => {
+    const view = createView()
+    const jig = new AcApHatchQuickPreviewJig(view as never, {
+      database,
+      resolveLoops: () => [loop],
+      createHatch: () => new AcDbHatch()
+    })
+
+    jig.update({ x: 5, y: 5, z: 0 })
+    jig.render()
+    expect(view.transient.size).toBe(1)
+
+    jig.end()
+    expect(view.removeTransientEntity).toHaveBeenCalledTimes(1)
+    expect(view.transient.size).toBe(0)
+  })
+
+  test('replaces the published transient when the preview is rebuilt', () => {
+    const view = createView()
+    let current = {} as AcGeLoop2d
+    const jig = new AcApHatchQuickPreviewJig(view as never, {
+      database,
+      resolveLoops: () => [current],
+      createHatch: () => new AcDbHatch()
+    })
+
+    jig.update({ x: 5, y: 5, z: 0 })
+    jig.render()
+    current = {} as AcGeLoop2d
+    jig.update({ x: 6, y: 6, z: 0 })
+    jig.render()
+
+    expect(view.addTransientEntity).toHaveBeenCalledTimes(2)
+    expect(view.transient.size).toBe(1)
+    jig.end()
+    expect(view.transient.size).toBe(0)
+  })
+})

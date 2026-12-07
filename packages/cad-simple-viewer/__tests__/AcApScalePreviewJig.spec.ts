@@ -19,7 +19,8 @@ function createTransientFallbackView() {
     removeEntityPreview: jest.fn(),
     addTransientEntity: jest.fn(),
     removeTransientEntity: jest.fn(),
-    updateTransientPreviewTransforms: jest.fn()
+    updateTransientPreviewTransforms: jest.fn(),
+    updateEntity: jest.fn()
   } as unknown as AcEdBaseView
 }
 
@@ -30,7 +31,8 @@ function createBatchView() {
     removeEntityPreview: jest.fn(),
     addTransientEntity: jest.fn(),
     removeTransientEntity: jest.fn(),
-    updateTransientPreviewTransforms: jest.fn()
+    updateTransientPreviewTransforms: jest.fn(),
+    updateEntity: jest.fn()
   } as unknown as AcEdBaseView
 }
 
