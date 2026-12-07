@@ -48,14 +48,14 @@
     "zod": "^3.24.0"
   },
   "devDependencies": {
-    "@mlightcad/data-model": "1.16.16",
-    "@mlightcad/mtext-parser": "1.5.7",
+    "@mlightcad/data-model": "1.16.17",
+    "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/pdf-renderer": "workspace:*",
     "@mlightcad/three-renderer": "workspace:*"
   },
   "peerDependencies": {
-    "@mlightcad/data-model": "1.16.16",
-    "@mlightcad/mtext-parser": "1.5.7",
+    "@mlightcad/data-model": "1.16.17",
+    "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/pdf-renderer": "workspace:^",
     "@mlightcad/three-renderer": "workspace:^"
   }
