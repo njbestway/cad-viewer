@@ -32,6 +32,19 @@ const visibleInBlockFixturePath = path.resolve(
 
 test.describe.configure({ mode: 'serial' })
 
+type CadViewerWindow = Window & {
+  AcApDocManager?: {
+    instance?: {
+      curDocument?: unknown
+      curView?: {
+        backgroundColor?: number
+        waitUntilIdle: (ms?: number) => Promise<boolean>
+        getDrawingExtents?: () => { isEmpty?: () => boolean } | null | undefined
+      }
+    }
+  }
+}
+
 /**
  * Counts non-background canvas pixels (any visible linework/fill).
  */
@@ -80,13 +93,7 @@ async function loadCadViewer(page: Page, fixturePath: string) {
   // space on a slow runner.
   await page.waitForFunction(
     () => {
-      const mgr = (
-        window as Window & {
-          AcApDocManager?: {
-            instance?: { curDocument?: unknown; curView?: unknown }
-          }
-        }
-      ).AcApDocManager?.instance
+      const mgr = (window as CadViewerWindow).AcApDocManager?.instance
       return Boolean(mgr?.curDocument && mgr.curView)
     },
     undefined,
@@ -106,18 +113,32 @@ async function loadCadViewer(page: Page, fixturePath: string) {
     { timeout: 60_000 }
   )
   const idle = await page.evaluate(async () => {
-    const mgr = (
-      window as Window & {
-        AcApDocManager: {
-          instance: {
-            curView: { waitUntilIdle: (ms?: number) => Promise<boolean> }
-          }
-        }
-      }
-    ).AcApDocManager.instance
-    return mgr.curView.waitUntilIdle(60_000)
+    const mgr = (window as CadViewerWindow).AcApDocManager?.instance
+    return mgr?.curView?.waitUntilIdle(60_000) ?? false
   })
   expect(idle).toBe(true)
+}
+
+/**
+ * Scene extents come from packed batch vertices, not database boxes. Invisible
+ * group-60 geometry leaves an empty scene box even when an INSERT remains.
+ */
+async function hasDrawingExtents(page: Page) {
+  return page.evaluate(() => {
+    const box = (
+      window as CadViewerWindow
+    ).AcApDocManager?.instance?.curView?.getDrawingExtents?.()
+    if (!box) return false
+    return typeof box.isEmpty === 'function' ? !box.isEmpty() : true
+  })
+}
+
+/** Dark clear color so bright-pixel counts measure linework, not canvas fill. */
+async function ensureDarkCanvas(page: Page) {
+  await page.evaluate(() => {
+    const view = (window as CadViewerWindow).AcApDocManager?.instance?.curView
+    if (view) view.backgroundColor = 0
+  })
 }
 
 /**
@@ -177,6 +198,10 @@ test('honors DXF group code 60 entity visibility for LWPOLYLINE', async ({
       { timeout: 30_000 }
     )
     .toBe(true)
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 10_000 })
+    .toBe(false)
+  await ensureDarkCanvas(page)
   const invisiblePixels = await countNonBackgroundPixels(page)
 
   await page.goto('/')
@@ -190,9 +215,13 @@ test('honors DXF group code 60 entity visibility for LWPOLYLINE', async ({
       { timeout: 30_000 }
     )
     .toBe(true)
+  // Extents fit polls every 300ms and can finish after waitUntilIdle.
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 30_000 })
+    .toBe(true)
+  await ensureDarkCanvas(page)
   const visiblePixels = await countNonBackgroundPixels(page)
-  // Compare drawings directly. An empty-drawing baseline is unstable when the
-  // clear color is light (nearly every pixel counts as "content").
+  expect(visiblePixels).toBeGreaterThan(400)
   expect(visiblePixels - invisiblePixels).toBeGreaterThan(400)
 })
 
@@ -235,6 +264,11 @@ test('honors DXF group code 60 for entities inside block definitions referenced 
       timeout: 30_000
     })
     .toEqual([false])
+  // Nested invisible geometry must not contribute batch vertices / scene extents.
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 10_000 })
+    .toBe(false)
+  await ensureDarkCanvas(page)
   const invisibleInsertPixels = await countNonBackgroundPixels(page)
 
   await page.goto('/')
@@ -244,6 +278,11 @@ test('honors DXF group code 60 for entities inside block definitions referenced 
       timeout: 30_000
     })
     .toEqual([true])
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 30_000 })
+    .toBe(true)
+  await ensureDarkCanvas(page)
   const visibleInsertPixels = await countNonBackgroundPixels(page)
+  expect(visibleInsertPixels).toBeGreaterThan(400)
   expect(visibleInsertPixels - invisibleInsertPixels).toBeGreaterThan(400)
 })
