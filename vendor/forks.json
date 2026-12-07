@@ -10,21 +10,21 @@
     "kind": "pnpm",
     "repo": "https://github.com/njbestway/mtext-renderer.git",
     "branch": "main",
-    "commit": "7a6cf8b04f6e0c01aed214d00f6a4561ac55bcdd",
+    "commit": "5daa2ae53bcc6e4847c428cac2997b60f1dbea15",
     "pkgPath": "packages/mtext-renderer"
   },
   "realdwg-web": {
     "kind": "pnpm",
     "repo": "https://github.com/njbestway/realdwg-web.git",
     "branch": "main",
-    "commit": "84a63800a7e976a7a5010706e11f7d36438dbca9",
+    "commit": "db49a2ac209148ac16d94e347b688dae6fd6d953",
     "pkgPath": "packages/data-model"
   },
   "acadrust": {
     "kind": "cargo",
     "repo": "https://github.com/njbestway/acadrust.git",
     "branch": "main",
-    "commit": "7b7f4f739ad884ccd7ce10d0c79f52a93f46ce37",
+    "commit": "9bc98a168f3bfadd24d39b9a2f77b7363d3fe468",
     "crateDir": "packages/acad-rust-converter/rust"
   }
 }
