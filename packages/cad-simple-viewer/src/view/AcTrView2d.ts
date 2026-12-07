@@ -230,6 +230,9 @@ export class AcTrView2d extends AcEdBaseView {
   private _scene: AcTrScene
   /** Flag indicating if the WebGL scene needs to be re-rendered */
   private _isDirty: boolean
+  private _sceneRenderCount = 0
+  private _sceneRenderFailureCount = 0
+  private _entityGeometryFailureCount = 0
   /** Flag indicating if CSS2D / HTML overlays need a CSS2DRenderer pass */
   private _htmlDirty: boolean
   /** Performance monitoring statistics display */
@@ -1463,6 +1466,21 @@ export class AcTrView2d extends AcEdBaseView {
     return this._isDirty
   }
 
+  /** Number of successful WebGL layout render passes since view creation. */
+  get sceneRenderCount() {
+    return this._sceneRenderCount
+  }
+
+  /** Number of failed WebGL layout render passes since view creation. */
+  get sceneRenderFailureCount() {
+    return this._sceneRenderFailureCount
+  }
+
+  /** Number of logged entity-conversion and deferred-geometry failures. */
+  get entityGeometryFailureCount() {
+    return this._entityGeometryFailureCount
+  }
+
   /**
    * True while batch conversion or deferred glyph/group geometry is still
    * running.
@@ -2417,14 +2435,30 @@ export class AcTrView2d extends AcEdBaseView {
 
   /**
    * @inheritdoc
+   * @param onComplete - Called after the initial fit finishes or is skipped.
+   * @param signal - Cancels a pending fit when the open is no longer observed.
    */
-  zoomToFitDrawing(timeout: number = 0, layoutBtrId?: AcDbObjectId) {
+  zoomToFitDrawing(
+    timeout: number = 0,
+    layoutBtrId?: AcDbObjectId,
+    onComplete?: () => void,
+    signal?: AbortSignal
+  ) {
+    const complete = () => {
+      signal?.removeEventListener('abort', cancel)
+      onComplete?.()
+    }
+    const cancel = () => {
+      waiter.stop()
+      complete()
+    }
     const waiter = new AcEdConditionWaiter(
       // Include deferred glyph/group jobs so text extents land before final fit.
       () => !this.isProcessingEntities,
       () => {
         if (layoutBtrId && this._externallyFramedLayouts.delete(layoutBtrId)) {
           this.endProgressiveOpenFit()
+          complete()
           return
         }
         this._progressiveOpenFit.applyFinalFit(() => this.getDrawingExtents())
@@ -2433,11 +2467,17 @@ export class AcTrView2d extends AcEdBaseView {
         if (originalBtrId) {
           AcApZoomCmd.rememberOriginalView(this, originalBtrId)
         }
+        complete()
       },
       300, // check every 300 ms
       timeout
     )
-    waiter.start()
+    if (signal?.aborted) {
+      complete()
+    } else {
+      signal?.addEventListener('abort', cancel, { once: true })
+      waiter.start()
+    }
   }
 
   /**
@@ -3807,13 +3847,17 @@ export class AcTrView2d extends AcEdBaseView {
   /**
    * Validates Auto's saved model view once the converted geometry is ready.
    * Manual camera changes and document/layout switches cancel the pending fit.
+   *
+   * @param savedView - Saved model-space camera bounds.
+   * @param onComplete - Called after validation completes or is cancelled.
    */
-  validateAutoSavedModelView(savedView: AcGeBox2d) {
+  validateAutoSavedModelView(savedView: AcGeBox2d, onComplete?: () => void) {
     this.cancelAutoSavedViewValidation()
     const scene = this._scene
     const layoutView = this.activeLayoutView
     const layoutId = this.activeLayoutBtrId
     let viewChanged = false
+    let completed = false
     const onViewChanged = () => {
       viewChanged = true
     }
@@ -3822,6 +3866,10 @@ export class AcTrView2d extends AcEdBaseView {
       layoutView.events.viewChanged.removeEventListener(onViewChanged)
       if (this._autoSavedViewValidation?.dispose === dispose) {
         this._autoSavedViewValidation = null
+      }
+      if (!completed) {
+        completed = true
+        onComplete?.()
       }
     }
     const cancelled = () =>
@@ -3832,7 +3880,9 @@ export class AcTrView2d extends AcEdBaseView {
     const waiter = new AcEdConditionWaiter(
       () =>
         cancelled() ||
-        (!this.isProcessingEntities && this.getDrawingExtents() != null),
+        // An idle initial scene without drawable extents has nothing to fit.
+        (!this.isProcessingEntities &&
+          (this.getDrawingExtents() != null || onComplete != null)),
       () => {
         dispose()
         if (cancelled() || this.isProcessingEntities) return
@@ -4785,7 +4835,16 @@ export class AcTrView2d extends AcEdBaseView {
         this._lastProgressivePaintAt = performance.now()
         this._progressivePaintUrgent = false
       }
-      needsRedraw = this._layoutViewManager.render(this._scene)
+      try {
+        const layoutView = this._layoutViewManager.activeLayoutView
+        if (layoutView) {
+          needsRedraw = layoutView.render(this._scene)
+          this._sceneRenderCount++
+        }
+      } catch (error) {
+        this._sceneRenderFailureCount++
+        throw error
+      }
     }
     // Camera / WebGL dirty also reprojects CSS2D overlays. HTML-only dirty
     // skips the WebGL pass so measurement badges and markup DOM can update
@@ -5453,6 +5512,9 @@ export class AcTrView2d extends AcEdBaseView {
           }
         })
         .catch(error => {
+          if (job.epoch === this._convertEpoch) {
+            this._entityGeometryFailureCount++
+          }
           log.error('[AcTrView2d] Deferred entity geometry failed:', error)
         })
         .finally(() => {
@@ -5880,6 +5942,9 @@ export class AcTrView2d extends AcEdBaseView {
           }
         }
       } catch (error) {
+        if (epoch === this._convertEpoch) {
+          this._entityGeometryFailureCount++
+        }
         const failedId = String(entity.objectId ?? '')
         if (failedId) {
           this._claimedConvertObjectIds.delete(failedId)

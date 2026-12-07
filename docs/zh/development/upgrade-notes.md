@@ -9,7 +9,13 @@ title: '版本升级变更记录'
 ## 最新（未发布）
 
 ::: info Live Viewer 读取事件与开图关联
-`AcApDocManager.events.documentRead` 会在成功读取或可恢复的部分读取之后、读取后的布局设置之前触发。其 `recoveredPartialContent` 标志用于区分恢复出的数据与完整成功读取。`documentToBeOpened`、`documentRead` 和对应的 `documentActivated` 负载包含 `operationId`；`open-file-progress` 携带进度控制器当前的 ID。进度按数据库而非操作令牌过滤，因此并发操作复用同一数据库时无法明确区分。此事件不代表场景已就绪；本次变更不会为 live viewer 提供公开的遮罩可见性或初始场景就绪事件。打开路径会在 `documentToBeOpened` 时捕获 `operationId`，并在对应的 `documentRead` / `documentActivated` 中复用同一值，因此后续重叠的 `reset()` 不会改写更早一次打开的关联。请勿根据加载动画的显示状态推断成功或就绪。
+`AcApDocManager.events.documentRead` 会在成功读取或可恢复的部分读取之后、读取后的布局设置之前触发。其 `recoveredPartialContent` 标志用于区分恢复出的数据与完整成功读取。`documentToBeOpened`、`documentRead` 和对应的 `documentActivated` 负载包含 `operationId`；`open-file-progress` 携带进度控制器当前的 ID。进度按数据库而非操作令牌过滤，因此并发操作复用同一数据库时无法明确区分。`documentRead` 本身不是场景就绪或打开失败信号；请改听 `initialSceneReady` / `openFailed` / `openCancelled`。打开路径会在 `documentToBeOpened` 时捕获 `operationId`，并在对应的 `documentRead` / `documentActivated` 中复用同一值，因此后续重叠的 `reset()` 不会改写更早一次打开的关联。请勿根据加载动画的显示状态推断成功或就绪。
+:::
+
+::: info Live Viewer 初始场景生命周期
+宿主可监听 `AcApDocManager.events` 的 `initialSceneReady`、`openFailed` 和 `openCancelled`，通过 `operationId` 与 `documentToBeOpened` 关联。就绪事件发生在初始布局修复、初始视图定位、转换及延迟几何处理空闲，以及一次成功的布局渲染之后。它不保证浏览器已呈现画面、其他布局或异步纹理已完成，也不保证完整保真。`recoveredPartialContent` 标识读取失败但恢复了部分内容；`partialGeometry` 标识检测到实体转换或延迟几何处理失败。该标志为 `false` 不保证所有实体都受支持。
+
+打开方法的 Promise 仍会在场景就绪前返回读取结果。重叠的 URL、文件和新建文档操作现在会排队，直到前一个初始场景就绪、失败或取消。宿主遮罩下的查看器必须保持可渲染且宽高非 0：若画布宽高持续为 0，会在短暂宽限后以 `openFailed`（`phase: 'timeout'`）失败，以免后续排队打开被完整就绪超时卡住。`openFailed.phase` 区分读取、设置、渲染和超时失败；`openCancelled.reason` 说明被替代、关闭、销毁或视图变化。新建会话即使读取结果为 `false`，只要有恢复内容也会保持打开。
 :::
 
 ## 1.8.3：选项、PICKBOX 与默认导航质量

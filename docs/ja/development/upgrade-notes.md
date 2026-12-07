@@ -9,7 +9,13 @@ title: 'リリース別アップグレード変更履歴'
 ## 最新（未リリース）
 
 ::: info ライブビューアの読み込みイベントと操作の関連付け
-`AcApDocManager.events.documentRead` は、読み込みが成功した場合、または復旧可能な部分読み込みが行われた場合に、読み込み後のレイアウト設定より前に発火します。`recoveredPartialContent` フラグで、復旧データと完全な読み込み成功を区別できます。`documentToBeOpened`、`documentRead`、対応する `documentActivated` の各ペイロードには `operationId` が含まれ、`open-file-progress` には進捗コントローラーの現在の ID が含まれます。進捗は操作トークンではなくデータベースでフィルターされるため、同じデータベースを再利用する同時読み込みは明確に関連付けられません。これはシーンの準備完了を示すイベントではありません。この変更では、ライブビューアに公開のオーバーレイ可視性イベントや初期シーン準備完了イベントは追加されません。オープン処理は `documentToBeOpened` で `operationId` をキャプチャし、対応する `documentRead` / `documentActivated` でも同じ値を使います。そのため後続の重複した `reset()` が先のオープンの対応付けを上書きすることはありません。スピナーの表示状態から成功や準備完了を推測しないでください。
+`AcApDocManager.events.documentRead` は、読み込みが成功した場合、または復旧可能な部分読み込みが行われた場合に、読み込み後のレイアウト設定より前に発火します。`recoveredPartialContent` フラグで、復旧データと完全な読み込み成功を区別できます。`documentToBeOpened`、`documentRead`、対応する `documentActivated` の各ペイロードには `operationId` が含まれ、`open-file-progress` には進捗コントローラーの現在の ID が含まれます。進捗は操作トークンではなくデータベースでフィルターされるため、同じデータベースを再利用する同時読み込みは明確に関連付けられません。`documentRead` 自体はシーン準備完了やオープン失敗の信号ではありません。それらには `initialSceneReady` / `openFailed` / `openCancelled` を使ってください。オープン処理は `documentToBeOpened` で `operationId` をキャプチャし、対応する `documentRead` / `documentActivated` でも同じ値を使います。そのため後続の重複した `reset()` が先のオープンの対応付けを上書きすることはありません。スピナーの表示状態から成功や準備完了を推測しないでください。
+:::
+
+::: info ライブビューアの初期シーンライフサイクル
+ホストは `AcApDocManager.events` の `initialSceneReady`、`openFailed`、`openCancelled` を監視し、`operationId` で `documentToBeOpened` と関連付けられます。準備完了は、初期レイアウトの修復、初期フレーミング、変換と遅延ジオメトリ処理の完了、およびレイアウトの描画成功後に通知されます。ブラウザーへの表示、他のレイアウトや非同期テクスチャの完了、完全な再現性は保証しません。`recoveredPartialContent` は読み込み失敗後に一部を復旧したこと、`partialGeometry` は検出されたエンティティ変換または遅延ジオメトリの失敗を示します。後者が `false` でも全エンティティの対応を保証しません。
+
+開くメソッドの Promise は、従来どおりシーン準備完了前に読み込み結果を返します。重複する URL、ファイル、新規文書の操作は、前の初期シーンが準備完了、失敗またはキャンセルされるまで待機します。ホストの読み込みマスクの下でもビューアを描画可能かつ非ゼロサイズに保ってください。幅/高さが 0 のままのキャンバスは短い猶予の後に `openFailed`（`phase: 'timeout'`）となり、後続のキューがフルの readiness タイムアウトで詰まらないようにします。`openFailed.phase` は読み込み・設定・描画・タイムアウトを区別し、`openCancelled.reason` は置換・クローズ・破棄・ビュー変更を示します。新規セッションで内容を復旧できた場合、読み込み結果が `false` でもセッションは開いたままです。
 :::
 
 ## 1.8.3: オプション、PICKBOX、既定のナビゲーション品質

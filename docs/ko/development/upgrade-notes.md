@@ -9,7 +9,13 @@ title: '릴리스별 업그레이드 변경 기록'
 ## 최신 (미출시)
 
 ::: info 라이브 뷰어 문서 읽기 이벤트와 작업 상관관계
-`AcApDocManager.events.documentRead`는 읽기가 성공했거나 복구 가능한 부분 읽기가 끝난 뒤, 읽기 후 레이아웃 설정 전에 발생합니다. `recoveredPartialContent` 플래그로 복구된 데이터와 완전히 성공한 읽기를 구분할 수 있습니다. `documentToBeOpened`, `documentRead`, 해당 `documentActivated` 페이로드에는 `operationId`가 포함되며, `open-file-progress`에는 진행 컨트롤러의 현재 ID가 포함됩니다. 진행 이벤트는 작업 토큰이 아니라 데이터베이스 기준으로 필터링되므로 같은 데이터베이스를 재사용하는 동시 열기 작업은 명확히 연결할 수 없습니다. 이 이벤트는 장면 준비 완료 신호가 아닙니다. 이번 변경은 라이브 뷰어에 공개 오버레이 표시 상태나 초기 장면 준비 완료 이벤트를 추가하지 않습니다. 열기 경로는 `documentToBeOpened`에서 `operationId`를 캡처한 뒤 해당 `documentRead` / `documentActivated`에 같은 값을 재사용하므로, 이후 겹치는 `reset()`이 이전 열기의 연관을 덮어쓰지 않습니다. 스피너 표시 여부로 성공이나 준비 완료를 판단하지 마세요.
+`AcApDocManager.events.documentRead`는 읽기가 성공했거나 복구 가능한 부분 읽기가 끝난 뒤, 읽기 후 레이아웃 설정 전에 발생합니다. `recoveredPartialContent` 플래그로 복구된 데이터와 완전히 성공한 읽기를 구분할 수 있습니다. `documentToBeOpened`, `documentRead`, 해당 `documentActivated` 페이로드에는 `operationId`가 포함되며, `open-file-progress`에는 진행 컨트롤러의 현재 ID가 포함됩니다. 진행 이벤트는 작업 토큰이 아니라 데이터베이스 기준으로 필터링되므로 같은 데이터베이스를 재사용하는 동시 열기 작업은 명확히 연결할 수 없습니다. `documentRead` 자체는 장면 준비 완료나 열기 실패 신호가 아닙니다. 그런 상태는 `initialSceneReady` / `openFailed` / `openCancelled`를 사용하세요. 열기 경로는 `documentToBeOpened`에서 `operationId`를 캡처한 뒤 해당 `documentRead` / `documentActivated`에 같은 값을 재사용하므로, 이후 겹치는 `reset()`이 이전 열기의 연관을 덮어쓰지 않습니다. 스피너 표시 여부로 성공이나 준비 완료를 판단하지 마세요.
+:::
+
+::: info 라이브 뷰어 초기 장면 수명 주기
+호스트는 `AcApDocManager.events`의 `initialSceneReady`, `openFailed`, `openCancelled`를 수신하고 `operationId`로 `documentToBeOpened`와 연결할 수 있습니다. 준비 완료는 초기 배치 복구와 화면 맞춤, 변환 및 지연 지오메트리 작업 종료, 성공적인 배치 렌더링 이후 발생합니다. 브라우저 표시, 다른 배치나 비동기 텍스처 완료 또는 완전한 재현은 보장하지 않습니다. `recoveredPartialContent`는 실패한 읽기에서 일부 내용을 복구했음을, `partialGeometry`는 감지된 객체 변환 또는 지연 지오메트리 실패를 나타냅니다. 후자가 `false`여도 모든 객체의 지원을 보장하지 않습니다.
+
+열기 메서드의 Promise는 기존처럼 장면 준비 전에 읽기 결과를 반환합니다. 겹치는 URL, 파일 및 새 문서 열기는 이전 초기 장면이 준비되거나 실패 또는 취소될 때까지 대기합니다. 호스트 로딩 화면 아래에서도 뷰어를 렌더링 가능하고 크기가 0이 아니어야 합니다. 너비/높이가 0인 상태로 유지되면 짧은 유예 후 `openFailed`(`phase: 'timeout'`)로 실패하여, 이후 대기 중인 열기가 전체 준비 완료 타임아웃 동안 막히지 않게 합니다. `openFailed.phase`는 읽기, 설정, 렌더링 및 시간 초과 실패를 구분하며 `openCancelled.reason`은 대체, 닫기, 폐기 또는 뷰 변경을 나타냅니다. 새 세션에서 내용을 복구했다면 읽기 결과가 `false`여도 세션은 열린 상태로 유지됩니다.
 :::
 
 ## 1.8.3: 옵션, PICKBOX 및 기본 탐색 품질

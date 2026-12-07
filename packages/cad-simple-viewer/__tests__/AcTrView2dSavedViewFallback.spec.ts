@@ -86,4 +86,27 @@ describe('Auto saved-view fallback', () => {
     jest.advanceTimersByTime(300)
     expect(zoomTo).not.toHaveBeenCalled()
   })
+
+  it('completes initial framing when an idle drawing has no extents', () => {
+    const { view, zoomTo } = makeView()
+    const complete = jest.fn()
+    view.validateAutoSavedModelView(saved, complete)
+    Object.assign(view, { _numOfEntitiesToProcess: 0 })
+    jest.advanceTimersByTime(300)
+    expect(complete).toHaveBeenCalledTimes(1)
+    expect(zoomTo).not.toHaveBeenCalled()
+  })
+
+  it('does not apply an initial fit after it is aborted', () => {
+    const { view, extents, zoomTo } = makeView()
+    const abort = new AbortController()
+    const complete = jest.fn()
+    view.zoomToFitDrawing(0, undefined, complete, abort.signal)
+    abort.abort()
+    extents.mockReturnValue(drawing)
+    Object.assign(view, { _numOfEntitiesToProcess: 0 })
+    jest.advanceTimersByTime(300)
+    expect(complete).toHaveBeenCalledTimes(1)
+    expect(zoomTo).not.toHaveBeenCalled()
+  })
 })
