@@ -6,6 +6,12 @@ title: '릴리스별 업그레이드 변경 기록'
 
 이 문서는 `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` 및 관련 패키지의 공개 API와 모듈 업그레이드 변경 사항을 릴리스별로 기록합니다. 패키지 전체를 대상 버전으로 업그레이드하는 방법은 [동기화 업그레이드 가이드](./upgrade-guide)를 참조하세요.
 
+## 최신 (미출시)
+
+::: info 라이브 뷰어 문서 읽기 이벤트와 작업 상관관계
+`AcApDocManager.events.documentRead`는 읽기가 성공했거나 복구 가능한 부분 읽기가 끝난 뒤, 읽기 후 레이아웃 설정 전에 발생합니다. `recoveredPartialContent` 플래그로 복구된 데이터와 완전히 성공한 읽기를 구분할 수 있습니다. `documentToBeOpened`, `documentRead`, 해당 `documentActivated` 페이로드에는 `operationId`가 포함되며, `open-file-progress`에는 진행 컨트롤러의 현재 ID가 포함됩니다. 진행 이벤트는 작업 토큰이 아니라 데이터베이스 기준으로 필터링되므로 같은 데이터베이스를 재사용하는 동시 열기 작업은 명확히 연결할 수 없습니다. 이 이벤트는 장면 준비 완료 신호가 아닙니다. 이번 변경은 라이브 뷰어에 공개 오버레이 표시 상태나 초기 장면 준비 완료 이벤트를 추가하지 않습니다. 열기 경로는 `documentToBeOpened`에서 `operationId`를 캡처한 뒤 해당 `documentRead` / `documentActivated`에 같은 값을 재사용하므로, 이후 겹치는 `reset()`이 이전 열기의 연관을 덮어쓰지 않습니다. 스피너 표시 여부로 성공이나 준비 완료를 판단하지 마세요.
+:::
+
 ## 1.8.3: 옵션, PICKBOX 및 기본 탐색 품질
 
 ::: info 선택적 무브랜드 파일 열기 진행 표시

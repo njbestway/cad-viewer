@@ -297,6 +297,19 @@ export interface AcDbDocumentEventArgs {
   doc: AcApDocument
   /** The access mode used for the document open lifecycle */
   mode: AcEdOpenMode
+  /** Monotonically increasing identifier for this document-manager open. */
+  operationId?: number
+}
+
+/**
+ * A database read that will proceed to layout setup. Recovered partial content
+ * does not imply a successful open.
+ */
+export interface AcApDocumentReadEventArgs extends AcDbDocumentEventArgs {
+  /** Identifier shared with this open's `documentToBeOpened` event. */
+  operationId: number
+  /** Whether layout setup will use content recovered from a failed read. */
+  recoveredPartialContent: boolean
 }
 
 /**
@@ -643,6 +656,8 @@ export class AcApDocManager {
     documentToBeOpened: new AcCmEventManager<AcDbDocumentEventArgs>(),
     /** Fired when a new document is created */
     documentCreated: new AcCmEventManager<AcDbDocumentEventArgs>(),
+    /** Fired after a successful or recovered read, before post-read layout setup. */
+    documentRead: new AcCmEventManager<AcApDocumentReadEventArgs>(),
     /** Fired when a document becomes active */
     documentActivated: new AcCmEventManager<AcDbDocumentEventArgs>(),
     /** Fired before a document is activated */
@@ -795,9 +810,6 @@ export class AcApDocManager {
         this.withBusyIndicator(work, message)
     })
 
-    this.events.documentToBeOpened.addEventListener(() => {
-      this._openFileProgress.reset()
-    })
     this.bindOpenProgress(doc)
     this.events.documentCreated.dispatch({
       doc,
@@ -1578,11 +1590,11 @@ export class AcApDocManager {
     options = this.setOptions(options)
     const created = await this.ensureOpenSession()
     this.beginOpenProgress()
-    this.onBeforeOpenDocument(options, !created)
+    const operationId = this.onBeforeOpenDocument(options, !created)
     try {
       await this._openFileProgress.beginOpen(this.context.doc.database)
       const isSuccess = await this.context.doc.openUri(url, options)
-      this.onAfterOpenDocument(isSuccess, options)
+      this.onAfterOpenDocument(isSuccess, options, operationId)
       if (!isSuccess && created) {
         await this.closeFailedOpenSession()
       }
@@ -1624,7 +1636,7 @@ export class AcApDocManager {
     options = this.setOptions(options)
     const created = await this.ensureOpenSession(view)
     this.beginOpenProgress()
-    this.onBeforeOpenDocument(options, !created)
+    const operationId = this.onBeforeOpenDocument(options, !created)
     try {
       await this._openFileProgress.beginOpen(this.context.doc.database)
       const isSuccess = await this.context.doc.openDocument(
@@ -1632,7 +1644,7 @@ export class AcApDocManager {
         content,
         options
       )
-      this.onAfterOpenDocument(isSuccess, options)
+      this.onAfterOpenDocument(isSuccess, options, operationId)
       if (!isSuccess && created) {
         await this.closeFailedOpenSession()
       }
@@ -1908,13 +1920,17 @@ export class AcApDocManager {
     // The blank template has no text. Eagerly loading the full font preset
     // (including the multi-MB CJK `simsun.woff`) made an empty drawing pay
     // seconds of parse CPU and tens of MB of heap for glyphs it never draws.
-    this.onBeforeOpenDocument(openOptions, !created, false)
+    const operationId = this.onBeforeOpenDocument(
+      openOptions,
+      !created,
+      false
+    )
     await this._openFileProgress.beginOpen(this.context.doc.database)
     const isSuccess = await this.context.doc.openUri(templateUrl, openOptions)
     if (isSuccess) {
       this.context.doc.resetNewDocumentIdentity()
     }
-    this.onAfterOpenDocument(isSuccess, openOptions)
+    this.onAfterOpenDocument(isSuccess, openOptions, operationId)
     if (!isSuccess && created) {
       await this.closeFailedOpenSession()
     }
@@ -2644,10 +2660,12 @@ export class AcApDocManager {
     options?: AcApOpenDatabaseOptions,
     replaceCurrent = true,
     preloadPresetFonts = true
-  ) {
+  ): number {
+    const operationId = this._openFileProgress.reset(this.context.doc.database)
     this.events.documentToBeOpened.dispatch({
       doc: this.context.doc,
-      mode: this.getDocumentEventMode(options)
+      mode: this.getDocumentEventMode(options),
+      operationId
     })
     if (replaceCurrent) {
       // Drop xref sessions first so their overlay ids are removed via unload.
@@ -2690,6 +2708,7 @@ export class AcApDocManager {
     }
     // OPENPROF: start stage timings before db.read / entity flush.
     this._openFileProfiler.begin(this.context.doc.database)
+    return operationId
   }
 
   /**
@@ -2711,7 +2730,13 @@ export class AcApDocManager {
    */
   protected onAfterOpenDocument(
     isSuccess: boolean,
-    options?: AcApOpenDatabaseOptions
+    options?: AcApOpenDatabaseOptions,
+    /**
+     * Open id captured from {@link onBeforeOpenDocument}. Must be passed by
+     * callers so overlapping opens keep correlating to their start event even
+     * after a later `reset()` advances the progress controller's current id.
+     */
+    operationId: number = this._openFileProgress.operationId
   ) {
     const recoveredPartialContent =
       !isSuccess && this.hasRecoverablePartialContent()
@@ -2721,6 +2746,19 @@ export class AcApDocManager {
       session.doc.destroy()
       const doc = session.doc
       const db = doc.database
+      try {
+        this.events.documentRead.dispatch({
+          doc,
+          mode: this.getDocumentEventMode(options),
+          operationId,
+          recoveredPartialContent
+        })
+      } catch (error) {
+        // Protects post-read layout setup only. AcCmEventManager stops at the
+        // first throwing listener, so sibling documentRead listeners may still
+        // be skipped.
+        log.error('[AcApDocManager] Document read listener failed:', error)
+      }
       // Heal layout→BTR links before `$TILEMODE` sync / tab snapshot so paper
       // layouts with an empty blockTableRecordId (R14 LibreDWG) are visible and
       // selectable. setActiveLayout heals again (idempotent) before activate.
@@ -2744,7 +2782,8 @@ export class AcApDocManager {
       view.syncDisplaySysVars(db)
       this.events.documentActivated.dispatch({
         doc,
-        mode: this.getDocumentEventMode(options)
+        mode: this.getDocumentEventMode(options),
+        operationId
       })
 
       // View framing at document open time (see `openViewMode`). The same

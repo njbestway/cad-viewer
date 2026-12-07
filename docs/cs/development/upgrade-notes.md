@@ -6,6 +6,12 @@ title: 'Poznámky k upgradu podle verzí'
 
 Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` a související balíčky, uspořádané podle vydání. Postup, jak upgradovat celou sadu balíčků na cílovou verzi, najdete v [průvodci synchronizovaným upgradem](./upgrade-guide).
 
+## Nejnovější (nevydáno)
+
+::: info Událost načtení dokumentu v živém prohlížeči a korelace operací
+`AcApDocManager.events.documentRead` se vyvolá po úspěšném nebo obnovitelném částečném načtení a před následným nastavením rozvržení. Příznak `recoveredPartialContent` rozlišuje obnovený obsah od plně úspěšného načtení. Payloady `documentToBeOpened`, `documentRead` a odpovídající `documentActivated` obsahují `operationId`; `open-file-progress` nese aktuální ID řadiče průběhu. Průběh se filtruje podle databáze, nikoli podle tokenu operace, takže souběžná načítání používající stejnou databázi nelze jednoznačně přiřadit. Tato událost neznamená připravenost scény. Tato změna nepřidává živému prohlížeči veřejnou událost viditelnosti překryvu ani připravenosti úvodní scény. Cesty otevření zachytí `operationId` při `documentToBeOpened` a stejnou hodnotu znovu použijí v odpovídajícím `documentRead` / `documentActivated`, takže pozdější překrývající se `reset()` nepřepíše korelaci dřívějšího otevření. Z viditelnosti indikátoru průběhu neodvozujte úspěch ani připravenost.
+:::
+
 ## 1.8.3: Možnosti, PICKBOX a výchozí kvalita navigace
 
 ::: info Volitelný progress otevření souboru bez značky

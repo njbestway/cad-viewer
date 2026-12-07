@@ -35,6 +35,11 @@ export type AcEdBusyIndicatorEventArgs = {
   message?: string
 }
 
+export interface AcEdOpenFileProgressEventArgs extends AcDbProgressdEventArgs {
+  /** Monotonically increasing identifier for the current open operation. */
+  operationId: number
+}
+
 export type AcEdEvents = {
   /** Emitted to request opening a file dialog (handled by {@link acapInstallOpenFileDialog}) */
   'open-file': {}
@@ -52,7 +57,7 @@ export type AcEdEvents = {
   /** Emitted to request closing the layer properties manager */
   'close-layer-manager': {}
   /** Emitted during file opening to report progress */
-  'open-file-progress': AcDbProgressdEventArgs
+  'open-file-progress': AcEdOpenFileProgressEventArgs
   /** Emitted to display a message to the user */
   message: {
     /** The message text to display */

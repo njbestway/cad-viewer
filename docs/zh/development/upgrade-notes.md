@@ -6,6 +6,12 @@ title: '版本升级变更记录'
 
 本文按发布版本记录 `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` 及相关包的公开 API 与模块升级变更。如何把整组包一起升级到目标版本，见[同步升级指南](./upgrade-guide)。
 
+## 最新（未发布）
+
+::: info Live Viewer 读取事件与开图关联
+`AcApDocManager.events.documentRead` 会在成功读取或可恢复的部分读取之后、读取后的布局设置之前触发。其 `recoveredPartialContent` 标志用于区分恢复出的数据与完整成功读取。`documentToBeOpened`、`documentRead` 和对应的 `documentActivated` 负载包含 `operationId`；`open-file-progress` 携带进度控制器当前的 ID。进度按数据库而非操作令牌过滤，因此并发操作复用同一数据库时无法明确区分。此事件不代表场景已就绪；本次变更不会为 live viewer 提供公开的遮罩可见性或初始场景就绪事件。打开路径会在 `documentToBeOpened` 时捕获 `operationId`，并在对应的 `documentRead` / `documentActivated` 中复用同一值，因此后续重叠的 `reset()` 不会改写更早一次打开的关联。请勿根据加载动画的显示状态推断成功或就绪。
+:::
+
 ## 1.8.3：选项、PICKBOX 与默认导航质量
 
 ::: info 可选的无品牌开图进度
