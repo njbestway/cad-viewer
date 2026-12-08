@@ -1560,6 +1560,62 @@ export default {
     loading: '外部参照を読み込んでいます...',
     loadFailed: '選択した図面ファイルを読み込めませんでした。'
   },
+  xclip: {
+    clippingOption: 'クリップ オプションを入力',
+    noBlockReference: 'ブロックまたは外部参照が選択されていません。',
+    noClippingBoundary: '選択したオブジェクトにクリップ境界がありません。',
+    deleteOldBoundary: '古い境界を削除しますか?',
+    outsideMode:
+      '外側モード — 境界の外側のオブジェクトは非表示になります。クリップ境界を指定',
+    insideMode:
+      '内側モード — 境界の内側のオブジェクトは非表示になります。クリップ境界を指定',
+    firstCorner: '1 つ目のコーナー点を指定:',
+    oppositeCorner: '対角のコーナー点を指定:',
+    firstPoint: '1 つ目の点を指定:',
+    nextPoint: '次の点を指定:',
+    nextPointOrEnter: '次の点を指定、または Enter で終了:',
+    needThreePoints: '多角形境界には少なくとも 3 点が必要です。',
+    selectPolyline: 'ポリラインを選択:',
+    rejectPolyline: 'ポリラインが必要です。',
+    invalidPolyline:
+      'ポリラインは閉じた直線セグメントのみで、頂点は 3 つ以上必要です。',
+    invalidRectangle: '2 つのコーナーは面積のある長方形を定義する必要があります。',
+    frontClipPoint: '前方クリップ点を指定 または',
+    backClipPoint: '後方クリップ点を指定 または',
+    clipDistance: '境界からの距離を指定:',
+    keywords: {
+      on: { display: 'オン(ON)', local: 'オン', global: 'ON' },
+      off: { display: 'オフ(OFF)', local: 'オフ', global: 'OFF' },
+      clipdepth: {
+        display: 'クリップ深さ(C)',
+        local: 'クリップ深さ',
+        global: 'Clipdepth'
+      },
+      delete: { display: '削除(D)', local: '削除', global: 'Delete' },
+      polyline: {
+        display: 'ポリライン(P)',
+        local: 'ポリライン',
+        global: 'Polyline'
+      },
+      new: { display: '新しい境界(N)', local: '新規', global: 'New' },
+      select: { display: 'ポリライン選択(S)', local: '選択', global: 'Select' },
+      polygonal: {
+        display: '多角形(P)',
+        local: '多角形',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: '長方形(R)',
+        local: '長方形',
+        global: 'Rectangular'
+      },
+      invert: { display: 'クリップ反転(I)', local: '反転', global: 'Invert' },
+      distance: { display: '距離(D)', local: '距離', global: 'Distance' },
+      remove: { display: '除去(R)', local: '除去', global: 'Remove' },
+      yes: { display: 'はい(Y)', local: 'はい', global: 'Yes' },
+      no: { display: 'いいえ(N)', local: 'いいえ', global: 'No' }
+    }
+  },
   point: {
     point: '点を指定'
   },

@@ -1575,6 +1575,102 @@ export default {
     loading: 'Loading external reference...',
     loadFailed: 'Failed to read the selected drawing file.'
   },
+  xclip: {
+    clippingOption: 'Enter clipping option',
+    noBlockReference: 'No block or xref selected.',
+    noClippingBoundary: 'No clipping boundary found on the selected objects.',
+    deleteOldBoundary: 'Delete old boundary(s)?',
+    outsideMode:
+      'Outside mode — objects outside the boundary will be hidden. Specify clipping boundary',
+    insideMode:
+      'Inside mode — objects inside the boundary will be hidden. Specify clipping boundary',
+    firstCorner: 'Specify first corner point:',
+    oppositeCorner: 'Specify opposite corner point:',
+    firstPoint: 'Specify first point:',
+    nextPoint: 'Specify next point:',
+    nextPointOrEnter: 'Specify next point or press Enter to finish:',
+    needThreePoints: 'A polygonal boundary requires at least three points.',
+    selectPolyline: 'Select polyline:',
+    rejectPolyline: 'A polyline is required.',
+    invalidPolyline:
+      'The polyline must be closed, use straight segments only, and have at least three vertices.',
+    invalidRectangle: 'The two corners must define a rectangle with area.',
+    frontClipPoint: 'Specify front clip point or',
+    backClipPoint: 'Specify back clip point or',
+    clipDistance: 'Specify distance from boundary:',
+    keywords: {
+      on: {
+        display: 'ON',
+        local: 'ON',
+        global: 'ON'
+      },
+      off: {
+        display: 'OFF',
+        local: 'OFF',
+        global: 'OFF'
+      },
+      clipdepth: {
+        display: 'Clipdepth(C)',
+        local: 'Clipdepth',
+        global: 'Clipdepth'
+      },
+      delete: {
+        display: 'Delete(D)',
+        local: 'Delete',
+        global: 'Delete'
+      },
+      polyline: {
+        display: 'Polyline(P)',
+        local: 'Polyline',
+        global: 'Polyline'
+      },
+      new: {
+        display: 'New boundary(N)',
+        local: 'New',
+        global: 'New'
+      },
+      select: {
+        display: 'Select polyline(S)',
+        local: 'Select',
+        global: 'Select'
+      },
+      polygonal: {
+        display: 'Polygonal(P)',
+        local: 'Polygonal',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: 'Rectangular(R)',
+        local: 'Rectangular',
+        global: 'Rectangular'
+      },
+      invert: {
+        display: 'Invert clip(I)',
+        local: 'Invert',
+        global: 'Invert'
+      },
+      distance: {
+        display: 'Distance(D)',
+        local: 'Distance',
+        global: 'Distance'
+      },
+      remove: {
+        display: 'Remove(R)',
+        local: 'Remove',
+        global: 'Remove'
+      },
+      yes: {
+        display: 'Yes(Y)',
+        local: 'Yes',
+        global: 'Yes'
+      },
+      no: {
+        display: 'No(N)',
+        local: 'No',
+        global: 'No'
+      }
+    }
+  },
   point: {
     point: 'Specify a point'
   },

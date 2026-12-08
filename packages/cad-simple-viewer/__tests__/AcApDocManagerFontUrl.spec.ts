@@ -327,6 +327,7 @@ jest.mock('../src/command', () => {
     'AcApUnisolateObjectsCmd',
     'AcApViewRestoreCmd',
     'AcApXAttachCmd',
+    'AcApXClipCmd',
     'AcApXLineCmd',
     'AcApZoomCmd'
   ]

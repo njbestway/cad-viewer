@@ -198,6 +198,15 @@ interface AcTrGroupSpatial {
   /** Child boxes to register once, on the first fragment. */
   groupChildBoxes?: AcEdSpatialQueryResultItem[]
   aggregateSpatialBbox: THREE.Box3
+  /**
+   * XCLIP payload from the INSERT group root. Layer fragments replace that
+   * root, so each fragment must carry the same clip for addEntity to apply it.
+   */
+  spatialClip?: {
+    points: Array<{ x: number; y: number; z?: number }>
+    displayBoundary?: boolean
+    inverted?: boolean
+  }
 }
 
 /**
@@ -712,6 +721,8 @@ export class AcTrView2d extends AcEdBaseView {
       antialias: true,
       alpha: true
     })
+    // Required for INSERT XCLIP (AcDbSpatialFilter) material.clippingPlanes.
+    renderer.localClippingEnabled = true
     container.appendChild(renderer.domElement)
     renderer.domElement.style.display = 'block'
     renderer.domElement.style.maxWidth = '100%'
@@ -6200,7 +6211,8 @@ export class AcTrView2d extends AcEdBaseView {
         // so picking a block label hits it; a lazy template shares boxes
         // computed with the block and needs no update.
         const textSpatial: AcTrGroupSpatial = {
-          aggregateSpatialBbox: spatial.aggregateSpatialBbox
+          aggregateSpatialBbox: spatial.aggregateSpatialBbox,
+          spatialClip: spatial.spatialClip
         }
         if (!spatial.lazyChildren) {
           group.refreshWcsChildBoxesFromChildren()
@@ -6333,7 +6345,14 @@ export class AcTrView2d extends AcEdBaseView {
     if (groupChildBoxes.length > 0) {
       group.wcsBbox = aggregateSpatialBbox.clone()
     }
-    return { lazyChildren, groupChildBoxes, aggregateSpatialBbox }
+    // Top-level XCLIP lives on the INSERT group root. Layer fragments discard
+    // that root, so snapshot it here and stamp onto every fragment entity.
+    const spatialClip = (
+      group.userData as {
+        spatialClip?: AcTrGroupSpatial['spatialClip']
+      }
+    ).spatialClip
+    return { lazyChildren, groupChildBoxes, aggregateSpatialBbox, spatialClip }
   }
 
   /**
@@ -6399,7 +6418,7 @@ export class AcTrView2d extends AcEdBaseView {
     const renderContext = group.renderContext
     const groupObjectId = group.objectId
     const groupLayerName = group.layerName
-    const { lazyChildren, aggregateSpatialBbox } = spatial
+    const { lazyChildren, aggregateSpatialBbox, spatialClip } = spatial
     const groupChildBoxes = spatial.groupChildBoxes ?? []
     // Every layer fragment shares one INSERT object id, and the child spatial
     // index is keyed by that id. Attaching the full child-box list to each
@@ -6454,6 +6473,12 @@ export class AcTrView2d extends AcEdBaseView {
       // of the block reference itself (effectiveLayerName).
       entity.layerName = effectiveLayerName
       entity.userData.insertLayerName = groupLayerName
+      // Preserve XCLIP so BatchedGroup.addEntity can apply clippingPlanes —
+      // without this, top-level spatial filters vanish when the INSERT is
+      // split into per-layer fragments (nested clips on descendants still survive).
+      if (spatialClip) {
+        entity.userData.spatialClip = spatialClip
+      }
       entity.wcsBbox = aggregateSpatialBbox.clone()
       const entityUserData = entity.userData as {
         spatialIndexChildBoxes?: AcEdSpatialQueryResultItem[]

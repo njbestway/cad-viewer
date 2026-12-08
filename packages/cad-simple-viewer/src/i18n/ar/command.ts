@@ -312,6 +312,11 @@ export default {
     xattach: {
       description: 'إرفاق رسم DWG أو DXF كمرجع خارجي إلى الرسم الحالي'
     },
+    xclip: {
+      description:
+        'قص عرض المرجع الخارجي أو مرجع الكتلة المحدد وفق حد قص محدد',
+      prompt: 'حدد الكائنات'
+    },
     gripcolor: {
       description: 'تحديد لون مقابض التحكم غير المحددة للعناصر المحددة'
     },

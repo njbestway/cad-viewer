@@ -401,6 +401,45 @@ export class AcPdfContentWriter {
     )
   }
 
+  /**
+   * Installs a polygonal clip in the current user space (XCLIP / spatial filter).
+   *
+   * Caller must {@link save} first and {@link restore} after clipped draws.
+   * Points are already in the writer’s user space (drawing / rebase space).
+   * When `inverted` is true, keeps the exterior via an even-odd outer rect +
+   * hole (matching AutoCAD XCLIP Invert).
+   */
+  clipPolygon(
+    points: ReadonlyArray<{ x: number; y: number }>,
+    options?: { inverted?: boolean }
+  ) {
+    if (points.length < 3) return
+    const n = (v: number) => this.formatCoord(v)
+    // Drop a duplicate closing vertex so `h` does not add a zero-length edge.
+    let count = points.length
+    const first = points[0]
+    const last = points[count - 1]
+    if (first.x === last.x && first.y === last.y) {
+      count -= 1
+    }
+    if (count < 3) return
+
+    if (options?.inverted) {
+      // Even-odd: unbounded outer path + polygon as hole → keep exterior.
+      const R = 1e8
+      this.push(
+        `${n(-R)} ${n(-R)} m ${n(R)} ${n(-R)} l ${n(R)} ${n(R)} l ${n(-R)} ${n(R)} l h `
+      )
+    }
+
+    let path = `${n(points[0].x)} ${n(points[0].y)} m`
+    for (let i = 1; i < count; i++) {
+      path += ` ${n(points[i].x)} ${n(points[i].y)} l`
+    }
+    path += options?.inverted ? ' h W* n\n' : ' h W n\n'
+    this.push(path)
+  }
+
   concatMatrix(matrix: AcGeMatrix3d) {
     const m = AcPdfMatrixUtil.toPdfMatrix(matrix)
     this.push(

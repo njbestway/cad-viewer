@@ -308,6 +308,11 @@ export default {
     xattach: {
       description: 'DWG 또는 DXF 도면을 현재 도면에 외부 참조로 부착합니다'
     },
+    xclip: {
+      description:
+        '선택한 외부 참조 또는 블록 참조의 표시를 지정한 경계로 자릅니다',
+      prompt: '객체 선택'
+    },
     gripcolor: {
       description:
         '선택한 객체에 표시되는 선택되지 않은 그립의 색상을 설정합니다'

@@ -1566,6 +1566,66 @@ export default {
     loading: 'Načítám externí referenci...',
     loadFailed: 'Nepodařilo se načíst vybraný soubor výkresu.'
   },
+  xclip: {
+    clippingOption: 'Zadejte možnost oříznutí',
+    noBlockReference: 'Nebyl vybrán blok ani externí reference.',
+    noClippingBoundary: 'U vybraných objektů nebyla nalezena ořezávací hranice.',
+    deleteOldBoundary: 'Odstranit staré hranice?',
+    outsideMode:
+      'Režim vně — objekty mimo hranici budou skryty. Zadejte ořezávací hranici',
+    insideMode:
+      'Režim uvnitř — objekty uvnitř hranice budou skryty. Zadejte ořezávací hranici',
+    firstCorner: 'Zadejte první roh:',
+    oppositeCorner: 'Zadejte protilehlý roh:',
+    firstPoint: 'Zadejte první bod:',
+    nextPoint: 'Zadejte další bod:',
+    nextPointOrEnter: 'Zadejte další bod nebo stisknutím Enter dokončete:',
+    needThreePoints: 'Polygonální hranice vyžaduje alespoň tři body.',
+    selectPolyline: 'Vyberte křivku:',
+    rejectPolyline: 'Je vyžadována křivka.',
+    invalidPolyline:
+      'Křivka musí být uzavřená, smí obsahovat pouze přímé segmenty a musí mít alespoň tři vrcholy.',
+    invalidRectangle: 'Dva rohy musí definovat obdélník s nenulovou plochou.',
+    frontClipPoint: 'Zadejte přední ořezávací bod nebo',
+    backClipPoint: 'Zadejte zadní ořezávací bod nebo',
+    clipDistance: 'Zadejte vzdálenost od hranice:',
+    keywords: {
+      on: { display: 'Zapnout(ON)', local: 'Zapnout', global: 'ON' },
+      off: { display: 'Vypnout(OFF)', local: 'Vypnout', global: 'OFF' },
+      clipdepth: {
+        display: 'Hloubka ořezu(C)',
+        local: 'Hloubka ořezu',
+        global: 'Clipdepth'
+      },
+      delete: { display: 'Odstranit(D)', local: 'Odstranit', global: 'Delete' },
+      polyline: { display: 'Křivka(P)', local: 'Křivka', global: 'Polyline' },
+      new: { display: 'Nová hranice(N)', local: 'Nová', global: 'New' },
+      select: { display: 'Vybrat křivku(S)', local: 'Vybrat', global: 'Select' },
+      polygonal: {
+        display: 'Polygonální(P)',
+        local: 'Polygonální',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: 'Obdélníková(R)',
+        local: 'Obdélníková',
+        global: 'Rectangular'
+      },
+      invert: {
+        display: 'Invertovat ořez(I)',
+        local: 'Invertovat',
+        global: 'Invert'
+      },
+      distance: {
+        display: 'Vzdálenost(D)',
+        local: 'Vzdálenost',
+        global: 'Distance'
+      },
+      remove: { display: 'Odebrat(R)', local: 'Odebrat', global: 'Remove' },
+      yes: { display: 'Ano(Y)', local: 'Ano', global: 'Yes' },
+      no: { display: 'Ne(N)', local: 'Ne', global: 'No' }
+    }
+  },
   point: {
     point: 'Zadejte bod'
   },

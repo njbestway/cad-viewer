@@ -1549,6 +1549,58 @@ export default {
     loading: '외부 참조를 로드하는 중...',
     loadFailed: '선택한 도면 파일을 읽지 못했습니다.'
   },
+  xclip: {
+    clippingOption: '자르기 옵션 입력',
+    noBlockReference: '블록 또는 외부 참조가 선택되지 않았습니다.',
+    noClippingBoundary: '선택한 객체에 자르기 경계가 없습니다.',
+    deleteOldBoundary: '이전 경계를 삭제하시겠습니까?',
+    outsideMode:
+      '외부 모드 — 경계 밖의 객체가 숨겨집니다. 자르기 경계 지정',
+    insideMode:
+      '내부 모드 — 경계 안의 객체가 숨겨집니다. 자르기 경계 지정',
+    firstCorner: '첫 번째 구석점 지정:',
+    oppositeCorner: '반대쪽 구석점 지정:',
+    firstPoint: '첫 번째 점 지정:',
+    nextPoint: '다음 점 지정:',
+    nextPointOrEnter: '다음 점을 지정하거나 Enter를 눌러 마침:',
+    needThreePoints: '다각형 경계에는 점이 세 개 이상 필요합니다.',
+    selectPolyline: '폴리선 선택:',
+    rejectPolyline: '폴리선이 필요합니다.',
+    invalidPolyline:
+      '폴리선은 닫혀 있어야 하며 직선 세그먼트만 사용하고 정점이 세 개 이상이어야 합니다.',
+    invalidRectangle: '두 구석점은 면적이 있는 직사각형을 정의해야 합니다.',
+    frontClipPoint: '앞쪽 자르기 점 지정 또는',
+    backClipPoint: '뒤쪽 자르기 점 지정 또는',
+    clipDistance: '경계로부터의 거리 지정:',
+    keywords: {
+      on: { display: '켜기(ON)', local: '켜기', global: 'ON' },
+      off: { display: '끄기(OFF)', local: '끄기', global: 'OFF' },
+      clipdepth: {
+        display: '자르기 깊이(C)',
+        local: '자르기 깊이',
+        global: 'Clipdepth'
+      },
+      delete: { display: '삭제(D)', local: '삭제', global: 'Delete' },
+      polyline: { display: '폴리선(P)', local: '폴리선', global: 'Polyline' },
+      new: { display: '새 경계(N)', local: '새로 만들기', global: 'New' },
+      select: { display: '폴리선 선택(S)', local: '선택', global: 'Select' },
+      polygonal: {
+        display: '다각형(P)',
+        local: '다각형',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: '직사각형(R)',
+        local: '직사각형',
+        global: 'Rectangular'
+      },
+      invert: { display: '자르기 반전(I)', local: '반전', global: 'Invert' },
+      distance: { display: '거리(D)', local: '거리', global: 'Distance' },
+      remove: { display: '제거(R)', local: '제거', global: 'Remove' },
+      yes: { display: '예(Y)', local: '예', global: 'Yes' },
+      no: { display: '아니요(N)', local: '아니요', global: 'No' }
+    }
+  },
   point: {
     point: '점 지정'
   },

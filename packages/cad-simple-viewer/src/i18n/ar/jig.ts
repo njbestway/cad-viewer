@@ -1658,6 +1658,66 @@ export default {
     loading: 'جارٍ تحميل المرجع الخارجي...',
     loadFailed: 'فشلت قراءة ملف الرسم المحدد.'
   },
+  xclip: {
+    clippingOption: 'أدخل خيار القص',
+    noBlockReference: 'لم يتم تحديد كتلة أو مرجع خارجي.',
+    noClippingBoundary: 'لم يُعثر على حد قص على الكائنات المحددة.',
+    deleteOldBoundary: 'هل تريد حذف الحدود القديمة؟',
+    outsideMode:
+      'وضع الخارج — ستُخفى الكائنات خارج الحد. حدد حد القص',
+    insideMode:
+      'وضع الداخل — ستُخفى الكائنات داخل الحد. حدد حد القص',
+    firstCorner: 'حدد نقطة الركن الأولى:',
+    oppositeCorner: 'حدد نقطة الركن المقابلة:',
+    firstPoint: 'حدد النقطة الأولى:',
+    nextPoint: 'حدد النقطة التالية:',
+    nextPointOrEnter: 'حدد النقطة التالية أو اضغط Enter للإنهاء:',
+    needThreePoints: 'يتطلب الحد المضلع ثلاث نقاط على الأقل.',
+    selectPolyline: 'حدد خطًا متعددًا:',
+    rejectPolyline: 'يلزم خط متعدد.',
+    invalidPolyline:
+      'يجب أن يكون الخط المتعدد مغلقًا ويتكون من مقاطع مستقيمة فقط وأن يحتوي على ثلاثة رؤوس على الأقل.',
+    invalidRectangle: 'يجب أن يحدد الركنان مستطيلاً ذا مساحة.',
+    frontClipPoint: 'حدد نقطة القص الأمامية أو',
+    backClipPoint: 'حدد نقطة القص الخلفية أو',
+    clipDistance: 'حدد المسافة من الحد:',
+    keywords: {
+      on: { display: 'تشغيل(ON)', local: 'تشغيل', global: 'ON' },
+      off: { display: 'إيقاف(OFF)', local: 'إيقاف', global: 'OFF' },
+      clipdepth: {
+        display: 'عمق القص(C)',
+        local: 'عمق القص',
+        global: 'Clipdepth'
+      },
+      delete: { display: 'حذف(D)', local: 'حذف', global: 'Delete' },
+      polyline: {
+        display: 'خط متعدد(P)',
+        local: 'خط متعدد',
+        global: 'Polyline'
+      },
+      new: { display: 'حد جديد(N)', local: 'جديد', global: 'New' },
+      select: {
+        display: 'تحديد خط متعدد(S)',
+        local: 'تحديد',
+        global: 'Select'
+      },
+      polygonal: {
+        display: 'مضلع(P)',
+        local: 'مضلع',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: 'مستطيل(R)',
+        local: 'مستطيل',
+        global: 'Rectangular'
+      },
+      invert: { display: 'عكس القص(I)', local: 'عكس', global: 'Invert' },
+      distance: { display: 'مسافة(D)', local: 'مسافة', global: 'Distance' },
+      remove: { display: 'إزالة(R)', local: 'إزالة', global: 'Remove' },
+      yes: { display: 'نعم(Y)', local: 'نعم', global: 'Yes' },
+      no: { display: 'لا(N)', local: 'لا', global: 'No' }
+    }
+  },
   point: {
     point: 'حدد نقطة'
   },

@@ -328,6 +328,11 @@ export default {
       description:
         'Attaches a DWG or DXF drawing as an external reference to the current drawing'
     },
+    xclip: {
+      description:
+        'Crops the display of a selected external reference or block reference to a specified boundary',
+      prompt: 'Select objects'
+    },
     gripcolor: {
       description:
         'Sets the color of unselected grips displayed on selected objects'

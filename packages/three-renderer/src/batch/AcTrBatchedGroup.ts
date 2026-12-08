@@ -45,7 +45,10 @@ import {
 } from '../util/AcTrThreeObjectGuards.js'
 import { isObjectHierarchyVisible } from '../util/AcTrVisibility.js'
 import {
+  acTrApplyAllSpatialClipsInWorldSpace,
+  acTrAssignClippingPlanesToMaterial,
   AcTrBufferGeometryUtil,
+  acTrEntityHasSpatialClip,
   AcTrMaterialUtil,
   AcTrMTextColorUtil,
   AcTrSubEntityTraitsUtil
@@ -799,6 +802,7 @@ export class AcTrBatchedGroup extends THREE.Group {
         // before syncAppearanceFromRecord's layer rebind runs (and that rebind
         // early-returns when the material is already the new instance).
         this.ensureUnbatchedLineDistance(drawable, drawable.material)
+        this.restoreSpatialClipPlanesOnDrawable(drawable)
       }
     })
   }
@@ -1002,6 +1006,7 @@ export class AcTrBatchedGroup extends THREE.Group {
       )
       syncStyleMaterialIdFromMaterials(drawableUserData, drawable.material)
       this.ensureUnbatchedLineDistance(drawable, drawable.material)
+      this.restoreSpatialClipPlanesOnDrawable(drawable)
       return
     }
 
@@ -1017,6 +1022,7 @@ export class AcTrBatchedGroup extends THREE.Group {
     // dash-capable instance, in which case rebound === currentMaterial and the
     // geometry still lacks lineDistance until we ensure it here.
     this.ensureUnbatchedLineDistance(drawable, drawable.material)
+    this.restoreSpatialClipPlanesOnDrawable(drawable)
   }
 
   /**
@@ -1046,6 +1052,37 @@ export class AcTrBatchedGroup extends THREE.Group {
     adapted.polygonOffsetFactor = 0
     adapted.polygonOffsetUnits = 0
     return adapted
+  }
+
+  /**
+   * Re-applies XCLIP planes after a style-cache material swap. Layer rebinds
+   * replace private clipped clones with unclipped cache entries; without this
+   * hatch/solid fills outside the boundary reappear.
+   */
+  private restoreSpatialClipPlanesOnDrawable(
+    drawable: THREE.Mesh | THREE.Line | THREE.LineSegments
+  ) {
+    const planes = (
+      drawable.userData as { spatialClipWorldPlanes?: THREE.Plane[] }
+    ).spatialClipWorldPlanes
+    if (!planes?.length) return
+    const inverted = !!(
+      drawable.userData as { spatialClipInverted?: boolean }
+    ).spatialClipInverted
+    const material = drawable.material as THREE.Material | THREE.Material[]
+    // Never mutate a shared style-cache entry — clone first when the rebound
+    // material still has no private clippingPlanes.
+    const ensurePrivate = (mat: THREE.Material): THREE.Material => {
+      if (mat.clippingPlanes === planes) return mat
+      const owned = AcTrMaterialUtil.cloneMaterial(mat) as THREE.Material
+      acTrAssignClippingPlanesToMaterial(owned, planes, inverted)
+      return owned
+    }
+    if (Array.isArray(material)) {
+      drawable.material = material.map(ensurePrivate)
+    } else if (material) {
+      drawable.material = ensurePrivate(material)
+    }
   }
 
   /**
@@ -1399,13 +1436,21 @@ export class AcTrBatchedGroup extends THREE.Group {
     // Annotative drawables (Dimension / MLeader / Hatch / INSERT / …) carry
     // annotationScale on the entity root. Keep them as one unbatched subtree
     // so paper viewports can rescale without tearing multi-leaf geometry.
+    // XCLIP'd INSERTs carry spatialClip and likewise must stay unbatched so
+    // per-entity clipping planes are not shared across a material batch.
     // Groups never call finalizeLeafDrawables, so this early path is required.
     // Use a plain Object3D shell — AcTrGroup/AcTrEntity.clone() re-enters
     // constructors that expect conversion-time arguments.
     const annotationScale = entity.userData.annotationScale
-    if (annotationScale) {
+    const spatialClip = entity.userData.spatialClip
+    if (
+      annotationScale ||
+      spatialClip ||
+      acTrEntityHasSpatialClip(entity)
+    ) {
       const shell = this.cloneEntityAsPlainShell(entity)
       shell.visible = entityVisible
+      acTrApplyAllSpatialClipsInWorldSpace(shell)
       this._unbatchedObjects.add(shell)
       unbatchedObjects.push(shell)
       if (!this._entitiesMap.has(objectId)) {

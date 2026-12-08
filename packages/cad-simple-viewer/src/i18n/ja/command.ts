@@ -328,6 +328,11 @@ export default {
       description:
         'DWG または DXF 図面を外部参照として現在の図面にアタッチします'
     },
+    xclip: {
+      description:
+        '選択した外部参照またはブロック参照の表示を指定した境界でクリップします',
+      prompt: 'オブジェクトを選択'
+    },
     gripcolor: {
       description:
         '選択したオブジェクトに表示される非選択グリップの色を設定します'

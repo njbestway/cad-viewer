@@ -265,13 +265,29 @@ export class AcPdfEntity implements AcGiEntity {
     const paintedAsForm = false
 
     if (!paintedAsForm) {
-      if (this._clipBox) {
+      // Paper-space viewport clip (axis-aligned) and/or INSERT XCLIP polygon.
+      // spatialClip points are block-local — same space as child geometry —
+      // so they map through this node's localToDrawing (includes INSERT CTM).
+      const spatialClip = readSpatialClipUserData(this._userData)
+      const hasClip = !!this._clipBox || !!spatialClip
+      if (hasClip) {
         writer.save()
-        writer.clipRect(
-          ctx.drawingRebase
-            ? AcPdfMatrixUtil.mapRect(this._clipBox, ctx.drawingRebase)
-            : this._clipBox
-        )
+        if (this._clipBox) {
+          writer.clipRect(
+            ctx.drawingRebase
+              ? AcPdfMatrixUtil.mapRect(this._clipBox, ctx.drawingRebase)
+              : this._clipBox
+          )
+        }
+        if (spatialClip) {
+          const clipPoints = spatialClip.points.map(p => {
+            const local = { x: p.x, y: p.y, z: p.z ?? 0 }
+            return localToDrawing
+              ? AcPdfMatrixUtil.transformPoint(localToDrawing, local)
+              : { x: local.x, y: local.y }
+          })
+          writer.clipPolygon(clipPoints, { inverted: spatialClip.inverted })
+        }
       }
       if (this._ops.length > 0) {
         writer.drawOps(
@@ -290,7 +306,7 @@ export class AcPdfEntity implements AcGiEntity {
       for (const child of this._children) {
         child.paint(childCtx)
       }
-      if (this._clipBox) {
+      if (hasClip) {
         writer.restore()
       }
     }
@@ -574,6 +590,31 @@ function composeCtm(
   local: AcGeMatrix3d
 ): AcGeMatrix3d {
   return parent ? parent.clone().multiply(local) : local.clone()
+}
+
+/**
+ * XCLIP payload written by data-model onto INSERT groups (`userData.spatialClip`).
+ * Points are block-local (pre-INSERT transform), matching the viewer contract.
+ */
+function readSpatialClipUserData(userData: object): {
+  points: Array<{ x: number; y: number; z?: number }>
+  inverted?: boolean
+} | undefined {
+  const clip = (
+    userData as {
+      spatialClip?: {
+        points?: Array<{ x: number; y: number; z?: number }>
+        inverted?: boolean
+      }
+    }
+  ).spatialClip
+  if (!clip?.points || clip.points.length < 3) {
+    return undefined
+  }
+  return {
+    points: clip.points,
+    inverted: clip.inverted === true
+  }
 }
 
 /**

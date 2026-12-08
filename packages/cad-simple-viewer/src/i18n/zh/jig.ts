@@ -1474,6 +1474,51 @@ export default {
     loading: '正在加载外部参照...',
     loadFailed: '无法读取所选图形文件。'
   },
+  xclip: {
+    clippingOption: '输入剪裁选项',
+    noBlockReference: '未选择块或外部参照。',
+    noClippingBoundary: '所选对象上未找到剪裁边界。',
+    deleteOldBoundary: '是否删除旧边界？',
+    outsideMode: '外部模式 — 将隐藏边界外的对象。指定剪裁边界',
+    insideMode: '内部模式 — 将隐藏边界内的对象。指定剪裁边界',
+    firstCorner: '指定第一个角点：',
+    oppositeCorner: '指定对角点：',
+    firstPoint: '指定第一个点：',
+    nextPoint: '指定下一点：',
+    nextPointOrEnter: '指定下一点或按 Enter 完成：',
+    needThreePoints: '多边形边界至少需要三个点。',
+    selectPolyline: '选择多段线：',
+    rejectPolyline: '需要多段线。',
+    invalidPolyline: '多段线必须闭合、仅含直线段，且至少有三个顶点。',
+    invalidRectangle: '两个角点必须构成有面积的矩形。',
+    frontClipPoint: '指定前向剪裁点或',
+    backClipPoint: '指定后向剪裁点或',
+    clipDistance: '指定距边界的距离：',
+    keywords: {
+      on: { display: '开(ON)', local: '开', global: 'ON' },
+      off: { display: '关(OFF)', local: '关', global: 'OFF' },
+      clipdepth: {
+        display: '剪裁深度(C)',
+        local: '剪裁深度',
+        global: 'Clipdepth'
+      },
+      delete: { display: '删除(D)', local: '删除', global: 'Delete' },
+      polyline: { display: '多段线(P)', local: '多段线', global: 'Polyline' },
+      new: { display: '新建边界(N)', local: '新建', global: 'New' },
+      select: { display: '选择多段线(S)', local: '选择', global: 'Select' },
+      polygonal: { display: '多边形(P)', local: '多边形', global: 'Polygonal' },
+      rectangular: {
+        display: '矩形(R)',
+        local: '矩形',
+        global: 'Rectangular'
+      },
+      invert: { display: '反转剪裁(I)', local: '反转', global: 'Invert' },
+      distance: { display: '距离(D)', local: '距离', global: 'Distance' },
+      remove: { display: '删除(R)', local: '删除', global: 'Remove' },
+      yes: { display: '是(Y)', local: '是', global: 'Yes' },
+      no: { display: '否(N)', local: '否', global: 'No' }
+    }
+  },
   point: {
     point: '指定点'
   },

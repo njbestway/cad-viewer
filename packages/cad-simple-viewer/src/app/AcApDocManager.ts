@@ -128,6 +128,7 @@ import {
   AcApUnisolateObjectsCmd,
   AcApViewRestoreCmd,
   AcApXAttachCmd,
+  AcApXClipCmd,
   AcApXLineCmd,
   AcApZoomCmd,
   resetMarkupSession,
@@ -248,6 +249,7 @@ const DEFAULT_COMMAND_ALIASES: Record<string, string[]> = {
   IMAGEATTACH: ['IAT'],
   '-INSERT': ['I', '-I'],
   XATTACH: ['XA'],
+  XCLIP: ['XC'],
   XREF: ['XR'],
   LAYER: ['LA'],
   '-LAYER': ['-LA'],
@@ -2400,6 +2402,7 @@ export class AcApDocManager {
     addSystemCommand('imageattach', 'imageattach', new AcApImageAttachCmd())
     addSystemCommand('-insert', '-insert', new AcApInsertCmd())
     addSystemCommand('xattach', 'xattach', new AcApXAttachCmd())
+    addSystemCommand('xclip', 'xclip', new AcApXClipCmd())
     addSystemCommand('-layer', '-layer', new AcApLayerCmd())
     addSystemCommand('laycur', 'laycur', new AcApLayerCurCmd())
     addSystemCommand('laydel', 'laydel', new AcApLayerDelCmd())

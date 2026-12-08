@@ -1672,6 +1672,71 @@ export default {
     loading: 'Harici referans yükleniyor...',
     loadFailed: 'Seçilen çizim dosyası okunamadı.'
   },
+  xclip: {
+    clippingOption: 'Kırpma seçeneğini girin',
+    noBlockReference: 'Blok veya harici başvuru seçilmedi.',
+    noClippingBoundary: 'Seçili nesnelerde kırpma sınırı bulunamadı.',
+    deleteOldBoundary: 'Eski sınır(lar) silinsin mi?',
+    outsideMode:
+      'Dış mod — sınırın dışındaki nesneler gizlenir. Kırpma sınırını belirtin',
+    insideMode:
+      'İç mod — sınırın içindeki nesneler gizlenir. Kırpma sınırını belirtin',
+    firstCorner: 'İlk köşe noktasını belirtin:',
+    oppositeCorner: 'Karşı köşe noktasını belirtin:',
+    firstPoint: 'İlk noktayı belirtin:',
+    nextPoint: 'Sonraki noktayı belirtin:',
+    nextPointOrEnter:
+      'Sonraki noktayı belirtin veya bitirmek için Enter tuşuna basın:',
+    needThreePoints: 'Çokgen sınır için en az üç nokta gerekir.',
+    selectPolyline: 'Poliçizgiyi seçin:',
+    rejectPolyline: 'Bir poliçizgi gerekli.',
+    invalidPolyline:
+      'Poliçizgi kapalı olmalı, yalnızca düz çizgi segmentleri içermeli ve en az üç köşesi olmalıdır.',
+    invalidRectangle: 'İki köşe, alanı olan bir dikdörtgen tanımlamalıdır.',
+    frontClipPoint: 'Ön kırpma noktasını belirtin veya',
+    backClipPoint: 'Arka kırpma noktasını belirtin veya',
+    clipDistance: 'Sınırdan uzaklığı belirtin:',
+    keywords: {
+      on: { display: 'Açık(ON)', local: 'Açık', global: 'ON' },
+      off: { display: 'Kapalı(OFF)', local: 'Kapalı', global: 'OFF' },
+      clipdepth: {
+        display: 'Kırpma derinliği(C)',
+        local: 'Kırpma derinliği',
+        global: 'Clipdepth'
+      },
+      delete: { display: 'Sil(D)', local: 'Sil', global: 'Delete' },
+      polyline: {
+        display: 'Poliçizgi(P)',
+        local: 'Poliçizgi',
+        global: 'Polyline'
+      },
+      new: { display: 'Yeni sınır(N)', local: 'Yeni', global: 'New' },
+      select: {
+        display: 'Poliçizgi seç(S)',
+        local: 'Seç',
+        global: 'Select'
+      },
+      polygonal: {
+        display: 'Çokgen(P)',
+        local: 'Çokgen',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: 'Dikdörtgen(R)',
+        local: 'Dikdörtgen',
+        global: 'Rectangular'
+      },
+      invert: {
+        display: 'Kırpmayı ters çevir(I)',
+        local: 'Ters çevir',
+        global: 'Invert'
+      },
+      distance: { display: 'Uzaklık(D)', local: 'Uzaklık', global: 'Distance' },
+      remove: { display: 'Kaldır(R)', local: 'Kaldır', global: 'Remove' },
+      yes: { display: 'Evet(Y)', local: 'Evet', global: 'Yes' },
+      no: { display: 'Hayır(N)', local: 'Hayır', global: 'No' }
+    }
+  },
   point: {
     point: 'Bir nokta belirtin'
   },

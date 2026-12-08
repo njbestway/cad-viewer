@@ -330,6 +330,11 @@ export default {
       description:
         'Připojí výkres DWG nebo DXF jako externí referenci k aktuálnímu výkresu'
     },
+    xclip: {
+      description:
+        'Ořízne zobrazení vybrané externí reference nebo reference bloku podle zadané hranice',
+      prompt: 'Vyberte objekty'
+    },
     gripcolor: {
       description:
         'Nastaví barvu nevybraných gripů zobrazených na vybraných objektech'

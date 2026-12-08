@@ -295,6 +295,10 @@ export default {
     xattach: {
       description: '将 DWG 或 DXF 图形作为外部参照附着到当前图形'
     },
+    xclip: {
+      description: '按指定边界剪裁所选外部参照或块参照的显示',
+      prompt: '选择对象'
+    },
     gripcolor: {
       description: '设置所选对象上未选中夹点的颜色'
     },

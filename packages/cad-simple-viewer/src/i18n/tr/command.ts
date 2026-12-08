@@ -336,6 +336,11 @@ export default {
       description:
         'Geçerli çizime harici başvuru olarak bir DWG veya DXF çizimi ekler'
     },
+    xclip: {
+      description:
+        'Seçili harici başvurunun veya blok başvurusunun görüntüsünü belirtilen sınıra göre kırpar',
+      prompt: 'Nesneleri seçin'
+    },
     gripcolor: {
       description:
         'Seçili nesneler üzerinde görüntülenen seçilmemiş tutamaçların rengini ayarlar'
