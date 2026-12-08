@@ -328,6 +328,15 @@ export default {
       description:
         'DWG または DXF 図面を外部参照として現在の図面にアタッチします'
     },
+    clip: {
+      description:
+        '選択したイメージ、ブロック、または外部参照を指定した境界でクリップします',
+      prompt: 'オブジェクトを選択'
+    },
+    imageclip: {
+      description: '選択したイメージの表示を指定した境界でクリップします',
+      prompt: 'オブジェクトを選択'
+    },
     xclip: {
       description:
         '選択した外部参照またはブロック参照の表示を指定した境界でクリップします',

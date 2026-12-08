@@ -336,6 +336,15 @@ export default {
       description:
         'Geçerli çizime harici başvuru olarak bir DWG veya DXF çizimi ekler'
     },
+    clip: {
+      description:
+        'Seçili görüntüleri, blokları veya harici başvuruları belirtilen sınıra göre kırpar',
+      prompt: 'Nesneleri seçin'
+    },
+    imageclip: {
+      description: 'Seçili görüntünün görüntüsünü belirtilen sınıra göre kırpar',
+      prompt: 'Nesneleri seçin'
+    },
     xclip: {
       description:
         'Seçili harici başvurunun veya blok başvurusunun görüntüsünü belirtilen sınıra göre kırpar',

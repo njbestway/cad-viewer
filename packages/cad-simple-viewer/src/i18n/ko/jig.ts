@@ -1549,6 +1549,48 @@ export default {
     loading: '외부 참조를 로드하는 중...',
     loadFailed: '선택한 도면 파일을 읽지 못했습니다.'
   },
+  clip: {
+    clippingOption: '자르기 옵션 입력',
+    noImage: '이미지가 선택되지 않았습니다.',
+    noClipableObject:
+      '자를 수 있는 객체가 선택되지 않았습니다. 이미지, 블록 또는 외부 참조를 선택하십시오.',
+    mixedSelection:
+      '같은 CLIP에서 이미지와 블록/외부 참조를 함께 선택하지 마십시오.',
+    noClippingBoundary: '선택한 객체에서 자르기 경계를 찾을 수 없습니다.',
+    deleteOldBoundary: '이전 경계를 삭제하시겠습니까?',
+    outsideMode:
+      '외부 모드 — 경계 밖의 객체가 숨겨집니다. 자르기 경계 지정',
+    insideMode:
+      '내부 모드 — 경계 안의 객체가 숨겨집니다. 자르기 경계 지정',
+    firstCorner: '첫 번째 구석점 지정:',
+    oppositeCorner: '반대 구석점 지정:',
+    firstPoint: '첫 번째 점 지정:',
+    nextPoint: '다음 점 지정:',
+    nextPointOrEnter: '다음 점을 지정하거나 Enter를 눌러 마침:',
+    needThreePoints: '다각형 경계에는 점이 세 개 이상 필요합니다.',
+    selectPolyline: '폴리선 선택:',
+    rejectPolyline: '폴리선이 필요합니다.',
+    invalidPolyline:
+      '폴리선은 직선 세그먼트만 포함해야 하며 정점이 세 개 이상이어야 합니다.',
+    invalidRectangle: '두 구석점은 면적이 있는 직사각형을 정의해야 합니다.',
+    invalidBoundary: '선택한 이미지에 유효한 자르기 경계를 만들 수 없습니다.',
+    keywords: {
+      on: { display: '켜기(ON)', local: '켜기', global: 'ON' },
+      off: { display: '끄기(OFF)', local: '끄기', global: 'OFF' },
+      delete: { display: '삭제(D)', local: '삭제', global: 'Delete' },
+      new: { display: '새 경계(N)', local: '새로 만들기', global: 'New' },
+      select: { display: '폴리선 선택(S)', local: '선택', global: 'Select' },
+      polygonal: { display: '다각형(P)', local: '다각형', global: 'Polygonal' },
+      rectangular: {
+        display: '직사각형(R)',
+        local: '직사각형',
+        global: 'Rectangular'
+      },
+      invert: { display: '자르기 반전(I)', local: '반전', global: 'Invert' },
+      yes: { display: '예(Y)', local: '예', global: 'Yes' },
+      no: { display: '아니요(N)', local: '아니요', global: 'No' }
+    }
+  },
   xclip: {
     clippingOption: '자르기 옵션 입력',
     noBlockReference: '블록 또는 외부 참조가 선택되지 않았습니다.',

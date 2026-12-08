@@ -295,6 +295,14 @@ export default {
     xattach: {
       description: '将 DWG 或 DXF 图形作为外部参照附着到当前图形'
     },
+    clip: {
+      description: '按指定边界剪裁所选图像、块或外部参照',
+      prompt: '选择对象'
+    },
+    imageclip: {
+      description: '按指定边界剪裁所选图像的显示',
+      prompt: '选择对象'
+    },
     xclip: {
       description: '按指定边界剪裁所选外部参照或块参照的显示',
       prompt: '选择对象'

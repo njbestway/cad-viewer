@@ -1672,6 +1672,49 @@ export default {
     loading: 'Harici referans yükleniyor...',
     loadFailed: 'Seçilen çizim dosyası okunamadı.'
   },
+  clip: {
+    clippingOption: 'Kırpma seçeneğini girin',
+    noImage: 'Görüntü seçilmedi.',
+    noClipableObject:
+      'Kırpılabilir nesne seçilmedi. Bir görüntü, blok veya harici başvuru seçin.',
+    mixedSelection:
+      'Aynı CLIP içinde görüntüleri ve blok/harici başvuruları birlikte seçmeyin.',
+    noClippingBoundary: 'Seçili nesnelerde kırpma sınırı bulunamadı.',
+    deleteOldBoundary: 'Eski sınır silinsin mi?',
+    outsideMode:
+      'Dış mod — sınırın dışındaki nesneler gizlenir. Kırpma sınırını belirtin',
+    insideMode:
+      'İç mod — sınırın içindeki nesneler gizlenir. Kırpma sınırını belirtin',
+    firstCorner: 'İlk köşe noktasını belirtin:',
+    oppositeCorner: 'Karşı köşe noktasını belirtin:',
+    firstPoint: 'İlk noktayı belirtin:',
+    nextPoint: 'Sonraki noktayı belirtin:',
+    nextPointOrEnter: 'Sonraki noktayı belirtin veya bitirmek için Enter tuşuna basın:',
+    needThreePoints: 'Çokgen sınır için en az üç nokta gerekir.',
+    selectPolyline: 'Poliçizgiyi seçin:',
+    rejectPolyline: 'Poliçizgi gerekli.',
+    invalidPolyline:
+      'Poliçizgi yalnızca düz çizgi parçalarından oluşmalı ve en az üç köşesi olmalıdır.',
+    invalidRectangle: 'İki köşe alanlı bir dikdörtgen tanımlamalıdır.',
+    invalidBoundary:
+      'Seçili görüntü(ler) üzerinde geçerli bir kırpma sınırı oluşturulamadı.',
+    keywords: {
+      on: { display: 'Açık(ON)', local: 'Açık', global: 'ON' },
+      off: { display: 'Kapalı(OFF)', local: 'Kapalı', global: 'OFF' },
+      delete: { display: 'Sil(D)', local: 'Sil', global: 'Delete' },
+      new: { display: 'Yeni sınır(N)', local: 'Yeni', global: 'New' },
+      select: { display: 'Poliçizgi seç(S)', local: 'Seç', global: 'Select' },
+      polygonal: { display: 'Çokgen(P)', local: 'Çokgen', global: 'Polygonal' },
+      rectangular: {
+        display: 'Dikdörtgen(R)',
+        local: 'Dikdörtgen',
+        global: 'Rectangular'
+      },
+      invert: { display: 'Kırpmayı ters çevir(I)', local: 'Ters çevir', global: 'Invert' },
+      yes: { display: 'Evet(Y)', local: 'Evet', global: 'Yes' },
+      no: { display: 'Hayır(N)', local: 'Hayır', global: 'No' }
+    }
+  },
   xclip: {
     clippingOption: 'Kırpma seçeneğini girin',
     noBlockReference: 'Blok veya harici başvuru seçilmedi.',

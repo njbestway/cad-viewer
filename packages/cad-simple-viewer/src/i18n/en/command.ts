@@ -328,6 +328,16 @@ export default {
       description:
         'Attaches a DWG or DXF drawing as an external reference to the current drawing'
     },
+    clip: {
+      description:
+        'Crops selected images, blocks, or external references to a specified boundary',
+      prompt: 'Select objects'
+    },
+    imageclip: {
+      description:
+        'Crops the display of a selected image to a specified boundary',
+      prompt: 'Select objects'
+    },
     xclip: {
       description:
         'Crops the display of a selected external reference or block reference to a specified boundary',

@@ -1658,6 +1658,48 @@ export default {
     loading: 'جارٍ تحميل المرجع الخارجي...',
     loadFailed: 'فشلت قراءة ملف الرسم المحدد.'
   },
+  clip: {
+    clippingOption: 'أدخل خيار القص',
+    noImage: 'لم يتم تحديد صورة.',
+    noClipableObject:
+      'لم يتم تحديد كائن قابل للقص. حدد صورة أو كتلة أو مرجعًا خارجيًا.',
+    mixedSelection:
+      'لا تحدد الصور ومراجع الكتل/الخارجية معًا في نفس أمر CLIP.',
+    noClippingBoundary: 'لم يتم العثور على حدود قص على الكائنات المحددة.',
+    deleteOldBoundary: 'هل تريد حذف الحدود القديمة؟',
+    outsideMode:
+      'وضع الخارج — سيتم إخفاء الكائنات خارج الحدود. حدد حدود القص',
+    insideMode:
+      'وضع الداخل — سيتم إخفاء الكائنات داخل الحدود. حدد حدود القص',
+    firstCorner: 'حدد نقطة الزاوية الأولى:',
+    oppositeCorner: 'حدد نقطة الزاوية المقابلة:',
+    firstPoint: 'حدد النقطة الأولى:',
+    nextPoint: 'حدد النقطة التالية:',
+    nextPointOrEnter: 'حدد النقطة التالية أو اضغط Enter للإنهاء:',
+    needThreePoints: 'تتطلب الحدود المضلعة ثلاث نقاط على الأقل.',
+    selectPolyline: 'حدد خط متعدد:',
+    rejectPolyline: 'مطلوب خط متعدد.',
+    invalidPolyline:
+      'يجب أن يتكون الخط المتعدد من مقاطع مستقيمة فقط وأن يحتوي على ثلاث رؤوس على الأقل.',
+    invalidRectangle: 'يجب أن تحدد الزاويتان مستطيلاً ذا مساحة.',
+    invalidBoundary: 'تعذر إنشاء حدود قص صالحة على الصورة (الصور) المحددة.',
+    keywords: {
+      on: { display: 'تشغيل(ON)', local: 'تشغيل', global: 'ON' },
+      off: { display: 'إيقاف(OFF)', local: 'إيقاف', global: 'OFF' },
+      delete: { display: 'حذف(D)', local: 'حذف', global: 'Delete' },
+      new: { display: 'حدود جديدة(N)', local: 'جديد', global: 'New' },
+      select: { display: 'تحديد خط متعدد(S)', local: 'تحديد', global: 'Select' },
+      polygonal: { display: 'مضلع(P)', local: 'مضلع', global: 'Polygonal' },
+      rectangular: {
+        display: 'مستطيل(R)',
+        local: 'مستطيل',
+        global: 'Rectangular'
+      },
+      invert: { display: 'عكس القص(I)', local: 'عكس', global: 'Invert' },
+      yes: { display: 'نعم(Y)', local: 'نعم', global: 'Yes' },
+      no: { display: 'لا(N)', local: 'لا', global: 'No' }
+    }
+  },
   xclip: {
     clippingOption: 'أدخل خيار القص',
     noBlockReference: 'لم يتم تحديد كتلة أو مرجع خارجي.',

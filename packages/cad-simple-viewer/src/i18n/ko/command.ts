@@ -308,6 +308,14 @@ export default {
     xattach: {
       description: 'DWG 또는 DXF 도면을 현재 도면에 외부 참조로 부착합니다'
     },
+    clip: {
+      description: '선택한 이미지, 블록 또는 외부 참조를 지정한 경계로 자릅니다',
+      prompt: '객체 선택'
+    },
+    imageclip: {
+      description: '선택한 이미지의 표시를 지정한 경계로 자릅니다',
+      prompt: '객체 선택'
+    },
     xclip: {
       description:
         '선택한 외부 참조 또는 블록 참조의 표시를 지정한 경계로 자릅니다',

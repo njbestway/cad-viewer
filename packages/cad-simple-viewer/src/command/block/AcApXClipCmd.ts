@@ -52,6 +52,18 @@ export class AcApXClipCmd extends AcEdCommand {
   async execute(context: AcApContext) {
     const inserts = await this.pickBlockReferences(context)
     if (!inserts?.length) return
+    await this.executeOnInserts(context, inserts)
+  }
+
+  /**
+   * Runs the XCLIP option loop on an already-resolved insert selection.
+   * Used by {@link AcApClipCmd} after CLIP classifies selected objects.
+   */
+  async executeOnInserts(
+    context: AcApContext,
+    inserts: AcDbBlockReference[]
+  ) {
+    if (!inserts.length) return
 
     const action = await this.promptMainAction()
     if (!action) return

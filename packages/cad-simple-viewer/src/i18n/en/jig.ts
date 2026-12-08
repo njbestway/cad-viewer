@@ -1575,6 +1575,85 @@ export default {
     loading: 'Loading external reference...',
     loadFailed: 'Failed to read the selected drawing file.'
   },
+  clip: {
+    clippingOption: 'Enter clipping option',
+    noImage: 'No image selected.',
+    noClipableObject:
+      'No clipable object selected. Select an image, block, or external reference.',
+    mixedSelection:
+      'Select either images or block/xref inserts, not both in the same CLIP.',
+    noClippingBoundary: 'No clipping boundary found on the selected objects.',
+    deleteOldBoundary: 'Delete old boundary?',
+    outsideMode:
+      'Outside mode — objects outside the boundary will be hidden. Specify clipping boundary',
+    insideMode:
+      'Inside mode — objects inside the boundary will be hidden. Specify clipping boundary',
+    firstCorner: 'Specify first corner point:',
+    oppositeCorner: 'Specify opposite corner point:',
+    firstPoint: 'Specify first point:',
+    nextPoint: 'Specify next point:',
+    nextPointOrEnter: 'Specify next point or press Enter to finish:',
+    needThreePoints: 'A polygonal boundary requires at least three points.',
+    selectPolyline: 'Select polyline:',
+    rejectPolyline: 'A polyline is required.',
+    invalidPolyline:
+      'The polyline must use straight segments only and have at least three vertices.',
+    invalidRectangle: 'The two corners must define a rectangle with area.',
+    invalidBoundary:
+      'Could not create a valid clipping boundary on the selected image(s).',
+    keywords: {
+      on: {
+        display: 'ON',
+        local: 'ON',
+        global: 'ON'
+      },
+      off: {
+        display: 'OFF',
+        local: 'OFF',
+        global: 'OFF'
+      },
+      delete: {
+        display: 'Delete(D)',
+        local: 'Delete',
+        global: 'Delete'
+      },
+      new: {
+        display: 'New boundary(N)',
+        local: 'New',
+        global: 'New'
+      },
+      select: {
+        display: 'Select polyline(S)',
+        local: 'Select',
+        global: 'Select'
+      },
+      polygonal: {
+        display: 'Polygonal(P)',
+        local: 'Polygonal',
+        global: 'Polygonal'
+      },
+      rectangular: {
+        display: 'Rectangular(R)',
+        local: 'Rectangular',
+        global: 'Rectangular'
+      },
+      invert: {
+        display: 'Invert clip(I)',
+        local: 'Invert',
+        global: 'Invert'
+      },
+      yes: {
+        display: 'Yes(Y)',
+        local: 'Yes',
+        global: 'Yes'
+      },
+      no: {
+        display: 'No(N)',
+        local: 'No',
+        global: 'No'
+      }
+    }
+  },
   xclip: {
     clippingOption: 'Enter clipping option',
     noBlockReference: 'No block or xref selected.',

@@ -1560,6 +1560,48 @@ export default {
     loading: '外部参照を読み込んでいます...',
     loadFailed: '選択した図面ファイルを読み込めませんでした。'
   },
+  clip: {
+    clippingOption: 'クリップ オプションを入力',
+    noImage: 'イメージが選択されていません。',
+    noClipableObject:
+      'クリップ可能なオブジェクトが選択されていません。イメージ、ブロック、または外部参照を選択してください。',
+    mixedSelection:
+      '同じ CLIP では、イメージとブロック/外部参照を混在させて選択しないでください。',
+    noClippingBoundary: '選択したオブジェクトにクリップ境界が見つかりません。',
+    deleteOldBoundary: '古い境界を削除しますか?',
+    outsideMode:
+      '外側モード — 境界の外側のオブジェクトは非表示になります。クリップ境界を指定',
+    insideMode:
+      '内側モード — 境界の内側のオブジェクトは非表示になります。クリップ境界を指定',
+    firstCorner: '1 つ目のコーナー点を指定:',
+    oppositeCorner: 'もう一方のコーナー点を指定:',
+    firstPoint: '最初の点を指定:',
+    nextPoint: '次の点を指定:',
+    nextPointOrEnter: '次の点を指定するか、Enter を押して終了:',
+    needThreePoints: '多角形境界には少なくとも 3 点が必要です。',
+    selectPolyline: 'ポリラインを選択:',
+    rejectPolyline: 'ポリラインが必要です。',
+    invalidPolyline:
+      'ポリラインは直線セグメントのみで構成され、頂点が 3 つ以上必要です。',
+    invalidRectangle: '2 つのコーナーは面積のある長方形を定義する必要があります。',
+    invalidBoundary: '選択したイメージに有効なクリップ境界を作成できませんでした。',
+    keywords: {
+      on: { display: 'オン(ON)', local: 'オン', global: 'ON' },
+      off: { display: 'オフ(OFF)', local: 'オフ', global: 'OFF' },
+      delete: { display: '削除(D)', local: '削除', global: 'Delete' },
+      new: { display: '新しい境界(N)', local: '新規', global: 'New' },
+      select: { display: 'ポリラインを選択(S)', local: '選択', global: 'Select' },
+      polygonal: { display: '多角形(P)', local: '多角形', global: 'Polygonal' },
+      rectangular: {
+        display: '長方形(R)',
+        local: '長方形',
+        global: 'Rectangular'
+      },
+      invert: { display: 'クリップを反転(I)', local: '反転', global: 'Invert' },
+      yes: { display: 'はい(Y)', local: 'はい', global: 'Yes' },
+      no: { display: 'いいえ(N)', local: 'いいえ', global: 'No' }
+    }
+  },
   xclip: {
     clippingOption: 'クリップ オプションを入力',
     noBlockReference: 'ブロックまたは外部参照が選択されていません。',
