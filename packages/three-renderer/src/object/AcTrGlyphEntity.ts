@@ -418,6 +418,13 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
     const canEnqueueMeshGlyphs =
       !skipInstancing && meshGlyphInstancing && !!batchObjectId
     if (canEnqueueMeshGlyphs) {
+      // Refresh the parent chain without walking the INSERT subtree:
+      // updateMatrixWorld(true) on the parent would recompute every sibling
+      // once per text (quadratic for text-heavy blocks). updateParents keeps
+      // nested-INSERT ancestors current when they flagged needsUpdate;
+      // force covers matrixAutoUpdate=false parents whose world matrix is
+      // stale but not flagged (updateMatrixWorld also forced those).
+      this.parent?.updateWorldMatrix(true, false, true)
       this.updateMatrixWorld(true)
       rendered.updateMatrixWorld(true)
       this.captureMeshGlyphSelectionBox(rendered)
@@ -466,6 +473,8 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
   /**
    * Unions mesh-glyph placement AABBs into {@link wcsBbox} before placements
    * are stolen for InstancedMesh batching (no mesh children left to measure).
+   * The parent chain's world matrices must be current: the caller refreshes
+   * them, along with the world matrices of this entity and of `rendered`.
    */
   private captureMeshGlyphSelectionBox(rendered: MTextObject): void {
     const worldBox = new THREE.Box3()
@@ -486,7 +495,6 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
       return
     }
     if (this.parent) {
-      this.parent.updateMatrixWorld(true)
       _toParentLocal.copy(this.parent.matrixWorld).invert()
       worldBox.applyMatrix4(_toParentLocal)
     }
