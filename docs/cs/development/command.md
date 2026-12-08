@@ -198,7 +198,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   Pro sdílené vzory pracovních postupů upřednostněte `AcEdPromptStateMachine`
 -   Řadič příkazu vlastní **finální vytvoření entity**
 
-Kompletní příklad naleznete v [implementaci příkazu polylinie](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts).
+Kompletní příklad naleznete v [implementaci příkazu polylinie](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts).
 
 ## Naslouchání událostem životního cyklu příkazu
 

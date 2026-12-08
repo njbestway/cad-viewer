@@ -281,7 +281,7 @@ CDN dosyalarını sürüme göre sabitliyorsanız (jsDelivr, unpkg, …) dosya a
 ```
 
 ::: tip Depo adı değişmedi
-GitHub deposu hâlâ [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer); belge sitesi ve canlı demolar da mevcut yollarını koruyor. Yalnızca **npm paket adı** değişti, bu yüzden bu kılavuzdaki tüm depo ve issue bağlantıları geçerliliğini korur.
+GitHub deposu artık [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) (eski adı `mlightcad/cad-viewer`). Canlı CAD Editor demosu yolu `/mlightcad/cad-editor/` (eski `/mlightcad/cad-viewer/` yönlendirilir). 1.8.0’da yalnızca **npm paket adı** değişti; bu kılavuzdaki depo ve issue bağlantıları güncel depo URL’sini kullanır.
 :::
 :::
 
@@ -324,7 +324,7 @@ Bu değişikliği içeren sürümden itibaren `cad.blocks` her blok için `entit
 :::
 
 ::: info SVG File → Open
-**1.8.0** sürümünden itibaren `.svg` dosyaları normal File → Open / `openDocument` / `openUrl` ile çizim olarak açılabilir. Dönüştürme yeni [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter) paketindedir (yalnızca `@mlightcad/data-model`). `cad-editor` içindeki `initializeCadViewer` otomatik kaydeder; yalnızca `cad-simple-viewer` kullanıyorsanız başlangıçta bir kez `registerSvgConverter()` çağırın. Dışa aktarma hâlâ `cad-svg-plugin` içindeki `csvg`dir.
+**1.8.0** sürümünden itibaren `.svg` dosyaları normal File → Open / `openDocument` / `openUrl` ile çizim olarak açılabilir. Dönüştürme yeni [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter) paketindedir (yalnızca `@mlightcad/data-model`). `cad-editor` içindeki `initializeCadViewer` otomatik kaydeder; yalnızca `cad-simple-viewer` kullanıyorsanız başlangıçta bir kez `registerSvgConverter()` çağırın. Dışa aktarma hâlâ `cad-svg-plugin` içindeki `csvg`dir.
 :::
 
 ::: info HTML/PDF dışa aktarma varsayılan olarak boş yerleşimleri atlar

@@ -283,7 +283,7 @@ import { acuiCreateFileOpenSession } from '@mlightcad/cad-simple-viewer/file-ope
 ```
 
 ::: tip 仓库名没有变
-GitHub 仓库仍然是 [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer)，文档站和在线演示也沿用原路径。改名只涉及 **npm 包名**，因此本文档中的仓库链接、issue 链接都可以照旧使用。
+GitHub 仓库现为 [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad)（原 `mlightcad/cad-viewer`）。在线 CAD Editor 演示路径为 `/mlightcad/cad-editor/`（旧地址 `/mlightcad/cad-viewer/` 会重定向）。1.8.0 只改了 **npm 包名**；本文档中的仓库与 issue 链接已使用当前仓库地址。
 :::
 :::
 
@@ -326,7 +326,7 @@ Agent / 脚本应调用这些方法，而不是用直线、箭头和文字拼假
 :::
 
 ::: info SVG File → Open
-从 **1.8.0** 起，可通过常规 File → Open / `openDocument` / `openUrl` 打开 `.svg`。矢量转换在新包 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter)（仅依赖 `@mlightcad/data-model`）。
+从 **1.8.0** 起，可通过常规 File → Open / `openDocument` / `openUrl` 打开 `.svg`。矢量转换在新包 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter)（仅依赖 `@mlightcad/data-model`）。
 
 **使用 `@mlightcad/cad-editor`：** `initializeCadViewer` 会自动注册转换器；请与固定版本组一起安装 `@mlightcad/cad-svg-converter`。
 

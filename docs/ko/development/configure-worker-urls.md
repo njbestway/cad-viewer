@@ -13,7 +13,7 @@ title: "Worker URL 구성"
 -   해시 라우팅(`#/route`) 사용 시 Worker가 중단되는 문제
 -   상대 경로에 대한 잘못된 가정
 
-[**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54)의 논의가 이 가이드의 배경을 제공합니다.
+[**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54)의 논의가 이 가이드의 배경을 제공합니다.
 
 ## cad-viewer에서 Worker URL이 사용되는 방식
 

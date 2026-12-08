@@ -44,6 +44,8 @@ export default {
       recentLocal: 'Bu cihazda',
       recentRemove: 'Listeden kaldır',
       recentMore: 'Diğer işlemler',
+      recentBrowserHint:
+        'Bu tarayıcı, yeniden yüklendikten sonra Son açılanlar listesindeki yerel dosyaları otomatik olarak geri yükleyemez. Chrome veya Edge kullanın (File System Access API) ya da istendiğinde dosyayı yeniden seçin.',
       groupDisplay: 'Görüntü',
       groupPerformance: 'Performans',
       groupInterface: 'Arayüz',

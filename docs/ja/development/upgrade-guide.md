@@ -105,19 +105,19 @@ title: 'cad-simple-viewer と cad-editor の同期アップグレード'
 1. アップグレード先のバージョンのタグを見つけます。タグは `vX.Y.Z` のパターン（たとえば `v1.7.5`）に従います。すべてのタグはメインリポジトリにあります。
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. そのタグの `pnpm-workspace.yaml` を開きます。URL テンプレートは次のとおりです。
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    `vX.Y.Z` を実際のバージョンタグに置き換えます。たとえば：
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. `overrides:` ブロックを独自のプロジェクトの `pnpm-workspace.yaml` にコピーします。次のようになります（省略された例）。

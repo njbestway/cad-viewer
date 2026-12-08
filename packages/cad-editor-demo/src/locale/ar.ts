@@ -44,6 +44,8 @@ export default {
       recentLocal: 'على هذا الجهاز',
       recentRemove: 'إزالة من القائمة',
       recentMore: 'مزيد من الإجراءات',
+      recentBrowserHint:
+        'لا يستطيع هذا المتصفح استعادة الملفات المحلية من «الملفات الأخيرة» بعد إعادة التحميل. استخدم Chrome أو Edge (واجهة File System Access)، أو اختر الملف مرة أخرى عند المطالبة.',
       groupDisplay: 'العرض',
       groupPerformance: 'الأداء',
       groupInterface: 'الواجهة',

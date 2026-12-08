@@ -12,13 +12,13 @@ O samotném mechanismu pluginů (`AcApPlugin`, správce pluginů, líné načít
 
 | Balíček | Účel | Příkazy / schopnosti |
 |---------|------|-------------------------|
-| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) | **CAD agent ovládaný přirozeným jazykem** (AI chatovací panel + volání kreslicích nástrojů) | `agent` |
-| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) | **Ruční konzole CAD skriptů** (spouští ověřené skripty nad výkresem, nepotřebuje LLM ani API klíč) | `cadscript` |
-| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin) | Export výkresů do **samostatného offline HTML** | `chtml` (dialog v `cad-editor`), `-chtml` (příkazový řádek) |
-| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin) | **Export a import PDF** (vektorová pipeline) | `cpdf`, `pdfimport`, `-pdfimport` |
-| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) | **Export SVG** a sdílený vektorový renderer (používaný i exportem PDF) | `csvg` |
-| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin) | **Datový zdroj OneDrive** — otevírání DWG/DXF z OneDrive / SharePoint | Registruje `AcApDataSource` (`onedrive`); dvoukrokový Sign in → Open (bezpečný vůči blokování vyskakovacích oken) |
-| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin) | **Datový zdroj Google Drive** — otevírání DWG/DXF z Google Drive | Registruje `AcApDataSource` (`googledrive`); dvoukrokový Sign in → Open (bezpečný vůči blokování vyskakovacích oken) |
+| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) | **CAD agent ovládaný přirozeným jazykem** (AI chatovací panel + volání kreslicích nástrojů) | `agent` |
+| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) | **Ruční konzole CAD skriptů** (spouští ověřené skripty nad výkresem, nepotřebuje LLM ani API klíč) | `cadscript` |
+| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin) | Export výkresů do **samostatného offline HTML** | `chtml` (dialog v `cad-editor`), `-chtml` (příkazový řádek) |
+| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin) | **Export a import PDF** (vektorová pipeline) | `cpdf`, `pdfimport`, `-pdfimport` |
+| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) | **Export SVG** a sdílený vektorový renderer (používaný i exportem PDF) | `csvg` |
+| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin) | **Datový zdroj OneDrive** — otevírání DWG/DXF z OneDrive / SharePoint | Registruje `AcApDataSource` (`onedrive`); dvoukrokový Sign in → Open (bezpečný vůči blokování vyskakovacích oken) |
+| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin) | **Datový zdroj Google Drive** — otevírání DWG/DXF z Google Drive | Registruje `AcApDataSource` (`googledrive`); dvoukrokový Sign in → Open (bezpečný vůči blokování vyskakovacích oken) |
 
 Všechny pluginy spouštěné příkazy jsou **líně načítané**: nejprve se zaregistruje malý registrační stub a těžký bundle se stáhne až ve chvíli, kdy uživatel spustí spouštěcí příkaz. Registraci API popisuje část [Systém pluginů — Registrace pluginů](./plugin-system#registrace-pluginů).
 
@@ -28,7 +28,7 @@ Všechny pluginy spouštěné příkazy jsou **líně načítané**: nejprve se 
 
 ### `@mlightcad/cad-simple-ui-plugin` — UI rozhraní pro simple viewer
 
-[`cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) dodává plátno, CAD jádro a sdílený plain-DOM chrome jako **`AcUiDockPanel`** (výchozí hostitel `AcApPaletteService`, když není registrováno aplikační UI). Pokud vkládáte simple viewer a chcete panel nástrojů a karty palety bez kompletního Vue [`cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor), **`cad-simple-ui-plugin` byla zamýšlená UI vrstva**.
+[`cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) dodává plátno, CAD jádro a sdílený plain-DOM chrome jako **`AcUiDockPanel`** (výchozí hostitel `AcApPaletteService`, když není registrováno aplikační UI). Pokud vkládáte simple viewer a chcete panel nástrojů a karty palety bez kompletního Vue [`cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor), **`cad-simple-ui-plugin` byla zamýšlená UI vrstva**.
 
 Poskytuje:
 
@@ -63,7 +63,7 @@ Kompletní migrace je v [průvodci upgradem](./upgrade-notes).
 
 ### `@mlightcad/cad-agent-plugin` — AI asistent pro kreslení
 
-[`cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) přidává do aplikací postavených na `cad-simple-viewer` **CAD agenta ovládaného přirozeným jazykem**. Uživatelé popíší běžnou řečí, co chtějí; agent volá CAD nástroje, aby prozkoumal výkres a vytvořil či upravil geometrii.
+[`cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) přidává do aplikací postavených na `cad-simple-viewer` **CAD agenta ovládaného přirozeným jazykem**. Uživatelé popíší běžnou řečí, co chtějí; agent volá CAD nástroje, aby prozkoumal výkres a vytvořil či upravil geometrii.
 
 Poskytuje:
 
@@ -75,17 +75,17 @@ Poskytuje:
 
 Kompletní Vue aplikace `cad-editor` registruje agenta automaticky, jakmile je balíček nainstalován (karta palety). `cad-simple-viewer-demo` jej přes `cad-simple-ui-plugin` zapojuje do dokovací karty. Hostitelské aplikace volají `registerLazyAgentPlugin` a `setAgentPaletteOpener`, aby panel umístily tam, kde chtějí.
 
-→ **Instalace, registrace a seznam nástrojů:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin/README.md)
+→ **Instalace, registrace a seznam nástrojů:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin/README.md)
 
 ### `@mlightcad/cad-script-plugin` — konzole CAD skriptů
 
-[`cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) přidává do aplikací postavených na `cad-simple-viewer` **ruční konzoli CAD skriptů**. Na rozdíl od pluginu agenta **nekomunikuje** s modelem a nepotřebuje **žádný API klíč**: konzole spouští ověřený skriptový host z `@mlightcad/cad-agent-core` a každý skript je tělo funkce s jediným argumentem `cad`, které poskytuje programový přístup ke stejným kreslicím nástrojům, jaké používá agent.
+[`cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) přidává do aplikací postavených na `cad-simple-viewer` **ruční konzoli CAD skriptů**. Na rozdíl od pluginu agenta **nekomunikuje** s modelem a nepotřebuje **žádný API klíč**: konzole spouští ověřený skriptový host z `@mlightcad/cad-agent-core` a každý skript je tělo funkce s jediným argumentem `cad`, které poskytuje programový přístup ke stejným kreslicím nástrojům, jaké používá agent.
 
 - Líně načítaný `AcApPlugin` (spouštěcí příkaz: `cadscript`)
 - Znovu využívá CAD nástroje z `@mlightcad/cad-agent-core`; tento balíček přidává pouze panel a příkaz
 - Hostitelské aplikace volají `registerLazyCadScriptPlugin` a namontují `new CadScriptPanel().element` (dokovací karta v `cad-simple-viewer-demo`, karta nástrojové palety v `cad-editor`); při odebrání karty zavolejte `destroy()`
 
-→ **Použití:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin/README.md)
+→ **Použití:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin/README.md)
 
 ---
 
@@ -103,20 +103,20 @@ Jednosouborový **offline prohlížeč** pro sdílení a archivaci — exportova
 | Další konfigurace | `htmlViewerRuntimeUrl` v `AcApDocManager.createInstance()` — adresa URL souboru `viewer-runtime.iife.js` (zkopírujte z `dist/` balíčku) |
 | Veřejné API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, typy snímků (`acexHtml*` / `AcExHtml*` od **1.8.0**; viz [průvodce upgradem](./upgrade-notes.md)) |
 
-→ **Výstup sestavení a integrace:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
-→ **Headless CLI využívající stejnou pipeline:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
+→ **Výstup sestavení a integrace:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin/README.md)
+→ **Headless CLI využívající stejnou pipeline:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli/README.md)
 
 ### PDF (`@mlightcad/cad-pdf-plugin`)
 
-**Vektorový export PDF a import PDF do CAD.** Od **1.8.0** je exportní logika ve sdíleném [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-core) (bez prohlížeče / DOM). Prohlížečový plugin i headless [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) (`exportFileToPdf`, `convertDatabaseToPdf`) používají stejné jádro — Node může exportovat PDF bez prohlížeče. Názvy prohlížečových příkazů a převodníků zůstávají; exportní volby získávají `colorMode: 'color' | 'monochrome'`.
+**Vektorový export PDF a import PDF do CAD.** Od **1.8.0** je exportní logika ve sdíleném [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-core) (bez prohlížeče / DOM). Prohlížečový plugin i headless [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) (`exportFileToPdf`, `convertDatabaseToPdf`) používají stejné jádro — Node může exportovat PDF bez prohlížeče. Názvy prohlížečových příkazů a převodníků zůstávají; exportní volby získávají `colorMode: 'color' | 'monochrome'`.
 
 | Položka | Hodnota |
 |------|-------|
 | Příkazy | `cpdf` (export), `pdfimport` (import) |
 | Veřejné API | `registerLazyPdfPlugin`, `createPdfPlugin`, `AcApPdfConvertor`, `resolveAcApPdfExportOptions` |
 
-→ **Výstup sestavení a integrace:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
-→ **Headless Node exporter (stejné jádro):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
+→ **Výstup sestavení a integrace:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin/README.md)
+→ **Headless Node exporter (stejné jádro):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter/README.md)
 → **Poznámky k upgradu 1.8.0:** [průvodce upgradem](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
@@ -128,7 +128,7 @@ Jednosouborový **offline prohlížeč** pro sdílení a archivaci — exportova
 | Příkaz | `csvg` |
 | Veřejné API | `registerLazySvgPlugin`, `createSvgPlugin`, `AcApSvgConvertor`, nástroje rendereru SVG |
 
-→ **Výstup sestavení a integrace:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin/README.md)
+→ **Výstup sestavení a integrace:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin/README.md)
 
 ---
 
@@ -148,7 +148,7 @@ await registerOneDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Nastavení aplikace Azure a kompletní integrace:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin/README.md) a [Plugin datového zdroje](./data-source-plugin)
+→ **Nastavení aplikace Azure a kompletní integrace:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin/README.md) a [Plugin datového zdroje](./data-source-plugin)
 
 ### `@mlightcad/cad-google-drive-plugin`
 
@@ -162,7 +162,7 @@ await registerGoogleDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Nastavení Google Cloud a kompletní integrace:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin/README.md)
+→ **Nastavení Google Cloud a kompletní integrace:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin/README.md)
 
 ---
 

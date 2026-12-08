@@ -46,6 +46,8 @@ export default {
       recentLocal: 'このデバイス',
       recentRemove: '一覧から削除',
       recentMore: 'その他の操作',
+      recentBrowserHint:
+        'このブラウザーでは、再読み込み後に「最近開いたファイル」のローカル図面を自動で復元できません。Chrome または Edge（File System Access API）を使うか、表示されたときにファイルを選び直してください。',
       groupDisplay: '表示',
       groupPerformance: 'パフォーマンス',
       groupInterface: 'インタフェース',

@@ -15,14 +15,14 @@ This repository is a `pnpm` + `nx` TypeScript monorepo. The main packages relate
 
 | Package | Responsibility |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | Document management, command stack, plugin manager, and canvas; **no UI framework dependency** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | Full Vue 3 UI on top of `cad-simple-viewer` (menus, ribbon, command line, status bar) |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | Headless CLI: drives `cad-simple-viewer` in Playwright / Chromium to run `.scr` scripts |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | Interactive 2D/3D rendering with THREE.js |
-| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)) | SVG vector output via the same rendering interface |
-| [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter) | SVG File → Open (`AcDbDatabaseConverter` for `'svg'`) |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | Vector PDF output backend via the same rendering interface |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | Headless Node HTML / PDF export (no in-browser viewer required) |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | Document management, command stack, plugin manager, and canvas; **no UI framework dependency** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | Full Vue 3 UI on top of `cad-simple-viewer` (menus, ribbon, command line, status bar) |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | Headless CLI: drives `cad-simple-viewer` in Playwright / Chromium to run `.scr` scripts |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | Interactive 2D/3D rendering with THREE.js |
+| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)) | SVG vector output via the same rendering interface |
+| [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter) | SVG File → Open (`AcDbDatabaseConverter` for `'svg'`) |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | Vector PDF output backend via the same rendering interface |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | Headless Node HTML / PDF export (no in-browser viewer required) |
 | `*-plugin` | Optional features (UI, export, scripting, agent, cloud data sources), lazy-loaded by the plugin manager |
 
 Layering rule: `data-model` (external) → renderers → `cad-simple-viewer` → UI / plugins / CLI. **Lower-level packages must not depend on higher-level ones.**
@@ -89,18 +89,18 @@ The model layer lives in the separate [`realdwg-web`](https://github.com/mlightc
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web) defines the unified **Data Model** for parsed CAD data (geometric entities, layers, view parameters, and so on).
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts) provides a unified CAD file conversion interface so different converters can produce the same data model.
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web) provides open-source LibreDWG-based DWG parsing (WebAssembly) into that model. Hosts must register the converter themselves (`cad-simple-viewer` does not bundle the GPL parser).
-- **`@mlightcad/dwg-converter`** is a **closed-source commercial** DWG parsing module that implements the same `AcDbDatabaseConverter` interface and can replace `libredwg-converter` for higher compatibility and completeness. It is distributed privately via GitHub Packages and is not open-sourced with this repository. See [Install and Use Proprietary DWG Converter](./install-and-use-proprietary-dwg-converter) for setup, and [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) for licensing and trial details.
+- **`@mlightcad/dwg-converter`** is a **closed-source commercial** DWG parsing module that implements the same `AcDbDatabaseConverter` interface and can replace `libredwg-converter` for higher compatibility and completeness. It is distributed privately via GitHub Packages and is not open-sourced with this repository. See [Install and Use Proprietary DWG Converter](./install-and-use-proprietary-dwg-converter) for setup, and [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) for licensing and trial details.
 - DXF parsing is handled by the built-in conversion pipeline in `data-model` (historically based on [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json)).
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web) provides geometry and math (points, lines, polylines, splines, circles/arcs, ellipses, plus vectors and matrices).
 
-Why define `AcDbDatabaseConverter`? Existing DXF/DWG tools are often incomplete. The open-source path uses `libredwg-converter`; for higher fidelity you can register closed-source `dwg-converter` instead without changing upper viewer code. You can also implement the same interface on top of commercial engines such as [ODA](https://www.opendesign.com/products/drawings). Custom string keys are allowed (`AcDbConverterType`); [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter) registers `'svg'` the same way hosts register DWG.
+Why define `AcDbDatabaseConverter`? Existing DXF/DWG tools are often incomplete. The open-source path uses `libredwg-converter`; for higher fidelity you can register closed-source `dwg-converter` instead without changing upper viewer code. You can also implement the same interface on top of commercial engines such as [ODA](https://www.opendesign.com/products/drawings). Custom string keys are allowed (`AcDbConverterType`); [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter) registers `'svg'` the same way hosts register DWG.
 
 ### Rendering layer
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web) (`realdwg-web`) defines the unified entity rendering interface (`AcGiRenderer` and related types).
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer) implements that interface with THREE.js for interactive canvas rendering (batching, linetype/hatch shaders, and so on). This is the default backend for `cad-simple-viewer`.
-- **`svg-renderer`** (`AcSvgRenderer`) implements the same interface and outputs scalable SVG. The current implementation lives in [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) and is used by commands such as `csvg`; PDF vector export also reuses some of its drawing capabilities.
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer) implements the same interface and emits vector PDF content streams; used by `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`.
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad) implements that interface with THREE.js for interactive canvas rendering (batching, linetype/hatch shaders, and so on). This is the default backend for `cad-simple-viewer`.
+- **`svg-renderer`** (`AcSvgRenderer`) implements the same interface and outputs scalable SVG. The current implementation lives in [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) and is used by commands such as `csvg`; PDF vector export also reuses some of its drawing capabilities.
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad) implements the same interface and emits vector PDF content streams; used by `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`.
 
 ### View layer
 
@@ -130,7 +130,7 @@ Rendering DXF/DWG drawings poses several challenges:
 
 ### High-performance rendering
 
-For large drawings, the key is merging points, lines, and faces to reduce **draw calls**. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) only partially solves triangle merging and does not support point/line merging. We therefore implemented batching classes inspired by `BatchedMesh`; see [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch).
+For large drawings, the key is merging points, lines, and faces to reduce **draw calls**. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) only partially solves triangle merging and does not support point/line merging. We therefore implemented batching classes inspired by `BatchedMesh`; see [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch).
 
 ### Text rendering
 
@@ -144,4 +144,4 @@ For debugging text rendering, use the THREE.js-based rich text editor [mtext-edi
 
 ### Linetypes and hatch patterns
 
-AutoCAD supports custom linetypes and hatch patterns. We have implemented a subset of them. Interactive canvas linetypes and fills use THREE.js `ShaderMaterial`; see [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style). The PDF path reproduces the corresponding look vectorially in `pdf-renderer`.
+AutoCAD supports custom linetypes and hatch patterns. We have implemented a subset of them. Interactive canvas linetypes and fills use THREE.js `ShaderMaterial`; see [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style). The PDF path reproduces the corresponding look vectorially in `pdf-renderer`.

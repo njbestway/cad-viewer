@@ -68,7 +68,7 @@ jobs:
             export VITE_MSAL_TENANT_ID="$MSAL_TENANT_ID"
           fi
           # Do not set VITE_MSAL_REDIRECT_URI here — production uses the current
-          # page URL (e.g. https://mlightcad.com/mlightcad/cad-viewer/).
+          # page URL (e.g. https://mlightcad.com/mlightcad/cad-editor/).
           if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then
             export VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"
           fi

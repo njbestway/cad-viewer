@@ -194,7 +194,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   공유 워크플로 패턴에는 `AcEdPromptStateMachine`을 선호하십시오
 -   명령 컨트롤러가 **최종 엔티티 생성**을 담당합니다
 
-전체 예제는 [폴리라인 명령 구현](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts)을 참조하십시오.
+전체 예제는 [폴리라인 명령 구현](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts)을 참조하십시오.
 
 ## 명령 수명 주기 이벤트 수신
 

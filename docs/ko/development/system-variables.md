@@ -213,7 +213,7 @@ AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {
 
 참조 구현:
 
-- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/cad-viewer/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
+- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/mlightcad/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
 
 흐름은 다음과 같습니다:
 

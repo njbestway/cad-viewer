@@ -369,4 +369,4 @@ Pokrytí protokolu v prohlížečích je v `packages/cad-editor-demo/e2e/tests/h
 * [Sestavení cloudového DWG webového prohlížeče](./cloud-dwg-web-viewer) — vícesouborové balení ACEX a statické hostování
 * [Vestavěné pluginy](./built-in-plugins) — přehled `cad-html-plugin`
 * [Systém pluginů](./plugin-system) — registrace exportních pluginů
-* Typy balíčku: [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts) v `@mlightcad/cad-html-core`
+* Typy balíčku: [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts) v `@mlightcad/cad-html-core`

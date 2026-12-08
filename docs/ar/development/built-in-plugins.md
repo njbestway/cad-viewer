@@ -12,13 +12,13 @@ title: "الإضافات المدمجة"
 
 | الحزمة | الدور | الأوامر / القدرات |
 |---------|------|-------------------------|
-| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) | **وكيل CAD بلغة طبيعية** (لوحة محادثة AI + استدعاءات أدوات الرسم) | `agent` |
-| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) | **وحدة تحكم نصوص CAD يدوية** (تشغّل النصوص المُتحقق منها على الرسم، بدون LLM / مفتاح API) | `cadscript` |
-| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin) | تصدير الرسومات إلى **HTML غير متصل مكتفٍ ذاتيًا** | `chtml` (نافذة حوار في `cad-editor`)، `-chtml` (سطر الأوامر) |
-| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin) | **تصدير واستيراد PDF متجهي** | `cpdf`, `pdfimport`, `-pdfimport` |
-| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) | **تصدير SVG متجهي** والعارض المتجهي المشترك (يُستخدم أيضًا في تصدير PDF) | `csvg` |
-| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin) | **مصدر بيانات OneDrive** — افتح DWG/DXF من OneDrive / SharePoint | يسجّل `AcApDataSource` (`onedrive`)؛ تدفق من خطوتين: تسجيل الدخول ← فتح (آمن ضد حاجب النوافذ المنبثقة) |
-| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin) | **مصدر بيانات Google Drive** — افتح DWG/DXF من Google Drive | يسجّل `AcApDataSource` (`googledrive`)؛ تدفق من خطوتين: تسجيل الدخول ← فتح (آمن ضد حاجب النوافذ المنبثقة) |
+| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) | **وكيل CAD بلغة طبيعية** (لوحة محادثة AI + استدعاءات أدوات الرسم) | `agent` |
+| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) | **وحدة تحكم نصوص CAD يدوية** (تشغّل النصوص المُتحقق منها على الرسم، بدون LLM / مفتاح API) | `cadscript` |
+| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin) | تصدير الرسومات إلى **HTML غير متصل مكتفٍ ذاتيًا** | `chtml` (نافذة حوار في `cad-editor`)، `-chtml` (سطر الأوامر) |
+| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin) | **تصدير واستيراد PDF متجهي** | `cpdf`, `pdfimport`, `-pdfimport` |
+| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) | **تصدير SVG متجهي** والعارض المتجهي المشترك (يُستخدم أيضًا في تصدير PDF) | `csvg` |
+| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin) | **مصدر بيانات OneDrive** — افتح DWG/DXF من OneDrive / SharePoint | يسجّل `AcApDataSource` (`onedrive`)؛ تدفق من خطوتين: تسجيل الدخول ← فتح (آمن ضد حاجب النوافذ المنبثقة) |
+| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin) | **مصدر بيانات Google Drive** — افتح DWG/DXF من Google Drive | يسجّل `AcApDataSource` (`googledrive`)؛ تدفق من خطوتين: تسجيل الدخول ← فتح (آمن ضد حاجب النوافذ المنبثقة) |
 
 جميع الإضافات المُشغَّلة بالأوامر **كسولة التحميل**: تُسجَّل مسبقًا وحدة تسجيل صغيرة (stub) ولا تُنزَّل الحزمة الثقيلة إلا عند تشغيل المستخدم أمر التشغيل. راجع [نظام الإضافات — تسجيل الإضافات](./plugin-system#تسجيل-الإضافات) للاطلاع على واجهة برمجة التسجيل.
 
@@ -28,7 +28,7 @@ title: "الإضافات المدمجة"
 
 ### `@mlightcad/cad-simple-ui-plugin` — واجهة العارض البسيط
 
-[`cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) يوفّر اللوحة ونواة CAD وواجهة DOM مشتركة مثل **`AcUiDockPanel`** (المضيف الافتراضي لـ `AcApPaletteService` عند عدم تسجيل واجهة تطبيق). إذا دمجت العارض البسيط وتريد شريط أدوات ولوحات دون غلاف [`cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) الكامل، فقد كانت **`cad-simple-ui-plugin` طبقة الواجهة المقصودة سابقًا**.
+[`cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) يوفّر اللوحة ونواة CAD وواجهة DOM مشتركة مثل **`AcUiDockPanel`** (المضيف الافتراضي لـ `AcApPaletteService` عند عدم تسجيل واجهة تطبيق). إذا دمجت العارض البسيط وتريد شريط أدوات ولوحات دون غلاف [`cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) الكامل، فقد كانت **`cad-simple-ui-plugin` طبقة الواجهة المقصودة سابقًا**.
 
 يوفر:
 
@@ -63,7 +63,7 @@ AcApDocManager.createInstance({
 
 ### `@mlightcad/cad-agent-plugin` — مساعد الرسم بالذكاء الاصطناعي
 
-[`cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) يضيف **وكيل CAD بلغة طبيعية** إلى التطبيقات المبنية على `cad-simple-viewer`. يصف المستخدمون ما يريدون بلغة عادية؛ ويستدعي الوكيل أدوات CAD لفحص الرسم وإنشاء الهندسة أو تعديلها.
+[`cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) يضيف **وكيل CAD بلغة طبيعية** إلى التطبيقات المبنية على `cad-simple-viewer`. يصف المستخدمون ما يريدون بلغة عادية؛ ويستدعي الوكيل أدوات CAD لفحص الرسم وإنشاء الهندسة أو تعديلها.
 
 يوفر:
 
@@ -75,17 +75,17 @@ AcApDocManager.createInstance({
 
 يسجّل تطبيق Vue الكامل `cad-editor` الوكيل تلقائيًا عند تثبيت الحزمة (علامة تبويب في اللوحة). يربطه `cad-simple-viewer-demo` بعلامة تبويب دوك عبر واجهة `simpleUi` المدمجة. تستدعي التطبيقات المضيفة `registerLazyAgentPlugin` و`setAgentPaletteOpener` لتركيب اللوحة حيث تريد.
 
-→ **التثبيت والتسجيل وقائمة الأدوات:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin/README.md)
+→ **التثبيت والتسجيل وقائمة الأدوات:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin/README.md)
 
 ### `@mlightcad/cad-script-plugin` — وحدة تحكم نصوص CAD
 
-[`cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) يضيف **وحدة تحكم نصوص CAD يدوية** للتطبيقات المبنية على `cad-simple-viewer`. على عكس إضافة الوكيل، فهي **لا** تتحدث مع نموذج ولا تحتاج **مفتاح API**: تشغّل وحدة التحكم مضيف النصوص الذي تم التحقق منه من `@mlightcad/cad-agent-core`، وكل نص (script) هو جسم دالة بوسيط واحد هو `cad` يمنح وصولًا برمجيًا إلى أدوات الرسم نفسها التي يستخدمها الوكيل.
+[`cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) يضيف **وحدة تحكم نصوص CAD يدوية** للتطبيقات المبنية على `cad-simple-viewer`. على عكس إضافة الوكيل، فهي **لا** تتحدث مع نموذج ولا تحتاج **مفتاح API**: تشغّل وحدة التحكم مضيف النصوص الذي تم التحقق منه من `@mlightcad/cad-agent-core`، وكل نص (script) هو جسم دالة بوسيط واحد هو `cad` يمنح وصولًا برمجيًا إلى أدوات الرسم نفسها التي يستخدمها الوكيل.
 
 - `AcApPlugin` كسول التحميل (أمر التشغيل: `cadscript`)
 - يعيد استخدام أدوات CAD من `@mlightcad/cad-agent-core`؛ تضيف هذه الحزمة اللوحة والأمر فقط
 - تستدعي التطبيقات المضيفة `registerLazyCadScriptPlugin` وتركّب `new CadScriptPanel().element` (علامة تبويب دوك في `cad-simple-viewer-demo`، علامة تبويب لوحة الأدوات في `cad-editor`)؛ استدعِ `destroy()` عند إزالة علامة التبويب
 
-→ **الاستخدام:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin/README.md)
+→ **الاستخدام:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin/README.md)
 
 ---
 
@@ -103,20 +103,20 @@ AcApDocManager.createInstance({
 | إعداد إضافي | `htmlViewerRuntimeUrl` على `AcApDocManager.createInstance()` — عنوان URL إلى `viewer-runtime.iife.js` (انسخه من `dist/` في الحزمة) |
 | واجهة عامة | `registerLazyHtmlPlugin`، `createHtmlPlugin`، `AcApHtmlConvertor`، `acexHtmlPackHtml`، أنواع اللقطات (`acexHtml*` / `AcExHtml*` من **1.8.0**؛ انظر [دليل الترقية](./upgrade-notes.md)) |
 
-→ **مخرجات البناء والتكامل:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
-→ **واجهة سطر أوامر headless تستخدم خط المعالجة نفسه:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
+→ **مخرجات البناء والتكامل:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin/README.md)
+→ **واجهة سطر أوامر headless تستخدم خط المعالجة نفسه:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli/README.md)
 
 ### PDF (`@mlightcad/cad-pdf-plugin`)
 
-**تصدير PDF متجهي واستيراد PDF إلى CAD.** بدءًا من **1.8.0**، يعيش منطق التصدير في [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-core) المشترك (بلا عارض / DOM). تستخدم إضافة المتصفح و[`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) بلا واجهة (`exportFileToPdf` و`convertDatabaseToPdf`) النواة نفسها — يمكن لـ Node تصدير PDF دون متصفح. أسماء أوامر ومحوّلات المتصفح كما هي؛ وتكتسب خيارات التصدير `colorMode: 'color' | 'monochrome'`.
+**تصدير PDF متجهي واستيراد PDF إلى CAD.** بدءًا من **1.8.0**، يعيش منطق التصدير في [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-core) المشترك (بلا عارض / DOM). تستخدم إضافة المتصفح و[`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) بلا واجهة (`exportFileToPdf` و`convertDatabaseToPdf`) النواة نفسها — يمكن لـ Node تصدير PDF دون متصفح. أسماء أوامر ومحوّلات المتصفح كما هي؛ وتكتسب خيارات التصدير `colorMode: 'color' | 'monochrome'`.
 
 | العنصر | القيمة |
 |------|-------|
 | الأوامر | `cpdf` (تصدير)، `pdfimport` (استيراد) |
 | واجهة عامة | `registerLazyPdfPlugin`، `createPdfPlugin`، `AcApPdfConvertor`، `resolveAcApPdfExportOptions` |
 
-→ **مخرجات البناء والتكامل:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
-→ **مصدّر Node بلا واجهة (نفس النواة):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
+→ **مخرجات البناء والتكامل:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin/README.md)
+→ **مصدّر Node بلا واجهة (نفس النواة):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter/README.md)
 → **ملاحظات ترقية 1.8.0:** [دليل الترقية](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
@@ -128,7 +128,7 @@ AcApDocManager.createInstance({
 | الأمر | `csvg` |
 | واجهة عامة | `registerLazySvgPlugin`، `createSvgPlugin`، `AcApSvgConvertor`، أدوات عارض SVG |
 
-→ **مخرجات البناء والتكامل:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin/README.md)
+→ **مخرجات البناء والتكامل:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin/README.md)
 
 ---
 
@@ -148,7 +148,7 @@ await registerOneDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **إعداد تطبيق Azure والتكامل الكامل:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin/README.md) و[إضافة مصدر البيانات](./data-source-plugin)
+→ **إعداد تطبيق Azure والتكامل الكامل:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin/README.md) و[إضافة مصدر البيانات](./data-source-plugin)
 
 ### `@mlightcad/cad-google-drive-plugin`
 
@@ -162,7 +162,7 @@ await registerGoogleDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **إعداد Google Cloud والتكامل الكامل:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin/README.md)
+→ **إعداد Google Cloud والتكامل الكامل:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin/README.md)
 
 ---
 

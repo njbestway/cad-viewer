@@ -44,6 +44,8 @@ export default {
       recentLocal: '이 장치',
       recentRemove: '목록에서 제거',
       recentMore: '더 많은 작업',
+      recentBrowserHint:
+        '이 브라우저에서는 새로고침 후 최근 목록의 로컬 도면을 자동으로 복원할 수 없습니다. Chrome 또는 Edge(File System Access API)를 사용하거나, 파일 선택 창이 뜨면 다시 선택하세요.',
       groupDisplay: '화면표시',
       groupPerformance: '성능',
       groupInterface: '인터페이스',

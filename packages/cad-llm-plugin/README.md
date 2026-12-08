@@ -1,6 +1,6 @@
 # @mlightcad/cad-llm-plugin
 
-Shared AI model (LLM) settings for [cad-viewer](https://github.com/mlightcad/cad-viewer).
+Shared AI model (LLM) settings for [cad-viewer](https://github.com/mlightcad/mlightcad).
 
 Several features rely on an LLM: the CAD Agent chat
 ([`@mlightcad/cad-agent-plugin`](../cad-agent-plugin/README.md)) and text

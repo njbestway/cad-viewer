@@ -10,7 +10,7 @@ title: "セルフホストフォントとテンプレート"
 
 **cad viewer** は、フォントとテンプレートを読み込むために特定のディレクトリ構造を想定しています。この構造に従うことで、[Github のデフォルトサーバー](https://github.com/mlightcad/cad-data/) を使用する代わりに、独自のフォントとテンプレートをホストできます。
 
-[cad-data](https://github.com/mlightcad/cad-data) のローカルコピー（git サブモジュール）からフォントとテンプレートを配信し、ライブビューアとヘッドレス CLI の両方で `baseUrl` を設定する動作する Next.js の例については、[cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo) を参照してください。
+[cad-data](https://github.com/mlightcad/cad-data) のローカルコピー（git サブモジュール）からフォントとテンプレートを配信し、ライブビューアとヘッドレス CLI の両方で `baseUrl` を設定する動作する Next.js の例については、[cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo) を参照してください。
 
 ## ディレクトリ構造
 

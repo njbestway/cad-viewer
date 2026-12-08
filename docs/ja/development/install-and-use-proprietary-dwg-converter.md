@@ -6,7 +6,7 @@ title: "独自 DWG コンバーターのインストールと使用"
 
 このガイドでは、独自の DWG パーサーパッケージ **`@mlightcad/dwg-converter`** を cad-viewer のデータモデルに**インストール**および**登録**する方法について説明します。
 
-ライセンス、試用アクセス、価格、GPL コンプライアンスについては、メインリポジトリの [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) を参照してください。
+ライセンス、試用アクセス、価格、GPL コンプライアンスについては、メインリポジトリの [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) を参照してください。
 
 > **前提条件：** GitHub アカウントが、プライベートパッケージへの**読み取りアクセス権**をすでに持っている必要があります（試用または購入の承認後に付与されます）。
 
@@ -198,5 +198,5 @@ AcDbDatabaseConverterManager.instance.register(AcDbFileType.DWG, converter)
 ## 関連ページ
 
 - [Worker URL の設定](./configure-worker-urls) — DWG/DXF パーサー向けの worker URL 設定
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — 商用ライセンス、試用、GPL に関する注意
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — 商用ライセンス、試用、GPL に関する注意
 - [開発ガイド](./) — 開発者向けトピックの索引

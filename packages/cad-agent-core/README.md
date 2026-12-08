@@ -1,7 +1,7 @@
 # @mlightcad/cad-agent-core
 
 Viewer binding for the CAD agent runtime. The script runtime itself lives in
-[`@mlightcad/cad-script-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-core)
+[`@mlightcad/cad-script-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-core)
 (`data-model` + `cad-pdf-core`). This package connects that runtime to
 `@mlightcad/cad-simple-viewer` (and PDF/HTML export peers) and re-exports its
 whole API, so existing imports from `@mlightcad/cad-agent-core` keep working.
@@ -46,7 +46,7 @@ Node hosts that only need the script API text can import
 `@mlightcad/cad-script-core/script-api`. The older
 `@mlightcad/cad-agent-core/script-api` entry still works and re-exports it.
 
-See the [`cad-script-core` README](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-core) for the
+See the [`cad-script-core` README](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-core) for the
 script host API, checks, and limits.
 
 ## Peers

@@ -12,13 +12,13 @@ Eklenti mekanizmasının kendisi için (`AcApPlugin`, eklenti yöneticisi, tembe
 
 | Paket | Rol | Komutlar / yetenekler |
 |---------|------|-------------------------|
-| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) | **Doğal dil CAD ajanı** (yapay zekâ sohbet paneli + çizim araç çağrıları) | `agent` |
-| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) | **Manuel CAD betik konsolu** (çizime karşı denetlenmiş betikler çalıştırır, LLM / API anahtarı gerekmez) | `cadscript` |
-| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin) | Çizimleri **bağımsız çevrimdışı HTML** olarak dışa aktarma | `chtml` (`cad-editor` içinde iletişim kutusu), `-chtml` (komut satırı) |
-| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin) | **PDF dışa aktarma ve içe aktarma** (vektör hattı) | `cpdf`, `pdfimport`, `-pdfimport` |
-| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) | **SVG dışa aktarma** ve paylaşılan vektör işleyici (PDF dışa aktarma tarafından da kullanılır) | `csvg` |
-| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin) | **OneDrive veri kaynağı** — OneDrive / SharePoint üzerinden DWG/DXF açma | `AcApDataSource` kaydeder (`onedrive`); iki adımlı Oturum aç → Aç (açılır pencere engelleyiciye uyumlu) |
-| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin) | **Google Drive veri kaynağı** — Google Drive üzerinden DWG/DXF açma | `AcApDataSource` kaydeder (`googledrive`); iki adımlı Oturum aç → Aç (açılır pencere engelleyiciye uyumlu) |
+| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) | **Doğal dil CAD ajanı** (yapay zekâ sohbet paneli + çizim araç çağrıları) | `agent` |
+| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) | **Manuel CAD betik konsolu** (çizime karşı denetlenmiş betikler çalıştırır, LLM / API anahtarı gerekmez) | `cadscript` |
+| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin) | Çizimleri **bağımsız çevrimdışı HTML** olarak dışa aktarma | `chtml` (`cad-editor` içinde iletişim kutusu), `-chtml` (komut satırı) |
+| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin) | **PDF dışa aktarma ve içe aktarma** (vektör hattı) | `cpdf`, `pdfimport`, `-pdfimport` |
+| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) | **SVG dışa aktarma** ve paylaşılan vektör işleyici (PDF dışa aktarma tarafından da kullanılır) | `csvg` |
+| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin) | **OneDrive veri kaynağı** — OneDrive / SharePoint üzerinden DWG/DXF açma | `AcApDataSource` kaydeder (`onedrive`); iki adımlı Oturum aç → Aç (açılır pencere engelleyiciye uyumlu) |
+| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin) | **Google Drive veri kaynağı** — Google Drive üzerinden DWG/DXF açma | `AcApDataSource` kaydeder (`googledrive`); iki adımlı Oturum aç → Aç (açılır pencere engelleyiciye uyumlu) |
 
 Komutla tetiklenen tüm eklentiler **tembel yüklenir**: başlangıçta küçük bir kayıt saptaması kaydedilir ve ağır paket yalnızca kullanıcı tetikleme komutunu çalıştırdığında indirilir. Kayıt API'si için [Eklenti Sistemi — Eklentileri kaydetme](./plugin-system#eklentileri-kaydetme) bölümüne bakın.
 
@@ -28,7 +28,7 @@ Komutla tetiklenen tüm eklentiler **tembel yüklenir**: başlangıçta küçük
 
 ### `@mlightcad/cad-simple-ui-plugin` — Basit görüntüleyici için arayüz bileşenleri
 
-[`cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) tuval, CAD çekirdeği ve **`AcUiDockPanel`** gibi paylaşılan düz DOM chrome’u sunar (uygulama UI’si yokken `AcApPaletteService` varsayılan host’u). Basit görüntüleyiciyi gömerken tam Vue [`cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) kabuğu olmadan araç çubuğu / palet istiyorsanız, **`cad-simple-ui-plugin` eski amaçlanan arayüz katmanıydı**.
+[`cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) tuval, CAD çekirdeği ve **`AcUiDockPanel`** gibi paylaşılan düz DOM chrome’u sunar (uygulama UI’si yokken `AcApPaletteService` varsayılan host’u). Basit görüntüleyiciyi gömerken tam Vue [`cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) kabuğu olmadan araç çubuğu / palet istiyorsanız, **`cad-simple-ui-plugin` eski amaçlanan arayüz katmanıydı**.
 
 Şunları sağlar:
 
@@ -63,7 +63,7 @@ Tam geçiş için [yükseltme kılavuzuna](./upgrade-notes) bakın.
 
 ### `@mlightcad/cad-agent-plugin` — Yapay zekâ çizim asistanı
 
-[`cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin), `cad-simple-viewer` tabanlı uygulamalara **doğal dil CAD ajanı** ekler. Kullanıcılar istediklerini sade bir dille anlatır; ajan, çizimi incelemek ve geometri oluşturmak veya değiştirmek için CAD araçlarını çağırır.
+[`cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin), `cad-simple-viewer` tabanlı uygulamalara **doğal dil CAD ajanı** ekler. Kullanıcılar istediklerini sade bir dille anlatır; ajan, çizimi incelemek ve geometri oluşturmak veya değiştirmek için CAD araçlarını çağırır.
 
 Şunları sağlar:
 
@@ -75,17 +75,17 @@ Tam geçiş için [yükseltme kılavuzuna](./upgrade-notes) bakın.
 
 Tam Vue `cad-editor` uygulaması, paket kurulduğunda ajanı otomatik olarak kaydeder (palet sekmesi). `cad-simple-viewer-demo`, `simpleUi` aracılığıyla bunu bir dock sekmesine bağlar. Ana uygulamalar, paneli istedikleri yere monte etmek için `registerLazyAgentPlugin` ve `setAgentPaletteOpener` çağırır.
 
-→ **Kurulum, kayıt ve araç listesi:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin/README.md)
+→ **Kurulum, kayıt ve araç listesi:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin/README.md)
 
 ### `@mlightcad/cad-script-plugin` — CAD betik konsolu
 
-[`cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin), `cad-simple-viewer` tabanlı uygulamalar için **manuel CAD betik konsolu** ekler. Ajan eklentisinin aksine bir modelle konuşmaz ve **API anahtarı gerektirmez**: konsol, `@mlightcad/cad-agent-core` paketinden gelen denetlenmiş betik sunucusunu çalıştırır ve her betik, tek bir `cad` bağımsız değişkenine sahip bir fonksiyon gövdesidir; bu, ajanın kullandığı aynı çizim araçlarına programatik erişim sağlar.
+[`cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin), `cad-simple-viewer` tabanlı uygulamalar için **manuel CAD betik konsolu** ekler. Ajan eklentisinin aksine bir modelle konuşmaz ve **API anahtarı gerektirmez**: konsol, `@mlightcad/cad-agent-core` paketinden gelen denetlenmiş betik sunucusunu çalıştırır ve her betik, tek bir `cad` bağımsız değişkenine sahip bir fonksiyon gövdesidir; bu, ajanın kullandığı aynı çizim araçlarına programatik erişim sağlar.
 
 - Tembel yüklenen `AcApPlugin` (tetikleme komutu: `cadscript`)
 - `@mlightcad/cad-agent-core` paketindeki CAD araçlarını yeniden kullanır; bu paket yalnızca paneli ve komutu ekler
 - Ana uygulamalar `registerLazyCadScriptPlugin` çağırır ve `new CadScriptPanel().element` öğesini monte eder (`cad-simple-viewer-demo` içinde dock sekmesi, `cad-editor` içinde araç paleti sekmesi); sekme kaldırıldığında `destroy()` çağırın
 
-→ **Kullanım:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin/README.md)
+→ **Kullanım:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin/README.md)
 
 ---
 
@@ -103,20 +103,20 @@ Paylaşım ve arşivleme için tek dosyalık **çevrimdışı görüntüleyici**
 | Ek yapılandırma | `AcApDocManager.createInstance()` üzerinde `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` dosyasının URL'si (paketin `dist/` dizininden kopyalayın) |
 | Genel API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, anlık görüntü tipleri (`acexHtml*` / `AcExHtml*` **1.8.0**’dan itibaren; [yükseltme kılavuzuna](./upgrade-notes.md) bakın) |
 
-→ **Derleme çıktısı ve entegrasyon:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
-→ **Aynı hattı kullanan headless CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
+→ **Derleme çıktısı ve entegrasyon:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin/README.md)
+→ **Aynı hattı kullanan headless CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli/README.md)
 
 ### PDF (`@mlightcad/cad-pdf-plugin`)
 
-**Vektör PDF dışa aktarma ve PDF'ten CAD'e içe aktarma.** **1.8.0**’dan itibaren dışa aktarma mantığı paylaşılan [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-core) içindedir (görüntüleyici / DOM yok). Tarayıcı eklentisi ile başsız [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) (`exportFileToPdf`, `convertDatabaseToPdf`) aynı çekirdeği kullanır — Node tarayıcı olmadan PDF yazabilir. Tarayıcı komutları ve dönüştürücü adları aynı kalır; dışa aktarma seçeneklerine `colorMode: 'color' | 'monochrome'` eklenir.
+**Vektör PDF dışa aktarma ve PDF'ten CAD'e içe aktarma.** **1.8.0**’dan itibaren dışa aktarma mantığı paylaşılan [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-core) içindedir (görüntüleyici / DOM yok). Tarayıcı eklentisi ile başsız [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) (`exportFileToPdf`, `convertDatabaseToPdf`) aynı çekirdeği kullanır — Node tarayıcı olmadan PDF yazabilir. Tarayıcı komutları ve dönüştürücü adları aynı kalır; dışa aktarma seçeneklerine `colorMode: 'color' | 'monochrome'` eklenir.
 
 | Öğe | Değer |
 |------|-------|
 | Komutlar | `cpdf` (dışa aktarma), `pdfimport` (içe aktarma) |
 | Genel API | `registerLazyPdfPlugin`, `createPdfPlugin`, `AcApPdfConvertor`, `resolveAcApPdfExportOptions` |
 
-→ **Derleme çıktısı ve entegrasyon:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
-→ **Başsız Node dışa aktarıcı (aynı çekirdek):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
+→ **Derleme çıktısı ve entegrasyon:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin/README.md)
+→ **Başsız Node dışa aktarıcı (aynı çekirdek):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter/README.md)
 → **1.8.0 yükseltme notları:** [yükseltme kılavuzu](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
@@ -128,7 +128,7 @@ Paylaşım ve arşivleme için tek dosyalık **çevrimdışı görüntüleyici**
 | Komut | `csvg` |
 | Genel API | `registerLazySvgPlugin`, `createSvgPlugin`, `AcApSvgConvertor`, SVG işleyici yardımcıları |
 
-→ **Derleme çıktısı ve entegrasyon:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin/README.md)
+→ **Derleme çıktısı ve entegrasyon:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin/README.md)
 
 ---
 
@@ -148,7 +148,7 @@ await registerOneDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Azure uygulama kurulumu ve tam entegrasyon:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin/README.md) ve [Veri Kaynağı Eklentisi](./data-source-plugin)
+→ **Azure uygulama kurulumu ve tam entegrasyon:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin/README.md) ve [Veri Kaynağı Eklentisi](./data-source-plugin)
 
 ### `@mlightcad/cad-google-drive-plugin`
 
@@ -162,7 +162,7 @@ await registerGoogleDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Google Cloud kurulumu ve tam entegrasyon:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin/README.md)
+→ **Google Cloud kurulumu ve tam entegrasyon:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin/README.md)
 
 ---
 

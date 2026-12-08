@@ -8,22 +8,22 @@ import {
 describe('resolveDefaultRedirectUri', () => {
   it('keeps origin plus path for GitHub Pages subpath deployments', () => {
     expect(
-      resolveDefaultRedirectUri('https://mlightcad.com/cad-viewer/cad-viewer/')
-    ).toBe('https://mlightcad.com/cad-viewer/cad-viewer/')
+      resolveDefaultRedirectUri('https://mlightcad.com/mlightcad/cad-editor/')
+    ).toBe('https://mlightcad.com/mlightcad/cad-editor/')
   })
 
   it('adds a trailing slash for directory-like paths', () => {
     expect(
-      resolveDefaultRedirectUri('https://mlightcad.com/cad-viewer/cad-viewer')
-    ).toBe('https://mlightcad.com/cad-viewer/cad-viewer/')
+      resolveDefaultRedirectUri('https://mlightcad.com/mlightcad/cad-editor')
+    ).toBe('https://mlightcad.com/mlightcad/cad-editor/')
   })
 
   it('strips query, hash, and index.html', () => {
     expect(
       resolveDefaultRedirectUri(
-        'https://mlightcad.com/cad-viewer/cad-viewer/index.html?foo=1#bar'
+        'https://mlightcad.com/mlightcad/cad-editor/index.html?foo=1#bar'
       )
-    ).toBe('https://mlightcad.com/cad-viewer/cad-viewer/')
+    ).toBe('https://mlightcad.com/mlightcad/cad-editor/')
   })
 
   it('uses origin with slash for the site root', () => {

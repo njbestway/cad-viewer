@@ -198,7 +198,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   Prefer `AcEdPromptStateMachine` for shared workflow patterns
 -   The command controller owns the **final entity creation**
 
-For a full example, see [the polyline command implementation](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts).
+For a full example, see [the polyline command implementation](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts).
 
 ## Listening to Command Lifecycle Events
 

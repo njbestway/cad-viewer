@@ -281,7 +281,7 @@ CDN（jsDelivr、unpkg など）でファイルをバージョン固定してい
 ```
 
 ::: tip リポジトリ名は変わっていません
-GitHub リポジトリは引き続き [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer) で、ドキュメントサイトとライブデモも既存のパスを維持しています。変わったのは **npm パッケージ名**だけなので、このガイド内のリポジトリや issue へのリンクはすべてそのまま使えます。
+GitHub リポジトリは現在 [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) です（旧名 `mlightcad/cad-viewer`）。ライブ CAD Editor デモのパスは `/mlightcad/cad-editor/` です（旧 `/mlightcad/cad-viewer/` はリダイレクト）。1.8.0 で変わったのは **npm パッケージ名**だけです。本ガイドのリポジトリおよび issue リンクは現行のリポジトリ URL を使います。
 :::
 :::
 
@@ -324,7 +324,7 @@ Agent / スクリプトは線・矢印・文字で寸法を模倣せず、これ
 :::
 
 ::: info SVG File → Open
-**1.8.0** から、通常の File → Open / `openDocument` / `openUrl` で `.svg` を図面として開けます。変換は新パッケージ [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter)（`@mlightcad/data-model` のみに依存）にあります。`cad-editor` の `initializeCadViewer` は自動登録します。`cad-simple-viewer` のみの場合は起動時に `registerSvgConverter()` を一度呼び出してください。エクスポートは引き続き `cad-svg-plugin` の `csvg` です。
+**1.8.0** から、通常の File → Open / `openDocument` / `openUrl` で `.svg` を図面として開けます。変換は新パッケージ [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter)（`@mlightcad/data-model` のみに依存）にあります。`cad-editor` の `initializeCadViewer` は自動登録します。`cad-simple-viewer` のみの場合は起動時に `registerSvgConverter()` を一度呼び出してください。エクスポートは引き続き `cad-svg-plugin` の `csvg` です。
 :::
 
 ::: info HTML/PDF エクスポートは空のレイアウトを既定でスキップ

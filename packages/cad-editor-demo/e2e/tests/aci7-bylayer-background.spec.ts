@@ -5,7 +5,7 @@ import path from 'node:path'
 import { uploadFixture } from '../helpers/fileUpload'
 
 /**
- * Regression for https://github.com/mlightcad/cad-viewer/issues/464 —
+ * Regression for https://github.com/mlightcad/mlightcad/issues/464 —
  * ByLayer entities on ACI-7 layers must invert with `switchbg`. Without the
  * material/cache + layer-sync bridge, content stays white on a light canvas.
  *

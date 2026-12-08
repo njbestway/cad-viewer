@@ -105,19 +105,19 @@ Her sürüm için kanonik doğruluk kaynağı, ilgili Git etiketindeki monorepo'
 1. Yükseltmek istediğiniz sürümün etiketini bulun. Etiketler `vX.Y.Z` desenini izler (örneğin `v1.7.5`). Tüm etiketler ana depodadır:
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. O etiketteki `pnpm-workspace.yaml` dosyasını açın. URL şablonu şöyledir:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    `vX.Y.Z` yerine gerçek sürüm etiketini koyun, örneğin:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. `overrides:` bloğunu kendi projenizin `pnpm-workspace.yaml` dosyasına kopyalayın. Şuna benzer (kısaltılmış örnek):

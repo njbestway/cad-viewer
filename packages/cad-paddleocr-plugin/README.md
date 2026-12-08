@@ -1,7 +1,7 @@
 # @mlightcad/cad-paddleocr-plugin
 
 Local [PaddleOCR.js](https://www.npmjs.com/package/@paddleocr/paddleocr-js) text
-recognition for [cad-viewer](https://github.com/mlightcad/cad-viewer).
+recognition for [cad-viewer](https://github.com/mlightcad/mlightcad).
 
 Registers a recognizer (`paddleocr`) into `AcApTextRecognitionService` so
 `pdftext` / PDF import OCR in

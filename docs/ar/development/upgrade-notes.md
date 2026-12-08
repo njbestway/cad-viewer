@@ -281,7 +281,7 @@ import { acuiCreateFileOpenSession } from '@mlightcad/cad-simple-viewer/file-ope
 ```
 
 ::: tip اسم المستودع لم يتغيّر
-مستودع GitHub ما زال [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer)، كما تحتفظ مواقع التوثيق والعروض الحية بمساراتها الحالية. التغيير يخص **اسم حزمة npm** فقط، لذا تبقى جميع روابط المستودع والمشكلات في هذا الدليل صالحة.
+مستودع GitHub أصبح الآن [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) (كان سابقًا `mlightcad/cad-viewer`). مسار عرض CAD Editor الحي هو `/mlightcad/cad-editor/` (العنوان القديم `/mlightcad/cad-viewer/` يعيد التوجيه). في 1.8.0 تغيّر **اسم حزمة npm** فقط؛ روابط المستودع والمشكلات في هذا الدليل تستخدم عنوان المستودع الحالي.
 :::
 :::
 
@@ -324,7 +324,7 @@ import { acuiCreateFileOpenSession } from '@mlightcad/cad-simple-viewer/file-ope
 :::
 
 ::: info SVG File → Open
-بدءًا من **1.8.0** يمكن فتح `.svg` كرسم عبر File → Open / `openDocument` / `openUrl`. التحويل في الحزمة الجديدة [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter). يسجّله `initializeCadViewer` في `cad-editor` تلقائيًا؛ ومع `cad-simple-viewer` فقط استدعِ `registerSvgConverter()` مرة عند البدء. التصدير يبقى `csvg` في `cad-svg-plugin`.
+بدءًا من **1.8.0** يمكن فتح `.svg` كرسم عبر File → Open / `openDocument` / `openUrl`. التحويل في الحزمة الجديدة [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter). يسجّله `initializeCadViewer` في `cad-editor` تلقائيًا؛ ومع `cad-simple-viewer` فقط استدعِ `registerSvgConverter()` مرة عند البدء. التصدير يبقى `csvg` في `cad-svg-plugin`.
 :::
 
 ::: info تصدير HTML/PDF يتخطى المخططات الفارغة افتراضيًا

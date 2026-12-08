@@ -10,7 +10,7 @@ This guide explains how to deploy fonts and DWG/DXF templates on your own server
 
 The **cad viewer** expects a specific directory structure to load fonts and templates. By following this structure, you can host your own fonts and templates instead of using [the default server in Github](https://github.com/mlightcad/cad-data/) .
 
-For a working Next.js example that serves fonts and templates from a local copy of [cad-data](https://github.com/mlightcad/cad-data) (git submodule) and sets `baseUrl` on both the live viewer and the headless CLI, see [cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo).
+For a working Next.js example that serves fonts and templates from a local copy of [cad-data](https://github.com/mlightcad/cad-data) (git submodule) and sets `baseUrl` on both the live viewer and the headless CLI, see [cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo).
 
 ## Directory Structure
 

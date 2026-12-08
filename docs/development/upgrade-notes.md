@@ -299,8 +299,8 @@ If you pin CDN files by version (jsDelivr, unpkg, …), update the filenames as 
 + https://cdn.jsdelivr.net/npm/@mlightcad/cad-editor@1.8.0/dist/cad-editor.css
 ```
 
-::: tip The repository name did not change
-The GitHub repository is still [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer), and the docs site and live demos keep their existing paths. Only the **npm package name** changed, so every repository and issue link in this guide still works.
+::: tip Repository and demo URLs
+The GitHub repository is now [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) (formerly `mlightcad/cad-viewer`). The live CAD Editor demo path is `/mlightcad/cad-editor/` (the old `/mlightcad/cad-viewer/` URL redirects). Only the **npm package name** changed in 1.8.0; repository and issue links in this guide use the current repo URL.
 :::
 :::
 
@@ -343,7 +343,7 @@ In the release that includes this change, `cad.blocks` exposes per-block `entity
 :::
 
 ::: info SVG File → Open
-Starting with **1.8.0**, `.svg` can be opened as a drawing through the normal File → Open / `openDocument` / `openUrl` path. Vector conversion lives in the new package [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter) (depends only on `@mlightcad/data-model`).
+Starting with **1.8.0**, `.svg` can be opened as a drawing through the normal File → Open / `openDocument` / `openUrl` path. Vector conversion lives in the new package [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter) (depends only on `@mlightcad/data-model`).
 
 **Integrators using `@mlightcad/cad-editor`:** `initializeCadViewer` registers the converter automatically. Install `@mlightcad/cad-svg-converter` next to the other fixed-group packages (same version).
 

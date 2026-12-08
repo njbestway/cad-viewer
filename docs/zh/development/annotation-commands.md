@@ -28,7 +28,7 @@ title: "标注命令"
 
 所有与标注相关的命令都继承自同一个基类：
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 该基类集中处理通用行为，例如：
 
@@ -96,7 +96,7 @@ title: "标注命令"
 
 创建标注实体时，会显示以下 UI 组件：
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### 行为
 

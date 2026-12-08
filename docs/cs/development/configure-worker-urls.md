@@ -13,7 +13,7 @@ Toto téma je často nepochopeno a je hlavní příčinou problémů, jako jsou:
 -   Workery přestanou fungovat při použití hash routingu (`#/route`)
 -   nesprávné předpoklady o relativních cestách
 
-Diskuse v [**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54) poskytuje kontext pro tuto příručku.
+Diskuse v [**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54) poskytuje kontext pro tuto příručku.
 
 ## Jak se adresy URL Worker používají v cad-viewer?
 

@@ -281,7 +281,7 @@ CDN 파일을 버전으로 고정해 사용한다면(jsDelivr, unpkg 등) 파일
 ```
 
 ::: tip 저장소 이름은 변경되지 않았습니다
-GitHub 저장소는 여전히 [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer)이며 문서 사이트와 라이브 데모도 기존 경로를 유지합니다. **npm 패키지 이름**만 변경되었으므로 이 가이드의 저장소·이슈 링크는 그대로 유효합니다.
+GitHub 저장소는 이제 [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad)입니다(이전 이름 `mlightcad/cad-viewer`). 라이브 CAD Editor 데모 경로는 `/mlightcad/cad-editor/`이며(이전 `/mlightcad/cad-viewer/`는 리다이렉트), 1.8.0에서는 **npm 패키지 이름**만 바뀌었습니다. 이 가이드의 저장소·이슈 링크는 현재 저장소 URL을 사용합니다.
 :::
 :::
 
@@ -324,7 +324,7 @@ Agent/스크립트는 선·화살표·문자로 치수를 흉내 내지 말고 �
 :::
 
 ::: info SVG File → Open
-**1.8.0**부터 일반 File → Open / `openDocument` / `openUrl`로 `.svg`를 도면으로 열 수 있습니다. 변환은 새 패키지 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter)(`@mlightcad/data-model`만 의존)에 있습니다. `cad-editor`의 `initializeCadViewer`가 자동 등록합니다. `cad-simple-viewer`만 쓰는 경우 시작 시 `registerSvgConverter()`를 한 번 호출하세요. 보내기는 계속 `cad-svg-plugin`의 `csvg`입니다.
+**1.8.0**부터 일반 File → Open / `openDocument` / `openUrl`로 `.svg`를 도면으로 열 수 있습니다. 변환은 새 패키지 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter)(`@mlightcad/data-model`만 의존)에 있습니다. `cad-editor`의 `initializeCadViewer`가 자동 등록합니다. `cad-simple-viewer`만 쓰는 경우 시작 시 `registerSvgConverter()`를 한 번 호출하세요. 보내기는 계속 `cad-svg-plugin`의 `csvg`입니다.
 :::
 
 ::: info HTML/PDF 내보내기는 기본적으로 빈 배치를 건너뜀

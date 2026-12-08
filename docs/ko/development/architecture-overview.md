@@ -15,13 +15,13 @@ MLightCAD는 브라우저에서만 동작하며 **백엔드 의존성이 없습�
 
 | 패키지 | 역할 |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | 문서 관리, 명령 스택, 플러그인 관리자, 캔버스. **UI 프레임워크 비의존** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | `cad-simple-viewer` 위의 완전한 Vue 3 UI(메뉴, Ribbon, 명령줄, 상태 표시줄) |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | 헤드리스 CLI: Playwright / Chromium에서 `cad-simple-viewer`를 구동해 `.scr` 스크립트 실행 |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | THREE.js 기반 대화형 2D/3D 렌더링 |
-| `svg-renderer`([`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)) | 동일 렌더링 인터페이스의 SVG 벡터 출력 |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | 동일 렌더링 인터페이스의 벡터 PDF 출력 백엔드 |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | Node 헤드리스 HTML / PDF 내보내기(브라우저 뷰어 불필요) |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | 문서 관리, 명령 스택, 플러그인 관리자, 캔버스. **UI 프레임워크 비의존** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | `cad-simple-viewer` 위의 완전한 Vue 3 UI(메뉴, Ribbon, 명령줄, 상태 표시줄) |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | 헤드리스 CLI: Playwright / Chromium에서 `cad-simple-viewer`를 구동해 `.scr` 스크립트 실행 |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | THREE.js 기반 대화형 2D/3D 렌더링 |
+| `svg-renderer`([`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)) | 동일 렌더링 인터페이스의 SVG 벡터 출력 |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | 동일 렌더링 인터페이스의 벡터 PDF 출력 백엔드 |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | Node 헤드리스 HTML / PDF 내보내기(브라우저 뷰어 불필요) |
 | `*-plugin` | 선택 기능(UI, 내보내기, 스크립트, 에이전트, 클라우드 데이터 소스). 플러그인 관리자가 지연 로드 |
 
 계층 원칙: `data-model`(외부) → 렌더러 → `cad-simple-viewer` → UI / 플러그인 / CLI. **하위 패키지는 상위 패키지에 의존해서는 안 됩니다.**
@@ -88,7 +88,7 @@ block-beta
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web)은 파싱된 CAD 데이터(기하 엔티티, 레이어, 뷰 매개변수 등)를 나타내는 통합 **Data Model**을 정의합니다.
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts)는 통합 CAD 파일 변환 인터페이스를 제공하여 서로 다른 변환기가 동일한 데이터 모델을 만들 수 있게 합니다.
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web)는 LibreDWG 기반 오픈소스 DWG 파싱(WebAssembly)을 제공하여 DWG를 통합 데이터 모델로 변환합니다. 호스트가 변환기를 직접 등록해야 합니다(`cad-simple-viewer` 자체는 GPL 파서를 포함하지 않음).
-- **`@mlightcad/dwg-converter`**는 **클로즈드소스 상용** DWG 파싱 모듈로, 동일한 `AcDbDatabaseConverter` 인터페이스를 구현하며 더 높은 호환성과 완성도를 위해 `libredwg-converter`를 대체할 수 있습니다. GitHub Packages로 비공개 배포되며 이 저장소와 함께 오픈소스로 공개되지 않습니다. 설치·등록은 [독점 DWG 변환기 설치 및 사용](./install-and-use-proprietary-dwg-converter), 라이선스·체험은 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md)를 참고하세요.
+- **`@mlightcad/dwg-converter`**는 **클로즈드소스 상용** DWG 파싱 모듈로, 동일한 `AcDbDatabaseConverter` 인터페이스를 구현하며 더 높은 호환성과 완성도를 위해 `libredwg-converter`를 대체할 수 있습니다. GitHub Packages로 비공개 배포되며 이 저장소와 함께 오픈소스로 공개되지 않습니다. 설치·등록은 [독점 DWG 변환기 설치 및 사용](./install-and-use-proprietary-dwg-converter), 라이선스·체험은 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md)를 참고하세요.
 - DXF 파싱은 `data-model` 내장 변환 파이프라인이 담당합니다(과거에는 [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json) 기반).
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web)는 기하 및 수학 연산(점, 선, 폴리선, 스플라인, 원/호, 타원, 벡터·행렬)을 제공합니다.
 
@@ -97,9 +97,9 @@ block-beta
 ### 렌더링 계층
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web)(`realdwg-web`)는 통합 엔티티 렌더링 인터페이스(`AcGiRenderer` 등)를 정의합니다.
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer)가 그 인터페이스를 구현하여 THREE.js로 대화형 캔버스 렌더링(배칭, 선종/해치 셰이더 등)을 수행합니다. `cad-simple-viewer`의 기본 백엔드입니다.
-- **`svg-renderer`**(`AcSvgRenderer`)는 동일 인터페이스를 구현하여 확장 가능한 SVG를 출력합니다. 현재 구현은 [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)에 있으며 `csvg` 등 내보내기 명령이 사용합니다. PDF 벡터 내보내기도 일부 그리기 기능을 재사용합니다.
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer)는 동일 인터페이스를 구현하여 벡터 PDF 콘텐츠 스트림을 출력합니다. `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`가 사용합니다.
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad)가 그 인터페이스를 구현하여 THREE.js로 대화형 캔버스 렌더링(배칭, 선종/해치 셰이더 등)을 수행합니다. `cad-simple-viewer`의 기본 백엔드입니다.
+- **`svg-renderer`**(`AcSvgRenderer`)는 동일 인터페이스를 구현하여 확장 가능한 SVG를 출력합니다. 현재 구현은 [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)에 있으며 `csvg` 등 내보내기 명령이 사용합니다. PDF 벡터 내보내기도 일부 그리기 기능을 재사용합니다.
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad)는 동일 인터페이스를 구현하여 벡터 PDF 콘텐츠 스트림을 출력합니다. `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`가 사용합니다.
 
 ### 뷰 계층
 
@@ -129,7 +129,7 @@ DXF/DWG 렌더링에는 다음 과제가 있습니다.
 
 ### 고성능 렌더링
 
-대형 도면에서는 점·선·면을 병합해 **Draw Call**을 줄이는 것이 핵심입니다. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh)는 삼각형 병합만 부분적으로 해결하며 점/선 병합은 지원하지 않습니다. 그래서 `BatchedMesh`를 참고해 점·선·면 배칭 클래스를 구현했습니다. 코드는 [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch)를 참고하세요.
+대형 도면에서는 점·선·면을 병합해 **Draw Call**을 줄이는 것이 핵심입니다. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh)는 삼각형 병합만 부분적으로 해결하며 점/선 병합은 지원하지 않습니다. 그래서 `BatchedMesh`를 참고해 점·선·면 배칭 클래스를 구현했습니다. 코드는 [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch)를 참고하세요.
 
 ### 텍스트 렌더링
 
@@ -143,4 +143,4 @@ AutoCAD는 리치 텍스트에 [`MText`](https://ezdxf.mozman.at/docs/dxfinterna
 
 ### 선종과 해치 패턴
 
-AutoCAD는 사용자 정의 선종과 해치 패턴을 지원합니다. 그중 일부를 구현했습니다. 대화형 캔버스의 선종과 채우기는 THREE.js `ShaderMaterial`로 구현되어 있으며 [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style)를 참고하세요. PDF 경로에서는 `pdf-renderer`가 해당 모양을 벡터로 재현합니다.
+AutoCAD는 사용자 정의 선종과 해치 패턴을 지원합니다. 그중 일부를 구현했습니다. 대화형 캔버스의 선종과 채우기는 THREE.js `ShaderMaterial`로 구현되어 있으며 [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style)를 참고하세요. PDF 경로에서는 `pdf-renderer`가 해당 모양을 벡터로 재현합니다.

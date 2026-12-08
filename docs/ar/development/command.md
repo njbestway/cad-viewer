@@ -198,7 +198,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   فُضّل `AcEdPromptStateMachine` لأنماط سير العمل المشتركة
 -   وحدة تحكم الأمر تملك **إنشاء الكيان النهائي**
 
-للاطلاع على مثال كامل، راجع [تنفيذ أمر الخط المتعدد](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts).
+للاطلاع على مثال كامل، راجع [تنفيذ أمر الخط المتعدد](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts).
 
 ## الاستماع إلى أحداث دورة حياة الأمر
 

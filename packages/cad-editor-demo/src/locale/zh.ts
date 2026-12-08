@@ -44,6 +44,8 @@ export default {
       recentLocal: '本机文件',
       recentRemove: '从列表中移除',
       recentMore: '更多操作',
+      recentBrowserHint:
+        '当前浏览器无法在刷新后自动重新打开「最近打开」中的本地文件。请使用 Chrome 或 Edge（支持 File System Access API），或在提示时重新选择文件。',
       groupDisplay: '显示',
       groupPerformance: '性能',
       groupInterface: '界面',

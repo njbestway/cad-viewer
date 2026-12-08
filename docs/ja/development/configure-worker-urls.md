@@ -13,7 +13,7 @@ title: "Worker URL の設定"
 -   ハッシュルーティング（`#/route`）を使用すると Worker が壊れる
 -   相対パスに関する誤った前提
 
-[**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54) での議論が、このガイドの背景になっています。
+[**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54) での議論が、このガイドの背景になっています。
 
 ## cad-viewer での Worker URL の使用
 

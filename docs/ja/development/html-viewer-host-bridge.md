@@ -369,4 +369,4 @@ document.getElementById('btn-extents')!.onclick = () => {
 * [クラウド DWG Web ビューアの構築](./cloud-dwg-web-viewer) — 複数ファイル ACEX パッケージと静的ホスティング
 * [組み込みプラグイン](./built-in-plugins) — `cad-html-plugin` の概要
 * [プラグイン システム](./plugin-system) — エクスポート プラグインの登録方法
-* パッケージ型: `@mlightcad/cad-html-core` の [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)
+* パッケージ型: `@mlightcad/cad-html-core` の [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)

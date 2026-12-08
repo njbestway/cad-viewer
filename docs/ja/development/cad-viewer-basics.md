@@ -37,4 +37,4 @@ title: "MLightCAD の基礎"
 ## 例
 
 - [`cad-simple-viewer-demo`](https://github.com/mlightcad/cad-simple-viewer-example)：実際のプロジェクトで `cad-simple-viewer` コンポーネントを使用する方法を示すサンプルアプリケーション。
-- [`cad-editor-demo`](https://github.com/mlightcad/cad-viewer-example)：実際のプロジェクトで `cad-editor` コンポーネントを使用する方法を示すサンプルアプリケーション。
+- [`cad-editor-demo`](https://github.com/mlightcad/mlightcad-example)：実際のプロジェクトで `cad-editor` コンポーネントを使用する方法を示すサンプルアプリケーション。

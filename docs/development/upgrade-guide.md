@@ -107,19 +107,19 @@ The canonical source of truth for every release is the monorepo's `pnpm-workspac
 1. Find the tag for the version you want to upgrade to. Tags follow the pattern `vX.Y.Z` (for example, `v1.7.5`). All tags are in the main repository:
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. Open `pnpm-workspace.yaml` at that tag. The URL template is:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    Replace `vX.Y.Z` with the real version tag, for example:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. Copy the `overrides:` block into your own project's `pnpm-workspace.yaml`. It will look similar to this (abbreviated example):

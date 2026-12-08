@@ -281,7 +281,7 @@ Pokud soubory z CDN (jsDelivr, unpkg, …) připínáte na konkrétní verzi, up
 ```
 
 ::: tip Název repozitáře se nezměnil
-GitHub repozitář je stále [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer) a dokumentační web i živá dema si zachovávají stávající cesty. Změnil se pouze **název balíčku na npm**, takže všechny odkazy na repozitář a issue v této příručce fungují dál.
+GitHub repozitář je nyní [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) (dříve `mlightcad/cad-viewer`). Cesta živého dema CAD Editoru je `/mlightcad/cad-editor/` (stará `/mlightcad/cad-viewer/` přesměrovává). V 1.8.0 se změnil pouze **název balíčku na npm**; odkazy na repozitář a issue v této příručce používají aktuální URL repozitáře.
 :::
 :::
 
@@ -324,7 +324,7 @@ Od vydání s touto změnou `cad.blocks` poskytuje u každého bloku `entityCoun
 :::
 
 ::: info SVG File → Open
-Od verze **1.8.0** lze `.svg` otevřít jako výkres přes File → Open / `openDocument` / `openUrl`. Konverze je v novém balíčku [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter). `initializeCadViewer` v `cad-editor` jej registruje automaticky; při samotném `cad-simple-viewer` zavolejte jednou `registerSvgConverter()`. Export zůstává `csvg` v `cad-svg-plugin`.
+Od verze **1.8.0** lze `.svg` otevřít jako výkres přes File → Open / `openDocument` / `openUrl`. Konverze je v novém balíčku [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter). `initializeCadViewer` v `cad-editor` jej registruje automaticky; při samotném `cad-simple-viewer` zavolejte jednou `registerSvgConverter()`. Export zůstává `csvg` v `cad-svg-plugin`.
 :::
 
 ::: info Export HTML/PDF ve výchozím nastavení přeskakuje prázdná rozvržení

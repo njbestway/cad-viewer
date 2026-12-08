@@ -1,6 +1,6 @@
 # @mlightcad/cad-script-plugin
 
-Manual CAD script console for [cad-viewer](https://github.com/mlightcad/cad-viewer).
+Manual CAD script console for [cad-viewer](https://github.com/mlightcad/mlightcad).
 
 The console runs the checked script host from [`@mlightcad/cad-agent-core`](../cad-agent-core/README.md). It does not talk to a model and does not need an API key. The body is a function with one argument, `cad`.
 

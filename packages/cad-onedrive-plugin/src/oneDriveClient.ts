@@ -68,7 +68,7 @@ export interface OneDriveClientOptions {
   tenantId?: string
   /**
    * MSAL redirect URI. Defaults to the current page URL (origin + path, no
-   * query/hash) so GitHub Pages subpaths such as `/cad-viewer/cad-viewer/`
+   * query/hash) so GitHub Pages subpaths such as `/mlightcad/cad-editor/`
    * match the Azure SPA registration.
    */
   redirectUri?: string

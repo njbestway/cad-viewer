@@ -105,19 +105,19 @@ title: 'cad-simple-viewer와 cad-editor 동기화 업그레이드'
 1. 업그레이드하려는 버전의 태그를 찾습니다. 태그는 `vX.Y.Z` 패턴을 따릅니다(예: `v1.7.5`). 모든 태그는 메인 저장소에 있습니다:
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. 해당 태그의 `pnpm-workspace.yaml`을 엽니다. URL 템플릿은 다음과 같습니다:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    `vX.Y.Z`를 실제 버전 태그로 바꿉니다. 예를 들어:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. `overrides:` 블록을 자체 프로젝트의 `pnpm-workspace.yaml`에 복사합니다. 대략 다음과 같습니다(축약 예시):

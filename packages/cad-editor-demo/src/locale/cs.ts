@@ -44,6 +44,8 @@ export default {
       recentLocal: 'Na tomto zařízení',
       recentRemove: 'Odebrat ze seznamu',
       recentMore: 'Další akce',
+      recentBrowserHint:
+        'Tento prohlížeč po opětovném načtení nedokáže automaticky obnovit místní soubory z Nedávno otevřených. Použijte Chrome nebo Edge (File System Access API), nebo při výzvě soubor znovu vyberte.',
       groupDisplay: 'Zobrazení',
       groupPerformance: 'Výkon',
       groupInterface: 'Rozhraní',

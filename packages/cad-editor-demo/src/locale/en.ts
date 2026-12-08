@@ -44,6 +44,8 @@ export default {
       recentLocal: 'On this device',
       recentRemove: 'Remove from list',
       recentMore: 'More actions',
+      recentBrowserHint:
+        'This browser cannot restore local files from Recent after a reload. Use Chrome or Edge (File System Access API), or pick the file again when prompted.',
       groupDisplay: 'Display',
       groupPerformance: 'Performance',
       groupInterface: 'Interface',

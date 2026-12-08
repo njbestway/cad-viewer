@@ -105,19 +105,19 @@ Kanonickým zdrojem pravdy pro každé vydání je sekce `overrides` v `pnpm-wor
 1. Najděte tag verze, na kterou chcete upgradovat. Tagy následují vzor `vX.Y.Z` (například `v1.7.5`). Všechny tagy jsou v hlavním repozitáři:
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. Otevřete `pnpm-workspace.yaml` na tomto tagu. Šablona URL je:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    Nahraďte `vX.Y.Z` skutečným tagem verze, například:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. Zkopírujte blok `overrides:` do `pnpm-workspace.yaml` vašeho projektu. Bude vypadat podobně jako tento (zkrácený příklad):

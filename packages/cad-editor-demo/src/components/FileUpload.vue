@@ -197,6 +197,9 @@
               {{ t('example.fileUpload.recentClear') }}
             </button>
           </div>
+          <p v-if="!supportsFileSystemAccess" class="recent-browser-hint">
+            {{ t('example.fileUpload.recentBrowserHint') }}
+          </p>
           <p v-if="records.length === 0" class="recent-empty">
             {{ t('example.fileUpload.recentEmpty') }}
           </p>
@@ -337,6 +340,7 @@ import {
   deleteHandle,
   dropSessionFile,
   holdSessionFile,
+  isFileSystemAccessSupported,
   loadHandleFile,
   matchesLocal,
   peekSessionFile,
@@ -386,6 +390,8 @@ const appVersion = packageJson.version
 const page = ref<'home' | 'options'>('home')
 const collapsed = ref(readCollapsed())
 const preferences = ref<OpenPreferences>(readStoredPreferences())
+/** Used to explain when local Recent items cannot be restored after reload. */
+const supportsFileSystemAccess = isFileSystemAccessSupported()
 const records = ref<RecentFileRecord[]>(readStoredRecent())
 const openMenuId = ref<string | null>(null)
 const recentRoot = ref<HTMLElement | null>(null)
@@ -551,30 +557,34 @@ function createNew() {
 }
 
 async function browseLocal() {
-  const picker = (
-    window as Window & { showOpenFilePicker?: ShowOpenFilePicker }
-  ).showOpenFilePicker
-  if (picker) {
-    try {
-      const [handle] = await picker({
-        multiple: false,
-        types: [
-          {
-            description: 'DWG, DXF, SVG',
-            accept: {
-              'application/octet-stream': ['.dwg', '.dxf', '.svg']
+  if (supportsFileSystemAccess) {
+    const picker = (
+      window as Window & { showOpenFilePicker?: ShowOpenFilePicker }
+    ).showOpenFilePicker
+    if (picker) {
+      try {
+        const [handle] = await picker({
+          multiple: false,
+          types: [
+            {
+              description: 'DWG, DXF, SVG',
+              accept: {
+                'application/octet-stream': ['.dwg', '.dxf', '.svg']
+              }
             }
-          }
-        ]
-      })
-      if (!handle) return
-      const file = await handle.getFile()
-      await openLocalFile(file, handle)
-      return
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return
+          ]
+        })
+        if (!handle) return
+        const file = await handle.getFile()
+        await openLocalFile(file, handle)
+        return
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        // Fall through to the native <input type="file"> picker.
+      }
     }
   }
+  // Firefox / Safari and other browsers without File System Access.
   fileOpenHost.value
     ?.querySelector<HTMLInputElement>('input[type="file"]')
     ?.click()
@@ -591,11 +601,20 @@ async function reopen(record: RecentFileRecord) {
     await openLocalFile(session)
     return
   }
-  const restored = await loadHandleFile(record.id)
-  if (restored) {
-    await openLocalFile(restored)
+  if (supportsFileSystemAccess) {
+    const restored = await loadHandleFile(record.id)
+    if (restored) {
+      await openLocalFile(restored)
+      return
+    }
+    // IndexedDB/permission awaits often consume the user gesture, so
+    // showOpenFilePicker may be blocked — prefer the native file input.
+    fileOpenHost.value
+      ?.querySelector<HTMLInputElement>('input[type="file"]')
+      ?.click()
     return
   }
+  // No FSA handle store: Recent already shows recentBrowserHint.
   await browseLocal()
 }
 
@@ -1288,6 +1307,17 @@ onUnmounted(() => {
 .recent-clear:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.recent-browser-hint {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 165, 75, 0.35);
+  background: rgba(232, 165, 75, 0.1);
+  color: #e8c48a;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .recent-empty {

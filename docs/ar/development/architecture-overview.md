@@ -15,13 +15,13 @@ title: "نظرة عامة على البنية"
 
 | الحزمة | المسؤولية |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | إدارة المستندات ومكدس الأوامر ومدير الإضافات ولوحة الرسم؛ **بدون اعتماد على إطار واجهة مستخدم** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | واجهة Vue 3 كاملة فوق `cad-simple-viewer` (القوائم وRibbon وسطر الأوامر وشريط الحالة) |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | واجهة سطر أوامر بلا واجهة: تشغّل `cad-simple-viewer` داخل Playwright / Chromium لتنفيذ سكربتات `.scr` |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | عرض تفاعلي ثنائي/ثلاثي الأبعاد باستخدام THREE.js |
-| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)) | إخراج SVG متجهي عبر واجهة العرض نفسها |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | خلفية إخراج PDF متجهي عبر واجهة العرض نفسها |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | تصدير HTML / PDF بلا واجهة في Node (دون الحاجة إلى عارض داخل المتصفح) |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | إدارة المستندات ومكدس الأوامر ومدير الإضافات ولوحة الرسم؛ **بدون اعتماد على إطار واجهة مستخدم** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | واجهة Vue 3 كاملة فوق `cad-simple-viewer` (القوائم وRibbon وسطر الأوامر وشريط الحالة) |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | واجهة سطر أوامر بلا واجهة: تشغّل `cad-simple-viewer` داخل Playwright / Chromium لتنفيذ سكربتات `.scr` |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | عرض تفاعلي ثنائي/ثلاثي الأبعاد باستخدام THREE.js |
+| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)) | إخراج SVG متجهي عبر واجهة العرض نفسها |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | خلفية إخراج PDF متجهي عبر واجهة العرض نفسها |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | تصدير HTML / PDF بلا واجهة في Node (دون الحاجة إلى عارض داخل المتصفح) |
 | `*-plugin` | ميزات اختيارية (واجهة، تصدير، سكربت، وكيل، مصادر بيانات سحابية)، تُحمَّل كسولًا بواسطة مدير الإضافات |
 
 قاعدة الطبقات: `data-model` (خارجي) → محركات العرض → `cad-simple-viewer` → واجهة المستخدم / الإضافات / CLI. **يجب ألا تعتمد الحزم ذات المستوى الأدنى على الحزم ذات المستوى الأعلى.**
@@ -88,7 +88,7 @@ block-beta
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web) يعرّف **Data Model** موحّدًا لبيانات CAD بعد التحليل (الكيانات الهندسية والطبقات ومعلمات العرض وغيرها).
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts) يوفّر واجهة تحويل ملفات CAD موحّدة بحيث تنتج المحوّلات المختلفة نفس نموذج البيانات.
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web) يوفّر تحليل DWG مفتوح المصدر مبنيًا على LibreDWG (WebAssembly) إلى ذلك النموذج. يجب على المضيف تسجيل المحوّل بنفسه (`cad-simple-viewer` لا يضمّن محلّل GPL).
-- **`@mlightcad/dwg-converter`** وحدة تحليل DWG **تجارية مغلقة المصدر** تنفّذ نفس واجهة `AcDbDatabaseConverter` ويمكنها أن تحل محل `libredwg-converter` للحصول على توافق واكتمال أعلى. تُوزَّع بشكل خاص عبر GitHub Packages ولا تُنشر مفتوحة المصدر مع هذا المستودع. راجع [تثبيت واستخدام محوّل DWG الخاص](./install-and-use-proprietary-dwg-converter) للإعداد، و[PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) للترخيص والتجربة.
+- **`@mlightcad/dwg-converter`** وحدة تحليل DWG **تجارية مغلقة المصدر** تنفّذ نفس واجهة `AcDbDatabaseConverter` ويمكنها أن تحل محل `libredwg-converter` للحصول على توافق واكتمال أعلى. تُوزَّع بشكل خاص عبر GitHub Packages ولا تُنشر مفتوحة المصدر مع هذا المستودع. راجع [تثبيت واستخدام محوّل DWG الخاص](./install-and-use-proprietary-dwg-converter) للإعداد، و[PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) للترخيص والتجربة.
 - يتولى تحليل DXF مسار التحويل المدمج في `data-model` (كان تاريخيًا مبنيًا على [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json)).
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web) يوفّر الهندسة والرياضيات (نقاط وخطوط ومتعددات خطوط ومنحنيات spline ودوائر/أقواس وقطوع ناقصة ومتجهات ومصفوفات).
 
@@ -97,9 +97,9 @@ block-beta
 ### طبقة العرض
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web) (`realdwg-web`) يعرّف واجهة عرض الكيانات الموحّدة (`AcGiRenderer` وما يتصل بها).
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer) ينفّذ هذه الواجهة باستخدام THREE.js للعرض التفاعلي على اللوحة (التجميع وتظليل أنواع الخطوط/التظليل وغيرها). هذا هو الخلفية الافتراضية لـ `cad-simple-viewer`.
-- **`svg-renderer`** (`AcSvgRenderer`) ينفّذ الواجهة نفسها ويُخرج SVG قابلًا للتحجيم. التنفيذ الحالي موجود في [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) وتستخدمه أوامر مثل `csvg`؛ كما يعيد تصدير PDF المتجهي استخدام بعض قدرات الرسم فيه.
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer) ينفّذ الواجهة نفسها ويُصدر تدفقات محتوى PDF متجهية؛ تستخدمه `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`.
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad) ينفّذ هذه الواجهة باستخدام THREE.js للعرض التفاعلي على اللوحة (التجميع وتظليل أنواع الخطوط/التظليل وغيرها). هذا هو الخلفية الافتراضية لـ `cad-simple-viewer`.
+- **`svg-renderer`** (`AcSvgRenderer`) ينفّذ الواجهة نفسها ويُخرج SVG قابلًا للتحجيم. التنفيذ الحالي موجود في [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) وتستخدمه أوامر مثل `csvg`؛ كما يعيد تصدير PDF المتجهي استخدام بعض قدرات الرسم فيه.
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad) ينفّذ الواجهة نفسها ويُصدر تدفقات محتوى PDF متجهية؛ تستخدمه `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`.
 
 ### طبقة الواجهة
 
@@ -129,7 +129,7 @@ block-beta
 
 ### العرض عالي الأداء
 
-في الرسومات الكبيرة يكون المفتاح دمج النقاط والخطوط والوجوه لتقليل **Draw Call**. يحل [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) في THREE.js دمج المثلثات جزئيًا فقط ولا يدعم دمج النقاط/الخطوط. لذلك نفّذنا فئات تجميع مستوحاة من `BatchedMesh`؛ راجع [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch).
+في الرسومات الكبيرة يكون المفتاح دمج النقاط والخطوط والوجوه لتقليل **Draw Call**. يحل [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) في THREE.js دمج المثلثات جزئيًا فقط ولا يدعم دمج النقاط/الخطوط. لذلك نفّذنا فئات تجميع مستوحاة من `BatchedMesh`؛ راجع [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch).
 
 ### عرض النص
 
@@ -143,4 +143,4 @@ block-beta
 
 ### أنواع الخطوط وأنماط التظليل
 
-يدعم AutoCAD أنواع خطوط وأنماط تظليل مخصصة. نفّذنا جزءًا منها. تستخدم أنواع الخطوط والتعبئة على اللوحة التفاعلية `ShaderMaterial` من THREE.js؛ راجع [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style). يعيد مسار PDF المظهر المقابل بشكل متجهي في `pdf-renderer`.
+يدعم AutoCAD أنواع خطوط وأنماط تظليل مخصصة. نفّذنا جزءًا منها. تستخدم أنواع الخطوط والتعبئة على اللوحة التفاعلية `ShaderMaterial` من THREE.js؛ راجع [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style). يعيد مسار PDF المظهر المقابل بشكل متجهي في `pdf-renderer`.

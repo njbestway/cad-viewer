@@ -2,7 +2,7 @@
 
 [English](./PROPRIETARY-PARSER.md)
 
-本文档介绍 [cad-viewer](https://github.com/mlightcad/cad-viewer) 提供的**专有 DWG 解析器**。它是开源方案 `libredwg-web` / `libredwg-converter` 的商业替代选项。
+本文档介绍 [cad-viewer](https://github.com/mlightcad/mlightcad) 提供的**专有 DWG 解析器**。它是开源方案 `libredwg-web` / `libredwg-converter` 的商业替代选项。
 
 若您正在构建**闭源商业产品**、**白标部署**，或 **SaaS / 本地部署 CAD 查看器**，且无法向客户分发 GPL-3.0 代码，本解析器适用于您的场景。
 
@@ -109,7 +109,7 @@
 若申请获批：
 
 1. 我们将为申请邮件中提供的 GitHub 账户授予私有 npm 包 **`@mlightcad/dwg-converter`** 的**读取权限**。
-2. 请按 Wiki 指南 [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter) 配置 GitHub Packages 认证、安装包并注册 converter。
+2. 请按 Wiki 指南 [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter) 配置 GitHub Packages 认证、安装包并注册 converter。
 
 试用结束后如需用于商业生产环境，请参阅上文 [授权条款](#授权条款) 并联系我们购买永久授权。
 
@@ -119,7 +119,7 @@
 
 安装方式（私有 registry 代理或 tarball URL）以及 converter 注册步骤，请参阅 Wiki：
 
-**[Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter)**
+**[Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter)**
 
 完整可运行示例（认证、Worker 资源、注册与数据库浏览）见 [realdwg-web-example](https://github.com/mlightcad/realdwg-web-example)。
 
@@ -200,12 +200,12 @@ cad-viewer 目前为**个人开源项目**（非公司运营），作者**全职
 
 ### 如何使用专有 DWG 解析器？
 
-请参阅 Wiki：[Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter)。该包实现 **`AcDbDatabaseConverter`**，并通过 **`AcDbDatabaseConverterManager`** 注册；解析完成后通过 MIT 授权的 **`@mlightcad/data-model`** 访问图纸数据。
+请参阅 Wiki：[Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter)。该包实现 **`AcDbDatabaseConverter`**，并通过 **`AcDbDatabaseConverterManager`** 注册；解析完成后通过 MIT 授权的 **`@mlightcad/data-model`** 访问图纸数据。
 
 ---
 
 ## 相关文档
 
-- [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter) — GitHub Packages 安装与 converter 注册
+- [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter) — GitHub Packages 安装与 converter 注册
 - [cad-viewer README](./README.zh-CN.md) — 项目概览、开源技术栈及默认解析器的已知限制
 - [API 文档](https://cad-viewer.readthedocs.io/en/latest/) — `@mlightcad/data-model` 与查看器 API

@@ -6,7 +6,7 @@ title: "Build a Cloud DWG Web Viewer"
 
 This article introduces how to use the **multi-file ACEX package** export capability of `@mlightcad/cad-html-plugin` to convert DWG/DXF drawings into directly hostable static resources on the server side (or during the build process). Users can then open a web page and view the drawing without having to parse the drawing or tessellate geometry in the browser.
 
-For details about the format itself (manifest fields, ACEC/ACEO binary encoding, etc.), see [acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md). This article focuses only on **how to build a cloud-based drawing viewer using this format**.
+For details about the format itself (manifest fields, ACEC/ACEO binary encoding, etc.), see [acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md). This article focuses only on **how to build a cloud-based drawing viewer using this format**.
 
 ---
 
@@ -54,7 +54,7 @@ The **multi package** exported by `cad-html-plugin` is the product of Architectu
 
 If you would like to get a hands-on feel for this **pre-rendering + static hosting** approach to DWG Web viewing, you can directly open the online demo below:
 
-👉 [**Try the DWG Web Viewer Online**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**Try the DWG Web Viewer Online**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 This demo uses the pre-rendering approach described in this article. The DWG drawing has already been parsed and its geometry tessellated before publication. When users open the web page, there is no need to parse the original DWG file again; the viewer directly loads the pre-generated display data.
 
@@ -98,7 +98,7 @@ To drive that viewer from a parent web app over `postMessage` (layers, tools, th
 
 ### Method 1: Manually Export from the cad-viewer Web App (Suitable for Occasional Exports)
 
-* Open the drawing in [cad-viewer](https://mlightcad.com/cad-viewer/), run the `chtml` command to open the export dialog, and select **"Multi-file Package (ZIP)"** as the export format;
+* Open the drawing in [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/), run the `chtml` command to open the export dialog, and select **"Multi-file Package (ZIP)"** as the export format;
 * Or run `-chtml` from the command line and answer the prompts, selecting **Multi** for the format:
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-Export requires a `.scr` script that answers the `-chtml` prompts line by line (`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`, plus empty-layouts and 3D-navigation Yes/No). The CLI package includes a ready-to-use `examples/export-html-multi.scr` (after npm installation, it is located at `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`; in the repository, it is located at [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)):
+Export requires a `.scr` script that answers the `-chtml` prompts line by line (`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`, plus empty-layouts and 3D-navigation Yes/No). The CLI package includes a ready-to-use `examples/export-html-multi.scr` (after npm installation, it is located at `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`; in the repository, it is located at [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)):
 
 ```text
 ; Export a multi-file ACEX package (zip)

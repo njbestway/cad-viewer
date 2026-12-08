@@ -28,7 +28,7 @@ title: "أوامر التعليقات التوضيحية"
 
 ترث جميع الأوامر المتعلقة بالتعليقات التوضيحية من الفئة الأساسية نفسها:
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 تُركّز هذه الفئة الأساسية السلوكيات المشتركة، مثل:
 
@@ -96,7 +96,7 @@ title: "أوامر التعليقات التوضيحية"
 
 عند إنشاء كيان تعليق توضيحي، يُعرض مكوّن واجهة المستخدم التالي:
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### السلوك
 

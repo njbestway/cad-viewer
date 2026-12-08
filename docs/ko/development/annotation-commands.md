@@ -28,7 +28,7 @@ title: "주석 명령"
 
 모든 주석 관련 명령은 동일한 기본 클래스를 상속합니다:
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 이 기본 클래스는 다음과 같은 공통 동작을 중앙 집중화합니다:
 
@@ -96,7 +96,7 @@ title: "주석 명령"
 
 주석 엔티티를 생성할 때 다음 UI 컴포넌트가 표시됩니다:
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### 동작
 

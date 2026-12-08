@@ -251,6 +251,6 @@ Because everything is CLI + Node API, it slots into GitHub Actions, local datase
 - **CLI on npm:** [`@mlightcad/cad-simple-viewer-cli`](https://www.npmjs.com/package/@mlightcad/cad-simple-viewer-cli)
 - **Interactive viewer:** [https://mlightcad.netlify.app/](https://mlightcad.netlify.app/)
 - **Product home:** [https://mlightcad.com/](https://mlightcad.com/)
-- **Source:** [github.com/mlightcad/cad-viewer](https://github.com/mlightcad/cad-viewer) (`packages/cad-simple-viewer-cli`)
+- **Source:** [github.com/mlightcad/mlightcad](https://github.com/mlightcad/mlightcad) (`packages/cad-simple-viewer-cli`)
 
 If your next bottleneck is “I have a thousand drawings and need consistent renders,” start with `export-png.scr` on one file, then switch to `batch-export-png.mjs` for the whole folder. That alone is often enough to bootstrap an AI training set from real CAD data.

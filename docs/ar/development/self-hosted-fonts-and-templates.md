@@ -10,7 +10,7 @@ title: "الخطوط والقوالب المستضافة ذاتيًا"
 
 يتوقع **cad viewer** بنية دليل محددة لتحميل الخطوط والقوالب. باتباع هذه البنية، يمكنك استضافة خطوطك وقوالبك الخاصة بدلًا من استخدام [الخادم الافتراضي في Github](https://github.com/mlightcad/cad-data/).
 
-للاطلاع على مثال Next.js عملي يقدّم الخطوط والقوالب من نسخة محلية من [cad-data](https://github.com/mlightcad/cad-data) (وحدة فرعية في git) ويضبط `baseUrl` على كل من العارض المباشر وCLI بدون واجهة، راجع [cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo).
+للاطلاع على مثال Next.js عملي يقدّم الخطوط والقوالب من نسخة محلية من [cad-data](https://github.com/mlightcad/cad-data) (وحدة فرعية في git) ويضبط `baseUrl` على كل من العارض المباشر وCLI بدون واجهة، راجع [cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo).
 
 ## بنية الدليل
 

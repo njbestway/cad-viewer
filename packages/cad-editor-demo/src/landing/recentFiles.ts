@@ -4,10 +4,21 @@
  * Metadata lives in localStorage. Bytes of a local file cannot be stored, so
  * the current page keeps the {@link File} in memory and Chromium file handles
  * are kept in IndexedDB for reopen after a reload.
+ *
+ * Restoring a local file after reload needs the File System Access API
+ * (`showOpenFilePicker` + persisted handles). Without it, same-tab session
+ * files still work; otherwise the host should prompt the user to re-select.
  */
 
 export const RECENT_FILES_STORAGE_KEY = 'mlightcad.recentFiles.cad-viewer'
 export const MAX_RECENT_FILES = 16
+
+/** True when this window can open files with a re-readable handle. */
+export function isFileSystemAccessSupported(
+  win: Window & { showOpenFilePicker?: unknown } = window
+): boolean {
+  return typeof win.showOpenFilePicker === 'function'
+}
 
 const HANDLE_DB = 'mlightcad.recentFiles.cad-viewer'
 const HANDLE_STORE = 'handles'

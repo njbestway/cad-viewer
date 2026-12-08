@@ -251,6 +251,6 @@ cad-simple-viewer-cli -s ./create-drawing-dxf.scr -o ./out --mode write
 - **npm 上的 CLI：** [`@mlightcad/cad-simple-viewer-cli`](https://www.npmjs.com/package/@mlightcad/cad-simple-viewer-cli)
 - **在线查看器：** [https://mlightcad.netlify.app/](https://mlightcad.netlify.app/)
 - **产品主页：** [https://mlightcad.com/](https://mlightcad.com/)
-- **源码：** [github.com/mlightcad/cad-viewer](https://github.com/mlightcad/cad-viewer)（`packages/cad-simple-viewer-cli`）
+- **源码：** [github.com/mlightcad/mlightcad](https://github.com/mlightcad/mlightcad)（`packages/cad-simple-viewer-cli`）
 
 如果你的瓶颈是「有上千张图纸，需要稳定、一致的渲染结果」，先用 `export-png.scr` 跑通一张图，再切到 `batch-export-png.mjs` 处理整个文件夹。仅这一步，就往往足以从真实 CAD 数据启动一套 AI 训练集。

@@ -1,6 +1,7 @@
 import {
   dropSessionFile,
   holdSessionFile,
+  isFileSystemAccessSupported,
   matchesLocal,
   MAX_RECENT_FILES,
   peekSessionFile,
@@ -102,5 +103,18 @@ describe('recent files', () => {
     expect(peekSessionFile('session')).toBe(file)
     dropSessionFile('session')
     expect(peekSessionFile('session')).toBeUndefined()
+  })
+
+  test('detects File System Access support from showOpenFilePicker', () => {
+    expect(
+      isFileSystemAccessSupported(
+        {} as Window & { showOpenFilePicker?: unknown }
+      )
+    ).toBe(false)
+    expect(
+      isFileSystemAccessSupported({
+        showOpenFilePicker: async () => []
+      } as Window & { showOpenFilePicker?: unknown })
+    ).toBe(true)
   })
 })

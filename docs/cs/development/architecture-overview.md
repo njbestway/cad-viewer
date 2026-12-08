@@ -15,13 +15,13 @@ Tento repozitář je TypeScript monorepo postavené na `pnpm` + `nx`. Hlavní ba
 
 | Balíček | Odpovědnost |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | Správa dokumentů, zásobník příkazů, správce pluginů a plátno; **bez závislosti na UI frameworku** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | Kompletní Vue 3 UI nad `cad-simple-viewer` (menu, ribbon, příkazový řádek, stavový řádek) |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | Headless CLI: řídí `cad-simple-viewer` v Playwright / Chromium a spouští skripty `.scr` |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | Interaktivní 2D/3D vykreslování pomocí THREE.js |
-| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)) | Vektorový výstup SVG přes stejné vykreslovací rozhraní |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | Vektorový PDF backend přes stejné vykreslovací rozhraní |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | Headless Node export HTML / PDF (bez prohlížečového vieweru) |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | Správa dokumentů, zásobník příkazů, správce pluginů a plátno; **bez závislosti na UI frameworku** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | Kompletní Vue 3 UI nad `cad-simple-viewer` (menu, ribbon, příkazový řádek, stavový řádek) |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | Headless CLI: řídí `cad-simple-viewer` v Playwright / Chromium a spouští skripty `.scr` |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | Interaktivní 2D/3D vykreslování pomocí THREE.js |
+| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)) | Vektorový výstup SVG přes stejné vykreslovací rozhraní |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | Vektorový PDF backend přes stejné vykreslovací rozhraní |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | Headless Node export HTML / PDF (bez prohlížečového vieweru) |
 | `*-plugin` | Volitelné funkce (UI, export, skripty, agent, cloudové zdroje dat), lazy-loadované správcem pluginů |
 
 Pravidlo vrstev: `data-model` (externí) → renderery → `cad-simple-viewer` → UI / pluginy / CLI. **Nižší balíčky nesmí záviset na vyšších.**
@@ -88,7 +88,7 @@ Modelová vrstva žije v samostatném repozitáři [`realdwg-web`](https://githu
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web) definuje jednotný **Data Model** pro parsovaná CAD data (geometrické entity, hladiny, parametry pohledu atd.).
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts) poskytuje jednotné rozhraní pro převod CAD souborů, aby různé převodníky produkovaly stejný datový model.
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web) poskytuje open-source parsování DWG založené na LibreDWG (WebAssembly) do tohoto modelu. Hostitel musí převodník zaregistrovat sám (`cad-simple-viewer` GPL parser nepřibaluje).
-- **`@mlightcad/dwg-converter`** je **uzavřený komerční** modul pro parsování DWG, který implementuje stejné rozhraní `AcDbDatabaseConverter` a může nahradit `libredwg-converter` pro vyšší kompatibilitu a úplnost. Distribuuje se soukromě přes GitHub Packages a není open-source součástí tohoto repozitáře. Instalace a registrace: [Instalace a použití proprietárního převodníku DWG](./install-and-use-proprietary-dwg-converter); licence a zkušební přístup: [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md).
+- **`@mlightcad/dwg-converter`** je **uzavřený komerční** modul pro parsování DWG, který implementuje stejné rozhraní `AcDbDatabaseConverter` a může nahradit `libredwg-converter` pro vyšší kompatibilitu a úplnost. Distribuuje se soukromě přes GitHub Packages a není open-source součástí tohoto repozitáře. Instalace a registrace: [Instalace a použití proprietárního převodníku DWG](./install-and-use-proprietary-dwg-converter); licence a zkušební přístup: [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md).
 - Parsování DXF zajišťuje vestavěná převodní pipeline v `data-model` (historicky založená na [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json)).
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web) poskytuje geometrii a matematiku (body, úsečky, křivky, splajny, kružnice/oblouky, elipsy, vektory a matice).
 
@@ -97,9 +97,9 @@ Proč existuje `AcDbDatabaseConverter`? Existující nástroje pro DXF/DWG býva
 ### Vykreslovací vrstva
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web) (`realdwg-web`) definuje jednotné rozhraní pro vykreslování entit (`AcGiRenderer` atd.).
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer) toto rozhraní implementuje pomocí THREE.js pro interaktivní plátno (dávkování, shadery typů čar/výplní atd.). Je to výchozí backend pro `cad-simple-viewer`.
-- **`svg-renderer`** (`AcSvgRenderer`) implementuje stejné rozhraní a produkuje škálovatelné SVG. Aktuální implementace je v [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) a používají ji příkazy jako `csvg`; vektorový export PDF také znovu používá část jeho kreslicích schopností.
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer) implementuje stejné rozhraní a generuje vektorové PDF content streamy; používají jej `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`.
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad) toto rozhraní implementuje pomocí THREE.js pro interaktivní plátno (dávkování, shadery typů čar/výplní atd.). Je to výchozí backend pro `cad-simple-viewer`.
+- **`svg-renderer`** (`AcSvgRenderer`) implementuje stejné rozhraní a produkuje škálovatelné SVG. Aktuální implementace je v [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) a používají ji příkazy jako `csvg`; vektorový export PDF také znovu používá část jeho kreslicích schopností.
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad) implementuje stejné rozhraní a generuje vektorové PDF content streamy; používají jej `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter`.
 
 ### Vrstva zobrazení
 
@@ -129,7 +129,7 @@ Vykreslování DXF/DWG přináší několik výzev:
 
 ### Vysoce výkonné vykreslování
 
-U velkých výkresů je klíčové sloučit body, čáry a plochy a snížit počet **draw callů**. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) řeší slučování trojúhelníků jen částečně a nepodporuje body/čáry. Proto jsme podle `BatchedMesh` implementovali dávkovací třídy; viz [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch).
+U velkých výkresů je klíčové sloučit body, čáry a plochy a snížit počet **draw callů**. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) řeší slučování trojúhelníků jen částečně a nepodporuje body/čáry. Proto jsme podle `BatchedMesh` implementovali dávkovací třídy; viz [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch).
 
 ### Vykreslování textu
 
@@ -143,4 +143,4 @@ Pro ladění textového vykreslování použijte rich text editor založený na 
 
 ### Typy čar a šrafovací vzory
 
-AutoCAD podporuje vlastní typy čar a šrafovací vzory. Implementovali jsme jejich část. Typy čar a výplně na interaktivním plátně používají THREE.js `ShaderMaterial`; viz [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style). PDF cesta odpovídající vzhled reprodukuje vektorově v `pdf-renderer`.
+AutoCAD podporuje vlastní typy čar a šrafovací vzory. Implementovali jsme jejich část. Typy čar a výplně na interaktivním plátně používají THREE.js `ShaderMaterial`; viz [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style). PDF cesta odpovídající vzhled reprodukuje vektorově v `pdf-renderer`.
