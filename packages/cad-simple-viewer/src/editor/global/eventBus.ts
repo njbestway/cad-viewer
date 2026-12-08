@@ -58,6 +58,17 @@ export type AcEdEvents = {
   'close-layer-manager': {}
   /** Emitted during file opening to report progress */
   'open-file-progress': AcEdOpenFileProgressEventArgs
+  /**
+   * Emitted when an open with `textLoading: 'background'` has hidden its
+   * overlay while text is still being drawn (`loading: true`), and again when
+   * the text is complete (`loading: false`).
+   */
+  'open-text-loading': {
+    /** Whether text geometry is still being drawn */
+    loading: boolean
+    /** Open id from {@link AcApOpenFileProgressController.operationId} */
+    operationId: number
+  }
   /** Emitted to display a message to the user */
   message: {
     /** The message text to display */

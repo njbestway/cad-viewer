@@ -523,7 +523,10 @@ export class AcTrBaseView {
   flyTo(point: AcGePoint2dLike, scale?: number) {
     // TOP plan keeps the historical XY-locked flyTo. BOTTOM / tilted views
     // translate the camera–target pair without resetting the view axis.
-    if (!(this._viewDirFromTarget.z > 0.999)) {
+    // Free orbit starts with a sub-degree top tilt so OrbitControls can leave
+    // the pole; that tilt still has z > 0.999, and the plan path's identity
+    // Euler would reset camera.up from world-Z back to Y and break rotate.
+    if (this._orbiting || !(this._viewDirFromTarget.z > 0.999)) {
       const target = this._cameraControls.target
       const camera = this._camera.internalCamera
       const dx = point.x - target.x

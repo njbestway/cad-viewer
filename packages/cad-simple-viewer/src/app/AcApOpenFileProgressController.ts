@@ -44,6 +44,9 @@ export class AcApOpenFileProgressController {
    */
   private _conversionEnded = false
   private _sceneBusyGate?: () => boolean
+  /** Returns true while text geometry is still being drawn. */
+  private _textBusyGate?: () => boolean
+  private _textPollId?: ReturnType<typeof setTimeout>
   /** Callback invoked after the overlay is hidden. */
   private _onHidden?: () => void
   private _holdPollId?: ReturnType<typeof setTimeout>
@@ -55,6 +58,8 @@ export class AcApOpenFileProgressController {
   /** Match {@link AcTrView2d.waitUntilIdle}: require two idle samples. */
   private static readonly HOLD_IDLE_STREAK = 2
   private static readonly HOLD_POLL_MS = 50
+  /** Poll cadence for background text loading after the overlay hides. */
+  private static readonly TEXT_POLL_MS = 200
 
   /**
    * @param host - Canvas container that receives the progress overlay
@@ -101,6 +106,17 @@ export class AcApOpenFileProgressController {
   }
 
   /**
+   * Gate that returns true while deferred text geometry is still pending.
+   *
+   * When the overlay hides before text is complete (`textLoading:
+   * 'background'`), the controller emits `open-text-loading` with
+   * `loading: true` and polls this gate until text is done.
+   */
+  setTextBusyGate(gate: (() => boolean) | undefined): void {
+    this._textBusyGate = gate
+  }
+
+  /**
    * Called after the overlay is hidden (open finished or cancelled).
    *
    * @param callback - Handler, or `undefined` to clear.
@@ -118,6 +134,7 @@ export class AcApOpenFileProgressController {
    */
   reset(database?: AcDbProgressdEventArgs['database']): number {
     this.clearHoldPoll()
+    this.stopTextLoadingPoll()
     this._peak = 0
     this._stage = undefined
     this._overlayVisible = false
@@ -294,6 +311,45 @@ export class AcApOpenFileProgressController {
     // FETCH_FILE END after openUri still counts as complete and does not
     // re-show the spinner. Full {@link reset} runs on the next document open.
     this._onHidden?.()
+    this.startTextLoadingPoll()
+  }
+
+  /**
+   * Reports text still streaming in after the overlay hid, until done.
+   */
+  private startTextLoadingPoll(): void {
+    if (this._textPollId != null || !this._textBusyGate?.()) {
+      return
+    }
+    const operationId = this._operationId
+    eventBus.emit('open-text-loading', { loading: true, operationId })
+    const poll = () => {
+      if (this._textBusyGate?.()) {
+        this._textPollId = setTimeout(
+          poll,
+          AcApOpenFileProgressController.TEXT_POLL_MS
+        )
+        return
+      }
+      this._textPollId = undefined
+      eventBus.emit('open-text-loading', { loading: false, operationId })
+    }
+    this._textPollId = setTimeout(
+      poll,
+      AcApOpenFileProgressController.TEXT_POLL_MS
+    )
+  }
+
+  private stopTextLoadingPoll(): void {
+    if (this._textPollId == null) {
+      return
+    }
+    clearTimeout(this._textPollId)
+    this._textPollId = undefined
+    eventBus.emit('open-text-loading', {
+      loading: false,
+      operationId: this._operationId
+    })
   }
 
   private showOverlay(): void {

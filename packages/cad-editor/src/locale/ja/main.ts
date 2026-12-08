@@ -1293,6 +1293,7 @@ export default {
   },
   message: {
     loadingFonts: 'フォントをロードしています ...',
+    loadingText: '文字を読み込んでいます ...',
     loadingDwgConverter: 'DWG コンバータをロードしています...',
     fontsNotFound: 'フォント {fonts} がフォント リポジトリに見つかりません!',
     fontsNotLoaded: 'フォント {fonts} をロードできません!',

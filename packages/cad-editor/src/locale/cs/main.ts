@@ -1298,6 +1298,7 @@ export default {
   },
   message: {
     loadingFonts: 'Načítám fonty…',
+    loadingText: 'Načítám texty…',
     loadingDwgConverter: 'Načítám převodník DWG…',
     fontsNotFound: 'Fonty {fonts} nebyly nalezeny v úložišti fontů!',
     fontsNotLoaded: 'Fonty {fonts} se nepodařilo načíst!',

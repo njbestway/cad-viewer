@@ -18,6 +18,10 @@ title: '릴리스별 업그레이드 변경 기록'
 열기 메서드의 Promise는 기존처럼 장면 준비 전에 읽기 결과를 반환합니다. 겹치는 URL, 파일 및 새 문서 열기는 이전 초기 장면이 준비되거나 실패 또는 취소될 때까지 대기합니다. 호스트 로딩 화면 아래에서도 뷰어를 렌더링 가능하고 크기가 0이 아니어야 합니다. 너비/높이가 0인 상태로 유지되면 짧은 유예 후 `openFailed`(`phase: 'timeout'`)로 실패하여, 이후 대기 중인 열기가 전체 준비 완료 타임아웃 동안 막히지 않게 합니다. `openFailed.phase`는 읽기, 설정, 렌더링 및 시간 초과 실패를 구분하며 `openCancelled.reason`은 대체, 닫기, 폐기 또는 뷰 변경을 나타냅니다. 새 세션에서 내용을 복구했다면 읽기 결과가 `false`여도 세션은 열린 상태로 유지됩니다.
 :::
 
+::: info 열기 후 문자를 백그라운드에서 로드할 수 있음
+`AcApOpenDatabaseOptions`에 `textLoading: 'blocking' | 'background'`(타입 `AcApTextLoadingMode`)가 추가되었습니다. `'blocking'`은 기존 동작이며 `AcApDocManager`, CLI, 내보내기 경로의 기본값입니다. `'background'`를 사용하면 선형 객체가 장면에 들어오는 즉시 열기 오버레이가 사라지고 문자는 이후에 순차적으로 표시됩니다. 새 이벤트 버스 이벤트 `open-text-loading`이 `{ loading: true, operationId }`, 이어서 `{ loading: false, operationId }`를 알립니다(`documentToBeOpened`와 같은 열기 id). **`MlCadViewer`의 기본값은 이제 `textLoading: 'background'`입니다.** 상태 표시줄에 "문자 로드 중"이 표시되며, 기존 오버레이 동작을 유지하려면 `text-loading="blocking"`을 전달하십시오. `progressiveRendering`이 켜져 있으면 이 옵션은 무시됩니다. `initialSceneReady`와 열기 대기열은 여전히 지연 문자를 기다립니다. 오버레이/상태 표시줄만 먼저 상호작용 가능해집니다. 또한 문자는 더 이상 프리셋 글꼴 그룹 전체를 기다리지 않고, 문자 스타일이 실제로 사용하는 글꼴(그리고 해당 글꼴이 지원하지 않는 문자가 있을 때의 대체 글꼴)만 기다립니다. 오버레이가 사라진 직후 장면을 읽는 코드는 `open-text-loading` `{ loading: false }` 또는 `AcTrView2d.waitUntilIdle()`을 기다리도록 변경하십시오.
+:::
+
 ## 1.8.3: 옵션, PICKBOX 및 기본 탐색 품질
 
 ::: info 선택적 무브랜드 파일 열기 진행 표시
@@ -66,6 +70,7 @@ HTML 내보내기에 **`enable3DNavigation`**（기본값 **`false`**)가 추가
 ::: info 구성 가능한 마우스 동작
 이 릴리스에는 `AcApSettings.mouseBindings`도 추가됩니다. 내장 제스처는 기존 조작을 유지합니다. 완전한 `AcApSettings` 객체를 만드는 코드에는 예를 들어 `mouseBindings: acapDefaultMouseBindings()`처럼 `mouseBindings`를 추가해야 합니다. `Partial<AcApSettings>`를 사용하는 코드는 변경할 필요가 없습니다. 호스트는 `acapResolveMouseBindings`로 일부 기본값을 검증한 다음 `configure`에 전달할 수 있습니다. 저장된 마우스 설정이 호스트 기본값보다 우선하며, 대화 상자에서 내장 기본값을 복원하고 저장하면 해당 값이 사용자 설정이 됩니다.
 :::
+
 
 ## 1.8.2: 탐색 및 UCS 기본 설정
 

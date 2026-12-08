@@ -18,6 +18,10 @@ title: 'リリース別アップグレード変更履歴'
 開くメソッドの Promise は、従来どおりシーン準備完了前に読み込み結果を返します。重複する URL、ファイル、新規文書の操作は、前の初期シーンが準備完了、失敗またはキャンセルされるまで待機します。ホストの読み込みマスクの下でもビューアを描画可能かつ非ゼロサイズに保ってください。幅/高さが 0 のままのキャンバスは短い猶予の後に `openFailed`（`phase: 'timeout'`）となり、後続のキューがフルの readiness タイムアウトで詰まらないようにします。`openFailed.phase` は読み込み・設定・描画・タイムアウトを区別し、`openCancelled.reason` は置換・クローズ・破棄・ビュー変更を示します。新規セッションで内容を復旧できた場合、読み込み結果が `false` でもセッションは開いたままです。
 :::
 
+::: info 開いた後に文字をバックグラウンドで読み込めるようになりました
+`AcApOpenDatabaseOptions` に `textLoading: 'blocking' | 'background'`（型 `AcApTextLoadingMode`）が追加されました。`'blocking'` は従来の動作で、`AcApDocManager`、CLI、エクスポート経路の既定値です。`'background'` では、線分がシーンに入った時点でオープン用オーバーレイが閉じ、文字はその後に順次表示されます。新しいイベントバスのイベント `open-text-loading` が `{ loading: true, operationId }`、続いて `{ loading: false, operationId }` を通知します（`documentToBeOpened` と同じオープン id）。**`MlCadViewer` の既定値は `textLoading: 'background'` になりました**。ステータスバーに「文字を読み込んでいます」と表示されます。従来のオーバーレイを維持するには `text-loading="blocking"` を指定してください。`progressiveRendering` がオンのときは無視されます。`initialSceneReady` とオープン待ち行列は引き続き遅延文字を待ち、オーバーレイ／ステータスバーだけが先に操作可能になります。また、文字はプリセットフォント群全体を待たず、文字スタイルが実際に使うフォント（およびそれらで表示できない文字がある場合のフォールバックフォント）だけを待ちます。オーバーレイが閉じた直後にシーンを読み取るコードは、`open-text-loading` `{ loading: false }` または `AcTrView2d.waitUntilIdle()` を待つように変更してください。
+:::
+
 ## 1.8.3: オプション、PICKBOX、既定のナビゲーション品質
 
 ::: info ブランドなしの開図プログレス（任意）
@@ -66,6 +70,7 @@ HTML 書き出しに **`enable3DNavigation`**（既定 **`false`**）が追加�
 ::: info 設定可能なマウスの割り当て
 このリリースでは `AcApSettings.mouseBindings` も追加します。組み込みの操作は従来どおりです。完全な `AcApSettings` オブジェクトを作成するコードには、たとえば `mouseBindings: acapDefaultMouseBindings()` のように `mouseBindings` を追加してください。`Partial<AcApSettings>` を使う場合は変更不要です。ホストは `acapResolveMouseBindings` で部分的な既定値を検証してから `configure` に渡せます。保存済みのマウス設定はホストの既定値より優先され、ダイアログで組み込みの既定値に戻して保存すると、その値がユーザー設定になります。
 :::
+
 
 ## 1.8.2: ナビゲーションと UCS の設定
 

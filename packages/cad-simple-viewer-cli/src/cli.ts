@@ -6,6 +6,7 @@ import { Command } from 'commander'
 import {
   type CadViewerCliOpenMode,
   type CadViewerCliOpenViewMode,
+  CLI_NETWORK_PROFILES,
   runHeadless
 } from './runHeadless.js'
 
@@ -35,9 +36,7 @@ function parseBooleanFlag(flag: string, value: string): boolean {
   if (normalized === 'false' || normalized === '0' || normalized === 'no') {
     return false
   }
-  throw new Error(
-    `Invalid ${flag} "${value}". Expected "true" or "false".`
-  )
+  throw new Error(`Invalid ${flag} "${value}". Expected "true" or "false".`)
 }
 
 function parseBaseUrl(value: string): string {
@@ -98,7 +97,11 @@ program
     'Max segments for circle tessellation (default: 50 draft)',
     parseCircleSides
   )
-  .option('--locale <code>', 'UI locale for prompts/keywords (e.g. en, zh)', 'en')
+  .option(
+    '--locale <code>',
+    'UI locale for prompts/keywords (e.g. en, zh)',
+    'en'
+  )
   .option(
     '--base-url <url>',
     'Resource base URL for fonts and templates (default: CDN cad-data). Fonts load from <url>/fonts/',
@@ -120,9 +123,48 @@ program
     '--no-mesh-glyph-instancing',
     'Disable scene-level InstancedMesh for TrueType glyphs (use per-entity mergeMesh)'
   )
+  .option(
+    '--open-profile <export|viewer>',
+    'Open options: export (default: all layouts, invisible layers, no spatial index) or viewer (interactive editor defaults)'
+  )
   .option('--logfile <path>', 'Append runtime log lines to this file')
+  .option(
+    '--cpu-profile <file>',
+    'Write a V8 CPU profile (.cpuprofile) of the open + script to this path'
+  )
+  .option(
+    '--user-data-dir <dir>',
+    'Persistent browser profile directory; reuse it to measure a warm font cache'
+  )
+  .option(
+    '--fonts-dir <dir>',
+    'Serve this local cad-data checkout (must contain fonts/) instead of the CDN'
+  )
+  .option(
+    '--network <profile>',
+    `Throttle the page network: ${Object.keys(CLI_NETWORK_PROFILES).join(', ')} (default: none)`
+  )
   .action(async opts => {
     try {
+      const network = opts.network
+        ? CLI_NETWORK_PROFILES[
+            opts.network as keyof typeof CLI_NETWORK_PROFILES
+          ]
+        : undefined
+      if (opts.network && !network) {
+        throw new Error(
+          `Invalid --network "${opts.network}". Expected one of: ${Object.keys(CLI_NETWORK_PROFILES).join(', ')}`
+        )
+      }
+      if (
+        opts.openProfile &&
+        opts.openProfile !== 'export' &&
+        opts.openProfile !== 'viewer'
+      ) {
+        throw new Error(
+          `Invalid --open-profile "${opts.openProfile}". Expected "export" or "viewer".`
+        )
+      }
       const mode = opts.mode ? parseMode(opts.mode) : undefined
       const openViewMode = opts.openViewMode
         ? parseOpenViewMode(opts.openViewMode)
@@ -155,7 +197,16 @@ program
         baseUrl: opts.baseUrl,
         locale: opts.locale,
         useGpu: opts.disableGpu ? false : undefined,
-        logfile: opts.logfile ? path.resolve(opts.logfile) : undefined
+        logfile: opts.logfile ? path.resolve(opts.logfile) : undefined,
+        cpuProfilePath: opts.cpuProfile
+          ? path.resolve(opts.cpuProfile)
+          : undefined,
+        userDataDir: opts.userDataDir
+          ? path.resolve(opts.userDataDir)
+          : undefined,
+        resourcesDir: opts.fontsDir ? path.resolve(opts.fontsDir) : undefined,
+        network,
+        openProfile: opts.openProfile
       })
 
       if (result.savedFiles.length === 0) {

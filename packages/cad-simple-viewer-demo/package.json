@@ -37,7 +37,7 @@
     "@mlightcad/data-model": "1.16.17",
     "@mlightcad/libredwg-converter": "3.16.17",
     "@mlightcad/mtext-parser": "1.5.8",
-    "@mlightcad/mtext-renderer": "0.13.14",
+    "@mlightcad/mtext-renderer": "0.13.15",
     "@mlightcad/three-renderer": "workspace:*",
     "lodash-es": "4.17.21",
     "three": "^0.186.1",

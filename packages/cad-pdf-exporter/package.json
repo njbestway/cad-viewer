@@ -37,7 +37,7 @@
     "@mlightcad/libredwg-converter": "3.16.17",
     "@mlightcad/libredwg-web": "0.9.10",
     "@mlightcad/mtext-parser": "1.5.8",
-    "@mlightcad/mtext-renderer": "0.13.14",
+    "@mlightcad/mtext-renderer": "0.13.15",
     "@mlightcad/pdf-renderer": "workspace:*",
     "@mlightcad/three-renderer": "workspace:*",
     "three": "^0.186.1",

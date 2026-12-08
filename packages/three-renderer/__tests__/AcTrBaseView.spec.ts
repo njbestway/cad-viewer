@@ -358,6 +358,22 @@ describe('AcTrBaseView orientation', () => {
     expect(Number.isFinite(point!.x + point!.y)).toBe(true)
   })
 
+  it('keeps the world-Z orbit axis when flyTo runs near top', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.beginOrbit()
+    expect(view.internalCamera.up.toArray()).toEqual([0, 0, 1])
+    expect(view.getViewOrientation().directionFromTarget.z).toBeGreaterThan(
+      0.999
+    )
+
+    view.flyTo({ x: 50, y: -25 }, 2)
+
+    expect(view.internalCamera.up.toArray()).toEqual([0, 0, 1])
+    expect(view.orbitTarget.x).toBeCloseTo(50)
+    expect(view.orbitTarget.y).toBeCloseTo(-25)
+    expect(view.internalCamera.zoom).toBeCloseTo(2)
+  })
+
   it('uses the world-Z orbit axis and restores the XY view on exit', () => {
     const view = new TestView(createMockRenderer(), 800, 600)
     view.viewTwistAngle = Math.PI / 6

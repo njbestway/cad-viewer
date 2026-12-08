@@ -1304,6 +1304,7 @@ export default {
   },
   message: {
     loadingFonts: 'Loading fonts ...',
+    loadingText: 'Loading text ...',
     loadingDwgConverter: 'Loading DWG converter...',
     fontsNotFound: 'Fonts {fonts} can not be found in font repository!',
     fontsNotLoaded: 'Fonts {fonts} can not be loaded!',

@@ -92,6 +92,13 @@ export interface CadViewerCliRunOptions {
    * Scene-level InstancedMesh for TrueType mesh glyphs (skip per-entity merge).
    */
   meshGlyphInstancing?: boolean
+  /**
+   * Open-option profile. `export` (default) converts all layouts and invisible
+   * layers, skips the pick spatial index and cooperative yields — good for
+   * scripting, not for open-time benchmarks. `viewer` mirrors the interactive
+   * editor's defaults (active layout only, cooperative yields, spatial index on).
+   */
+  openProfile?: 'export' | 'viewer'
 }
 
 declare global {
@@ -222,18 +229,22 @@ function resolveOpenViewMode(
  * possible — headless scripts do not need mid-open paints.
  *
  * Export-oriented flags convert off layers / all layouts once, skip the pick
- * spatial index, and disable cooperative convert yields.
+ * spatial index, and disable cooperative convert yields. The viewer profile
+ * opens with background text loading like `MlCadViewer`.
  */
 function buildOpenOptions(
   options: CadViewerCliRunOptions
 ): AcApOpenDatabaseOptions {
+  const viewerProfile = options.openProfile === 'viewer'
   const openOptions: AcApOpenDatabaseOptions = {
     mode: resolveOpenMode(options.mode),
     progressiveRendering: false,
-    convertInvisibleLayers: true,
-    convertAllLayouts: true,
-    skipSpatialIndex: true,
-    cooperativeYield: false
+    convertInvisibleLayers: !viewerProfile,
+    convertAllLayouts: !viewerProfile,
+    skipSpatialIndex: !viewerProfile,
+    cooperativeYield: viewerProfile,
+    // Mirror MlCadViewer, which opens with background text; exports block.
+    textLoading: viewerProfile ? 'background' : 'blocking'
   }
   const openViewMode = resolveOpenViewMode(options.openViewMode)
   if (openViewMode != null) {
@@ -281,6 +292,33 @@ function logOpenProfile() {
       ` build=${snapshot.cache.topLevel.missBuildMs.toFixed(0)}ms` +
       ` compact=${snapshot.cache.topLevel.missCompactMs.toFixed(0)}ms`
   ]
+  if (snapshot.milestones) {
+    const m = snapshot.milestones
+    lines.push(
+      `[cad-simple-viewer-cli] OPENPROF milestones readEnd=${m.readEndMs.toFixed(0)}ms` +
+        ` lineworkComplete=${m.lineworkCompleteMs.toFixed(0)}ms` +
+        ` textComplete=${m.textCompleteMs.toFixed(0)}ms` +
+        ` convertDrain=${m.convertDrainMs.toFixed(0)}ms` +
+        ` convertDrainInRead=${m.convertDrainDuringReadMs.toFixed(0)}ms` +
+        (m.longTasks
+          ? ` longTasks=${m.longTasks.count}/${m.longTasks.totalMs.toFixed(0)}ms`
+          : '')
+    )
+  }
+  if (snapshot.render) {
+    const r = snapshot.render
+    lines.push(
+      `[cad-simple-viewer-cli] OPENPROF render drawCalls=${r.drawCalls}` +
+        ` triangles=${r.triangles} lines=${r.lines} geometries=${r.geometries}`
+    )
+  }
+  for (const font of snapshot.fonts ?? []) {
+    lines.push(
+      `[cad-simple-viewer-cli] OPENPROF font ${font.name}` +
+        ` start=${font.startMs.toFixed(0)}ms end=${font.endMs.toFixed(0)}ms` +
+        ` bytes=${font.transferBytes}`
+    )
+  }
   if (snapshot.convertPhase) {
     const p = snapshot.convertPhase
     lines.push(
@@ -294,7 +332,9 @@ function logOpenProfile() {
         ` glyphs=${p.glyphEntityCount}` +
         ` mtext=${p.mtextCount}` +
         ` shape=${p.shapeCount}` +
-        ` sharedGlyph=${p.sharedGlyphDrawCount}`
+        ` sharedGlyph=${p.sharedGlyphDrawCount}` +
+        ` insertsSplit=${p.insertsSplit}` +
+        ` insertsDeferredWhole=${p.insertsDeferredWhole}`
     )
   }
   try {
@@ -459,6 +499,11 @@ window.runCadScript = async (fileName, drawingUrl, script, options = {}) => {
       break
     }
     await new Promise<void>(resolve => setTimeout(resolve, 16))
+  }
+  // A frame has painted by now; fill in draw calls / triangles on the snapshot.
+  const idleView = docManager.curView
+  if (idleView instanceof AcTrView2d) {
+    AcApOpenFileProfiler.captureRenderStats(idleView)
   }
   logOpenProfile()
 

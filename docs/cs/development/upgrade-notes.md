@@ -18,6 +18,10 @@ Hostitelé mohou sledovat události `initialSceneReady`, `openFailed` a `openCan
 Promise metody otevření nadále vrací výsledek načtení před připraveností scény. Souběžné otevírání URL, souborů a nových dokumentů se řadí do fronty, dokud předchozí úvodní scéna není připravena, neselže nebo není zrušena. Udržujte prohlížeč renderovatelný a s nenulovou velikostí pod hostitelskou načítací maskou: plátno, které zůstane na šířce/výšce 0, selže s `openFailed` (`phase: 'timeout'`) po krátké lhůtě, aby pozdější otevření ve frontě nebyla blokována po celý timeout připravenosti. `openFailed.phase` rozlišuje chybu načtení, nastavení, vykreslení a časový limit; `openCancelled.reason` uvádí nahrazení, zavření, odstranění nebo změnu pohledu. Nová relace s obnoveným obsahem zůstává otevřená, i když výsledek načtení je `false`.
 :::
 
+::: info Texty se po otevření mohou načítat na pozadí
+`AcApOpenDatabaseOptions` získává volbu `textLoading: 'blocking' | 'background'` (typ `AcApTextLoadingMode`). `'blocking'` zachovává dosavadní chování a je výchozí pro `AcApDocManager`, CLI a cesty exportu. S `'background'` se překryv otevírání skryje, jakmile je ve scéně čárová geometrie, a texty se doplňují postupně; nová událost sběrnice `open-text-loading` hlásí `{ loading: true, operationId }` a poté `{ loading: false, operationId }` (stejné id otevření jako `documentToBeOpened`). **`MlCadViewer` nyní ve výchozím stavu používá `textLoading: 'background'`** a ve stavovém řádku zobrazuje „Načítám texty“; chcete-li zachovat původní překryv, předejte `text-loading="blocking"`. Při zapnutém `progressiveRendering` se ignoruje. `initialSceneReady` a fronta otevírání stále čekají na odložený text — dříve interaktivní jsou jen překryv / stavový řádek. Texty také již nečekají na celou skupinu přednastavených písem, ale jen na písma, která jejich textové styly skutečně používají (a na záložní písma, obsahuje-li text znaky, které tato písma nepokrývají). Kód, který četl scénu hned po skrytí překryvu, by měl místo toho čekat na `open-text-loading` `{ loading: false }` nebo `AcTrView2d.waitUntilIdle()`.
+:::
+
 ## 1.8.3: Možnosti, PICKBOX a výchozí kvalita navigace
 
 ::: info Volitelný progress otevření souboru bez značky
@@ -66,6 +70,7 @@ Hostitelé závislí na dřívějším výchozím vždy zapnutém zjednodušení
 ::: info Konfigurovatelná přiřazení myši
 Vydání přidává také `AcApSettings.mouseBindings`. Vestavěná gesta zachovávají dosavadní ovládání. Kód vytvářející úplný objekt `AcApSettings` musí přidat `mouseBindings`, například `mouseBindings: acapDefaultMouseBindings()`; při použití `Partial<AcApSettings>` není změna nutná. Hostitel může částečné výchozí hodnoty před předáním do `configure` ověřit pomocí `acapResolveMouseBindings`. Uložené nastavení myši má přednost před hodnotami hostitele; obnovením vestavěných hodnot a uložením dialogu se tyto hodnoty stanou uživatelskou předvolbou.
 :::
+
 
 ## 1.8.2: Předvolby navigace a UCS
 

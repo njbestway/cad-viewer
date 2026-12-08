@@ -190,6 +190,17 @@ export const DEFAULT_VIEW_2D_OPTIONS: AcTrView2dOptions = {
 }
 
 /**
+ * Spatial data shared by the layer fragments of one INSERT
+ * (see `AcTrView2d.prepareGroupSpatial`).
+ */
+interface AcTrGroupSpatial {
+  lazyChildren?: AcTrLazySpatialChildren
+  /** Child boxes to register once, on the first fragment. */
+  groupChildBoxes?: AcEdSpatialQueryResultItem[]
+  aggregateSpatialBbox: THREE.Box3
+}
+
+/**
  * A 2D CAD viewer component that renders CAD drawings using Three.js.
  *
  * This class extends {@link AcEdBaseView} and provides functionality for:
@@ -367,6 +378,7 @@ export class AcTrView2d extends AcEdBaseView {
    * geometry paints incrementally while the open overlay is still visible.
    */
   private _progressiveRendering = false
+  private _backgroundTextLoading = false
   /**
    * When true, open-time convert includes off/frozen-layer entities so HTML
    * export does not need a second convert pass for those entities.
@@ -452,6 +464,8 @@ export class AcTrView2d extends AcEdBaseView {
   }> = []
   /** Currently executing deferred geometry runners. */
   private _deferredGeometryActive = 0
+  /** See {@link holdDeferredGeometry}. */
+  private _holdDeferredGeometry = false
   /**
    * Debounced glyph rebuild after {@link FontManager.events.fontLoaded} so a
    * burst of lazy face loads (simsun + malgun, etc.) triggers one redraw pass.
@@ -526,8 +540,15 @@ export class AcTrView2d extends AcEdBaseView {
     /** Cumulative deferred-queue wait (enqueue → job start). */
     finishGeometryQueueWait: 0,
     handleGroup: 0,
+    insertsSplit: 0,
+    insertsDeferredWhole: 0,
     addEntity: 0,
     awaitFonts: 0,
+    /**
+     * Wall time spent inside {@link batchConvert} slices of the convert drain.
+     * Serial, so it is real wall time (unlike the cumulative glyph timers).
+     */
+    convertDrain: 0,
     glyphEntityCount: 0,
     mtextCount: 0,
     shapeCount: 0,
@@ -550,12 +571,12 @@ export class AcTrView2d extends AcEdBaseView {
   private ensureDeferredFontsReady(): Promise<void> {
     if (!this._deferredFontsReady) {
       const t0 = performance.now()
-      // Preset (fallback) + STYLE-table faces must both be ready before glyph
-      // bake. Linework convert does not await this promise.
-      const ready = Promise.all([
-        this.awaitPresetFontsReadySafe(),
-        this.awaitTextStyleFontsReady()
-      ]).then(
+      // Only STYLE-table faces gate glyph bake. The default/symbol preset is
+      // started at open but never awaited here: mtext-renderer awaits the
+      // fallback chain per draw when the text actually needs it (CJK on a
+      // style without a CJK face), so a drawing whose text styles cover their
+      // own characters no longer waits for simsun/hztxt.
+      const ready = this.awaitTextStyleFontsReady().then(
         () => undefined,
         () => undefined
       )
@@ -567,17 +588,12 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   /**
-   * Awaits DocManager preset preload when the singleton exists.
-   * No-op in unit tests that construct a view without a manager.
+   * Convert-drain wall time (ms) accumulated so far in this open, without
+   * resetting it. OPENPROF reads it when `db.read` resolves to tell how much
+   * scene conversion ran inside the read.
    */
-  private async awaitPresetFontsReadySafe(): Promise<void> {
-    const singleton = AcApDocManager as unknown as {
-      _instance?: AcApDocManager
-    }
-    if (!singleton._instance) {
-      return
-    }
-    await singleton._instance.awaitPresetFontsReady()
+  peekConvertDrainMs(): number {
+    return this._convertPhaseMs.convertDrain
   }
 
   /**
@@ -595,8 +611,11 @@ export class AcTrView2d extends AcEdBaseView {
       finishGeometryAsyncDraw: 0,
       finishGeometryQueueWait: 0,
       handleGroup: 0,
+      insertsSplit: 0,
+      insertsDeferredWhole: 0,
       addEntity: 0,
       awaitFonts: 0,
+      convertDrain: 0,
       glyphEntityCount: 0,
       mtextCount: 0,
       shapeCount: 0,
@@ -636,6 +655,13 @@ export class AcTrView2d extends AcEdBaseView {
    * (`cooperativeYield` false) skips these paints entirely.
    */
   private static readonly NON_PROGRESSIVE_OPEN_PAINT_INTERVAL_MS = 4000
+  /**
+   * Paint cadence (ms) while text streams in after linework is done and the
+   * overlay has hidden ({@link backgroundTextLoading}). The user is looking
+   * at the drawing, so text should appear promptly, but each paint redraws
+   * the whole scene, so not on every glyph job.
+   */
+  private static readonly TEXT_STREAM_PAINT_INTERVAL_MS = 500
   /**
    * Max concurrent deferred glyph/INSERT geometry finalizers. Large drawings
    * enqueue thousands of jobs; keep this modest to limit peak JS heap during
@@ -1548,6 +1574,41 @@ export class AcTrView2d extends AcEdBaseView {
   set progressiveRendering(value: boolean) {
     this._progressiveRendering = value
     this.resetProgressiveOpenStats()
+  }
+
+  /**
+   * When true, the current open draws text in the background: the open
+   * overlay hides once linework is converted, and text that lands afterwards
+   * repaints at {@link TEXT_STREAM_PAINT_INTERVAL_MS} instead of the slower
+   * under-overlay cadence. See {@link AcApOpenDatabaseOptions.textLoading}.
+   */
+  get backgroundTextLoading() {
+    return this._backgroundTextLoading
+  }
+  set backgroundTextLoading(value: boolean) {
+    this._backgroundTextLoading = value
+  }
+
+  /**
+   * When true, deferred glyph / text-bearing INSERT jobs queue up but do not
+   * run. {@link AcApDocManager} sets it while `db.read` is still streaming
+   * entities in a background-text open, so linework gets the main thread
+   * first: text layout and font parsing interleaved with the read otherwise
+   * push the first frame out by seconds once fonts arrive early. Text-style
+   * font downloads still start as soon as a job is queued, so the network
+   * time overlaps the read. Clearing it starts the queued jobs.
+   */
+  get holdDeferredGeometry() {
+    return this._holdDeferredGeometry
+  }
+  set holdDeferredGeometry(value: boolean) {
+    if (this._holdDeferredGeometry === value) {
+      return
+    }
+    this._holdDeferredGeometry = value
+    if (!value) {
+      this.pumpDeferredGeometryQueue()
+    }
   }
 
   /**
@@ -4426,6 +4487,7 @@ export class AcTrView2d extends AcEdBaseView {
       const end = Math.min(state.pending.length, state.cursor + slice)
       const startedAt = performance.now()
       await this.batchConvert(state.pending.slice(state.cursor, end))
+      this._convertPhaseMs.convertDrain += performance.now() - startedAt
       state.cursor = end
       if (this._convertEpoch !== epoch) return
 
@@ -4822,7 +4884,9 @@ export class AcTrView2d extends AcEdBaseView {
     if (throttleOpenPaint) {
       const intervalMs = this._progressiveRendering
         ? AcTrView2d.PROGRESSIVE_OPEN_PAINT_INTERVAL_MS
-        : AcTrView2d.NON_PROGRESSIVE_OPEN_PAINT_INTERVAL_MS
+        : this._backgroundTextLoading && !stillLoading
+          ? AcTrView2d.TEXT_STREAM_PAINT_INTERVAL_MS
+          : AcTrView2d.NON_PROGRESSIVE_OPEN_PAINT_INTERVAL_MS
       if (performance.now() - this._lastProgressivePaintAt < intervalMs) {
         return
       }
@@ -5475,6 +5539,11 @@ export class AcTrView2d extends AcEdBaseView {
       epoch,
       enqueuedAt: performance.now()
     })
+    if (this._holdDeferredGeometry) {
+      // Jobs wait for the read to end, but their fonts need not.
+      void this.ensureDeferredFontsReady()
+      return
+    }
     this.pumpDeferredGeometryQueue()
   }
 
@@ -5483,6 +5552,9 @@ export class AcTrView2d extends AcEdBaseView {
    * {@link DEFERRED_GEOMETRY_CONCURRENCY}.
    */
   private pumpDeferredGeometryQueue(): void {
+    if (this._holdDeferredGeometry) {
+      return
+    }
     while (
       this._deferredGeometryActive < AcTrView2d.DEFERRED_GEOMETRY_CONCURRENCY &&
       this._deferredGeometryQueue.length > 0
@@ -5544,6 +5616,9 @@ export class AcTrView2d extends AcEdBaseView {
     // slots until their `finally` runs. Zeroing here lets pump over-schedule
     // when those completions decrement the counter afterward.
     this._pendingGeometryJobs = 0
+    // Abort/clear/session swap drop the queue; also clear the hold so a
+    // missed DocManager release cannot leave later jobs stuck forever.
+    this._holdDeferredGeometry = false
     this._textStyleFontPreloadPromise = null
     this._textStyleFontPreloadEpoch = -1
     this._deferredFontsReady = null
@@ -5849,7 +5924,27 @@ export class AcTrView2d extends AcEdBaseView {
           const deferGeometry =
             !options.forExport && this.needsDeferredFontGeometry(threeEntity)
 
-          if (isMultiLayerGroup) {
+          // Text-bearing INSERT: commit its linework now and only its text
+          // after fonts, instead of holding the whole block back.
+          const deferredText =
+            deferGeometry && threeEntity instanceof AcTrGroup
+              ? await this.commitGroupLineworkFirst(
+                  threeEntity,
+                  progressive,
+                  epoch,
+                  convertGen
+                )
+              : null
+          if (
+            !deferredText &&
+            deferGeometry &&
+            threeEntity instanceof AcTrGroup
+          ) {
+            this._convertPhaseMs.insertsDeferredWhole++
+          }
+          if (deferredText) {
+            this.enqueueDeferredGeometry(deferredText, epoch)
+          } else if (isMultiLayerGroup) {
             if (deferGeometry) {
               this.enqueueDeferredGeometry(
                 () =>
@@ -6022,95 +6117,309 @@ export class AcTrView2d extends AcEdBaseView {
     const t0 = performance.now()
     try {
       await this.finishEntityGeometry(group, progressive)
-      if (epoch !== this._convertEpoch) {
-        group.dispose()
-        return
-      }
-      const objectId = String(group.objectId ?? '')
-      if (
-        objectId &&
-        (this._entityConvertGeneration.get(objectId) ?? 0) !== convertGen
-      ) {
+      if (!this.isGroupCommitCurrent(group, epoch, convertGen)) {
         group.dispose()
         return
       }
       this.syncGroupSpatialBoundsForIndexing(group)
+      const spatial = this.prepareGroupSpatial(group)
+      const children = this.detachGroupChildren(group, group.children)
+      await this.commitGroupFragments(group, children, spatial, {
+        progressive,
+        epoch,
+        layerZeroOnly: false
+      })
+      group.dispose()
+      this.markGroupCommitted(progressive)
+    } finally {
+      this._convertPhaseMs.handleGroup += performance.now() - t0
+    }
+  }
 
-      const children = group.children
-      const objectsGroupByLayer: Map<string, THREE.Object3D[]> = new Map()
-      children.forEach(child => {
-        if (child.visible === false) {
+  /**
+   * Commits the linework of a text-bearing INSERT now and returns a job that
+   * commits its text once fonts are ready, or `null` when the INSERT cannot be
+   * split (no linework, or a pending text shell outside the child tree) and
+   * must be deferred whole.
+   *
+   * Both halves are layer fragments sharing the INSERT object id, the same
+   * shape {@link handleGroup} already produces for multi-layer blocks, so
+   * selection, hiding and highlighting treat them as one object. Without the
+   * split a title block's frame waited for its labels' fonts.
+   */
+  private async commitGroupLineworkFirst(
+    group: AcTrGroup,
+    progressive: boolean,
+    epoch: number,
+    convertGen: number
+  ): Promise<(() => Promise<void>) | null> {
+    const textHosts: THREE.Object3D[] = []
+    const linework: THREE.Object3D[] = []
+    for (const child of group.children) {
+      if (AcTrView2d.isPendingGlyphHost(child)) {
+        textHosts.push(child)
+      } else {
+        linework.push(child)
+      }
+    }
+    if (linework.length === 0 || textHosts.length === 0) {
+      return null
+    }
+    if (!AcTrView2d.pendingGlyphSourcesInHosts(group, textHosts)) {
+      return null
+    }
+
+    const t0 = performance.now()
+    const layerZeroOnly = group.isOnTheSameLayer
+    this.syncGroupSpatialBoundsForIndexing(group)
+    const spatial = this.prepareGroupSpatial(group)
+    // Keep the text hosts on the group so its asyncDraw finds them later.
+    group.children = textHosts
+    for (const child of linework) {
+      child.parent = null
+    }
+    await this.commitGroupFragments(group, linework, spatial, {
+      progressive,
+      epoch,
+      layerZeroOnly
+    })
+    this.markGroupCommitted(progressive)
+    this._convertPhaseMs.handleGroup += performance.now() - t0
+    this._convertPhaseMs.insertsSplit++
+
+    return async () => {
+      const t1 = performance.now()
+      try {
+        await this.finishEntityGeometry(group, progressive)
+        if (!this.isGroupCommitCurrent(group, epoch, convertGen)) {
+          group.dispose()
           return
         }
-        const layerName = child.userData.layerName
-        if (!objectsGroupByLayer.has(layerName)) {
-          objectsGroupByLayer.set(layerName, [])
+        // Text boxes are only final after asyncDraw. Re-register the full
+        // child box list (ensureChildIndex replaces the INSERT's child index)
+        // so picking a block label hits it; a lazy template shares boxes
+        // computed with the block and needs no update.
+        const textSpatial: AcTrGroupSpatial = {
+          aggregateSpatialBbox: spatial.aggregateSpatialBbox
         }
-        objectsGroupByLayer.get(layerName)?.push(child)
+        if (!spatial.lazyChildren) {
+          group.refreshWcsChildBoxesFromChildren()
+          const childBoxes = AcTrView2d.copyChildBoxes(group)
+          if (childBoxes.length > 0) {
+            textSpatial.groupChildBoxes = childBoxes
+            textSpatial.aggregateSpatialBbox = spatial.aggregateSpatialBbox
+              .clone()
+              .union(unionGroupWcsChildBoxes(group))
+          }
+        }
+        const hosts = this.detachGroupChildren(group, group.children)
+        await this.commitGroupFragments(group, hosts, textSpatial, {
+          progressive,
+          epoch,
+          layerZeroOnly
+        })
+        group.dispose()
+        this.markGroupCommitted(progressive)
+      } finally {
+        this._convertPhaseMs.handleGroup += performance.now() - t1
+      }
+    }
+  }
+
+  /**
+   * Whether a direct INSERT child still has an empty glyph shell in it.
+   */
+  private static isPendingGlyphHost(child: THREE.Object3D): boolean {
+    if (child instanceof AcTrGlyphEntity) {
+      return !child.hasDrawableGeometry()
+    }
+    if (child instanceof AcTrGroup) {
+      for (const entity of child.getSourceEntities()) {
+        if (
+          entity instanceof AcTrGlyphEntity &&
+          !entity.hasDrawableGeometry()
+        ) {
+          return true
+        }
+      }
+      return AcTrView2d.directChildrenHavePendingGlyphs(child)
+    }
+    if (child instanceof AcTrEntity) {
+      return (
+        hasPendingComplexLineTypeGlyphs(child) ||
+        AcTrView2d.directChildrenHavePendingGlyphs(child)
+      )
+    }
+    return false
+  }
+
+  /**
+   * True when every pending glyph source of `group` sits inside `hosts`, so
+   * the text half really holds all of the INSERT's text.
+   */
+  private static pendingGlyphSourcesInHosts(
+    group: AcTrGroup,
+    hosts: THREE.Object3D[]
+  ): boolean {
+    const pending = new Set<THREE.Object3D>()
+    for (const entity of group.getSourceEntities()) {
+      if (entity instanceof AcTrGlyphEntity && !entity.hasDrawableGeometry()) {
+        pending.add(entity)
+      }
+    }
+    if (pending.size === 0) {
+      return true
+    }
+    for (const host of hosts) {
+      host.traverse(node => {
+        pending.delete(node)
       })
-      // Important:
-      // Sometimes one group may contain huge amount of objects (> 100,000). So it is important
-      // to re-parent object with the fast approach. Calling add/remove method in THREE.Object3D
-      // is very slow because it do lots of things
-      // - Remove children from old group
-      // - Insert them into new group
-      // - Reset parent pointer
-      // - Do one updateMatrixWorld() at the end (optional)
-      // So we operate its children directly.
-      group.children = []
-      for (const child of children) {
-        child.parent = null
+      if (pending.size === 0) {
+        return true
       }
+    }
+    return pending.size === 0
+  }
 
-      const renderContext = group.renderContext
-      const groupObjectId = group.objectId
-      const groupLayerName = group.layerName
+  private isGroupCommitCurrent(
+    group: AcTrGroup,
+    epoch: number,
+    convertGen: number
+  ): boolean {
+    if (epoch !== this._convertEpoch) {
+      return false
+    }
+    const objectId = String(group.objectId ?? '')
+    return (
+      !objectId ||
+      (this._entityConvertGeneration.get(objectId) ?? 0) === convertGen
+    )
+  }
 
-      // AcDbRenderingCache.draw (and similar paths such as AcDbTable) already call
-      // applyMatrix on the group, which updates wcsBbbox and wcsChildBoxes to WCS.
-      // Do not multiply group.matrix here — that would double-transform spatial bounds.
-      const lazyChildren = (
-        group.userData as { lazySpatialChildren?: AcTrLazySpatialChildren }
-      ).lazySpatialChildren
-      if (process.env.NODE_ENV !== 'production' && !lazyChildren) {
-        assertAcTrGroupWcsBboxesConsistent(group)
+  private static copyChildBoxes(
+    group: AcTrGroup
+  ): AcEdSpatialQueryResultItem[] {
+    return group.wcsChildBoxes.map(box => ({
+      minX: box.minX,
+      minY: box.minY,
+      maxX: box.maxX,
+      maxY: box.maxY,
+      id: box.id
+    }))
+  }
+
+  /**
+   * Spatial data shared by every layer fragment of one INSERT.
+   */
+  private prepareGroupSpatial(group: AcTrGroup): AcTrGroupSpatial {
+    // AcDbRenderingCache.draw (and similar paths such as AcDbTable) already call
+    // applyMatrix on the group, which updates wcsBbbox and wcsChildBoxes to WCS.
+    // Do not multiply group.matrix here — that would double-transform spatial bounds.
+    const lazyChildren = (
+      group.userData as { lazySpatialChildren?: AcTrLazySpatialChildren }
+    ).lazySpatialChildren
+    if (process.env.NODE_ENV !== 'production' && !lazyChildren) {
+      assertAcTrGroupWcsBboxesConsistent(group)
+    }
+
+    const groupChildBoxes: AcEdSpatialQueryResultItem[] = lazyChildren
+      ? []
+      : AcTrView2d.copyChildBoxes(group)
+    const aggregateSpatialBbox = lazyChildren
+      ? group.wcsBbox.clone()
+      : groupChildBoxes.length > 0
+        ? unionGroupWcsChildBoxes(group)
+        : group.wcsBbox.clone()
+    if (groupChildBoxes.length > 0) {
+      group.wcsBbox = aggregateSpatialBbox.clone()
+    }
+    return { lazyChildren, groupChildBoxes, aggregateSpatialBbox }
+  }
+
+  /**
+   * Detaches `children` from `group` without THREE's per-child bookkeeping.
+   */
+  private detachGroupChildren(
+    group: AcTrGroup,
+    children: THREE.Object3D[]
+  ): THREE.Object3D[] {
+    // Important:
+    // Sometimes one group may contain huge amount of objects (> 100,000). So it is important
+    // to re-parent object with the fast approach. Calling add/remove method in THREE.Object3D
+    // is very slow because it do lots of things
+    // - Remove children from old group
+    // - Insert them into new group
+    // - Reset parent pointer
+    // - Do one updateMatrixWorld() at the end (optional)
+    // So we operate its children directly.
+    group.children = []
+    for (const child of children) {
+      child.parent = null
+    }
+    return children
+  }
+
+  private markGroupCommitted(progressive: boolean) {
+    if (progressive) {
+      this.markProgressiveDirty()
+      this._progressiveOpenFit.afterGeometryBatch(() =>
+        this.getDrawingExtents()
+      )
+    } else {
+      this.markInteractiveOpenDirty()
+    }
+  }
+
+  /**
+   * Adds `objects` (detached INSERT children) to the scene as one render
+   * entity per layer, all carrying the INSERT object id.
+   *
+   * @param options.layerZeroOnly - Treat every child as authored on layer 0
+   *   (a same-layer block), so all of them inherit the INSERT layer.
+   */
+  private async commitGroupFragments(
+    group: AcTrGroup,
+    objects: THREE.Object3D[],
+    spatial: AcTrGroupSpatial,
+    options: { progressive: boolean; epoch: number; layerZeroOnly: boolean }
+  ) {
+    const { progressive, epoch, layerZeroOnly } = options
+    const objectsGroupByLayer: Map<string, THREE.Object3D[]> = new Map()
+    objects.forEach(child => {
+      if (child.visible === false) {
+        return
       }
-
-      const groupChildBoxes: AcEdSpatialQueryResultItem[] = lazyChildren
-        ? []
-        : group.wcsChildBoxes.map(box => ({
-            minX: box.minX,
-            minY: box.minY,
-            maxX: box.maxX,
-            maxY: box.maxY,
-            id: box.id
-          }))
-      const aggregateSpatialBbox = lazyChildren
-        ? group.wcsBbox.clone()
-        : groupChildBoxes.length > 0
-          ? unionGroupWcsChildBoxes(group)
-          : group.wcsBbox.clone()
-      if (groupChildBoxes.length > 0) {
-        group.wcsBbox = aggregateSpatialBbox.clone()
+      const layerName = layerZeroOnly ? '0' : child.userData.layerName
+      if (!objectsGroupByLayer.has(layerName)) {
+        objectsGroupByLayer.set(layerName, [])
       }
-      // Every layer fragment shares one INSERT object id, and the child spatial
-      // index is keyed by that id. Attaching the full child-box list to each
-      // fragment makes addEntity rebuild the same index once per layer. A
-      // whole-floor block (00-1~4F: 181515 children, 81 layers) spent ~74s
-      // there while "Rendering drawing ..." stayed up.
-      let registeredChildIndex = false
-      const yieldToEventLoop = () =>
-        new Promise<void>(resolve => setTimeout(resolve, 0))
-      let lastGroupYieldAt = progressive ? performance.now() : 0
-      for (const [layerName, objects] of objectsGroupByLayer) {
-        // Nested layer-0 may already be resolved to an inner INSERT layer during
-        // flatten. Remaining "0" buckets inherit this (outermost) INSERT layer.
-        const effectiveLayerName =
-          layerName === '0' ? groupLayerName : layerName
+      objectsGroupByLayer.get(layerName)?.push(child)
+    })
 
-        // Material remap must still treat authored layer-0 drawables as layer-0
-        // ByLayer even when nest resolution already rewrote layerName.
-        const sourceLayerForMaterials = objects.some(object => {
+    const renderContext = group.renderContext
+    const groupObjectId = group.objectId
+    const groupLayerName = group.layerName
+    const { lazyChildren, aggregateSpatialBbox } = spatial
+    const groupChildBoxes = spatial.groupChildBoxes ?? []
+    // Every layer fragment shares one INSERT object id, and the child spatial
+    // index is keyed by that id. Attaching the full child-box list to each
+    // fragment makes addEntity rebuild the same index once per layer. A
+    // whole-floor block (00-1~4F: 181515 children, 81 layers) spent ~74s
+    // there while "Rendering drawing ..." stayed up.
+    let registeredChildIndex = false
+    const yieldToEventLoop = () =>
+      new Promise<void>(resolve => setTimeout(resolve, 0))
+    let lastGroupYieldAt = progressive ? performance.now() : 0
+    for (const [layerName, layerObjects] of objectsGroupByLayer) {
+      // Nested layer-0 may already be resolved to an inner INSERT layer during
+      // flatten. Remaining "0" buckets inherit this (outermost) INSERT layer.
+      const effectiveLayerName = layerName === '0' ? groupLayerName : layerName
+
+      // Material remap must still treat authored layer-0 drawables as layer-0
+      // ByLayer even when nest resolution already rewrote layerName.
+      const sourceLayerForMaterials =
+        layerZeroOnly ||
+        layerObjects.some(object => {
           const data = object.userData as {
             authoredLayerName?: string
             layerName?: string
@@ -6120,84 +6429,71 @@ export class AcTrView2d extends AcEdBaseView {
           ? '0'
           : layerName
 
-        // Keep runtime layer metadata/material cache aligned with the inherited layer so
-        // later layer style edits (color, linetype, lineweight, transparency) target this
-        // object set correctly.
-        this._inheritedLayerMaterialMapper.remap(
-          objects,
-          sourceLayerForMaterials,
-          effectiveLayerName
-        )
+      // Keep runtime layer metadata/material cache aligned with the inherited layer so
+      // later layer style edits (color, linetype, lineweight, transparency) target this
+      // object set correctly.
+      this._inheritedLayerMaterialMapper.remap(
+        layerObjects,
+        sourceLayerForMaterials,
+        effectiveLayerName
+      )
 
-        // One INSERT can expand to children from multiple layers. Here we create one
-        // render entity per layer bucket but preserve the INSERT object id for all
-        // buckets, so selection/highlight still maps back to the same database object.
-        // Within each layer bucket, the object id remains unique in scene indexing.
-        const entity = new AcTrEntity(renderContext)
-        // Copy the INSERT matrix exactly — applyMatrix4 decomposes and drops
-        // reflections from mirrored block scales.
-        entity.matrix.copy(group.matrix)
-        entity.matrixAutoUpdate = false
-        entity.matrixWorldNeedsUpdate = true
-        entity.objectId = groupObjectId
-        entity.ownerId = group.ownerId
-        // If block-definition entities are on layer "0", this bucket now uses the layer
-        // of the block reference itself (effectiveLayerName).
-        entity.layerName = effectiveLayerName
-        entity.userData.insertLayerName = groupLayerName
-        entity.wcsBbox = aggregateSpatialBbox.clone()
-        const entityUserData = entity.userData as {
-          spatialIndexChildBoxes?: AcEdSpatialQueryResultItem[]
-        }
-        if (!registeredChildIndex && lazyChildren) {
-          ;(
-            entity.userData as { lazySpatialChildren?: AcTrLazySpatialChildren }
-          ).lazySpatialChildren = lazyChildren
-          registeredChildIndex = true
-        } else if (!registeredChildIndex && groupChildBoxes.length > 0) {
-          entityUserData.spatialIndexChildBoxes = groupChildBoxes
-          registeredChildIndex = true
-        }
-
-        // Important:
-        // DO NOT USE spread operator when adding objects because it may be one very large array
-        // and can result in maximum call stack size exceeded
-        for (let i = 0; i < objects.length; i++) {
-          entity.add(objects[i])
-        }
-        entity.updateMatrixWorld(true)
-        this._layerAppearance.refreshTextMaterialsInObjectTree(entity)
-        const tAdd = performance.now()
-        this._scene.addEntity(entity, true)
-        this._convertPhaseMs.addEntity += performance.now() - tAdd
-        this.applySessionHiddenObjectState(groupObjectId)
-        entity.dispose()
-
-        // Progressive open hides the overlay at CONVERSION END while deferred
-        // INSERT finalize may still split many layers — time-budgeted yields
-        // so pan/zoom handlers can run between layer commits.
-        if (
-          progressive &&
-          epoch === this._convertEpoch &&
-          performance.now() - lastGroupYieldAt >=
-            AcTrView2d.PROGRESSIVE_OPEN_YIELD_BUDGET_MS
-        ) {
-          await yieldToEventLoop()
-          lastGroupYieldAt = performance.now()
-        }
+      // One INSERT can expand to children from multiple layers. Here we create one
+      // render entity per layer bucket but preserve the INSERT object id for all
+      // buckets, so selection/highlight still maps back to the same database object.
+      // Within each layer bucket, the object id remains unique in scene indexing.
+      const entity = new AcTrEntity(renderContext)
+      // Copy the INSERT matrix exactly — applyMatrix4 decomposes and drops
+      // reflections from mirrored block scales.
+      entity.matrix.copy(group.matrix)
+      entity.matrixAutoUpdate = false
+      entity.matrixWorldNeedsUpdate = true
+      entity.objectId = groupObjectId
+      entity.ownerId = group.ownerId
+      // If block-definition entities are on layer "0", this bucket now uses the layer
+      // of the block reference itself (effectiveLayerName).
+      entity.layerName = effectiveLayerName
+      entity.userData.insertLayerName = groupLayerName
+      entity.wcsBbox = aggregateSpatialBbox.clone()
+      const entityUserData = entity.userData as {
+        spatialIndexChildBoxes?: AcEdSpatialQueryResultItem[]
       }
-      group.dispose()
-
-      if (progressive) {
-        this.markProgressiveDirty()
-        this._progressiveOpenFit.afterGeometryBatch(() =>
-          this.getDrawingExtents()
-        )
-      } else {
-        this.markInteractiveOpenDirty()
+      if (!registeredChildIndex && lazyChildren) {
+        ;(
+          entity.userData as { lazySpatialChildren?: AcTrLazySpatialChildren }
+        ).lazySpatialChildren = lazyChildren
+        registeredChildIndex = true
+      } else if (!registeredChildIndex && groupChildBoxes.length > 0) {
+        entityUserData.spatialIndexChildBoxes = groupChildBoxes
+        registeredChildIndex = true
       }
-    } finally {
-      this._convertPhaseMs.handleGroup += performance.now() - t0
+
+      // Important:
+      // DO NOT USE spread operator when adding objects because it may be one very large array
+      // and can result in maximum call stack size exceeded
+      for (let i = 0; i < layerObjects.length; i++) {
+        entity.add(layerObjects[i])
+      }
+      entity.updateMatrixWorld(true)
+      this._layerAppearance.refreshTextMaterialsInObjectTree(entity)
+      const tAdd = performance.now()
+      this._scene.addEntity(entity, true)
+      this._convertPhaseMs.addEntity += performance.now() - tAdd
+      this.applySessionHiddenObjectState(groupObjectId)
+      entity.dispose()
+
+      // Progressive open hides the overlay at CONVERSION END while deferred
+      // INSERT finalize may still split many layers — time-budgeted yields
+      // so pan/zoom handlers can run between layer commits.
+      if (
+        progressive &&
+        epoch === this._convertEpoch &&
+        performance.now() - lastGroupYieldAt >=
+          AcTrView2d.PROGRESSIVE_OPEN_YIELD_BUDGET_MS
+      ) {
+        await yieldToEventLoop()
+        lastGroupYieldAt = performance.now()
+      }
     }
   }
 

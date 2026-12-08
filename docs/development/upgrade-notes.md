@@ -18,6 +18,10 @@ Hosts can listen to `initialSceneReady`, `openFailed`, and `openCancelled` on `A
 The open method's promise still returns the read result before scene readiness. Overlapping URL, file and new-document opens are now queued until the preceding initial scene is ready, fails, or is cancelled. Keep the viewer renderable and non-zero-sized beneath a host loading mask: a canvas that stays at width/height 0 fails with `openFailed` (`phase: 'timeout'`) after a short grace period so later queued opens are not blocked for the full readiness timeout. `openFailed.phase` distinguishes read, setup, render and timeout failures; `openCancelled.reason` explains supersession, close, disposal or a changed view. A newly created session with recovered content remains open even though its read result is `false`.
 :::
 
+::: info Text can load in the background after open
+`AcApOpenDatabaseOptions` gains `textLoading: 'blocking' | 'background'` (type `AcApTextLoadingMode`). `'blocking'` keeps the previous behavior and is the default for `AcApDocManager`, the CLI and export paths. With `'background'`, the open overlay hides as soon as linework is in the scene and text streams in afterwards; the new `open-text-loading` event bus event reports `{ loading: true, operationId }` and then `{ loading: false, operationId }` (same open id as `documentToBeOpened`). **`MlCadViewer` now defaults to `textLoading: 'background'`** and shows "Loading text" in the status bar; pass `text-loading="blocking"` to keep the old overlay. Ignored when `progressiveRendering` is on. `initialSceneReady` and the open queue still wait for deferred text — only the overlay / status bar become interactive early. Text also no longer waits for the whole preset font group, only for the fonts its text styles use (plus fallback fonts when the text has characters those do not cover). Code that read the scene right after the overlay hid should wait for `open-text-loading` `{ loading: false }` or `AcTrView2d.waitUntilIdle()` instead.
+:::
+
 ## 1.8.3: Options, PICKBOX, and default navigation quality
 
 ::: info Optional unbranded open-file progress

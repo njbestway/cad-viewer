@@ -18,6 +18,10 @@ title: '版本升级变更记录'
 打开方法的 Promise 仍会在场景就绪前返回读取结果。重叠的 URL、文件和新建文档操作现在会排队，直到前一个初始场景就绪、失败或取消。宿主遮罩下的查看器必须保持可渲染且宽高非 0：若画布宽高持续为 0，会在短暂宽限后以 `openFailed`（`phase: 'timeout'`）失败，以免后续排队打开被完整就绪超时卡住。`openFailed.phase` 区分读取、设置、渲染和超时失败；`openCancelled.reason` 说明被替代、关闭、销毁或视图变化。新建会话即使读取结果为 `false`，只要有恢复内容也会保持打开。
 :::
 
+::: info 打开后可在后台加载文字
+`AcApOpenDatabaseOptions` 新增 `textLoading: 'blocking' | 'background'`（类型 `AcApTextLoadingMode`）。`'blocking'` 保持原有行为，是 `AcApDocManager`、CLI 和导出路径的默认值。使用 `'background'` 时，线条进入场景后打开遮罩即隐藏，文字随后陆续显示；新增的事件总线事件 `open-text-loading` 先报告 `{ loading: true, operationId }`，再报告 `{ loading: false, operationId }`（与 `documentToBeOpened` 同一打开 id）。**`MlCadViewer` 现在默认使用 `textLoading: 'background'`**，并在状态栏显示"正在加载文字"；如需保留旧的遮罩行为，请传入 `text-loading="blocking"`。开启 `progressiveRendering` 时忽略此选项。`initialSceneReady` 与打开队列仍会等待延迟文字——仅遮罩/状态栏会提前进入可交互状态。文字也不再等待整组预设字体，只等待其文字样式实际使用的字体（以及文字中含有这些字体未覆盖的字符时所需的回退字体）。如果代码在遮罩隐藏后立即读取场景，请改为等待 `open-text-loading` `{ loading: false }` 或 `AcTrView2d.waitUntilIdle()`。
+:::
+
 ## 1.8.3：选项、PICKBOX 与默认导航质量
 
 ::: info 可选的无品牌开图进度
@@ -66,6 +70,7 @@ HTML 导出新增 **`enable3DNavigation`**（默认 **`false`**）。为 true �
 ::: info 可配置的鼠标绑定
 此版本还新增 `AcApSettings.mouseBindings`。内置手势保留原有操作。构造完整 `AcApSettings` 对象的代码必须添加 `mouseBindings`，例如 `mouseBindings: acapDefaultMouseBindings()`；使用 `Partial<AcApSettings>` 的代码无需更改。宿主可使用 `acapResolveMouseBindings` 校验部分默认设置，再传给 `configure`。保存的鼠标偏好优先于宿主默认值；在对话框中恢复内置默认值并保存后，它们会成为用户偏好。
 :::
+
 
 ## 1.8.2：导航与 UCS 偏好设置
 

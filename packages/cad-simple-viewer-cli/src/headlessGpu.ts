@@ -1,4 +1,4 @@
-import { type Browser, chromium } from 'playwright'
+import { type Browser, type BrowserContext, chromium } from 'playwright'
 
 /**
  * ANGLE / GL backend tried for headless WebGL, in preference order.
@@ -15,10 +15,23 @@ type GpuBackend =
   | 'swiftshader'
 
 export interface HeadlessGpuLaunch {
-  browser: Browser
+  /**
+   * Browser for non-persistent launches. `null` when launched with
+   * {@link LaunchHeadlessChromiumOptions.userDataDir} (Playwright exposes no
+   * Browser for persistent contexts).
+   */
+  browser: Browser | null
+  /**
+   * Persistent context when launched with `userDataDir`; its storage
+   * (IndexedDB font cache) survives across runs. `null` otherwise, and callers
+   * create their own context from {@link browser}.
+   */
+  context: BrowserContext | null
   /** UNMASKED_RENDERER_WEBGL string, or `unavailable`. */
   renderer: string
   backend: GpuBackend
+  /** Closes the browser or persistent context. */
+  close: () => Promise<void>
 }
 
 /**
@@ -63,8 +76,10 @@ function chromiumArgsForBackend(backend: GpuBackend): string[] {
   return [...shared, '--use-gl=angle', `--use-angle=${backend}`]
 }
 
-async function probeWebGlRenderer(browser: Browser): Promise<string> {
-  const page = await browser.newPage()
+async function probeWebGlRenderer(
+  target: Pick<BrowserContext, 'newPage'>
+): Promise<string> {
+  const page = await target.newPage()
   try {
     return await page.evaluate(() => {
       const canvas = document.createElement('canvas')
@@ -94,17 +109,53 @@ export interface LaunchHeadlessChromiumOptions {
    * When `false`, launches SwiftShader directly (no hardware probe).
    */
   useGpu?: boolean
+  /**
+   * Launch a persistent context backed by this profile directory, so browser
+   * storage (the IndexedDB font cache) survives across runs. Used to measure
+   * warm-cache opens.
+   */
+  userDataDir?: string
 }
 
-async function launchSwiftShader(
-  base: { headless: true; channel?: string }
+interface LaunchBase {
+  headless: true
+  channel?: string
+}
+
+/**
+ * Launches one Chromium instance for `backend`, persistent when
+ * `userDataDir` is set, and probes its WebGL renderer.
+ */
+async function launchBackend(
+  base: LaunchBase,
+  backend: GpuBackend,
+  userDataDir: string | undefined
 ): Promise<HeadlessGpuLaunch> {
-  const browser = await chromium.launch({
-    ...base,
-    args: chromiumArgsForBackend('swiftshader')
-  })
+  const args = chromiumArgsForBackend(backend)
+  if (userDataDir) {
+    const context = await chromium.launchPersistentContext(userDataDir, {
+      ...base,
+      args,
+      acceptDownloads: true
+    })
+    const renderer = await probeWebGlRenderer(context)
+    return {
+      browser: null,
+      context,
+      renderer,
+      backend,
+      close: () => context.close()
+    }
+  }
+  const browser = await chromium.launch({ ...base, args })
   const renderer = await probeWebGlRenderer(browser)
-  return { browser, renderer, backend: 'swiftshader' }
+  return {
+    browser,
+    context: null,
+    renderer,
+    backend,
+    close: () => browser.close()
+  }
 }
 
 /**
@@ -120,8 +171,9 @@ export async function launchHeadlessChromium(
   const channel = options.channel
   const platform = options.platform ?? process.platform
   const useGpu = options.useGpu !== false
-  const base = {
-    headless: true as const,
+  const userDataDir = options.userDataDir
+  const base: LaunchBase = {
+    headless: true,
     ...(channel ? { channel } : {})
   }
 
@@ -129,19 +181,22 @@ export async function launchHeadlessChromium(
     console.log(
       '[cad-simple-viewer-cli] GPU disabled; using software renderer (SwiftShader)'
     )
-    return launchSwiftShader(base)
+    return launchBackend(base, 'swiftshader', userDataDir)
   }
 
   let software: HeadlessGpuLaunch | undefined
   const skipped: string[] = []
 
   for (const backend of gpuBackendOrder(platform)) {
-    let browser: Browser
+    // A persistent profile directory can only be held by one browser, so
+    // drop the kept software candidate before trying the next backend.
+    if (userDataDir && software) {
+      await software.close().catch(() => undefined)
+      software = undefined
+    }
+    let launch: HeadlessGpuLaunch
     try {
-      browser = await chromium.launch({
-        ...base,
-        args: chromiumArgsForBackend(backend)
-      })
+      launch = await launchBackend(base, backend, userDataDir)
     } catch (error) {
       skipped.push(
         `${backend} (${error instanceof Error ? error.message : String(error)})`
@@ -149,25 +204,25 @@ export async function launchHeadlessChromium(
       continue
     }
 
-    const renderer = await probeWebGlRenderer(browser)
+    const renderer = launch.renderer
     if (renderer === 'unavailable') {
       skipped.push(`${backend} (no WebGL)`)
-      await browser.close().catch(() => undefined)
+      await launch.close().catch(() => undefined)
       continue
     }
 
     if (!isSoftwareWebGlRenderer(renderer)) {
       if (software) {
-        await software.browser.close().catch(() => undefined)
+        await software.close().catch(() => undefined)
       }
-      return { browser, renderer, backend }
+      return launch
     }
 
     skipped.push(`${backend} (${renderer})`)
     if (!software) {
-      software = { browser, renderer, backend }
+      software = launch
     } else {
-      await browser.close().catch(() => undefined)
+      await launch.close().catch(() => undefined)
     }
   }
 
@@ -183,5 +238,5 @@ export async function launchHeadlessChromium(
   console.log(
     '[cad-simple-viewer-cli] no hardware WebGL; falling back to SwiftShader'
   )
-  return launchSwiftShader(base)
+  return launchBackend(base, 'swiftshader', userDataDir)
 }

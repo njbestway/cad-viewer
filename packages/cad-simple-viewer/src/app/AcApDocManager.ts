@@ -841,8 +841,18 @@ export class AcApDocManager {
       const view = this.openProgressView
       // Progressive open hides at CONVERSION END (see-through path) and does
       // not use this gate. Default open keeps "Rendering drawing ..." until
-      // entity convert and deferred glyph jobs both finish.
-      return view.isProcessingEntities
+      // entity convert and deferred glyph jobs both finish; background text
+      // loading releases the overlay once linework is converted.
+      return view.backgroundTextLoading
+        ? view.isConvertingEntities
+        : view.isProcessingEntities
+    })
+    this._openFileProgress.setTextBusyGate(() => {
+      const view = this.openProgressView
+      // Only `textLoading: 'background'` reports post-overlay text status.
+      // Progressive open already hides at CONVERSION END while linework may
+      // still convert — do not mislabel that as "Loading text".
+      return view.backgroundTextLoading && view.isProcessingEntities
     })
     this._openFileProgress.setOnHidden(() => this.onOpenProgressHidden())
     this._busyIndicator = new AcApBusyIndicator(busyHost)
@@ -1653,9 +1663,19 @@ export class AcApDocManager {
       const pending = this._pendingOpenScene
       const doc = pending?.doc ?? this.context.doc
       await this._openFileProgress.beginOpen(doc.database)
-      if (pending && this.isOpenCancelled(pending)) return false
+      if (pending && this.isOpenCancelled(pending)) {
+        this.releaseOpenTextHold()
+        return false
+      }
       const isSuccess = await doc.openUri(url, options)
-      if (pending && this.isOpenCancelled(pending)) return false
+      if (pending && this.isOpenCancelled(pending)) {
+        this.releaseOpenTextHold()
+        return false
+      }
+      // OPENPROF: record the true end of `db.read` before framing / idle waits.
+      this._openFileProfiler.noteReadEnd(
+        (pending?.view ?? this.context.view) as unknown as AcTrView2d
+      )
       const recovered = this.onAfterOpenDocument(
         isSuccess,
         options,
@@ -1668,6 +1688,7 @@ export class AcApDocManager {
     } catch (error) {
       this.failOpenScene('setup', error)
       this._openFileProfiler.cancel()
+      this.releaseOpenTextHold()
       if (created) {
         await this.closeFailedOpenSession(openingDoc)
       }
@@ -1723,9 +1744,19 @@ export class AcApDocManager {
       const pending = this._pendingOpenScene
       const doc = pending?.doc ?? this.context.doc
       await this._openFileProgress.beginOpen(doc.database)
-      if (pending && this.isOpenCancelled(pending)) return false
+      if (pending && this.isOpenCancelled(pending)) {
+        this.releaseOpenTextHold()
+        return false
+      }
       const isSuccess = await doc.openDocument(fileName, content, options)
-      if (pending && this.isOpenCancelled(pending)) return false
+      if (pending && this.isOpenCancelled(pending)) {
+        this.releaseOpenTextHold()
+        return false
+      }
+      // OPENPROF: record the true end of `db.read` before framing / idle waits.
+      this._openFileProfiler.noteReadEnd(
+        (pending?.view ?? this.context.view) as unknown as AcTrView2d
+      )
       const recovered = this.onAfterOpenDocument(
         isSuccess,
         options,
@@ -1738,6 +1769,7 @@ export class AcApDocManager {
     } catch (error) {
       this.failOpenScene('setup', error)
       this._openFileProfiler.cancel()
+      this.releaseOpenTextHold()
       if (created) {
         await this.closeFailedOpenSession(openingDoc)
       }
@@ -2005,9 +2037,12 @@ export class AcApDocManager {
       ? this.baseUrl
       : `${this.baseUrl}/`
     const templateUrl = `${baseUrl}${DEFAULT_NEW_DRAWING_TEMPLATE}`
+    // Blank template has no text — keep blocking so editor defaults that set
+    // `textLoading: 'background'` do not arm hold/status for NEW.
     const openOptions = this.setOptions({
       ...options,
-      mode: AcEdOpenMode.Write
+      mode: AcEdOpenMode.Write,
+      textLoading: 'blocking'
     })
     const created = await this.ensureOpenSession()
     this.beginOpenProgress()
@@ -2024,9 +2059,15 @@ export class AcApDocManager {
       const pending = this._pendingOpenScene
       const doc = pending?.doc ?? this.context.doc
       await this._openFileProgress.beginOpen(doc.database)
-      if (pending && this.isOpenCancelled(pending)) return false
+      if (pending && this.isOpenCancelled(pending)) {
+        this.releaseOpenTextHold()
+        return false
+      }
       const isSuccess = await doc.openUri(templateUrl, openOptions)
-      if (pending && this.isOpenCancelled(pending)) return false
+      if (pending && this.isOpenCancelled(pending)) {
+        this.releaseOpenTextHold()
+        return false
+      }
       if (isSuccess) {
         doc.resetNewDocumentIdentity()
       }
@@ -2042,6 +2083,7 @@ export class AcApDocManager {
     } catch (error) {
       this.failOpenScene('setup', error)
       this._openFileProfiler.cancel()
+      this.releaseOpenTextHold()
       if (created) {
         await this.closeFailedOpenSession(openingDoc)
       }
@@ -2846,6 +2888,15 @@ export class AcApDocManager {
     this._openFileProgress.setSeeThroughOverlay(
       options?.progressiveRendering ?? false
     )
+    // Progressive open already hides at CONVERSION END; do not also arm
+    // background-text status / hold (would mis-report linework as text).
+    const backgroundText =
+      options?.textLoading === 'background' && !options?.progressiveRendering
+    this.openProgressView.backgroundTextLoading = backgroundText
+    // Background text: keep text layout off the main thread until db.read
+    // has streamed every entity, so the first frame is not pushed out by text
+    // work once fonts arrive mid-read. Released in onAfterOpenDocument.
+    this.openProgressView.holdDeferredGeometry = backgroundText
     // Headless HTML export: convert off layers once, skip pick indexes, and
     // optionally skip cooperative yields that only matter for an interactive UI.
     this.openProgressView.convertInvisibleLayers =
@@ -2864,6 +2915,21 @@ export class AcApDocManager {
     // OPENPROF: start stage timings before db.read / entity flush.
     this._openFileProfiler.begin(this.context.doc.database)
     return operationId
+  }
+
+  /**
+   * Lets deferred text jobs held during `db.read` run
+   * ({@link AcTrView2d.holdDeferredGeometry}). Safe to call more than once.
+   *
+   * Prefer the explicit open canvas (or {@link _pendingOpenScene}) over
+   * {@link openProgressView}: in `textLoading: 'background'` the overlay can
+   * hide and clear {@link _openingSession} while `db.read` is still holding
+   * text, and a later `activateDocument` would make `openProgressView` point
+   * at a different canvas.
+   */
+  private releaseOpenTextHold(view?: AcTrView2d) {
+    const target = view ?? this._pendingOpenScene?.view ?? this.openProgressView
+    target.holdDeferredGeometry = false
   }
 
   /**
@@ -2893,6 +2959,7 @@ export class AcApDocManager {
      */
     operationId: number = this._openFileProgress.operationId
   ) {
+    this.releaseOpenTextHold()
     const recoveredPartialContent =
       !isSuccess && this.hasRecoverablePartialContent()
     if (isSuccess || recoveredPartialContent) {
@@ -2971,7 +3038,10 @@ export class AcApDocManager {
       let initialFraming = Promise.resolve()
       const pending = this._pendingOpenScene
       const startExtentsFit = () => {
-        if (progressiveRendering) {
+        // Background text loading hands the canvas to the user before the
+        // final (text-aware) fit; track the fit so a pan/zoom by the user
+        // cancels it instead of being overridden when text lands.
+        if (progressiveRendering || options?.textLoading === 'background') {
           view.beginProgressiveOpenFit()
         }
         initialFraming = new Promise<void>(resolve => {
@@ -3167,6 +3237,9 @@ export class AcApDocManager {
   private cancelOpenScene(reason: AcApOpenCancelledEventArgs['reason']): void {
     const pending = this._pendingOpenScene
     if (!pending) return
+    // Release on the pending canvas before dropping `_pendingOpenScene`, so
+    // `releaseOpenTextHold` cannot fall back to the wrong active view.
+    this.releaseOpenTextHold(pending.view)
     this._pendingOpenScene = undefined
     pending.abort.abort()
     pending.settle()
@@ -3188,6 +3261,7 @@ export class AcApDocManager {
   ): void {
     const pending = this._pendingOpenScene
     if (!pending) return
+    this.releaseOpenTextHold(pending.view)
     this._pendingOpenScene = undefined
     pending.abort.abort()
     pending.settle()
@@ -3360,10 +3434,10 @@ export class AcApDocManager {
   /**
    * Drops deprecated {@link AcApOpenDatabaseOptions.waitForTextGeometry}.
    *
-   * Both stages of progressive rendering — mid-open paints, and whether the
-   * open overlay waits for deferred text — are controlled by
-   * `progressiveRendering`. The old flag is stripped so it cannot be forwarded
-   * into `db.read`.
+   * Mid-open paints stay under `progressiveRendering`. Whether the open
+   * overlay waits for deferred text is now {@link AcApOpenDatabaseOptions.textLoading}
+   * (and progressive open already hides at CONVERSION END). The old flag is
+   * stripped so it cannot be forwarded into `db.read`.
    */
   private stripDeprecatedWaitForTextGeometry(options: AcApOpenDatabaseOptions) {
     if (options.waitForTextGeometry == null) {
@@ -3372,7 +3446,7 @@ export class AcApDocManager {
     delete options.waitForTextGeometry
     console.warn(
       '[AcApDocManager] Ignoring deprecated open option waitForTextGeometry; ' +
-        'both stages of progressive rendering are controlled by progressiveRendering.'
+        'use textLoading (and progressiveRendering for mid-open paints) instead.'
     )
   }
 

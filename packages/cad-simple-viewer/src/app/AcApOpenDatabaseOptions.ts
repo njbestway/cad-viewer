@@ -20,6 +20,12 @@ export enum AcApOpenViewMode {
 }
 
 /**
+ * Whether the open-file overlay waits for text geometry
+ * ({@link AcApOpenDatabaseOptions.textLoading}).
+ */
+export type AcApTextLoadingMode = 'blocking' | 'background'
+
+/**
  * Open-time system-variable overrides.
  *
  * Extends {@link AcDbOpenDatabaseOptions.sysVars} so colour sysvars such as
@@ -103,6 +109,22 @@ export interface AcApOpenDatabaseOptions extends Omit<
    */
   progressiveRendering?: boolean
 
+  /**
+   * Whether the open-file overlay waits for text.
+   *
+   * - `'blocking'` (default): the overlay stays up until text geometry is
+   *   drawn too ({@link AcTrView2d.isProcessingEntities}).
+   * - `'background'`: the overlay hides as soon as linework is in the scene
+   *   ({@link AcTrView2d.isConvertingEntities}); text, which may still be
+   *   waiting for font downloads, keeps streaming in while the user can
+   *   already pan and zoom. Progress is reported on the `open-text-loading`
+   *   event bus event.
+   *
+   * Ignored when {@link progressiveRendering} is on (that mode already hides
+   * the overlay at conversion end). Headless callers that need a complete
+   * scene should keep `'blocking'` or wait via {@link AcTrView2d.waitUntilIdle}.
+   */
+  textLoading?: AcApTextLoadingMode
   /**
    * @deprecated Ignored. Both stages of progressive rendering — mid-open
    * paints during entity convert, and whether the open overlay waits for

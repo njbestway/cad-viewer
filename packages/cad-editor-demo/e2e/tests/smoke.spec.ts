@@ -148,6 +148,12 @@ test('footer 3D navigation keeps the ViewCube and returns to XY when disabled', 
 }) => {
   await page.goto('/')
   await uploadFixture(page, fixturePath)
+  const canvas = page.locator('.ml-cad-container canvas').first()
+  await expect(canvas).toBeVisible()
+  // Background text loading hides the overlay before fonts finish; wait until
+  // open chrome is gone so a late fit cannot fight the orbit gesture.
+  await expect(page.locator('.ml-ccl-overlay:visible')).toHaveCount(0)
+  await expect(page.locator('.ml-progress-text')).toBeHidden()
   const button = page.locator('.ml-orbit-mode-button')
   const cube = page.locator('.ml-viewcube-compass')
   await expect(button).toHaveAttribute('aria-pressed', 'false')
@@ -168,17 +174,15 @@ test('footer 3D navigation keeps the ViewCube and returns to XY when disabled', 
         zoom: view.internalCamera.zoom
       }
     })
-  const canvas = page.locator('.ml-cad-container canvas').first()
   const box = await canvas.boundingBox()
   if (!box) throw new Error('Canvas bounding box is unavailable')
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  // Keep clear of the ViewCube (top-right) and UCS icon (bottom-left).
+  const x = box.x + box.width * 0.45
+  const y = box.y + box.height * 0.55
+  await page.mouse.move(x, y)
   await page.mouse.down({ button: 'right' })
   // From Top, dragging down reaches the polar limit instead of tilting.
-  await page.mouse.move(
-    box.x + box.width / 2 + 80,
-    box.y + box.height / 2 - 40,
-    { steps: 8 }
-  )
+  await page.mouse.move(x + 120, y - 80, { steps: 12 })
   await page.mouse.up({ button: 'right' })
   await expect
     .poll(async () => (await cameraState()).direction[2])

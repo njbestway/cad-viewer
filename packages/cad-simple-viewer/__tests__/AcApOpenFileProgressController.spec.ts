@@ -445,4 +445,78 @@ describe('AcApOpenFileProgressController', () => {
 
     jest.useRealTimers()
   })
+  it('reports background text loading after the overlay hides', () => {
+    jest.useFakeTimers()
+    let textBusy = true
+    controller.setTextBusyGate(() => textBusy)
+
+    controller.handle({
+      database: createDatabase(),
+      percentage: 100,
+      stage: 'CONVERSION',
+      subStage: 'END',
+      subStageStatus: 'END'
+    })
+
+    expect(progress.hide).toHaveBeenCalledTimes(1)
+    expect(mockEventBusEmit).toHaveBeenCalledWith('open-text-loading', {
+      loading: true,
+      operationId: controller.operationId
+    })
+
+    jest.advanceTimersByTime(200)
+    expect(mockEventBusEmit).not.toHaveBeenCalledWith('open-text-loading', {
+      loading: false,
+      operationId: controller.operationId
+    })
+
+    textBusy = false
+    jest.advanceTimersByTime(200)
+    expect(mockEventBusEmit).toHaveBeenCalledWith('open-text-loading', {
+      loading: false,
+      operationId: controller.operationId
+    })
+
+    jest.useRealTimers()
+  })
+
+  it('does not report text loading when text is already done', () => {
+    controller.setTextBusyGate(() => false)
+
+    controller.handle({
+      database: createDatabase(),
+      percentage: 100,
+      stage: 'CONVERSION',
+      subStage: 'END',
+      subStageStatus: 'END'
+    })
+
+    expect(progress.hide).toHaveBeenCalledTimes(1)
+    expect(mockEventBusEmit).not.toHaveBeenCalledWith(
+      'open-text-loading',
+      expect.anything()
+    )
+  })
+
+  it('reset ends a pending text loading report', () => {
+    jest.useFakeTimers()
+    controller.setTextBusyGate(() => true)
+    controller.handle({
+      database: createDatabase(),
+      percentage: 100,
+      stage: 'CONVERSION',
+      subStage: 'END',
+      subStageStatus: 'END'
+    })
+    const operationId = controller.operationId
+    mockEventBusEmit.mockClear()
+
+    controller.reset()
+
+    expect(mockEventBusEmit).toHaveBeenCalledWith('open-text-loading', {
+      loading: false,
+      operationId
+    })
+    jest.useRealTimers()
+  })
 })

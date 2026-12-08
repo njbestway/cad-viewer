@@ -75,6 +75,10 @@ export interface AcApOpenFileProfileSnapshot {
     mtextCount: number
     shapeCount: number
     sharedGlyphDrawCount: number
+    /** Text-bearing INSERTs whose linework committed before their text. */
+    insertsSplit: number
+    /** Text-bearing INSERTs that could not be split and waited whole. */
+    insertsDeferredWhole: number
     fontPreload?: {
       critical: string[]
       workerWarm?: string[]
@@ -86,6 +90,59 @@ export interface AcApOpenFileProfileSnapshot {
   }
   /** Merged mtext-renderer TextRenderProfiler snapshot when OPENPROF enabled. */
   mtextProfile?: TextRenderProfileSnapshot
+  /**
+   * Wall-clock milestones in ms from open start. Unlike the cumulative
+   * convert-phase timers these never overlap, so they answer "when could the
+   * user see / use the drawing".
+   */
+  milestones?: AcApOpenFileMilestones
+  /** Font files fetched during the open (from Resource Timing). */
+  fonts?: AcApOpenFileFontFetch[]
+  /** WebGL stats of the last frame rendered after the open went idle. */
+  render?: {
+    drawCalls: number
+    triangles: number
+    lines: number
+    geometries: number
+  }
+}
+
+/**
+ * Wall-clock open milestones, all in ms since the open started.
+ */
+export interface AcApOpenFileMilestones {
+  /** `db.read` resolved (parse + DWG→AcDb conversion finished). */
+  readEndMs: number
+  /**
+   * Entity convert queue drained: all linework is in the scene; deferred
+   * glyph / INSERT-with-text jobs may still be running.
+   */
+  lineworkCompleteMs: number
+  /** Everything, including deferred text geometry, is in the scene. */
+  textCompleteMs: number
+  /**
+   * Wall time spent in the serial convert drain (scene conversion). Part of
+   * it overlaps `db.read` because ENTITY chunks are converted as they append.
+   */
+  convertDrainMs: number
+  /** Convert-drain wall time that happened before `db.read` resolved. */
+  convertDrainDuringReadMs: number
+  /** Main-thread long tasks (>50 ms), when the browser reports them. */
+  longTasks?: { count: number; totalMs: number }
+}
+
+/**
+ * One font file fetched while a drawing was opening.
+ */
+export interface AcApOpenFileFontFetch {
+  /** File name (last URL segment). */
+  name: string
+  /** Request start, ms since open start. */
+  startMs: number
+  /** Response end, ms since open start. */
+  endMs: number
+  /** Bytes over the wire (0 when served from HTTP cache or not exposed). */
+  transferBytes: number
 }
 
 /**
@@ -116,6 +173,11 @@ export class AcApOpenFileProfiler {
   private _progressListener?: (args: AcDbProgressdEventArgs) => void
   private _database?: AcDbDatabase
   private _finishScheduled = false
+  private _lineworkCompleteMs = 0
+  private _convertDrainAtReadEndMs = 0
+  private _longTaskObserver?: PerformanceObserver
+  private _longTaskCount = 0
+  private _longTaskMs = 0
 
   /**
    * Returns the most recent completed open-file profile, if any.
@@ -160,7 +222,9 @@ export class AcApOpenFileProfiler {
     this._activeStage = undefined
     this._activeStageStartedAt = 0
     this._database = database
-
+    this._lineworkCompleteMs = 0
+    this._convertDrainAtReadEndMs = 0
+    this.startLongTaskObserver()
     AcDbRenderingCache.resetProfile()
     AcDbRenderingCache.profiling = true
 
@@ -184,6 +248,26 @@ export class AcApOpenFileProfiler {
   }
 
   /**
+   * Records the true end of `db.read`, before any framing or idle wait.
+   *
+   * Also snapshots how much scene conversion had already run: ENTITY chunks
+   * are converted as they append, so part of the scene convert is inside the
+   * read. Idempotent; the first call wins.
+   *
+   * @param view - Active 2d view
+   */
+  noteReadEnd(view: AcTrView2d): void {
+    if (!this._active || this._readEndMs > 0) {
+      return
+    }
+    this._readEndMs = performance.now()
+    this._convertDrainAtReadEndMs = view.peekConvertDrainMs()
+    if (!view.isConvertingEntities) {
+      this._lineworkCompleteMs = this._readEndMs
+    }
+  }
+
+  /**
    * Marks the end of `db.read` / document open await and schedules the report
    * once the view has finished converting entities.
    *
@@ -193,8 +277,74 @@ export class AcApOpenFileProfiler {
     if (!this._active) {
       return
     }
-    this._readEndMs = performance.now()
+    this.noteReadEnd(view)
     this.scheduleReport(view)
+  }
+
+  /**
+   * Counts main-thread long tasks during the open. No-op where the browser
+   * does not support the `longtask` entry type (e.g. Node, Firefox).
+   */
+  private startLongTaskObserver(): void {
+    this._longTaskCount = 0
+    this._longTaskMs = 0
+    if (
+      typeof PerformanceObserver === 'undefined' ||
+      !PerformanceObserver.supportedEntryTypes?.includes('longtask')
+    ) {
+      return
+    }
+    try {
+      this._longTaskObserver = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          this._longTaskCount++
+          this._longTaskMs += entry.duration
+        }
+      })
+      this._longTaskObserver.observe({ type: 'longtask' })
+    } catch {
+      this._longTaskObserver = undefined
+    }
+  }
+
+  private stopLongTaskObserver(): void {
+    this._longTaskObserver?.disconnect()
+    this._longTaskObserver = undefined
+  }
+
+  /**
+   * Font files fetched since the open started, from Resource Timing.
+   */
+  private collectFontFetches(): AcApOpenFileFontFetch[] {
+    if (
+      typeof performance === 'undefined' ||
+      typeof performance.getEntriesByType !== 'function'
+    ) {
+      return []
+    }
+    const fontFile = /\.(shx|ttf|otf|woff2?)(\?|$)/i
+    const result: AcApOpenFileFontFetch[] = []
+    for (const entry of performance.getEntriesByType('resource')) {
+      const resource = entry as PerformanceResourceTiming
+      if (resource.startTime < this._t0 || !fontFile.test(resource.name)) {
+        continue
+      }
+      let name = resource.name
+      try {
+        name = decodeURIComponent(
+          new URL(resource.name).pathname.split('/').pop() ?? resource.name
+        )
+      } catch {
+        // keep the raw URL
+      }
+      result.push({
+        name,
+        startMs: resource.startTime - this._t0,
+        endMs: resource.responseEnd - this._t0,
+        transferBytes: resource.transferSize ?? 0
+      })
+    }
+    return result.sort((a, b) => a.startMs - b.startMs)
   }
 
   /**
@@ -202,6 +352,7 @@ export class AcApOpenFileProfiler {
    */
   cancel(): void {
     this.detachProgressListener()
+    this.stopLongTaskObserver()
     if (this._active) {
       AcDbRenderingCache.profiling = false
     }
@@ -263,11 +414,18 @@ export class AcApOpenFileProfiler {
   private async waitForIdle(view: AcTrView2d): Promise<void> {
     // Allow any synchronously queued addEntity calls to bump the counter.
     await Promise.resolve()
+    const noteLinework = () => {
+      if (this._lineworkCompleteMs === 0 && !view.isConvertingEntities) {
+        this._lineworkCompleteMs = performance.now()
+      }
+    }
+    noteLinework()
     if (!view.isProcessingEntities) {
       return
     }
     await new Promise<void>(resolve => {
       const poll = () => {
+        noteLinework()
         if (!view.isProcessingEntities) {
           resolve()
           return
@@ -327,6 +485,8 @@ export class AcApOpenFileProfiler {
           mtextCount: convertPhaseRaw.mtextCount ?? 0,
           shapeCount: convertPhaseRaw.shapeCount ?? 0,
           sharedGlyphDrawCount,
+          insertsSplit: convertPhaseRaw.insertsSplit ?? 0,
+          insertsDeferredWhole: convertPhaseRaw.insertsDeferredWhole ?? 0,
           fontPreload: convertPhaseRaw.fontPreload
         }
       : undefined
@@ -344,6 +504,31 @@ export class AcApOpenFileProfiler {
       .filter(([, stats]) => stats.durationMs > 0)
       .sort((a, b) => b[1].durationMs - a[1].durationMs)
       .map(([name, stats]) => ({ name, durationMs: stats.durationMs }))
+
+    const sinceOpen = (at: number) => Math.max(0, at - this._t0)
+    const convertDrainMs = convertPhaseRaw?.convertDrain ?? 0
+    const milestones: AcApOpenFileMilestones = {
+      readEndMs: readMs,
+      lineworkCompleteMs: sinceOpen(
+        this._lineworkCompleteMs > 0 ? this._lineworkCompleteMs : convertEndMs
+      ),
+      textCompleteMs: totalMs,
+      convertDrainMs,
+      convertDrainDuringReadMs: Math.min(
+        convertDrainMs,
+        this._convertDrainAtReadEndMs
+      ),
+      ...(this._longTaskObserver
+        ? {
+            longTasks: {
+              count: this._longTaskCount,
+              totalMs: this._longTaskMs
+            }
+          }
+        : {})
+    }
+    const fonts = this.collectFontFetches()
+    const render = this.collectRenderStats(view)
 
     const snapshot: AcApOpenFileProfileSnapshot = {
       collectedAt: Date.now(),
@@ -372,7 +557,10 @@ export class AcApOpenFileProfiler {
         yieldCount: progressiveStats.yieldCount
       },
       convertPhase,
-      mtextProfile
+      mtextProfile,
+      milestones,
+      fonts,
+      ...(render ? { render } : {})
     }
     AcApOpenFileProfiler._lastSnapshot = snapshot
 
@@ -393,7 +581,26 @@ export class AcApOpenFileProfiler {
       `  db.read:            ${readMs.toFixed(0)} ms  (${pct(readMs, totalMs)})`,
       `    PARSE:            ${parseMs.toFixed(0)} ms  (${pct(parseMs, readMs)} of read)`,
       `    ENTITY flush:     ${entityMs.toFixed(0)} ms  (${pct(entityMs, readMs)} of read)`,
-      `  scene convert:      ${convertMs.toFixed(0)} ms  (${pct(convertMs, totalMs)})`
+      `  scene convert:      ${convertMs.toFixed(0)} ms  (${pct(convertMs, totalMs)})`,
+      '--- milestones (wall clock since open start) ---',
+      `  read end:           ${milestones.readEndMs.toFixed(0)} ms`,
+      `  linework complete:  ${milestones.lineworkCompleteMs.toFixed(0)} ms`,
+      `  text complete:      ${milestones.textCompleteMs.toFixed(0)} ms`,
+      `  convert drain:      ${milestones.convertDrainMs.toFixed(0)} ms (${milestones.convertDrainDuringReadMs.toFixed(0)} ms of it inside db.read)`,
+      ...(milestones.longTasks
+        ? [
+            `  long tasks:         ${milestones.longTasks.count} totalling ${milestones.longTasks.totalMs.toFixed(0)} ms`
+          ]
+        : []),
+      ...(render
+        ? [
+            `  last frame:         ${render.drawCalls} draw calls, ${render.triangles} triangles, ${render.lines} lines, ${render.geometries} geometries`
+          ]
+        : []),
+      ...fonts.map(
+        font =>
+          `  font ${font.name}: ${font.startMs.toFixed(0)} → ${font.endMs.toFixed(0)} ms (${(font.transferBytes / 1024).toFixed(0)} KB)`
+      )
     ]
 
     if (convertPhase) {
@@ -401,11 +608,10 @@ export class AcApOpenFileProfiler {
         `    finishGeometry:   ${convertPhase.finishGeometryMs.toFixed(0)} ms (cumulative wall across jobs)`,
         `      asyncDraw:      ${convertPhase.finishGeometryAsyncDrawMs.toFixed(0)} ms (cumulative work; may exceed wall @ concurrency)`,
         `      queueWait:      ${convertPhase.finishGeometryQueueWaitMs.toFixed(0)} ms cumulative` +
-          ` (avg ${(
-            convertPhase.glyphEntityCount > 0
-              ? convertPhase.finishGeometryQueueWaitMs /
-                convertPhase.glyphEntityCount
-              : 0
+          ` (avg ${(convertPhase.glyphEntityCount > 0
+            ? convertPhase.finishGeometryQueueWaitMs /
+              convertPhase.glyphEntityCount
+            : 0
           ).toFixed(0)} ms/job enqueue→start)`,
         `      glyphEntities:  ${convertPhase.glyphEntityCount} (mtext=${convertPhase.mtextCount} shape=${convertPhase.shapeCount} sharedGlyphDraws=${convertPhase.sharedGlyphDrawCount})`,
         `    handleGroup:      ${convertPhase.handleGroupMs.toFixed(0)} ms (cumulative)`,
@@ -485,6 +691,61 @@ export class AcApOpenFileProfiler {
       }
     } catch {
       // optional
+    }
+  }
+
+  /**
+   * Recaptures the WebGL frame stats into the last snapshot.
+   *
+   * The snapshot is published as soon as the scene goes idle, which in a
+   * headless or render-on-demand view can precede the first real frame; the
+   * CLI calls this once after a paint so draw calls / triangles are filled in.
+   *
+   * @param view - Active 2d view
+   * @returns False when there is no snapshot or no WebGL renderer
+   */
+  static captureRenderStats(view: AcTrView2d): boolean {
+    const snapshot = AcApOpenFileProfiler._lastSnapshot
+    if (!snapshot) {
+      return false
+    }
+    try {
+      const info = view.renderer?.internalRenderer?.info
+      if (!info?.render) {
+        return false
+      }
+      snapshot.render = {
+        drawCalls: info.render.calls,
+        triangles: info.render.triangles,
+        lines: info.render.lines,
+        geometries: info.memory.geometries
+      }
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /**
+   * Draw-call / primitive counts of the most recent WebGL frame. Returns
+   * `undefined` when the view has no real WebGL renderer (unit tests, export).
+   */
+  private collectRenderStats(
+    view: AcTrView2d
+  ): AcApOpenFileProfileSnapshot['render'] {
+    try {
+      const info = view.renderer?.internalRenderer?.info
+      if (!info?.render) {
+        return undefined
+      }
+      return {
+        drawCalls: info.render.calls,
+        triangles: info.render.triangles,
+        lines: info.render.lines,
+        geometries: info.memory.geometries
+      }
+    } catch {
+      return undefined
     }
   }
 

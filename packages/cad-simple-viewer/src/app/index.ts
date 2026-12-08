@@ -23,7 +23,10 @@ export type {
   AcApOpenDatabaseOptions,
   AcApOpenSysVars
 } from './AcApOpenDatabaseOptions.js'
-export { AcApOpenViewMode } from './AcApOpenDatabaseOptions.js'
+export {
+  AcApOpenViewMode,
+  type AcApTextLoadingMode
+} from './AcApOpenDatabaseOptions.js'
 export type {
   AcApOpenDocumentDefaultsResolver,
   AcApOpenFileDialogOptions

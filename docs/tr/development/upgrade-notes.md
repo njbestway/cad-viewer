@@ -18,6 +18,10 @@ Hostlar `AcApDocManager.events` üzerindeki `initialSceneReady`, `openFailed` ve
 Açma yönteminin Promise sonucu, eskisi gibi sahne hazır olmadan okuma sonucunu döndürür. Çakışan URL, dosya ve yeni belge açma işlemleri, önceki ilk sahne hazır olana, başarısız olana veya iptal edilene kadar sıraya alınır. Hostun yükleme katmanı altında görüntüleyiciyi çizilebilir ve sıfır olmayan boyutta tutun: genişlik/yükseklik 0’da kalan bir tuval, kısa bir süre sonra `openFailed` (`phase: 'timeout'`) ile başarısız olur; böylece kuyruktaki sonraki açmalar tam hazır olma zaman aşımı boyunca bloke olmaz. `openFailed.phase` okuma, kurulum, çizim ve zaman aşımı hatalarını; `openCancelled.reason` ise yerine geçme, kapatma, kaldırma veya görünüm değişikliğini ayırır. Yeni bir oturumda içerik kurtarılmışsa okuma sonucu `false` olsa bile oturum açık kalır.
 :::
 
+::: info Metinler açılıştan sonra arka planda yüklenebilir
+`AcApOpenDatabaseOptions`, `textLoading: 'blocking' | 'background'` seçeneğini (tür `AcApTextLoadingMode`) kazanır. `'blocking'` önceki davranışı korur ve `AcApDocManager`, CLI ve dışa aktarma yolları için varsayılandır. `'background'` ile açılış katmanı, çizgi geometrisi sahneye girer girmez gizlenir ve metinler ardından gelir; yeni olay veri yolu olayı `open-text-loading` önce `{ loading: true, operationId }`, sonra `{ loading: false, operationId }` bildirir (`documentToBeOpened` ile aynı açılış kimliği). **`MlCadViewer` artık varsayılan olarak `textLoading: 'background'` kullanır** ve durum çubuğunda "Metinler yükleniyor" gösterir; eski katmanı korumak için `text-loading="blocking"` geçirin. `progressiveRendering` açıksa yok sayılır. `initialSceneReady` ve açılış kuyruğu hâlâ ertelenmiş metni bekler; yalnızca katman / durum çubuğu erken etkileşime açılır. Metinler ayrıca artık tüm hazır yazı tipi grubunu beklemez, yalnızca metin stillerinin gerçekten kullandığı yazı tiplerini (ve metin bunların kapsamadığı karakterler içeriyorsa yedek yazı tiplerini) bekler. Katman gizlendikten hemen sonra sahneyi okuyan kod bunun yerine `open-text-loading` `{ loading: false }` veya `AcTrView2d.waitUntilIdle()` beklemelidir.
+:::
+
 ## 1.8.3: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
 ::: info İsteğe bağlı markasız dosya açma ilerlemesi
@@ -66,6 +70,7 @@ Eski her zaman sadeleştirme varsayılanına bağlı ana bilgisayarlar:
 ::: info Yapılandırılabilir fare atamaları
 Bu sürüm ayrıca `AcApSettings.mouseBindings` ayarını ekler. Yerleşik hareketler önceki denetimleri korur. Tam bir `AcApSettings` nesnesi oluşturan kod `mouseBindings` eklemelidir; örneğin `mouseBindings: acapDefaultMouseBindings()`. `Partial<AcApSettings>` kullanan kodun değişmesi gerekmez. Ana bilgisayarlar kısmi varsayılanları `configure` öğesine vermeden önce `acapResolveMouseBindings` ile doğrulayabilir. Kaydedilmiş fare tercihleri ana bilgisayar varsayılanlarından önceliklidir; iletişim kutusunda yerleşik varsayılanlar geri yüklenip kaydedildiğinde bunlar kullanıcı tercihi olur.
 :::
+
 
 ## 1.8.2: Gezinme ve UCS tercihleri
 
