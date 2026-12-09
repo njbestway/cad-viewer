@@ -569,6 +569,10 @@ export default {
     style: 'Zadejte styl šrafování',
     associative: 'Zadejte asociativitu',
     separate: 'Vytvořit samostatné šrafy?',
+    boundaryTooComplex:
+      'Oblast je pro trasování příliš složitá; vyberte místo toho objekty.',
+    boundaryInnerUnresolved:
+      'Vnitřní oblast tohoto bodu nelze určit; vyberte místo toho objekty.',
     nothingToUndo: 'Žádná šrafa k vrácení.',
     remove: 'Vyberte objekty k odstranění z hranice',
     nothingToRemove: 'Nejsou žádné hraniční objekty k odstranění.',

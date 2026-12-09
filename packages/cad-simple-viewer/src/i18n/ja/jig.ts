@@ -557,6 +557,10 @@ export default {
     style: 'ハッチング スタイルを入力',
     associative: '自動調整を指定',
     separate: '個別のハッチングを作成しますか?',
+    boundaryTooComplex:
+      'この領域の境界は複雑すぎて追跡できません。オブジェクトを選択してください。',
+    boundaryInnerUnresolved:
+      'この点の内部領域を判定できません。「オブジェクトを選択」方式を使用してください。',
     nothingToUndo: '元に戻すハッチングはありません。',
     remove: '境界から削除するオブジェクトを選択',
     nothingToRemove: '削除できる境界オブジェクトがありません。',

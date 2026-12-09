@@ -637,6 +637,10 @@ export default {
     style: 'Tarama stilini girin',
     associative: 'İlişkiselliği belirtin',
     separate: 'Ayrı tarama nesneleri oluşturulsun mu?',
+    boundaryTooComplex:
+      'Bu alanın sınırı izlemek için çok karmaşık; bunun yerine nesne seçin.',
+    boundaryInnerUnresolved:
+      'Bu noktadaki iç bölge belirlenemiyor; bunun yerine nesne seçin.',
     nothingToUndo: 'Geri alınacak tarama yok.',
     remove: 'Sınırdan kaldırılacak nesneleri seçin',
     nothingToRemove: 'Kaldırılacak sınır nesnesi yok.',

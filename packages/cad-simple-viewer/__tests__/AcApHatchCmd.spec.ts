@@ -514,18 +514,15 @@ describe('AcApHatchCmd', () => {
     const cmd = new TestHatchCmd(createSettings({ patternName: 'solid' }))
     jest
       .spyOn(
-        cmd as unknown as { collectLoopsFromAllBoundaries: () => AcGeLoop2d[] },
-        'collectLoopsFromAllBoundaries'
-      )
-      .mockReturnValue([createSquareLoop()])
-    jest
-      .spyOn(
         cmd as unknown as {
-          resolveLoopsForPickPoint: () => AcGeLoop2d[]
+          resolveLoopsNearby: () => {
+            status: 'found'
+            loops: AcGeLoop2d[]
+          }
         },
-        'resolveLoopsForPickPoint'
+        'resolveLoopsNearby'
       )
-      .mockReturnValue([createSquareLoop()])
+      .mockReturnValue({ status: 'found', loops: [createSquareLoop()] })
 
     await cmd.executeForTest(context as never)
 
@@ -600,23 +597,63 @@ describe('AcApHatchCmd', () => {
     const cmd = new TestHatchCmd(createSettings({ patternName: 'solid' }))
     jest
       .spyOn(
-        cmd as unknown as { collectLoopsFromAllBoundaries: () => AcGeLoop2d[] },
-        'collectLoopsFromAllBoundaries'
-      )
-      .mockReturnValue([createSquareLoop()])
-    jest
-      .spyOn(
         cmd as unknown as {
-          resolveLoopsForPickPoint: () => AcGeLoop2d[]
+          resolveLoopsNearby: () => {
+            status: 'found'
+            loops: AcGeLoop2d[]
+          }
         },
-        'resolveLoopsForPickPoint'
+        'resolveLoopsNearby'
       )
-      .mockReturnValue([createSquareLoop()])
+      .mockReturnValue({ status: 'found', loops: [createSquareLoop()] })
 
     await cmd.executeForTest(context as never)
 
     expect(view.addEntity).toHaveBeenCalled()
     expect(view.removeEntity).not.toHaveBeenCalled()
+  })
+
+  test('execute asks for object selection when the pick point is unresolved', async () => {
+    const { appended, context, database, view } = createContext()
+    AcDbSysVarManager.instance().setVar(
+      AcDbSystemVariables.HPNAME,
+      HATCH_PATTERN_SOLID,
+      database
+    )
+    const editor = AcApDocManager.instance.editor
+    ;(editor.getPoint as jest.Mock)
+      .mockResolvedValueOnce({
+        status: AcEdPromptStatus.OK,
+        value: { x: 5, y: 5, z: 0 }
+      })
+      .mockResolvedValueOnce({ status: AcEdPromptStatus.None })
+
+    const cmd = new TestHatchCmd(createSettings({ patternName: 'solid' }))
+    jest
+      .spyOn(
+        cmd as unknown as {
+          resolveLoopsNearby: () => { status: 'innerUnresolved' }
+        },
+        'resolveLoopsNearby'
+      )
+      .mockReturnValue({ status: 'innerUnresolved' })
+    const showMessage = jest.spyOn(
+      cmd as unknown as {
+        showMessage: (message: string, level?: string) => void
+      },
+      'showMessage'
+    )
+
+    await cmd.executeForTest(context as never)
+
+    // Picking inside an unresolvable inner region must not hatch the outer
+    // contour; the user is told to switch to the select-objects keyword.
+    expect(showMessage).toHaveBeenCalledWith(
+      'jig.hatch.boundaryInnerUnresolved',
+      'warning'
+    )
+    expect(view.addEntity).not.toHaveBeenCalled()
+    expect(appended).toHaveLength(0)
   })
 
   test('applyRemoveBoundaries erases a session hatch selected by id', () => {

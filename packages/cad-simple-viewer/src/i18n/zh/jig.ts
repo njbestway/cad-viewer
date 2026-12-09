@@ -505,6 +505,10 @@ export default {
     style: '输入填充样式',
     associative: '指定关联性',
     separate: '是否创建独立的填充？',
+    boundaryTooComplex:
+      '该区域边界过于复杂，无法快速识别，请改用“选择对象”方式。',
+    boundaryInnerUnresolved:
+      '无法按拾取点确定内部区域，请改用“选择对象”方式填充。',
     nothingToUndo: '没有可撤销的填充。',
     remove: '选择要从边界中删除的对象',
     nothingToRemove: '没有可删除的边界对象。',

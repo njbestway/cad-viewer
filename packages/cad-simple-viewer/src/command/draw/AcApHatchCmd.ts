@@ -35,6 +35,10 @@ import {
 } from '../../editor/index.js'
 import { AcApI18n } from '../../i18n/index.js'
 import { acapRunDatabaseEdit } from '../../util/AcApDatabaseEdit.js'
+import {
+  type AcApHatchBoundaryBox,
+  AcApHatchBoundaryIndex
+} from './AcApHatchBoundaryIndex.js'
 import { AcApHatchQuickPreviewJig } from './AcApHatchQuickPreviewJig.js'
 
 /**
@@ -89,6 +93,29 @@ interface LoopInfo {
 }
 
 /**
+ * Maximum boundary edges solved for one hover preview resolution.
+ *
+ * Kept well below the pick budget: cursor tracking must stay responsive even
+ * where boundaries are dense, and a missed preview is harmless.
+ */
+const HATCH_PREVIEW_MAX_EDGES = 800
+
+/**
+ * Maximum boundary edges solved for one pick-point resolution. Above it the
+ * area is reported as too complex and the user is asked to select objects.
+ */
+const HATCH_PICK_MAX_EDGES = 2000
+
+/**
+ * Result of resolving one pick-point seed against nearby boundaries.
+ */
+type AcApHatchNearbyResolution =
+  | { status: 'found'; loops: AcGeLoop2d[] }
+  | { status: 'none' }
+  | { status: 'tooComplex' }
+  | { status: 'innerUnresolved' }
+
+/**
  * Command-line HATCH command (no dialog), inspired by AutoCAD flow.
  *
  * Current scope:
@@ -123,6 +150,19 @@ export class AcApHatchCmd extends AcEdCommand {
   private _discardSession = false
   /** Preview jig of the prompt currently on screen, if any. */
   private _activePreview: AcApHatchQuickPreviewJig | undefined
+  /**
+   * Spatial index over hatchable boundary entities of the active drawing.
+   *
+   * Built lazily on the first pick-point resolution of a command session so
+   * pick-points mode never depends on a full-drawing loop solve.
+   */
+  private _boundaryIndex: AcApHatchBoundaryIndex | undefined
+  /** Space the cached boundary index was built from. */
+  private _boundaryIndexSpace: unknown
+  /** Last neighborhood resolution, keyed by grid cell and hatch settings. */
+  private _nearbyCache:
+    | { key: string; resolution: AcApHatchNearbyResolution }
+    | undefined
 
   /**
    * Creates one HATCH command instance and marks it as write-mode only.
@@ -138,6 +178,7 @@ export class AcApHatchCmd extends AcEdCommand {
   protected beginSession() {
     this._sessionHatches.length = 0
     this._discardSession = false
+    this.releaseBoundaryIndex()
   }
 
   /**
@@ -166,6 +207,16 @@ export class AcApHatchCmd extends AcEdCommand {
     }
     this._sessionHatches.length = 0
     this._discardSession = false
+    this.releaseBoundaryIndex()
+  }
+
+  /**
+   * Drops the boundary index and its cached resolution.
+   */
+  private releaseBoundaryIndex() {
+    this._boundaryIndex = undefined
+    this._boundaryIndexSpace = undefined
+    this._nearbyCache = undefined
   }
 
   /**
@@ -500,13 +551,15 @@ export class AcApHatchCmd extends AcEdCommand {
   }
 
   /**
-   * Scans model space and builds closed loops from all supported boundaries.
+   * Collects boundary loops from every entity in the space.
    *
-   * This is used by pick-points mode so a seed point can be resolved against
-   * all potential loops in the drawing. Source ids are not recovered here.
+   * Kept for subclasses that need a whole-drawing snapshot in one shot. The
+   * interactive pick-point flow does **not** use it: converting a large drawing
+   * costs tens of thousands of edges and an O(E²) loop solve (minutes).
+   * Source ids are not recovered here.
    *
    * @param context Active command context.
-   * @returns Closed loops derived from all hatchable entities.
+   * @returns Closed loops of the whole space.
    */
   protected collectLoopsFromAllBoundaries(context: AcApContext) {
     const modelSpace = context.doc.database.tables.blockTable.modelSpace
@@ -515,6 +568,201 @@ export class AcApHatchCmd extends AcEdCommand {
       edges.push(...acdbHatchBoundaryEdgesFromEntity(entity))
     }
     return this.buildLoopsFromEdges(edges)
+  }
+
+  /**
+   * Returns the boundary index of the active drawing, building it once per
+   * command session.
+   *
+   * @param context Active command context.
+   */
+  protected acquireBoundaryIndex(context: AcApContext) {
+    const space = context.doc.database.tables.blockTable.modelSpace
+    if (!this._boundaryIndex || this._boundaryIndexSpace !== space) {
+      this._boundaryIndex = AcApHatchBoundaryIndex.build(space)
+      this._boundaryIndexSpace = space
+      this._nearbyCache = undefined
+    }
+    return this._boundaryIndex
+  }
+
+  /**
+   * Tells the user that a pick point could not be resolved, and what to do
+   * instead. Both fallbacks point at the "select objects" keyword, which
+   * resolves boundaries explicitly and never has to guess an inner region.
+   *
+   * @param status Non-`found` resolution status worth reporting.
+   */
+  protected showPickPointFallback(status: 'tooComplex' | 'innerUnresolved') {
+    const key =
+      status === 'tooComplex'
+        ? 'jig.hatch.boundaryTooComplex'
+        : 'jig.hatch.boundaryInnerUnresolved'
+    this.showMessage(AcApI18n.t(key), 'warning')
+  }
+
+  /**
+   * Resolves the loops that contain one seed point by expanding grid rings
+   * around it through {@link AcApHatchBoundaryIndex}.
+   *
+   * Only the seed's neighborhood is converted to boundary edges and solved,
+   * and expansion stops at the first ring that yields a containing loop, so
+   * cost follows local density instead of drawing size. Without this, picking
+   * one interior point on a mining plan meant converting every boundary in the
+   * drawing to edges and running the O(E²) loop solver four times (minutes).
+   *
+   * @param context Active command context.
+   * @param point Seed point (pick point or cursor).
+   * @param options `forPreview` lowers the edge budget for hover tracking;
+   *   `maxEdges` overrides the budget (used by tests and tuning).
+   * @returns Found loops, no boundary at the point, or an area too dense to
+   *   trace within the edge budget.
+   */
+  protected resolveLoopsNearby(
+    context: AcApContext,
+    point: { x: number; y: number },
+    options: { forPreview?: boolean; maxEdges?: number } = {}
+  ): AcApHatchNearbyResolution {
+    const index = this.acquireBoundaryIndex(context)
+    if (index.entityCount === 0) return { status: 'none' }
+
+    const settings = this.getActiveSettings()
+    const maxEdges =
+      options.maxEdges ??
+      (options.forPreview ? HATCH_PREVIEW_MAX_EDGES : HATCH_PICK_MAX_EDGES)
+    const cacheKey = [
+      index.cellKeyOf(point),
+      options.forPreview ? 'preview' : 'pick',
+      settings.islandDetectionEnabled ? 'islands' : 'no-islands',
+      maxEdges
+    ].join('|')
+    // Only hover tracking may reuse a per-cell result: the cursor moves inside
+    // one cell frame after frame and a stale region is harmless there. Two
+    // picks inside one cell can land in different regions, and reusing the
+    // first loop set would hatch the wrong area.
+    if (
+      options.forPreview &&
+      this._nearbyCache &&
+      this._nearbyCache.key === cacheKey
+    ) {
+      return this._nearbyCache.resolution
+    }
+
+    const edges: AcGeBoundaryEdgeType[] = []
+    const seen = new Set<number>()
+    const append = (indices: ReadonlyArray<number>) => {
+      for (const entityIndex of indices) {
+        if (seen.has(entityIndex)) continue
+        seen.add(entityIndex)
+        for (const edge of index.edgesOf(entityIndex)) edges.push(edge)
+      }
+    }
+
+    let resolution: AcApHatchNearbyResolution = { status: 'none' }
+
+    for (const batch of index.expansionsFrom(point)) {
+      append(batch)
+      if (edges.length > maxEdges) {
+        resolution = { status: 'tooComplex' }
+        break
+      }
+
+      const attempt = this.resolveContainingLoop(point, edges)
+      if (attempt.status === 'none') continue
+
+      if (!settings.islandDetectionEnabled) {
+        resolution = { status: 'found', loops: attempt.loops }
+        break
+      }
+
+      // Pull in everything inside the picked loop so nested islands become
+      // hatch loops too (Normal style needs them to punch holes).
+      //
+      // Both steps below are deliberately bounded, and both bail out with a
+      // "select objects" prompt instead of falling back to the picked loop.
+      // Hatching the outermost boundary is never the safe answer: burying the
+      // seed inside an inner region (room, courtyard, detail) is exactly the
+      // case where the outer contour is the wrong region.
+      const targetBox = boundsOfPoints(attempt.target.points)
+      if (!index.boxScanFits(targetBox)) {
+        resolution = { status: 'innerUnresolved' }
+        break
+      }
+      const extra = index
+        .entitiesInBox(targetBox)
+        .filter(entityIndex => !seen.has(entityIndex))
+      if (extra.length === 0) {
+        resolution = { status: 'found', loops: attempt.loops }
+        break
+      }
+      append(extra)
+      if (edges.length > maxEdges) {
+        resolution = { status: 'tooComplex' }
+        break
+      }
+      const expanded = this.resolveContainingLoop(point, edges)
+      // The interior edges broke the picked loop (it no longer closes), so the
+      // region under the seed is unknown. Same rule as above: never fall back
+      // to the contour computed before the scan.
+      resolution =
+        expanded.status === 'found'
+          ? { status: 'found', loops: expanded.loops }
+          : { status: 'innerUnresolved' }
+      break
+    }
+
+    if (options.forPreview) {
+      this._nearbyCache = { key: cacheKey, resolution }
+    }
+    return resolution
+  }
+
+  /**
+   * Builds loops from the accumulated edges and locates the smallest loop that
+   * contains the seed point.
+   *
+   * @param point Seed point being resolved.
+   * @param edges Boundary edges accumulated so far.
+   * @returns Resolved loop set and its target loop info, or `none`.
+   */
+  private resolveContainingLoop(
+    point: { x: number; y: number },
+    edges: ReadonlyArray<AcGeBoundaryEdgeType>
+  ):
+    | { status: 'found'; loops: AcGeLoop2d[]; target: LoopInfo }
+    | { status: 'none' } {
+    if (edges.length === 0) return { status: 'none' }
+    const loops = this.buildLoopsFromEdges(edges)
+    if (loops.length === 0) return { status: 'none' }
+    const infos = this.buildLoopInfos(loops)
+
+    let target: LoopInfo | undefined
+    for (const info of infos) {
+      if (!this.isPointInPolygon(point, info.points)) continue
+      if (!target || info.area < target.area) target = info
+    }
+    if (!target) return { status: 'none' }
+
+    const resolved = this.resolveLoopsForPickPoint(point, loops, infos)
+    if (resolved.length === 0) return { status: 'none' }
+    return { status: 'found', loops: resolved, target }
+  }
+
+  /**
+   * Resolves hover-preview loops for the current cursor point.
+   *
+   * @param context Active command context.
+   * @param point Current cursor point.
+   * @returns Resolved loops; empty when no boundary contains the point.
+   */
+  protected resolveLoopsForPreview(
+    context: AcApContext,
+    point: AcGePoint3dLike
+  ): ReadonlyArray<AcGeLoop2d> {
+    const resolution = this.resolveLoopsNearby(context, point, {
+      forPreview: true
+    })
+    return resolution.status === 'found' ? resolution.loops : []
   }
 
   /**
@@ -1762,11 +2010,12 @@ export class AcApHatchCmd extends AcEdCommand {
   protected async doPickPoints(
     context: AcApContext
   ): Promise<'continue' | 'cancel' | 'done'> {
+    // Boundaries are resolved lazily per seed through the spatial index, so the
+    // prompt shows up immediately. Resolving the whole drawing up front (the
+    // previous behavior) blocked for minutes on drawings with tens of thousands
+    // of boundary edges. Nothing can be drawn while HATCH is active, so a
+    // per-session index never goes stale.
     while (true) {
-      // Refresh boundaries each prompt so newly drawn closed shapes are found.
-      const sourceLoops = this.collectLoopsFromAllBoundaries(context)
-      const loopInfos = this.buildLoopInfos(sourceLoops)
-
       const pointOptions = new AcEdPromptPointOptions(
         AcApI18n.t('jig.hatch.pickPoint')
       )
@@ -1788,7 +2037,7 @@ export class AcApHatchCmd extends AcEdCommand {
       pointOptions.disableTracking = true
       // HPQUICKPREVIEW hover preview (AutoCAD pick-points default).
       pointOptions.jig = this.createPreviewJig(context, point =>
-        this.resolveLoopsForPickPoint(point, sourceLoops, loopInfos)
+        this.resolveLoopsForPreview(context, point)
       )
       const pointResult =
         await AcApDocManager.instance.editor.getPoint(pointOptions)
@@ -1811,13 +2060,18 @@ export class AcApHatchCmd extends AcEdCommand {
         break
       }
 
-      const loops = this.resolveLoopsForPickPoint(
-        pointResult.value,
-        sourceLoops,
-        loopInfos
-      )
-      if (!loops.length) continue
-      this.appendHatch(context, loops)
+      const resolution = this.resolveLoopsNearby(context, pointResult.value)
+      if (
+        resolution.status === 'tooComplex' ||
+        resolution.status === 'innerUnresolved'
+      ) {
+        this.showPickPointFallback(resolution.status)
+        continue
+      }
+      if (resolution.status !== 'found' || resolution.loops.length === 0) {
+        continue
+      }
+      this.appendHatch(context, resolution.loops)
     }
 
     return AcApHatchCmd.BRANCH_CONTINUE
@@ -1838,9 +2092,8 @@ export class AcApHatchCmd extends AcEdCommand {
     try {
       let running = true
       while (running) {
-        const sourceLoops = this.collectLoopsFromAllBoundaries(context)
-        const loopInfos = this.buildLoopInfos(sourceLoops)
-
+        // Lazily resolved per seed; see doPickPoints for why this is not done
+        // for the whole drawing up front.
         const options = new AcEdPromptPointOptions(
           AcApI18n.t('jig.hatch.pickPoint')
         )
@@ -1899,18 +2152,21 @@ export class AcApHatchCmd extends AcEdCommand {
           AcApI18n.t('jig.hatch.keywords.separate.local')
         )
         options.jig = this.createPreviewJig(context, point =>
-          this.resolveLoopsForPickPoint(point, sourceLoops, loopInfos)
+          this.resolveLoopsForPreview(context, point)
         )
 
         const result = await AcApDocManager.instance.editor.getPoint(options)
         if (result.status === AcEdPromptStatus.OK && result.value) {
-          const loops = this.resolveLoopsForPickPoint(
-            result.value,
-            sourceLoops,
-            loopInfos
-          )
-          if (loops.length) {
-            this.appendHatch(context, loops)
+          const resolution = this.resolveLoopsNearby(context, result.value)
+          if (
+            resolution.status === 'tooComplex' ||
+            resolution.status === 'innerUnresolved'
+          ) {
+            this.showPickPointFallback(resolution.status)
+            continue
+          }
+          if (resolution.status === 'found' && resolution.loops.length > 0) {
+            this.appendHatch(context, resolution.loops)
           }
           continue
         }
@@ -1966,4 +2222,25 @@ export class AcApHatchCmd extends AcEdCommand {
       this.finishSession(context)
     }
   }
+}
+
+/**
+ * XY bounds of a tessellated loop.
+ *
+ * @param points Loop polygon points.
+ */
+function boundsOfPoints(
+  points: ReadonlyArray<{ x: number; y: number }>
+): AcApHatchBoundaryBox {
+  let minX = Number.POSITIVE_INFINITY
+  let minY = Number.POSITIVE_INFINITY
+  let maxX = Number.NEGATIVE_INFINITY
+  let maxY = Number.NEGATIVE_INFINITY
+  for (const point of points) {
+    if (point.x < minX) minX = point.x
+    if (point.y < minY) minY = point.y
+    if (point.x > maxX) maxX = point.x
+    if (point.y > maxY) maxY = point.y
+  }
+  return { minX, minY, maxX, maxY }
 }

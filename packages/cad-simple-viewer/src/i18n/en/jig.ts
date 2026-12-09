@@ -590,6 +590,10 @@ export default {
     style: 'Enter hatch style',
     associative: 'Specify associativity',
     separate: 'Create separate hatches?',
+    boundaryTooComplex:
+      'The area is too complex to trace; select objects instead.',
+    boundaryInnerUnresolved:
+      'Cannot resolve the inner region from this point; select objects instead.',
     nothingToUndo: 'No hatch to undo.',
     remove: 'Select objects to remove from boundary',
     nothingToRemove: 'No boundary objects to remove.',

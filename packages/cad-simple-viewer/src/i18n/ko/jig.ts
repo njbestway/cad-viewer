@@ -556,6 +556,10 @@ export default {
     style: '해치 스타일 입력',
     associative: '연관성 지정',
     separate: '개별 해치를 작성하시겠습니까?',
+    boundaryTooComplex:
+      '영역이 너무 복잡하여 경계를 추적할 수 없습니다. 객체를 선택하세요.',
+    boundaryInnerUnresolved:
+      '이 점의 내부 영역을 판정할 수 없습니다. 객체 선택 방식을 사용하세요.',
     nothingToUndo: '명령 취소할 해치가 없습니다.',
     remove: '경계에서 제거할 객체 선택',
     nothingToRemove: '제거할 경계 객체가 없습니다.',
