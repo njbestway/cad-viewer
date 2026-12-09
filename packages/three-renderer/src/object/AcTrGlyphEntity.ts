@@ -417,6 +417,9 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
     const skipInstancing = this.shouldSkipMeshGlyphInstancing()
     const canEnqueueMeshGlyphs =
       !skipInstancing && meshGlyphInstancing && !!batchObjectId
+    // Placement AABBs in parent-local space, captured before enqueue steals
+    // them. Passed to updateSelectionBox as the geometry stand-in.
+    let meshGlyphGeometryBox: THREE.Box3 | undefined
     if (canEnqueueMeshGlyphs) {
       // Refresh the parent chain without walking the INSERT subtree:
       // updateMatrixWorld(true) on the parent would recompute every sibling
@@ -427,7 +430,7 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
       this.parent?.updateWorldMatrix(true, false, true)
       this.updateMatrixWorld(true)
       rendered.updateMatrixWorld(true)
-      this.captureMeshGlyphSelectionBox(rendered)
+      meshGlyphGeometryBox = this.captureMeshGlyphSelectionBox(rendered)
       mtextRenderer.enqueueMeshGlyphPlacementsFromObject(rendered, {
         // INSERT attributes must key by the INSERT objectId so pick/highlight
         // match the selectable database entity (not the ATTRIB handle).
@@ -467,16 +470,16 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
     this.traverse(object => {
       getSceneDrawableUserData(object).bboxIntersectionCheck = true
     })
-    this.updateSelectionBox(rendered, logicalToParent)
+    this.updateSelectionBox(rendered, logicalToParent, meshGlyphGeometryBox)
   }
 
   /**
-   * Unions mesh-glyph placement AABBs into {@link wcsBbox} before placements
-   * are stolen for InstancedMesh batching (no mesh children left to measure).
+   * Builds a parent-local AABB from mesh-glyph placements before they are
+   * stolen for InstancedMesh batching (no mesh children left to measure).
    * The parent chain's world matrices must be current: the caller refreshes
    * them, along with the world matrices of this entity and of `rendered`.
    */
-  private captureMeshGlyphSelectionBox(rendered: MTextObject): void {
+  private captureMeshGlyphSelectionBox(rendered: MTextObject): THREE.Box3 {
     const worldBox = new THREE.Box3()
     rendered.traverse(node => {
       const placements = node.userData?.[MESH_GLYPH_PLACEMENTS_USERDATA] as
@@ -492,17 +495,13 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
       )
     })
     if (worldBox.isEmpty()) {
-      return
+      return worldBox
     }
     if (this.parent) {
       _toParentLocal.copy(this.parent.matrixWorld).invert()
       worldBox.applyMatrix4(_toParentLocal)
     }
-    if (this._wcsBbox.isEmpty()) {
-      this._wcsBbox.copy(worldBox)
-    } else {
-      this._wcsBbox.union(worldBox)
-    }
+    return worldBox
   }
 
   /**
@@ -710,6 +709,12 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
    * geometry so legitimate spacing is preserved while displaced renderer boxes
    * are ignored.
    *
+   * When mesh-glyph InstancedMesh batching steals placements, there is no child
+   * geometry left to measure. {@link captureMeshGlyphSelectionBox} therefore
+   * supplies those placement AABBs via `meshGlyphGeometryBox`, which is treated
+   * as geometry for the merge rules above — including when `rendered.box` is
+   * empty, so the captured ink bounds are not discarded.
+   *
    * {@link MTextObject.box} is local to the rendered object, so its
    * parent-local placement is `this.matrix · rendered.matrix` as they were
    * before {@link collapseInverseParentTransformIntoPlacement}. For INSERT
@@ -723,12 +728,22 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
    * @param rendered Rendered glyph object whose logical box is used as fallback.
    * @param logicalToParent Maps {@link MTextObject.box} into this entity's
    *   parent-local space. Omit when the box is already in that space.
+   * @param meshGlyphGeometryBox Parent-local AABB of mesh-glyph placements
+   *   captured before InstancedMesh enqueue. Unioned with child geometry.
    */
   protected updateSelectionBox(
     rendered: MTextObject,
-    logicalToParent?: THREE.Matrix4
+    logicalToParent?: THREE.Matrix4,
+    meshGlyphGeometryBox?: THREE.Box3
   ) {
-    const geometryBox = this.computeGeometryBox()
+    let geometryBox = this.computeGeometryBox()
+    if (meshGlyphGeometryBox && !meshGlyphGeometryBox.isEmpty()) {
+      if (geometryBox.isEmpty()) {
+        geometryBox = meshGlyphGeometryBox.clone()
+      } else {
+        geometryBox = geometryBox.clone().union(meshGlyphGeometryBox)
+      }
+    }
     _logicalBox.copy(rendered.box)
     if (
       !_logicalBox.isEmpty() &&
