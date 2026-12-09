@@ -62,3 +62,6 @@ Thumbs.db
 # Local open-time paint benches
 *.ts.bench-bak
 .bench-out/
+
+# Local OLE/EMF investigation dumps
+.tmp-dump/

@@ -6603,7 +6603,12 @@ export class AcTrView2d extends AcEdBaseView {
       if (epoch !== this._convertEpoch) {
         return
       }
+      // Convert/glyph pools can go busy again during the 16ms coalesce window.
+      // Reschedule instead of dropping the flush — otherwise late asyncDraw
+      // waves never build InstancedMeshes (or only an early partial flush
+      // sticks around).
       if (this._numOfEntitiesToProcess > 0 || this._pendingGeometryJobs > 0) {
+        this.scheduleMeshGlyphWorldBatchFlush()
         return
       }
       this.flushMeshGlyphWorldBatch()

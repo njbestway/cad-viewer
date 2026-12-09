@@ -431,6 +431,10 @@ export abstract class AcTrGlyphEntity extends AcTrEntity {
       this.updateMatrixWorld(true)
       rendered.updateMatrixWorld(true)
       meshGlyphGeometryBox = this.captureMeshGlyphSelectionBox(rendered)
+      // asyncDraw / late font slices rebuild glyph placements without a new
+      // entity shell. Drop any live or pending InstancedMesh slots first so the
+      // next flush does not stack two draws of the same TEXT/MTEXT.
+      mtextRenderer.removeMeshGlyphInstances(batchObjectId)
       mtextRenderer.enqueueMeshGlyphPlacementsFromObject(rendered, {
         // INSERT attributes must key by the INSERT objectId so pick/highlight
         // match the selectable database entity (not the ATTRIB handle).

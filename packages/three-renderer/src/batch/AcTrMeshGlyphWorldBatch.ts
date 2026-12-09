@@ -20,6 +20,59 @@ const _origin = /*@__PURE__*/ new THREE.Vector3()
 const _hiddenMatrix = /*@__PURE__*/ new THREE.Matrix4().makeScale(0, 0, 0)
 
 /**
+ * World-space cell size for mesh-glyph InstancedMesh buckets.
+ *
+ * Unit glyphs are shared by character identity, so one letter can appear at
+ * both title-block coords (~10³) and sheet coords (~10⁷) in the same layer.
+ * Rebasing instance matrices around the bucket origin only helps within the
+ * float32 budget of that origin — a 2.8e7 span still quantizes glyph vertices
+ * to multi-unit jagged slivers. Quantizing translation into cells keeps every
+ * instance's rebased translation inside ~CELL drawing units (eps ≪ 0.01).
+ */
+const MESH_GLYPH_SPATIAL_CELL = 4096
+
+/**
+ * Builds a per-InstancedMesh geometry that **shares** unit-glyph vertex
+ * buffers with the mtext-renderer cache.
+ *
+ * Skip any pre-existing instance* attributes so each InstancedMesh owns a
+ * fresh buffer. Vertex `position` / `index` stay aliased.
+ */
+function acTrShareMeshGlyphGeometryForInstancing(
+  source: THREE.BufferGeometry
+): THREE.BufferGeometry {
+  const shared = new THREE.BufferGeometry()
+  for (const name in source.attributes) {
+    if (name === 'instanceMatrix' || name === 'instanceColor') {
+      continue
+    }
+    shared.setAttribute(name, source.attributes[name])
+  }
+  if (source.index) {
+    shared.setIndex(source.index)
+  }
+  if (source.boundingBox) {
+    shared.boundingBox = source.boundingBox.clone()
+  }
+  if (source.boundingSphere) {
+    shared.boundingSphere = source.boundingSphere.clone()
+  }
+  return shared
+}
+
+/** Cell indices for a column-major 4×4 translation (elements 12 / 13). */
+function acTrMeshGlyphSpatialCell(
+  matrixElements: ArrayLike<number>
+): { cx: number; cy: number } {
+  const tx = matrixElements[12] ?? 0
+  const ty = matrixElements[13] ?? 0
+  return {
+    cx: Math.floor(tx / MESH_GLYPH_SPATIAL_CELL),
+    cy: Math.floor(ty / MESH_GLYPH_SPATIAL_CELL)
+  }
+}
+
+/**
  * Column-major 4×4 matrix elements accepted by the glyph batch. Enqueue in
  * `Float64Array` whenever the matrix carries world-space translation — large
  * drawing coordinates (georeferenced drawings) do not survive a float32
@@ -76,9 +129,12 @@ interface LiveSlot {
  * the InstancedMesh's `position`) so float32 instance buffers keep sub-unit
  * precision on large-coordinate (georeferenced) drawings.
  *
- * Buckets are keyed by `geometry × material × layer × layout owner` and
- * parented under that layout's layer group so layer on/off works. Per-entity
- * hide uses the same scale-0 instance-matrix trick as
+ * Buckets are keyed by
+ * `geometry × material × layer × layout owner × spatial cell` and parented
+ * under that layout's layer group so layer on/off works. The spatial cell
+ * keeps float32 instance matrices precise when the same character appears
+ * both near the origin and at georeferenced / multi-sheet coordinates.
+ * Per-entity hide uses the same scale-0 instance-matrix trick as
  * {@link AcTrSharedGeometryBatch}. Selection/hover uses cloned-geometry
  * overlays (same pattern as shared INSERT batches).
  */
@@ -137,20 +193,21 @@ export class AcTrMeshGlyphWorldBatch {
     }
     const layerName = meta.layerName || '0'
     const ownerId = meta.ownerId?.trim() || ''
-    const key = `${geometry.uuid}\0${material.uuid}\0${layerName}\0${ownerId}`
-    let bucket = this._buckets.get(key)
-    if (!bucket) {
-      bucket = {
-        geometry,
-        material,
-        layerName,
-        ownerId,
-        matrices: [],
-        objectIds: []
-      }
-      this._buckets.set(key, bucket)
-    }
     for (const matrixElements of worldMatrices) {
+      const { cx, cy } = acTrMeshGlyphSpatialCell(matrixElements)
+      const key = `${geometry.uuid}\0${material.uuid}\0${layerName}\0${ownerId}\0${cx}\0${cy}`
+      let bucket = this._buckets.get(key)
+      if (!bucket) {
+        bucket = {
+          geometry,
+          material,
+          layerName,
+          ownerId,
+          matrices: [],
+          objectIds: []
+        }
+        this._buckets.set(key, bucket)
+      }
       bucket.matrices.push(matrixElements)
       bucket.objectIds.push(meta.objectId)
       this._placementCount++
@@ -187,11 +244,17 @@ export class AcTrMeshGlyphWorldBatch {
       if (count === 0) {
         continue
       }
-      const mesh = new THREE.InstancedMesh(
-        bucket.geometry,
-        bucket.material,
-        count
-      )
+      // Isolate so this InstancedMesh's instanceMatrix does not stomp the
+      // shared unit-glyph BufferGeometry used by other flushes / characters.
+      if (!bucket.geometry.boundingBox) {
+        bucket.geometry.computeBoundingBox()
+      }
+      const geometry = acTrShareMeshGlyphGeometryForInstancing(bucket.geometry)
+      // Clone the style-cache material so batch-highlight onBeforeCompile
+      // patches on shared MeshBasicMaterials cannot alter the InstancedMesh
+      // program (slotId injection is for BatchedMesh, not glyph instances).
+      const material = bucket.material.clone()
+      const mesh = new THREE.InstancedMesh(geometry, material, count)
       mesh.frustumCulled = false
       mesh.name = `meshGlyph:${bucket.layerName}`
       // Picking goes through {@link intersectsObjectId} so hits map to objectId.
@@ -200,10 +263,7 @@ export class AcTrMeshGlyphWorldBatch {
       getSceneDrawableUserData(mesh).bboxIntersectionCheck = true
       // Layer name is encoded in mesh.name / bucket parenting; keep userData typed.
 
-      if (!bucket.geometry.boundingBox) {
-        bucket.geometry.computeBoundingBox()
-      }
-      const local = bucket.geometry.boundingBox
+      const local = geometry.boundingBox
       const meshWorldBox = new THREE.Box3()
 
       // Rebase instance translations around the bucket's first placement so
@@ -261,7 +321,8 @@ export class AcTrMeshGlyphWorldBatch {
       const layerParent = resolveLayerParent?.(bucket.layerName, bucket.ownerId)
       ;(layerParent ?? this._root).add(mesh)
       this._liveMeshes.add(mesh)
-      this._originalMaterials.set(mesh, bucket.material)
+      // Owned clone from above — compare tint restores to this, dispose frees it.
+      this._originalMaterials.set(mesh, material)
     }
 
     this._buckets.clear()
@@ -486,17 +547,90 @@ export class AcTrMeshGlyphWorldBatch {
     this._selectedIds.delete(objectId)
     this._hoveredIds.delete(objectId)
     this.clearHighlights(objectId)
-    // Scale-0 every live slot before dropping the map entry so forgotten
-    // instances cannot stay visible after grip move / entity rebuild.
+    // Collect meshes that may become empty after this objectId is dropped.
+    // asyncDraw re-enqueues the same TEXT/MTEXT under a new flush; without
+    // pruning, scale-0 "dead" InstancedMeshes accumulate every font wave.
+    const candidateMeshes = new Set<THREE.InstancedMesh>()
     if (slots) {
       for (const slot of slots) {
+        candidateMeshes.add(slot.mesh)
         this.writeSlotVisible(slot, false)
       }
     }
     this._slotsByObjectId.delete(objectId)
     this._worldPickBoxByObjectId.delete(objectId)
     this._startHiddenObjectIds.delete(objectId)
+    if (candidateMeshes.size > 0) {
+      this.pruneOrphanMeshes(candidateMeshes)
+    }
     return hadSlots || clearedPending
+  }
+
+  /**
+   * Drops InstancedMeshes that no longer have any tracked slots.
+   *
+   * Geometry wrappers only alias unit-glyph attributes — never dispose those
+   * shared buffers (see {@link disposeLiveMesh}).
+   */
+  private pruneOrphanMeshes(candidates: Iterable<THREE.InstancedMesh>): void {
+    const stillReferenced = new Set<THREE.InstancedMesh>()
+    for (const slots of this._slotsByObjectId.values()) {
+      for (const slot of slots) {
+        stillReferenced.add(slot.mesh)
+      }
+    }
+    for (const mesh of candidates) {
+      if (stillReferenced.has(mesh)) {
+        continue
+      }
+      this.disposeLiveMesh(mesh)
+    }
+  }
+
+  /**
+   * Removes one live InstancedMesh without disposing shared unit-glyph
+   * vertex attributes aliased by {@link acTrShareMeshGlyphGeometryForInstancing}.
+   */
+  private disposeLiveMesh(mesh: THREE.InstancedMesh): void {
+    mesh.removeFromParent()
+    this._liveMeshes.delete(mesh)
+
+    const owned = this._originalMaterials.get(mesh)
+    this._originalMaterials.delete(mesh)
+    const current = (
+      Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
+    ) as THREE.Material | undefined
+    // Prefer the compare-tint path when active; otherwise `current` is the
+    // owned base clone already tracked in `_originalMaterials`.
+    if (current && this._compareMaterials.has(current)) {
+      this._compareMaterials.delete(current)
+    }
+
+    // Detach aliased attributes before BufferGeometry.dispose so the
+    // mtext-renderer unit-glyph cache keeps its GPU buffers.
+    const geometry = mesh.geometry
+    for (const name of Object.keys(geometry.attributes)) {
+      geometry.deleteAttribute(name)
+    }
+    geometry.setIndex(null)
+
+    // InstancedMesh.dispose frees geometry + material; stub material so we
+    // can dispose owned / compare clones exactly once below.
+    const stub = new THREE.MeshBasicMaterial()
+    mesh.material = stub
+    mesh.dispose()
+    stub.dispose()
+
+    const toDispose = new Set<THREE.Material>()
+    if (owned) {
+      toDispose.add(owned)
+    }
+    if (current) {
+      toDispose.add(current)
+    }
+    for (const material of toDispose) {
+      material.dispose()
+    }
   }
 
   /** Drops GPU objects and queued placements. */
@@ -504,7 +638,6 @@ export class AcTrMeshGlyphWorldBatch {
     for (const objectId of [...this._highlightsByObjectId.keys()]) {
       this.clearHighlights(objectId)
     }
-    this.disposeCompareMaterials()
     if (this._root) {
       // Meshes may live under layer groups, not only under _root.
       const meshes = new Set<THREE.InstancedMesh>()
@@ -523,12 +656,12 @@ export class AcTrMeshGlyphWorldBatch {
         }
       })
       for (const mesh of meshes) {
-        mesh.removeFromParent()
-        mesh.dispose()
+        this.disposeLiveMesh(mesh)
       }
       this._root.removeFromParent()
       this._root = null
     }
+    this.disposeCompareMaterials()
     this._buckets.clear()
     this._slotsByObjectId.clear()
     this._worldPickBoxByObjectId.clear()
@@ -689,6 +822,11 @@ export class AcTrMeshGlyphWorldBatch {
       ) as THREE.Material
       AcTrMaterialUtil.setMaterialColor(material, color)
       const overlay = new THREE.Mesh(geometry, material)
+      if (material && !Array.isArray(material)) {
+        // Same on-top highlight contract as {@link AcTrSharedGeometryBatch}.
+        material.depthTest = false
+        material.depthWrite = false
+      }
       const array = slot.mesh.instanceMatrix.array as Float32Array
       overlay.matrix.fromArray(array, slot.index * 16)
       overlay.matrixAutoUpdate = false

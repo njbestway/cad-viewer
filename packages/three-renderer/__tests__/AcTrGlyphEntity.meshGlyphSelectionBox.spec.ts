@@ -10,6 +10,7 @@ jest.mock('../src/renderer/AcTrMTextRenderer', () => ({
   AcTrMTextRenderer: {
     getInstance: jest.fn(() => ({
       getMeshGlyphInstancing: () => true,
+      removeMeshGlyphInstances: jest.fn(),
       // Steal placements the way the real enqueue path does, so
       // computeGeometryBox sees no mesh-glyph ink afterwards.
       enqueueMeshGlyphPlacementsFromObject: (object: THREE.Object3D) => {
