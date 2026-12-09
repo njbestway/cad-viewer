@@ -288,8 +288,8 @@ function loadStoredViewCubeVisible(): boolean {
 function storeViewCubeVisible(visible: boolean): void {
   try {
     localStorage.setItem(ACEX_HTML_VIEWCUBE_STORAGE_KEY, visible ? '1' : '0')
-  } catch {
-    /* private mode */
+  } catch (error) {
+    log.warn('Unable to save HTML ViewCube visibility', error)
   }
 }
 
@@ -974,6 +974,7 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
   const originalBackground = snapshot.meta.background >>> 0
   const spaceMode = snapshot.meta.backgroundMode === 'space'
   let backgroundSwapped = false
+  let backgroundOverride: number | null = null
   /** Model materials are inverted from the colors baked at export. */
   let modelInkFlipped = false
   /** Paper materials are inverted from the colors baked at export. */
@@ -1569,6 +1570,7 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
    * the background toggle inverts that natural color.
    */
   const displayBackground = (target: AcExHtmlLayoutSnapshot): number => {
+    if (backgroundOverride !== null) return backgroundOverride
     const natural = acexHtmlLayoutBackground(
       spaceMode ? 'space' : undefined,
       target.isModelSpace,
@@ -1935,7 +1937,13 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
   let readyStatus = ''
 
   const switchDrawingBackground = () => {
-    backgroundSwapped = !backgroundSwapped
+    // Keep an explicit RGB override and invert it so toggle stays reversible.
+    // Without an override, flip the natural layout color as before.
+    if (backgroundOverride !== null) {
+      backgroundOverride ^= 0xffffff
+    } else {
+      backgroundSwapped = !backgroundSwapped
+    }
     syncBackground()
     render()
   }
@@ -2569,6 +2577,7 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
     setLeftPanForTools()
     mainToolbarRef.current?.refresh()
     render()
+    hostBridge?.notifyState()
   }
 
   const getOrbitOrientation = (): AcApViewCubeOrientation =>
@@ -2672,6 +2681,15 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
   }
 
   let isViewCubeCompassVisible = loadStoredViewCubeVisible()
+
+  const setViewCubeCompassVisible = (visible: boolean) => {
+    if (visible === isViewCubeCompassVisible) return
+    isViewCubeCompassVisible = visible
+    storeViewCubeVisible(visible)
+    viewCube?.sync()
+    mainToolbarRef.current?.refresh()
+    hostBridge?.notifyState()
+  }
 
   if (enable3DNavigation) {
     // Mount on #mlcad-root so the widget can stack above measure/markup
@@ -2914,7 +2932,8 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
     }
   }
 
-  if (!shortCutToolbarRef.current) {
+  const ensureShortCutToolbar = () => {
+    if (shortCutToolbarRef.current) return
     shortCutToolbarRef.current = setupAcExHtmlShortCutToolbar({
       i18n,
       container: root,
@@ -2933,6 +2952,7 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
     syncHtmlShortCutSelection()
     shortCutToolbarRef.current.syncActionState()
   }
+  ensureShortCutToolbar()
 
   const closeLayerDrawer = () => {
     const layerDrawer = document.getElementById('mlcad-layer-drawer')
@@ -2995,9 +3015,7 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
     },
     toggleViewCubeCompass: () => {
       if (!enable3DNavigation) return
-      isViewCubeCompassVisible = !isViewCubeCompassVisible
-      storeViewCubeVisible(isViewCubeCompassVisible)
-      viewCube?.sync()
+      setViewCubeCompassVisible(!isViewCubeCompassVisible)
     },
     isViewCubeCompassVisible: () => isViewCubeCompassVisible,
     setNavMode: mode => {
@@ -3147,6 +3165,39 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
       readiness: toolbarReadiness,
       handlers: toolbarHandlers
     })
+  }
+
+  let mainToolbarVisible = toolbarHost !== null
+  let shortCutToolbarVisible = shortCutToolbarRef.current !== null
+  const setToolbarVisible = (
+    target: 'main-toolbar' | 'shortcut-toolbar',
+    visible: boolean
+  ) => {
+    if (target === 'main-toolbar') {
+      if (!toolbarHost || mainToolbarVisible === visible) return
+      mainToolbarVisible = visible
+      if (!visible) {
+        mainToolbarRef.current?.dismissOpenChildren()
+        measureSettingsRef.current?.close()
+      }
+      toolbarHost.style.display = visible ? '' : 'none'
+      root.classList.toggle('mlcad-host-controls', !visible)
+      if (visible) mainToolbarRef.current?.syncLayout()
+    } else {
+      if (shortCutToolbarVisible === visible) return
+      shortCutToolbarVisible = visible
+      if (visible) {
+        ensureShortCutToolbar()
+      } else {
+        shortCutToolbarRef.current?.dispose()
+        shortCutToolbarRef.current = null
+      }
+    }
+    drawerSheets.syncInset()
+    resize()
+    viewCube?.sync()
+    render()
+    hostBridge?.notifyState()
   }
 
   const markGeometryReady = (
@@ -3775,6 +3826,26 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
     })),
     layerPanelOpen: layerPanel?.isOpen() === true,
     navigation: navTools.getMode(),
+    orbit: {
+      available:
+        enable3DNavigation &&
+        layout.isModelSpace &&
+        readiness.geometry &&
+        !layoutSwitchInProgress,
+      active: is3DOrbitEnabled
+    },
+    chrome: {
+      mainToolbar: mainToolbarVisible,
+      shortcutToolbar: shortCutToolbarVisible,
+      viewCube: {
+        requested: isViewCubeCompassVisible,
+        effective:
+          enable3DNavigation &&
+          layout.isModelSpace &&
+          readiness.geometry &&
+          isViewCubeCompassVisible
+      }
+    },
     camera: is3DOrbitEnabled
       ? {
           centerX: orbitControls.target.x,
@@ -3809,6 +3880,11 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
       locale: i18n.locale,
       simulatedMouse: acexIsSimulatedMouseEnabled(),
       backgroundSwapped,
+      backgroundColor: `#${displayBackground(layout).toString(16).padStart(6, '0').toUpperCase()}`,
+      backgroundOverride:
+        backgroundOverride === null
+          ? null
+          : `#${backgroundOverride.toString(16).padStart(6, '0').toUpperCase()}`,
       ortho: measureSettingsRef.current?.state.ortho === true,
       polar: measureSettingsRef.current?.state.polar === true,
       polarAngle: measureSettingsRef.current?.state.polarAng ?? null,
@@ -3925,13 +4001,39 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
         requireGeometry()
         toolbarHandlers.setNavMode(command.mode)
         break
+      case 'set-orbit':
+        if (command.enabled) {
+          if (!enable3DNavigation || !layout.isModelSpace) {
+            throw new AcExHtmlHostBridgeError(
+              'unsupported',
+              '3D navigation is unavailable for this layout'
+            )
+          }
+          requireGeometry()
+        }
+        if (command.enabled !== is3DOrbitEnabled) toggle3DOrbit()
+        break
+      case 'set-chrome':
+        if (command.target === 'viewcube') {
+          if (!enable3DNavigation) {
+            throw new AcExHtmlHostBridgeError(
+              'unsupported',
+              'The ViewCube is unavailable in this export'
+            )
+          }
+          setViewCubeCompassVisible(command.visible)
+        } else {
+          setToolbarVisible(command.target, command.visible)
+        }
+        break
       case 'zoom':
         requireGeometry()
         if (command.mode === 'saved') toolbarHandlers.restoreSavedView()
         else if (command.mode === 'extents') toolbarHandlers.fit()
         else if (command.mode === 'smart') toolbarHandlers.fitSmart()
         else {
-          const factor = command.mode === 'in' ? 1.2 : 1 / 1.2
+          const step = ('step' in command ? command.step : undefined) ?? 1.2
+          const factor = command.mode === 'in' ? step : 1 / step
           const activeCamera = is3DOrbitEnabled ? orbitCamera : camera
           const activeControls = is3DOrbitEnabled ? orbitControls : controls
           const zoom = Math.min(
@@ -4130,6 +4232,16 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
       case 'toggle-background':
         toolbarHandlers.switchBackground()
         break
+      case 'set-background':
+        backgroundOverride =
+          command.color === null
+            ? null
+            : Number.parseInt(command.color.slice(1), 16)
+        backgroundSwapped = false
+        syncBackground()
+        render()
+        hostBridge?.notifyState()
+        break
       case 'set-locale':
         i18n.setLocale(command.locale)
         break
@@ -4174,17 +4286,8 @@ async function startViewer(host: AcExHtmlHostContext | null): Promise<void> {
           ) {
             return
           }
-          mainToolbarRef.current?.dismissOpenChildren()
-          measureSettingsRef.current?.close()
-          mainToolbarRef.current?.destroy()
-          mainToolbarRef.current = null
-          if (toolbarHost) toolbarHost.style.display = 'none'
-          root.classList.add('mlcad-host-controls')
-          shortCutToolbarRef.current?.dispose()
-          shortCutToolbarRef.current = null
-          drawerSheets.syncInset()
-          resize()
-          render()
+          setToolbarVisible('main-toolbar', false)
+          setToolbarVisible('shortcut-toolbar', false)
         }
       })
       host.lifecycle.update({

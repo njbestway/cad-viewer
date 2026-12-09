@@ -240,7 +240,9 @@ function renderHostUi(_state: AcExHtmlHostState) {
 |------|------|
 | `{ type: 'get-state' }` | 返回当前 `AcExHtmlHostState` |
 | `{ type: 'set-navigation', mode }` | `'select' \| 'pan' \| 'zoom-window'` |
-| `{ type: 'zoom', mode }` | `'saved' \| 'extents' \| 'smart' \| 'in' \| 'out'` |
+| `{ type: 'set-orbit', enabled }` | 开启 / 关闭模型空间三维环绕（三维导出或当前布局不可用时返回 `unsupported`） |
+| `{ type: 'set-chrome', target, visible }` | `'main-toolbar' \| 'shortcut-toolbar' \| 'viewcube'` — 独立控制界面可见性 |
+| `{ type: 'zoom', mode, step? }` | `'saved' \| 'extents' \| 'smart'`，或带可选 `step` 倍数的 `'in' \| 'out'`（`> 1`，默认 `1.2`） |
 | `{ type: 'cancel' }` | 取消当前工具 |
 | `{ type: 'layer-panel', open }` | 打开 / 关闭图层抽屉 |
 | `{ type: 'set-layer', name, visible }` | 切换单个图层 |
@@ -260,7 +262,8 @@ function renderHostUi(_state: AcExHtmlHostState) {
 | `{ type: 'undo' }` / `'redo'` / `'erase'` | 历史 / 删除选择 |
 | `{ type: 'selection-color' }` / `'selection-text-height'` | 打开 iframe 内编辑器 → `awaiting-user` |
 | `{ type: 'set-theme', theme }` | `'dark' \| 'light'` |
-| `{ type: 'toggle-background' }` | 切换画布墨水 / 背景 |
+| `{ type: 'toggle-background' }` | 切换画布墨水 / 背景。存在 RGB 覆盖时就地反相该颜色（可再切回） |
+| `{ type: 'set-background', color }` | RGB 覆盖为 `#RRGGBB`，或 `null` 恢复布局自然背景 |
 | `{ type: 'set-locale', locale }` | 离线查看器语言（`en`、`zh` 等） |
 | `{ type: 'set-simulated-mouse', enabled }` | 触摸模拟鼠标模式 |
 | `{ type: 'set-ortho', enabled }` | 正交模式 |
@@ -285,6 +288,12 @@ function renderHostUi(_state: AcExHtmlHostState) {
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: 'select' | 'pan' | 'zoom-window'
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: { mode; visible; panelOpen } | null
   markup: { mode; visible; panelOpen } | null
@@ -294,6 +303,10 @@ function renderHostUi(_state: AcExHtmlHostState) {
     locale: string
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** 实际显示的 RGB，格式为 `#RRGGBB`。 */
+    backgroundColor: string
+    /** 显式 RGB 覆盖；跟随布局背景时为 null。 */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null

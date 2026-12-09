@@ -32,6 +32,12 @@ The open method's promise still returns the read result before scene readiness. 
 `AcUiSimpleUiOptions.localeChoices` lets hosts restrict the built-in language menu (for example `simpleUi: { localeChoices: ['en', 'ja'] }`) without removing translation catalogs or blocking `AcApI18n.setCurrentLocale`. Omitting the option keeps all seven locales. Invalid lists (empty, duplicates, or unknown codes) throw during chrome normalization / `start`.
 :::
 
+::: info HTML host viewer controls and live shortcut actions
+The HTML host bridge adds additive commands `set-orbit`, `set-chrome`, and `set-background`, optional `zoom.step` for `in`/`out`, and state fields `orbit`, `chrome`, `settings.backgroundColor`, and `settings.backgroundOverride`. Existing hosts keep working; bind the new fields when you need orbit, independent chrome, or RGB backgrounds. `toggle-background` still swaps the natural layout color, and with an RGB override it inverts that color in place. See [HTML Viewer Host Bridge](./html-viewer-host-bridge#4-command-catalog).
+
+Live embeds can drive the same undo / redo / erase actions as the shortcut toolbar through `acapGetShortCutActionState`, `acapRunShortCutAction`, and `acapSubscribeShortCutActionState` in `@mlightcad/cad-simple-viewer` without showing the native bar. Erase still prefers selected markup/measurement overlays and does not also queue CAD erase in the same call.
+:::
+
 ::: info HTML viewer host lifecycle signals
 Trusted-host embeds now receive additive `lifecycle` `postMessage` events (`AcExHtmlHostLifecycleState` in `@mlightcad/cad-html-core`) for startup, access gates, command readiness, first painted scene, and load failures. `hello` replays the current lifecycle. Scene readiness does not wait for other layouts, OSNAP, or async textures — keep the iframe sized under your overlay. Existing `ready` / command traffic is unchanged. See [HTML Viewer Host Bridge](./html-viewer-host-bridge#lifecycle-stages).
 :::

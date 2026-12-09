@@ -32,6 +32,8 @@ export default {
     measurementPanel: 'Výsledky',
     switchBg: 'Pozadí',
     readingMode: 'Čtení',
+    viewCubeCompassHide: 'Skrýt ViewCube a kompas',
+    viewCubeCompassShow: 'Zobrazit ViewCube a kompas',
     annotation: 'Nástroje kontroly',
     annotationShort: 'Kontrola',
     markupCloud: 'Obláček',

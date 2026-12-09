@@ -21,6 +21,12 @@ function state(): AcExHtmlHostState {
     layers: [{ name: '0', visible: true }],
     layerPanelOpen: false,
     navigation: 'pan',
+    orbit: { available: false, active: false },
+    chrome: {
+      mainToolbar: true,
+      shortcutToolbar: true,
+      viewCube: { requested: true, effective: false }
+    },
     camera: { centerX: 0, centerY: 0, zoom: 1 },
     measurement: null,
     markup: null,
@@ -30,6 +36,8 @@ function state(): AcExHtmlHostState {
       locale: 'en',
       simulatedMouse: true,
       backgroundSwapped: false,
+      backgroundColor: '#000000',
+      backgroundOverride: null,
       ortho: false,
       polar: false,
       polarAngle: 90,
@@ -235,6 +243,44 @@ describe('HTML host bridge', () => {
     await Promise.resolve()
     expect(execute).not.toHaveBeenCalled()
     expect(post).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { type: 'set-orbit', enabled: true },
+    { type: 'set-chrome', target: 'viewcube', visible: false },
+    { type: 'set-chrome', target: 'main-toolbar', visible: true },
+    { type: 'set-chrome', target: 'shortcut-toolbar', visible: true },
+    { type: 'set-background', color: '#808080' },
+    { type: 'set-background', color: null },
+    { type: 'zoom', mode: 'in', step: 1.25 }
+  ])('accepts host control %#', async operation => {
+    send(command(operation))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(execute).toHaveBeenCalledWith(operation)
+  })
+
+  it.each([
+    { type: 'set-orbit', enabled: 'true' },
+    { type: 'set-chrome', target: 'other', visible: true },
+    { type: 'set-chrome', target: 'viewcube', visible: 'false' },
+    { type: 'set-background', color: '#123' },
+    { type: 'set-background', color: '#12345z' },
+    { type: 'zoom', mode: 'in', step: 1 },
+    { type: 'zoom', mode: 'out', step: Infinity },
+    { type: 'zoom', mode: 'in', step: NaN },
+    { type: 'zoom', mode: 'saved', step: 1.25 }
+  ])('rejects malformed host control %#', async operation => {
+    send(command(operation))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(execute).not.toHaveBeenCalled()
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'result',
+        ok: false,
+        error: expect.objectContaining({ code: 'invalid-command' })
+      }),
+      'https://trusted.example'
+    )
   })
 })
 

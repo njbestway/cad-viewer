@@ -17,6 +17,12 @@ export const ACEX_HTML_HOST_BRIDGE_VERSION = 1
 /** Navigation tools provided by the HTML viewer. */
 export type AcExHtmlHostNavigation = 'select' | 'pan' | 'zoom-window'
 
+/** Independently controllable HTML viewer chrome. */
+export type AcExHtmlHostChrome =
+  | 'main-toolbar'
+  | 'shortcut-toolbar'
+  | 'viewcube'
+
 /** Interactive measurement tools provided by the HTML viewer. */
 export type AcExHtmlHostMeasureMode =
   | 'distance'
@@ -44,7 +50,15 @@ export type AcExHtmlHostMarkupMode =
 export type AcExHtmlHostCommand =
   | { type: 'get-state' }
   | { type: 'set-navigation'; mode: AcExHtmlHostNavigation }
-  | { type: 'zoom'; mode: 'saved' | 'extents' | 'smart' | 'in' | 'out' }
+  | { type: 'set-orbit'; enabled: boolean }
+  | { type: 'set-chrome'; target: AcExHtmlHostChrome; visible: boolean }
+  | { type: 'zoom'; mode: 'saved' | 'extents' | 'smart' }
+  | {
+      type: 'zoom'
+      mode: 'in' | 'out'
+      /** Zoom multiplier greater than one; defaults to 1.2. */
+      step?: number
+    }
   | { type: 'cancel' }
   | { type: 'layer-panel'; open: boolean }
   | { type: 'set-layer'; name: string; visible: boolean }
@@ -70,6 +84,8 @@ export type AcExHtmlHostCommand =
   | { type: 'selection-text-height' }
   | { type: 'set-theme'; theme: 'dark' | 'light' }
   | { type: 'toggle-background' }
+  /** Set an RGB override, or null to restore the natural layout background. */
+  | { type: 'set-background'; color: string | null }
   | { type: 'set-locale'; locale: AcExHtmlLocale }
   | { type: 'set-simulated-mouse'; enabled: boolean }
   | { type: 'set-ortho'; enabled: boolean }
@@ -86,6 +102,12 @@ export interface AcExHtmlHostState {
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: AcExHtmlHostNavigation
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: {
     mode: AcExHtmlHostMeasureMode | null
@@ -103,6 +125,10 @@ export interface AcExHtmlHostState {
     locale: AcExHtmlLocale
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** Actual displayed RGB color, formatted as `#RRGGBB`. */
+    backgroundColor: string
+    /** Explicit RGB override, or null when following the layout background. */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null

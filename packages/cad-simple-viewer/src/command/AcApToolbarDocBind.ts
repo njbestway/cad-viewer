@@ -9,6 +9,10 @@
  */
 
 import { AcApDocManager } from '../app/AcApDocManager.js'
+import {
+  AcApSettingManager,
+  type AcApSettingManagerEventArgs
+} from '../app/AcApSettingManager.js'
 import { AcEdOpenMode } from '../editor/view/AcEdOpenMode.js'
 import type { AcUiToolbar } from '../ui/toolbar/AcUiToolbar.js'
 
@@ -20,6 +24,12 @@ import type { AcUiToolbar } from '../ui/toolbar/AcUiToolbar.js'
  * @returns Cleanup that removes listeners.
  */
 export function acapBindToolbarDocState(toolbar: AcUiToolbar): () => void {
+  const settings = AcApSettingManager.instance
+  const onSettingsModified = (args: AcApSettingManagerEventArgs) => {
+    if (args.key === 'isShowViewCubeCompass') toolbar.refresh()
+  }
+  settings.events.modified.addEventListener(onSettingsModified)
+
   const syncFromDocument = () => {
     const dm = AcApDocManager.tryGetInstance()
     if (!dm) {
@@ -58,6 +68,7 @@ export function acapBindToolbarDocState(toolbar: AcUiToolbar): () => void {
   attachDocManager()
 
   return () => {
+    settings.events.modified.removeEventListener(onSettingsModified)
     const dm = AcApDocManager.tryGetInstance()
     dm?.events.documentActivated.removeEventListener(syncFromDocument)
     dm?.events.documentToBeOpened.removeEventListener(onDocumentToBeOpened)

@@ -32,6 +32,8 @@ export default {
     measurementPanel: 'Sonuç',
     switchBg: 'Arka Plan',
     readingMode: 'Okuma',
+    viewCubeCompassHide: 'ViewCube ve pusulayı gizle',
+    viewCubeCompassShow: 'ViewCube ve pusulayı göster',
     annotation: 'İnceleme araçları',
     annotationShort: 'İnceleme',
     markupCloud: 'Bulut',

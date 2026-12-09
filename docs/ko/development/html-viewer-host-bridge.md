@@ -241,7 +241,9 @@ function renderHostUi(_state: AcExHtmlHostState) {
 |------|------|
 | `{ type: 'get-state' }` | 현재 `AcExHtmlHostState` 반환 |
 | `{ type: 'set-navigation', mode }` | `'select' \| 'pan' \| 'zoom-window'` |
-| `{ type: 'zoom', mode }` | `'saved' \| 'extents' \| 'smart' \| 'in' \| 'out'` |
+| `{ type: 'set-orbit', enabled }` | 모형 공간 3D 궤도 켜기 / 끄기(3D 내보내기 / 레이아웃을 사용할 수 없으면 `unsupported`) |
+| `{ type: 'set-chrome', target, visible }` | `'main-toolbar' \| 'shortcut-toolbar' \| 'viewcube'` — 크롬 표시를 독립적으로 제어 |
+| `{ type: 'zoom', mode, step? }` | `'saved' \| 'extents' \| 'smart'`, 또는 선택적 `step` 배율이 있는 `'in' \| 'out'`(`> 1`, 기본값 `1.2`) |
 | `{ type: 'cancel' }` | 활성 도구 취소 |
 | `{ type: 'layer-panel', open }` | 도면층 서랍 열기 / 닫기 |
 | `{ type: 'set-layer', name, visible }` | 한 도면층 표시 전환 |
@@ -261,7 +263,8 @@ function renderHostUi(_state: AcExHtmlHostState) {
 | `{ type: 'undo' }` / `'redo'` / `'erase'` | 기록 / 선택 지우기 |
 | `{ type: 'selection-color' }` / `'selection-text-height'` | iframe 내 편집기 열기 → `awaiting-user` |
 | `{ type: 'set-theme', theme }` | `'dark' \| 'light'` |
-| `{ type: 'toggle-background' }` | 캔버스 잉크 / 배경 교환 |
+| `{ type: 'toggle-background' }` | 캔버스 잉크 / 배경 교환. RGB 재정의가 있으면 그 색을 제자리에서 반전(가역) |
+| `{ type: 'set-background', color }` | RGB 재정의는 `#RRGGBB`, 또는 `null`로 레이아웃 기본 배경 복원 |
 | `{ type: 'set-locale', locale }` | 오프라인 뷰어 로케일(`en`, `zh` 등) |
 | `{ type: 'set-simulated-mouse', enabled }` | 터치 시뮬레이션 마우스 모드 |
 | `{ type: 'set-ortho', enabled }` | 직교 모드 |
@@ -286,6 +289,12 @@ function renderHostUi(_state: AcExHtmlHostState) {
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: 'select' | 'pan' | 'zoom-window'
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: { mode; visible; panelOpen } | null
   markup: { mode; visible; panelOpen } | null
@@ -295,6 +304,10 @@ function renderHostUi(_state: AcExHtmlHostState) {
     locale: string
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** 실제로 표시되는 RGB. 형식은 `#RRGGBB`. */
+    backgroundColor: string
+    /** 명시적 RGB 재정의. 레이아웃 배경을 따를 때는 null. */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null

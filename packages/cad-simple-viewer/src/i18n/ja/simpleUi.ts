@@ -32,6 +32,8 @@ export default {
     measurementPanel: '結果',
     switchBg: '背景',
     readingMode: '閲覧',
+    viewCubeCompassHide: 'ViewCube とコンパスを非表示',
+    viewCubeCompassShow: 'ViewCube とコンパスを表示',
     annotation: 'レビュー ツール',
     annotationShort: 'レビュー',
     markupCloud: '雲マーク',
