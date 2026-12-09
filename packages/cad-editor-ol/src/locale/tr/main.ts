@@ -1331,6 +1331,7 @@ export default {
   message: {
     loadingFonts: 'Yazı tipleri yükleniyor ...',
     loadingDwgConverter: 'DWG dönüştürücü yükleniyor...',
+    loadingText: 'Metinler yükleniyor ...',
     fontsNotFound: '{fonts} yazı tipleri yazı tipi deposunda bulunamıyor!',
     fontsNotLoaded: '{fonts} yazı tipleri yüklenemiyor!',
     fontMissedInDrawing: "\"{font}\" yazı tipi {count} metin nesnesi tarafından gerekli ancak kullanılamıyor. \"{replacementFont}\" ile gösteriliyor.",

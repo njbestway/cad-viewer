@@ -45,6 +45,9 @@
           >
             {{ t('main.statusBar.setting.toolbar') }}
           </el-dropdown-item>
+          <el-dropdown-item divided command="options">
+            {{ t('main.mainMenu.options') }}
+          </el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -53,7 +56,14 @@
 
 <script lang="ts" setup>
 import { Check, Setting } from '@element-plus/icons-vue'
-import { AcApSettingManager, AcApSettings } from '@mlightcad/cad-simple-viewer'
+import {
+  AcApDocManager,
+  acapSetCommandLineVisible,
+  acapSetEntityInfoVisible,
+  acapSetRibbonVisible,
+  AcApSettingManager,
+  AcApSettings
+} from '@mlightcad/cad-simple-viewer'
 import {
   ElButton,
   ElDropdown,
@@ -70,25 +80,39 @@ const { t } = useI18n()
 const features = useSettings()
 const { isSmallViewport } = useIsMobile()
 
-const handleCommand = (command: keyof AcApSettings) => {
+/** Toggles owned by this menu; `options` opens the shared Options dialog. */
+type SettingMenuCommand = keyof AcApSettings | 'options'
+
+const handleCommand = (command: SettingMenuCommand) => {
   if (command == 'isShowCoordinate') {
     features.isShowCoordinate = !features.isShowCoordinate
     AcApSettingManager.instance.isShowCoordinate = features.isShowCoordinate
   } else if (command == 'isShowCommandLine') {
-    features.isShowCommandLine = !features.isShowCommandLine
-    AcApSettingManager.instance.isShowCommandLine = features.isShowCommandLine
+    // Shared helpers: RIBBONSTATE / ROLLOVERTIPS stay in sync with the
+    // setting. The command line has no registry sysvar, so its helper only
+    // writes the setting (one code path across hosts).
+    const next = !features.isShowCommandLine
+    features.isShowCommandLine = next
+    acapSetCommandLineVisible(next)
   } else if (command == 'isShowEntityInfo') {
-    features.isShowEntityInfo = !features.isShowEntityInfo
-    AcApSettingManager.instance.isShowEntityInfo = features.isShowEntityInfo
+    const next = !features.isShowEntityInfo
+    features.isShowEntityInfo = next
+    acapSetEntityInfoVisible(
+      next,
+      AcApDocManager.instance.curDocument?.database
+    )
   } else if (command == 'isShowRibbon') {
-    features.isShowRibbon = !features.isShowRibbon
-    AcApSettingManager.instance.isShowRibbon = features.isShowRibbon
+    const next = !features.isShowRibbon
+    features.isShowRibbon = next
+    acapSetRibbonVisible(next)
   } else if (command == 'isShowToolbar') {
     features.isShowToolbar = !features.isShowToolbar
     AcApSettingManager.instance.isShowToolbar = features.isShowToolbar
   } else if (command == 'isShowStats') {
     features.isShowStats = !features.isShowStats
     AcApSettingManager.instance.isShowStats = features.isShowStats
+  } else if (command == 'options') {
+    AcApDocManager.instance.sendStringToExecute('options')
   }
 }
 </script>

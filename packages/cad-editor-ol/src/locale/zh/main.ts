@@ -1331,6 +1331,7 @@ export default {
   message: {
     loadingFonts: '正在加载字体...',
     loadingDwgConverter: '正在加载DWG转换器...',
+    loadingText: '正在加载文字...',
     fontsNotFound: '在字体库中找不到字体：{fonts}。',
     fontsNotLoaded: '无法加载字体：{fonts}。',
     fontMissedInDrawing: "字体 \"{font}\" 被 {count} 个文字对象使用，但不可用，已使用 \"{replacementFont}\" 显示。",

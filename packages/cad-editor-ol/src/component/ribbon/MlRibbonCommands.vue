@@ -31,6 +31,7 @@ import {
   acapRunDatabaseEdit,
   acapRunDataSourceMenuAction,
   acapScreenPxToWcs,
+  acapSetCommandLineVisible,
   acapSetMeasurementDrawColor,
   acapSetMeasurementTextHeight,
   AcApSettingManager,
@@ -4170,6 +4171,14 @@ const fileMenuItems = computed<FileMenuItemModel[]>(() => {
       children: exportChildren
     })
   }
+  // Options hosts Display / Selection / Mouse tabs. The command lives in the
+  // shared viewer; this entry only gives it a discoverable home next to the
+  // other application-level items.
+  items.push({
+    id: 'Options',
+    label: t('main.mainMenu.options'),
+    divided: true
+  })
   return items
 })
 
@@ -4214,7 +4223,7 @@ const applyRibbonItemClick = (payload: RibbonItemClickPayload) => {
     if (isSmallViewport.value) return
     const next = !features.isShowCommandLine
     features.isShowCommandLine = next
-    AcApSettingManager.instance.isShowCommandLine = next
+    acapSetCommandLineVisible(next)
     return
   }
   if (payload.itemId === 'cmd-toggle-layout-tabs') {
@@ -4326,6 +4335,8 @@ const handleFileMenuSelect = async (command: string) => {
     AcApDocManager.instance.sendStringToExecute('savedwg')
   } else if (command === 'DrawingUnits') {
     AcApDocManager.instance.sendStringToExecute('units')
+  } else if (command === 'Options') {
+    AcApDocManager.instance.sendStringToExecute('options')
   }
 }
 </script>

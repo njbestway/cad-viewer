@@ -1331,6 +1331,7 @@ export default {
   message: {
     loadingFonts: 'Loading fonts ...',
     loadingDwgConverter: 'Loading DWG converter...',
+    loadingText: 'Loading text ...',
     fontsNotFound: 'Fonts {fonts} can not be found in font repository!',
     fontsNotLoaded: 'Fonts {fonts} can not be loaded!',
     fontMissedInDrawing: "Font \"{font}\" is required by {count} text object(s) but is not available. Displaying with \"{replacementFont}\".",
