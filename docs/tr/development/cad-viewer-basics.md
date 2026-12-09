@@ -37,4 +37,4 @@ Daha fazla ayrıntı için [**Simple Viewer Entegrasyonu**](./integrate-simple-c
 ## Örnekler
 
 - [`cad-simple-viewer-demo`](https://github.com/mlightcad/cad-simple-viewer-example): `cad-simple-viewer` bileşeninin gerçek bir projede nasıl kullanılacağını gösteren örnek uygulama.
-- [`cad-editor-demo`](https://github.com/mlightcad/cad-viewer-example): `cad-editor` bileşeninin gerçek bir projede nasıl kullanılacağını gösteren örnek uygulama.
+- [`cad-editor-demo`](https://github.com/mlightcad/mlightcad-example): `cad-editor` bileşeninin gerçek bir projede nasıl kullanılacağını gösteren örnek uygulama.

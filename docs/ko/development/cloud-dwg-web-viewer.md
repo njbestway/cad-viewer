@@ -6,7 +6,7 @@ title: "클라우드 DWG 웹 뷰어 구축"
 
 이 문서는 `@mlightcad/cad-html-plugin`의 **다중 파일 ACEX 패키지** 내보내기 기능을 사용하여 DWG/DXF 도면을 서버 측(또는 빌드 과정)에서 바로 호스팅 가능한 정적 리소스로 변환하는 방법을 소개합니다. 그러면 사용자는 브라우저에서 도면을 파싱하거나 형상을 테셀레이션할 필요 없이 웹 페이지를 열어 도면을 볼 수 있습니다.
 
-형식 자체(매니페스트 필드, ACEC/ACEO 바이너리 인코딩 등)에 대한 자세한 내용은 [acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md)를 참조하십시오. 이 문서는 **이 형식을 사용하여 클라우드 기반 도면 뷰어를 구축하는 방법**에만 초점을 맞춥니다.
+형식 자체(매니페스트 필드, ACEC/ACEO 바이너리 인코딩 등)에 대한 자세한 내용은 [acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md)를 참조하십시오. 이 문서는 **이 형식을 사용하여 클라우드 기반 도면 뷰어를 구축하는 방법**에만 초점을 맞춥니다.
 
 ---
 
@@ -54,7 +54,7 @@ Access stage (every time):   Browser only needs to fetch → gunzip → render d
 
 DWG 웹 뷰잉에 대한 이 **사전 렌더링 + 정적 호스팅** 방식을 직접 체험해 보려면 아래 온라인 데모를 열어 보십시오:
 
-👉 [**DWG 웹 뷰어 온라인 체험**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**DWG 웹 뷰어 온라인 체험**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 이 데모는 이 문서에서 설명하는 사전 렌더링 방식을 사용합니다. DWG 도면은 게시 전에 이미 파싱되었고 형상이 테셀레이션되었습니다. 사용자가 웹 페이지를 열 때 원본 DWG 파일을 다시 파싱할 필요가 없으며, 뷰어가 미리 생성된 표시 데이터를 직접 로드합니다.
 
@@ -98,7 +98,7 @@ my-drawing/
 
 ### 방법 1: cad-viewer 웹 앱에서 수동 내보내기(간헐적 내보내기에 적합)
 
-* [cad-viewer](https://mlightcad.com/cad-viewer/)에서 도면을 열고 `chtml` 명령을 실행하여 내보내기 대화상자를 연 뒤, 내보내기 형식으로 **"Multi-file Package (ZIP)"**를 선택합니다;
+* [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/)에서 도면을 열고 `chtml` 명령을 실행하여 내보내기 대화상자를 연 뒤, 내보내기 형식으로 **"Multi-file Package (ZIP)"**를 선택합니다;
 * 또는 명령줄에서 `-chtml`을 실행하고 프롬프트에 답하면서 형식으로 **Multi**를 선택합니다:
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-내보내기에는 `-chtml` 프롬프트에 한 줄씩 답하는 `.scr` 스크립트가 필요합니다(`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`). CLI 패키지에는 바로 사용 가능한 `examples/export-html-multi.scr`이 포함되어 있습니다(npm 설치 후에는 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`에, 저장소에서는 [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)에 위치):
+내보내기에는 `-chtml` 프롬프트에 한 줄씩 답하는 `.scr` 스크립트가 필요합니다(`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`). CLI 패키지에는 바로 사용 가능한 `examples/export-html-multi.scr`이 포함되어 있습니다(npm 설치 후에는 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`에, 저장소에서는 [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)에 위치):
 
 ```text
 ; Export a multi-file ACEX package (zip)

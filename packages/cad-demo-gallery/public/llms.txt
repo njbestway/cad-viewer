@@ -4,7 +4,7 @@
 
 Official links:
 - Project homepage: https://mlightcad.github.io/mlightcad/
-- Live demo (full): https://mlightcad.github.io/mlightcad/cad-viewer/
+- Live demo (full): https://mlightcad.github.io/mlightcad/cad-editor/
 - Live demo (simple): https://mlightcad.github.io/mlightcad/cad-simple-viewer/
 - CDN bootstrap (zero-build single HTML): https://mlightcad.github.io/mlightcad/cdn-bootstrap/cad-viewer.html
 - Offline HTML converter (browser-only): https://mlightcad.github.io/mlightcad/cad-simple-viewer/html-converter.html

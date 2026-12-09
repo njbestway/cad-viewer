@@ -13,7 +13,7 @@ Bu konu sıklıkla yanlış anlaşılır ve aşağıdaki gibi sorunların temel 
 -   Hash yönlendirme (`#/route`) kullanıldığında Worker'ların bozulması
 -   Göreli yollarla ilgili yanlış varsayımlar
 
-[**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54) tartışması bu kılavuzun arka planını sağlar.
+[**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54) tartışması bu kılavuzun arka planını sağlar.
 
 ## Worker URL'leri cad-viewer'da Nasıl Kullanılır?
 

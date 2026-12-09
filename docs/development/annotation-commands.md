@@ -28,7 +28,7 @@ This approach ensures:
 
 All annotation-related commands inherit from the same base class:
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 This base class centralizes common behaviors, such as:
 
@@ -96,7 +96,7 @@ This design allows:
 
 When creating an annotation entity, the following UI component is shown:
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### Behavior
 

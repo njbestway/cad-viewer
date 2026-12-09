@@ -369,4 +369,4 @@ Browser coverage for the protocol lives in `packages/cad-editor-demo/e2e/tests/h
 * [Build a Cloud DWG Web Viewer](./cloud-dwg-web-viewer) — multi-file ACEX packaging and static hosting
 * [Built-in Plugins](./built-in-plugins) — `cad-html-plugin` overview
 * [Plugin System](./plugin-system) — how export plugins register
-* Package types: [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts) in `@mlightcad/cad-html-core`
+* Package types: [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts) in `@mlightcad/cad-html-core`

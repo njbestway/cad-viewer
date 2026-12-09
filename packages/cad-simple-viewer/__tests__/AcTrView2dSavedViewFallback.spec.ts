@@ -39,6 +39,15 @@ describe('Auto saved-view fallback', () => {
       _layoutViewManager: { activeLayoutView: layoutView },
       _numOfEntitiesToProcess: 1,
       _pendingGeometryJobs: 0,
+      // Workspace-only busy signals folded into `isProcessingEntities`.
+      _deferredGeometryQueue: [],
+      _deferredGeometryActive: 0,
+      _deferredGroupJobs: 0,
+      _deferredGlyphJobs: 0,
+      _entityUpdateQueue: { isBusy: false },
+      _loadingLayouts: new Set(),
+      _convertingLayers: new Set(),
+      _sceneWork: { isBusy: false },
       getDrawingExtents: extents,
       zoomTo
     })
@@ -84,6 +93,29 @@ describe('Auto saved-view fallback', () => {
     extents.mockReturnValue(drawing)
     Object.assign(view, { _numOfEntitiesToProcess: 0 })
     jest.advanceTimersByTime(300)
+    expect(zoomTo).not.toHaveBeenCalled()
+  })
+
+  it('completes initial framing when an idle drawing has no extents', () => {
+    const { view, zoomTo } = makeView()
+    const complete = jest.fn()
+    view.validateAutoSavedModelView(saved, complete)
+    Object.assign(view, { _numOfEntitiesToProcess: 0 })
+    jest.advanceTimersByTime(300)
+    expect(complete).toHaveBeenCalledTimes(1)
+    expect(zoomTo).not.toHaveBeenCalled()
+  })
+
+  it('does not apply an initial fit after it is aborted', () => {
+    const { view, extents, zoomTo } = makeView()
+    const abort = new AbortController()
+    const complete = jest.fn()
+    view.zoomToFitDrawing(0, undefined, complete, abort.signal)
+    abort.abort()
+    extents.mockReturnValue(drawing)
+    Object.assign(view, { _numOfEntitiesToProcess: 0 })
+    jest.advanceTimersByTime(300)
+    expect(complete).toHaveBeenCalledTimes(1)
     expect(zoomTo).not.toHaveBeenCalled()
   })
 })

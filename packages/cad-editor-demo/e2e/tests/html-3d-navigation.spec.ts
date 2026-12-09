@@ -473,9 +473,7 @@ test('fits tall 3D geometry after the exporter releases CPU buffers', async ({
 }) => {
   await openExport(page, 6000)
   await page.locator('[data-toolbar-item-id="orbit-3d"]').click()
-  await page
-    .locator('.ml-viewcube-compass [data-part="top-front-right"]')
-    .click({ position: { x: 9, y: 9 } })
+  await page.locator('.ml-viewcube-compass [data-part="top-front-right"]').click()
   await page.waitForTimeout(300)
   const pixels = await canvasPixels(page)
   expect(pixels.colored).toBeGreaterThan(1000)
@@ -490,9 +488,7 @@ test('uses the normal viewer orthographic projection for 3D', async ({
 }) => {
   await openExport(page, 60, true)
   await page.locator('[data-toolbar-item-id="orbit-3d"]').click()
-  await page
-    .locator('.ml-viewcube-compass [data-part="top-front-right"]')
-    .click({ position: { x: 9, y: 9 } })
+  await page.locator('.ml-viewcube-compass [data-part="top-front-right"]').click()
   await page.waitForTimeout(300)
   const [near, far] = await projectedLineLengths(page)
   expect(near).toBeGreaterThan(20)

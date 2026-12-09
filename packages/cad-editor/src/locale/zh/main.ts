@@ -1245,6 +1245,7 @@ export default {
   },
   message: {
     loadingFonts: '正在加载字体...',
+    loadingText: '正在加载文字...',
     loadingDwgConverter: '正在加载DWG转换器...',
     fontsNotFound: '在字体库中找不到字体：{fonts}。',
     fontsNotLoaded: '无法加载字体：{fonts}。',

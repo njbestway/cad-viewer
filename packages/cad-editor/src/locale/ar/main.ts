@@ -1272,6 +1272,7 @@ export default {
   },
   message: {
     loadingFonts: 'جارٍ تحميل الخطوط ...',
+    loadingText: 'جارٍ تحميل النصوص ...',
     loadingDwgConverter: 'جارٍ تحميل محول DWG ...',
     fontsNotFound: 'تعذر العثور على الخطوط {fonts} في مستودع الخطوط!',
     fontsNotLoaded: 'تعذر تحميل الخطوط {fonts}!',

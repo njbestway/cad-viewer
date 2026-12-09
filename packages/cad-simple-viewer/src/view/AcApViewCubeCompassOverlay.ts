@@ -42,6 +42,9 @@ const ROLL_ARC_R = COMPASS_OUTER_R + 11
 /** Half-extent of the projected unit cube in SVG units. */
 const CUBE_HALF = 22
 
+/** Hover highlight fill for the hovered face / edge / corner section. */
+const HOVER_FILL = 'rgba(129,158,192,0.65)'
+
 const FACE_CORNERS: Record<AcApViewCubeFace, AcApViewCubeVec3[]> = {
   top: [
     acapViewCubeVec(-1, -1, 1),
@@ -81,6 +84,120 @@ const FACE_CORNERS: Record<AcApViewCubeFace, AcApViewCubeVec3[]> = {
   ]
 }
 
+/** Unit-cube vertex for a corner part (signs of its three defining faces). */
+function cornerPartVertex(part: {
+  faces: AcApViewCubeFace[]
+}): AcApViewCubeVec3 {
+  return acapViewCubeVec(
+    part.faces.includes('right') ? 1 : part.faces.includes('left') ? -1 : 0,
+    part.faces.includes('back') ? 1 : part.faces.includes('front') ? -1 : 0,
+    part.faces.includes('top') ? 1 : part.faces.includes('bottom') ? -1 : 0
+  )
+}
+
+type AcApViewCubeAxis = 'x' | 'y' | 'z'
+
+/**
+ * Fraction of a face edge occupied by the band along each edge (AutoCAD
+ * ViewCube splits every face into a 3×3 grid: a center region plus a band
+ * along all four edges; the corner squares are the band's corner cells).
+ */
+const SECTION_BAND = 0.2
+/** Half-extent (unit-cube coords) of the center region of a face. */
+const SECTION_INNER = 1 - SECTION_BAND * 2
+
+/** Fixed axis + sign of a face, plus its two in-plane axes. */
+function faceAxes(face: AcApViewCubeFace): {
+  fixed: AcApViewCubeAxis
+  sign: number
+  free: [AcApViewCubeAxis, AcApViewCubeAxis]
+} {
+  const n = acapViewCubeFaceNormal(face)
+  if (n.x !== 0) return { fixed: 'x', sign: n.x, free: ['y', 'z'] }
+  if (n.y !== 0) return { fixed: 'y', sign: n.y, free: ['x', 'z'] }
+  return { fixed: 'z', sign: n.z, free: ['x', 'y'] }
+}
+
+/** Point on a face from its two in-plane coordinates. */
+function facePoint(
+  axes: ReturnType<typeof faceAxes>,
+  a1: number,
+  a2: number
+): AcApViewCubeVec3 {
+  const point: AcApViewCubeVec3 = { x: 0, y: 0, z: 0 }
+  point[axes.fixed] = axes.sign
+  point[axes.free[0]] = a1
+  point[axes.free[1]] = a2
+  return point
+}
+
+/**
+ * Center region of a face (the full face inset by {@link SECTION_BAND} on
+ * every side) — the ViewCube face hotspot.
+ */
+function faceCenterQuad(face: AcApViewCubeFace): AcApViewCubeVec3[] {
+  const axes = faceAxes(face)
+  const h = SECTION_INNER
+  return [
+    facePoint(axes, -h, -h),
+    facePoint(axes, h, -h),
+    facePoint(axes, h, h),
+    facePoint(axes, -h, h)
+  ]
+}
+
+/**
+ * Band along the edge `face` shares with `other`: a narrow strip of width
+ * {@link SECTION_BAND} on the inside of that edge, spanning the whole edge.
+ */
+function edgeStripQuad(
+  face: AcApViewCubeFace,
+  other: AcApViewCubeFace
+): AcApViewCubeVec3[] {
+  const axes = faceAxes(face)
+  const n = acapViewCubeFaceNormal(other)
+  // The shared edge runs along the in-plane axis where `other`'s normal is 0.
+  const alongFirst = n[axes.free[0]] === 0
+  const sign = alongFirst ? n[axes.free[1]] : n[axes.free[0]]
+  const inner = sign * SECTION_INNER
+  if (alongFirst) {
+    return [
+      facePoint(axes, -1, sign),
+      facePoint(axes, 1, sign),
+      facePoint(axes, 1, inner),
+      facePoint(axes, -1, inner)
+    ]
+  }
+  return [
+    facePoint(axes, sign, -1),
+    facePoint(axes, sign, 1),
+    facePoint(axes, inner, 1),
+    facePoint(axes, inner, -1)
+  ]
+}
+
+/**
+ * Corner cell of `face` at unit-cube `vertex` — the square
+ * {@link SECTION_BAND} × {@link SECTION_BAND} at that face corner, which is
+ * the ViewCube corner hotspot.
+ */
+function cornerSquareQuad(
+  face: AcApViewCubeFace,
+  vertex: AcApViewCubeVec3
+): AcApViewCubeVec3[] {
+  const axes = faceAxes(face)
+  const a1 = vertex[axes.free[0]]
+  const a2 = vertex[axes.free[1]]
+  const i1 = a1 * SECTION_INNER
+  const i2 = a2 * SECTION_INNER
+  return [
+    facePoint(axes, a1, a2),
+    facePoint(axes, i1, a2),
+    facePoint(axes, i1, i2),
+    facePoint(axes, a1, i2)
+  ]
+}
+
 /** Interactive region identified by a ViewCube pointer event. */
 export type AcApViewCubeCompassHitKind =
   | { kind: 'cardinal'; cardinal: AcApViewCubeCardinal }
@@ -103,6 +220,7 @@ export class AcApViewCubeCompassOverlay {
   private readonly _svg: SVGSVGElement
   private readonly _ringGroup: SVGGElement
   private readonly _cubeGroup: SVGGElement
+  private readonly _hoverGroup: SVGGElement
   private readonly _adjacentGroup: SVGGElement
   private readonly _chrome: SVGGElement
   private readonly _ucsNameLabel: SVGTextElement
@@ -120,6 +238,7 @@ export class AcApViewCubeCompassOverlay {
     up: acapViewCubeVec(0, 1, 0)
   }
   private _matchedPart: AcApViewCubePart | null = null
+  private _hoverPartId: string | null = null
 
   /** Creates the overlay inside the host element. */
   constructor(private readonly _host: HTMLElement) {
@@ -157,6 +276,11 @@ export class AcApViewCubeCompassOverlay {
     this._ringGroup = this.buildRing()
     this._cubeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g')
     this._cubeGroup.classList.add('ml-viewcube-compass__cube')
+    this._hoverGroup = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'g'
+    )
+    this._hoverGroup.classList.add('ml-viewcube-compass__hover')
     this._adjacentGroup = document.createElementNS(
       'http://www.w3.org/2000/svg',
       'g'
@@ -167,6 +291,7 @@ export class AcApViewCubeCompassOverlay {
       this._chrome,
       this._ringGroup,
       this._cubeGroup,
+      this._hoverGroup,
       this._adjacentGroup
     )
     this._el.appendChild(this._svg)
@@ -214,9 +339,23 @@ export class AcApViewCubeCompassOverlay {
     this._active = active
     this._el.classList.toggle('ml-viewcube-compass--active', active)
     this._chrome.style.opacity = active ? '1' : '0'
+    if (!active) this.setHoveredPart(null)
     // Adjacent-face triangles only show while the cube is hovered / active.
     this._lastState = null
     this.redrawAdjacentTriangles()
+  }
+
+  /**
+   * Sets the hovered 26-part section id (AutoCAD-style section highlight) or
+   * null to clear. The hovered section is rendered with a translucent
+   * blue-gray overlay using AutoCAD's 3×3 face partition: the inset center
+   * rectangle for faces, a narrow band per adjacent face for edges, and a
+   * small corner square per adjacent face for corners.
+   */
+  setHoveredPart(partId: string | null): void {
+    if (this._hoverPartId === partId) return
+    this._hoverPartId = partId
+    this.redrawHoverHighlight()
   }
 
   /**
@@ -393,6 +532,9 @@ export class AcApViewCubeCompassOverlay {
     if (this._lastState === 'hidden') return
     this._lastState = 'hidden'
     this._el.style.display = 'none'
+    // The pointer can no longer be over a section once the widget is hidden;
+    // drop the highlight so a stale one is not shown on re-show.
+    this.setHoveredPart(null)
   }
 
   private buildChrome(): {
@@ -718,8 +860,8 @@ export class AcApViewCubeCompassOverlay {
   }
 
   /**
-   * Rebuilds the projected cube faces / edges / corners for the current
-   * orientation. Farther parts are painted first.
+   * Rebuilds the projected cube faces and their hit regions for the current
+   * orientation. Farther faces are painted first.
    */
   private redrawCube(): void {
     const g = this._cubeGroup
@@ -732,103 +874,34 @@ export class AcApViewCubeCompassOverlay {
 
     type Drawable = {
       depth: number
-      kind: 'face' | 'edge' | 'corner'
       partId: string
       points: string
-      label?: string
-      face?: AcApViewCubeFace
+      label: string
+      face: AcApViewCubeFace
     }
     const drawables: Drawable[] = []
 
     for (const part of acapViewCubeAllParts()) {
-      if (part.kind === 'face') {
-        const face = part.faces[0]
-        if (!acapViewCubeFaceVisible(face, orientation)) continue
-        const corners = FACE_CORNERS[face].map(p =>
-          acapViewCubeProjectPoint(
-            p,
-            orientation,
-            COMPASS_CX,
-            COMPASS_CY,
-            CUBE_HALF
-          )
+      if (part.kind !== 'face') continue
+      const face = part.faces[0]
+      if (!acapViewCubeFaceVisible(face, orientation)) continue
+      const corners = FACE_CORNERS[face].map(p =>
+        acapViewCubeProjectPoint(
+          p,
+          orientation,
+          COMPASS_CX,
+          COMPASS_CY,
+          CUBE_HALF
         )
-        const depth =
-          corners.reduce((s, c) => s + c.depth, 0) / corners.length
-        const points = corners.map(c => `${c.x},${c.y}`).join(' ')
-        drawables.push({
-          depth,
-          kind: 'face',
-          partId: part.id,
-          points,
-          label: this.faceLabel(face),
-          face
-        })
-        continue
-      }
-
-      // Edge / corner: visible when every defining face is front-facing enough
-      // that the shared feature is on the silhouette or front.
-      const visibleFaces = part.faces.filter(f =>
-        acapViewCubeFaceVisible(f, orientation)
       )
-      if (visibleFaces.length === 0) continue
-      // Average of face normals as a soft visibility gate.
-      let nx = 0
-      let ny = 0
-      let nz = 0
-      for (const f of part.faces) {
-        const fn = acapViewCubeFaceNormal(f)
-        nx += fn.x
-        ny += fn.y
-        nz += fn.z
-      }
-      const facing =
-        nx * orientation.directionFromTarget.x +
-        ny * orientation.directionFromTarget.y +
-        nz * orientation.directionFromTarget.z
-      if (facing <= 0.05) continue
-
-      const world =
-        part.kind === 'corner'
-          ? acapViewCubeVec(
-              part.faces.includes('right')
-                ? 1
-                : part.faces.includes('left')
-                  ? -1
-                  : 0,
-              part.faces.includes('back')
-                ? 1
-                : part.faces.includes('front')
-                  ? -1
-                  : 0,
-              part.faces.includes('top')
-                ? 1
-                : part.faces.includes('bottom')
-                  ? -1
-                  : 0
-            )
-          : acapViewCubeVec(
-              (part.faces.includes('right') ? 1 : 0) +
-                (part.faces.includes('left') ? -1 : 0),
-              (part.faces.includes('back') ? 1 : 0) +
-                (part.faces.includes('front') ? -1 : 0),
-              (part.faces.includes('top') ? 1 : 0) +
-                (part.faces.includes('bottom') ? -1 : 0)
-            )
-      const projected = acapViewCubeProjectPoint(
-        world,
-        orientation,
-        COMPASS_CX,
-        COMPASS_CY,
-        CUBE_HALF
-      )
-      const s = part.kind === 'corner' ? 5 : 4.5
+      const depth = corners.reduce((s, c) => s + c.depth, 0) / corners.length
+      const points = corners.map(c => `${c.x},${c.y}`).join(' ')
       drawables.push({
-        depth: projected.depth,
-        kind: part.kind,
+        depth,
         partId: part.id,
-        points: `${projected.x - s},${projected.y - s} ${projected.x + s},${projected.y - s} ${projected.x + s},${projected.y + s} ${projected.x - s},${projected.y + s}`
+        points,
+        label: this.faceLabel(face),
+        face
       })
     }
 
@@ -856,52 +929,150 @@ export class AcApViewCubeCompassOverlay {
       poly.setAttribute('data-action', 'part')
       poly.setAttribute('data-part', d.partId)
       poly.style.cursor = 'pointer'
-      if (d.kind === 'face') {
-        poly.setAttribute('fill', 'rgba(200,200,200,0.92)')
-        poly.setAttribute('stroke', outline)
-        poly.setAttribute('stroke-width', '1.2')
-        if (outlineDash) poly.setAttribute('stroke-dasharray', outlineDash)
-      } else {
-        poly.setAttribute('fill', 'rgba(160,160,160,0.01)')
-        poly.setAttribute('stroke', 'none')
-      }
+      poly.setAttribute('fill', 'rgba(200,200,200,0.92)')
+      poly.setAttribute('stroke', outline)
+      poly.setAttribute('stroke-width', '1.2')
+      if (outlineDash) poly.setAttribute('stroke-dasharray', outlineDash)
       g.appendChild(poly)
 
-      if (d.kind === 'face' && d.label != null && d.face != null) {
-        const matrix = acapViewCubeFaceLabelMatrix(
-          d.face,
-          orientation,
-          COMPASS_CX,
-          COMPASS_CY,
-          CUBE_HALF
+      const matrix = acapViewCubeFaceLabelMatrix(
+        d.face,
+        orientation,
+        COMPASS_CX,
+        COMPASS_CY,
+        CUBE_HALF
+      )
+      if (!matrix) continue
+      const label = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'text'
+      )
+      label.textContent = d.label
+      // Matrix maps 1 local unit ≈ 1 unit-cube step on the face. font-size
+      // ≈ 0.45·face so letter height stays ~10px when the face is head-on.
+      const fontSize = CUBE_HALF * 0.45
+      label.setAttribute('x', '0')
+      label.setAttribute('y', '0')
+      label.setAttribute(
+        'transform',
+        `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`
+      )
+      label.setAttribute('fill', '#444')
+      label.setAttribute('font-size', String(fontSize))
+      label.setAttribute('font-weight', '700')
+      label.setAttribute(
+        'font-family',
+        'Segoe UI, Helvetica, Arial, sans-serif'
+      )
+      label.setAttribute('text-anchor', 'middle')
+      label.setAttribute('dominant-baseline', 'central')
+      label.setAttribute('pointer-events', 'none')
+      g.appendChild(label)
+    }
+
+    // AutoCAD-style 3×3 hit partition on every front-facing face: the face
+    // quad itself is the center hotspot, and the edge bands / corner squares
+    // are appended on top of it. SVG hit-testing prefers later siblings, so
+    // DOM order encodes AutoCAD's priority: corner > edge > face.
+    const appendHitRegion = (partId: string, world: AcApViewCubeVec3[]) => {
+      const points = world
+        .map(p =>
+          acapViewCubeProjectPoint(
+            p,
+            orientation,
+            COMPASS_CX,
+            COMPASS_CY,
+            CUBE_HALF
+          )
         )
-        if (!matrix) continue
-        const label = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'text'
+        .map(c => `${c.x},${c.y}`)
+        .join(' ')
+      const hit = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'polygon'
+      )
+      hit.setAttribute('points', points)
+      hit.setAttribute('fill', 'transparent')
+      hit.setAttribute('data-action', 'part')
+      hit.setAttribute('data-part', partId)
+      hit.style.cursor = 'pointer'
+      g.appendChild(hit)
+    }
+
+    for (const part of acapViewCubeAllParts()) {
+      if (part.kind !== 'edge') continue
+      for (const face of part.faces) {
+        if (!acapViewCubeFaceVisible(face, orientation)) continue
+        appendHitRegion(
+          part.id,
+          edgeStripQuad(face, part.faces.find(f => f !== face)!)
         )
-        label.textContent = d.label
-        // Matrix maps 1 local unit ≈ 1 unit-cube step on the face. font-size
-        // ≈ 0.45·face so letter height stays ~10px when the face is head-on.
-        const fontSize = CUBE_HALF * 0.45
-        label.setAttribute('x', '0')
-        label.setAttribute('y', '0')
-        label.setAttribute(
-          'transform',
-          `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`
-        )
-        label.setAttribute('fill', '#444')
-        label.setAttribute('font-size', String(fontSize))
-        label.setAttribute('font-weight', '700')
-        label.setAttribute(
-          'font-family',
-          'Segoe UI, Helvetica, Arial, sans-serif'
-        )
-        label.setAttribute('text-anchor', 'middle')
-        label.setAttribute('dominant-baseline', 'central')
-        label.setAttribute('pointer-events', 'none')
-        g.appendChild(label)
       }
+    }
+    for (const part of acapViewCubeAllParts()) {
+      if (part.kind !== 'corner') continue
+      const vertex = cornerPartVertex(part)
+      for (const face of part.faces) {
+        if (!acapViewCubeFaceVisible(face, orientation)) continue
+        appendHitRegion(part.id, cornerSquareQuad(face, vertex))
+      }
+    }
+
+    this.redrawHoverHighlight()
+  }
+
+  /**
+   * Redraws the hovered-section highlight (face center rectangle / edge
+   * bands / corner squares) for the current orientation. Shapes are rendered
+   * on front-facing adjacent faces only, matching what AutoCAD highlights.
+   */
+  private redrawHoverHighlight(): void {
+    const g = this._hoverGroup
+    while (g.firstChild) g.removeChild(g.firstChild)
+    if (this._hoverPartId == null) return
+    const part = acapViewCubeAllParts().find(p => p.id === this._hoverPartId)
+    if (!part) return
+    const orientation = this._orientation
+
+    const shapes: AcApViewCubeVec3[][] = []
+    if (part.kind === 'face') {
+      const face = part.faces[0]
+      if (!acapViewCubeFaceVisible(face, orientation)) return
+      shapes.push(faceCenterQuad(face))
+    } else {
+      const vertex = part.kind === 'corner' ? cornerPartVertex(part) : null
+      for (const face of part.faces) {
+        if (!acapViewCubeFaceVisible(face, orientation)) continue
+        if (part.kind === 'edge') {
+          shapes.push(edgeStripQuad(face, part.faces.find(f => f !== face)!))
+        } else {
+          shapes.push(cornerSquareQuad(face, vertex!))
+        }
+      }
+    }
+
+    for (const world of shapes) {
+      const points = world
+        .map(p =>
+          acapViewCubeProjectPoint(
+            p,
+            orientation,
+            COMPASS_CX,
+            COMPASS_CY,
+            CUBE_HALF
+          )
+        )
+        .map(c => `${c.x},${c.y}`)
+        .join(' ')
+      const poly = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'polygon'
+      )
+      poly.setAttribute('points', points)
+      poly.setAttribute('fill', HOVER_FILL)
+      poly.setAttribute('pointer-events', 'none')
+      poly.setAttribute('data-hover-part', part.id)
+      g.appendChild(poly)
     }
   }
 

@@ -6,6 +6,22 @@ title: 'Sürüme Göre Yükseltme Değişiklikleri'
 
 Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paketlerin genel API ve modül yükseltme değişikliklerini sürümlere göre kaydeder. Paket grubunun tamamını hedef sürüme yükseltme adımları için [Senkron Yükseltme Kılavuzu](./upgrade-guide) sayfasına bakın.
 
+## 1.8.4: Canlı görüntüleyici açma yaşam döngüsü
+
+::: info Canlı görüntüleyici belge-okuma olayı ve açma ilişkilendirmesi
+`AcApDocManager.events.documentRead`, başarılı bir okuma veya kurtarılabilir kısmi okuma sonrasında ve okuma sonrası düzen kurulumu öncesinde tetiklenir. `recoveredPartialContent` işareti kurtarılan içeriği tam başarılı okumadan ayırır. `documentToBeOpened`, `documentRead` ve ilgili `documentActivated` yükleri bir `operationId` içerir; `open-file-progress` ise ilerleme denetleyicisinin geçerli kimliğini taşır. İlerleme, işlem belirteciyle değil veritabanına göre filtrelenir; bu nedenle aynı veritabanını yeniden kullanan eşzamanlı açma işlemleri kesin olarak ilişkilendirilemez. `documentRead` tek başına sahne hazır veya açma başarısız sinyali değildir; bunlar için `initialSceneReady` / `openFailed` / `openCancelled` kullanın. Açma yolları `operationId` değerini `documentToBeOpened` sırasında yakalar ve aynı değeri karşılık gelen `documentRead` / `documentActivated` içinde yeniden kullanır; böylece sonraki örtüşen bir `reset()` daha önceki açmanın ilişkilendirmesini yeniden etiketleyemez. Dönen yükleyici simgesinin görünürlüğünden başarı ya da hazır olma sonucu çıkarmayın.
+:::
+
+::: info Canlı görüntüleyici ilk sahne yaşam döngüsü
+Hostlar `AcApDocManager.events` üzerindeki `initialSceneReady`, `openFailed` ve `openCancelled` olaylarını dinleyip `operationId` ile `documentToBeOpened` olayına bağlayabilir. Hazır olayı, ilk düzen onarımı ve çerçeveleme, dönüşüm ve ertelenmiş geometri işlerinin bitmesi ve başarılı bir düzen çiziminden sonra gelir. Tarayıcıda gösterimi, diğer düzenleri, eşzamansız dokuları veya tam doğruluğu garanti etmez. `recoveredPartialContent` başarısız okumadan kurtarılan içeriği; `partialGeometry` algılanan nesne dönüşümü veya ertelenmiş geometri hatalarını belirtir. İkinci işaretin `false` olması tüm nesnelerin desteklendiğini garanti etmez.
+
+Açma yönteminin Promise sonucu, eskisi gibi sahne hazır olmadan okuma sonucunu döndürür. Çakışan URL, dosya ve yeni belge açma işlemleri, önceki ilk sahne hazır olana, başarısız olana veya iptal edilene kadar sıraya alınır. Hostun yükleme katmanı altında görüntüleyiciyi çizilebilir ve sıfır olmayan boyutta tutun: genişlik/yükseklik 0’da kalan bir tuval, kısa bir süre sonra `openFailed` (`phase: 'timeout'`) ile başarısız olur; böylece kuyruktaki sonraki açmalar tam hazır olma zaman aşımı boyunca bloke olmaz. `openFailed.phase` okuma, kurulum, çizim ve zaman aşımı hatalarını; `openCancelled.reason` ise yerine geçme, kapatma, kaldırma veya görünüm değişikliğini ayırır. Yeni bir oturumda içerik kurtarılmışsa okuma sonucu `false` olsa bile oturum açık kalır.
+:::
+
+::: info Metinler açılıştan sonra arka planda yüklenebilir
+`AcApOpenDatabaseOptions`, `textLoading: 'blocking' | 'background'` seçeneğini (tür `AcApTextLoadingMode`) kazanır. `'blocking'` önceki davranışı korur ve `AcApDocManager`, CLI ve dışa aktarma yolları için varsayılandır. `'background'` ile açılış katmanı, çizgi geometrisi sahneye girer girmez gizlenir ve metinler ardından gelir; yeni olay veri yolu olayı `open-text-loading` önce `{ loading: true, operationId }`, sonra `{ loading: false, operationId }` bildirir (`documentToBeOpened` ile aynı açılış kimliği). **`MlCadViewer` artık varsayılan olarak `textLoading: 'background'` kullanır** ve durum çubuğunda "Metinler yükleniyor" gösterir; eski katmanı korumak için `text-loading="blocking"` geçirin. `progressiveRendering` açıksa yok sayılır. `initialSceneReady` ve açılış kuyruğu hâlâ ertelenmiş metni bekler; yalnızca katman / durum çubuğu erken etkileşime açılır. Metinler ayrıca artık tüm hazır yazı tipi grubunu beklemez, yalnızca metin stillerinin gerçekten kullandığı yazı tiplerini (ve metin bunların kapsamadığı karakterler içeriyorsa yedek yazı tiplerini) bekler. Katman gizlendikten hemen sonra sahneyi okuyan kod bunun yerine `open-text-loading` `{ loading: false }` veya `AcTrView2d.waitUntilIdle()` beklemelidir.
+:::
+
 ## 1.8.3: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
 ::: info İsteğe bağlı markasız dosya açma ilerlemesi
@@ -54,6 +70,7 @@ Eski her zaman sadeleştirme varsayılanına bağlı ana bilgisayarlar:
 ::: info Yapılandırılabilir fare atamaları
 Bu sürüm ayrıca `AcApSettings.mouseBindings` ayarını ekler. Yerleşik hareketler önceki denetimleri korur. Tam bir `AcApSettings` nesnesi oluşturan kod `mouseBindings` eklemelidir; örneğin `mouseBindings: acapDefaultMouseBindings()`. `Partial<AcApSettings>` kullanan kodun değişmesi gerekmez. Ana bilgisayarlar kısmi varsayılanları `configure` öğesine vermeden önce `acapResolveMouseBindings` ile doğrulayabilir. Kaydedilmiş fare tercihleri ana bilgisayar varsayılanlarından önceliklidir; iletişim kutusunda yerleşik varsayılanlar geri yüklenip kaydedildiğinde bunlar kullanıcı tercihi olur.
 :::
+
 
 ## 1.8.2: Gezinme ve UCS tercihleri
 
@@ -264,7 +281,7 @@ CDN dosyalarını sürüme göre sabitliyorsanız (jsDelivr, unpkg, …) dosya a
 ```
 
 ::: tip Depo adı değişmedi
-GitHub deposu hâlâ [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer); belge sitesi ve canlı demolar da mevcut yollarını koruyor. Yalnızca **npm paket adı** değişti, bu yüzden bu kılavuzdaki tüm depo ve issue bağlantıları geçerliliğini korur.
+GitHub deposu artık [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) (eski adı `mlightcad/cad-viewer`). Canlı CAD Editor demosu yolu `/mlightcad/cad-editor/` (eski `/mlightcad/cad-viewer/` yönlendirilir). 1.8.0’da yalnızca **npm paket adı** değişti; bu kılavuzdaki depo ve issue bağlantıları güncel depo URL’sini kullanır.
 :::
 :::
 
@@ -307,7 +324,7 @@ Bu değişikliği içeren sürümden itibaren `cad.blocks` her blok için `entit
 :::
 
 ::: info SVG File → Open
-**1.8.0** sürümünden itibaren `.svg` dosyaları normal File → Open / `openDocument` / `openUrl` ile çizim olarak açılabilir. Dönüştürme yeni [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter) paketindedir (yalnızca `@mlightcad/data-model`). `cad-editor` içindeki `initializeCadViewer` otomatik kaydeder; yalnızca `cad-simple-viewer` kullanıyorsanız başlangıçta bir kez `registerSvgConverter()` çağırın. Dışa aktarma hâlâ `cad-svg-plugin` içindeki `csvg`dir.
+**1.8.0** sürümünden itibaren `.svg` dosyaları normal File → Open / `openDocument` / `openUrl` ile çizim olarak açılabilir. Dönüştürme yeni [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter) paketindedir (yalnızca `@mlightcad/data-model`). `cad-editor` içindeki `initializeCadViewer` otomatik kaydeder; yalnızca `cad-simple-viewer` kullanıyorsanız başlangıçta bir kez `registerSvgConverter()` çağırın. Dışa aktarma hâlâ `cad-svg-plugin` içindeki `csvg`dir.
 :::
 
 ::: info HTML/PDF dışa aktarma varsayılan olarak boş yerleşimleri atlar

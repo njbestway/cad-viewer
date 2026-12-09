@@ -1,17 +1,45 @@
 import { expect, type Page } from '@playwright/test'
 
+/** Open options live on their own landing page, not beside the file card. */
+export async function showOpenOptions(page: Page) {
+  await page.getByTestId('landing-nav-options').click()
+}
+
+/** File open / New Drawing controls live on the Home landing page. */
+export async function showLandingHome(page: Page) {
+  await page.getByTestId('landing-nav-home').click()
+}
+
+async function selectOptionRadio(
+  page: Page,
+  name: string | RegExp
+) {
+  await showOpenOptions(page)
+  const radio = page.getByRole('radio', { name })
+  await expect(radio).toBeVisible()
+  await radio.click()
+  await expect(radio).toBeChecked()
+}
+
 export async function selectAccessMode(
   page: Page,
   mode: 'Read' | 'Review' | 'Write'
 ) {
-  await page.getByRole('radio', { name: new RegExp(`^${mode}\\b`) }).click()
+  await selectOptionRadio(page, new RegExp(`^${mode}\\b`))
 }
 
 export async function selectInitialViewMode(
   page: Page,
   mode: 'Auto' | 'Extents' | 'Saved'
 ) {
-  await page.getByRole('radio', { name: new RegExp(`^${mode}\\b`) }).click()
+  await selectOptionRadio(page, new RegExp(`^${mode}\\b`))
+}
+
+export async function selectTextRendering(
+  page: Page,
+  mode: 'Main thread' | 'Worker'
+) {
+  await selectOptionRadio(page, mode)
 }
 
 /**
@@ -26,6 +54,7 @@ export async function uploadFixture(
   options?: {
     accessMode?: 'Read' | 'Review' | 'Write'
     initialView?: 'Auto' | 'Extents' | 'Saved'
+    textRendering?: 'Main thread' | 'Worker'
   }
 ) {
   // Prefer the landing drop-zone input; other hidden file inputs may exist.
@@ -35,10 +64,11 @@ export async function uploadFixture(
   await expect(fileInput).toBeAttached({ timeout: 30_000 })
   await selectAccessMode(page, options?.accessMode ?? 'Write')
   await selectInitialViewMode(page, options?.initialView ?? 'Extents')
-  await expect(
-    page.getByRole('radio', {
-      name: new RegExp(`^${options?.initialView ?? 'Extents'}\\b`)
-    })
-  ).toBeChecked()
+  if (options?.textRendering) {
+    await selectTextRendering(page, options.textRendering)
+  }
+  // Options hide the Home page with v-show today; return Home so uploads keep
+  // working if that becomes v-if and so the open UI matches a real user path.
+  await showLandingHome(page)
   await fileInput.setInputFiles(filePath)
 }

@@ -1,5 +1,16 @@
 # @mlightcad/cad-simple-viewer
 
+## 1.8.4
+
+### Patch Changes
+
+- 244afdb: Add `documentRead` with recovered-content status and per-open `operationId` correlation for live viewer opens.
+- a75e953: Add initialSceneReady / openFailed / openCancelled events, queue overlapping opens, and fail fast on zero-sized canvases.
+- feat: adds live viewer open lifecycle events with operationId correlation (documentRead, initialSceneReady, openFailed, openCancelled), queues overlapping opens, and fails fast on zero-sized canvases. Keeps MTEXT background masks readable under selection highlight, bumps data-model/libredwg/mtext stacks, and redesigns the editor demo landing with an options shell
+- Updated dependencies [b2f171c]
+- Updated dependencies
+  - @mlightcad/three-renderer@1.8.4
+
 ## 1.8.3
 
 ### Patch Changes

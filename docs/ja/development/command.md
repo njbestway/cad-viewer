@@ -194,7 +194,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   共通のワークフローパターンには `AcEdPromptStateMachine` を優先します
 -   コマンドコントローラーが**最終的なエンティティ作成**を所有します
 
-完全な例については、[ポリラインコマンドの実装](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts) を参照してください。
+完全な例については、[ポリラインコマンドの実装](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts) を参照してください。
 
 ## コマンドライフサイクルイベントのリッスン
 

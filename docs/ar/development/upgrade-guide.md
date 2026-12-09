@@ -105,19 +105,19 @@ title: 'ترقية cad-simple-viewer و cad-editor بشكل متزامن'
 1. ابحث عن الوسم للإصدار الذي تريد الترقية إليه. تتبع الوسوم النمط `vX.Y.Z` (على سبيل المثال، `v1.7.5`). جميع الوسوم في المستودع الرئيسي:
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. افتح `pnpm-workspace.yaml` عند ذلك الوسم. قالب عنوان URL هو:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    استبدل `vX.Y.Z` بوسم الإصدار الحقيقي، على سبيل المثال:
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. انسخ كتلة `overrides:` إلى `pnpm-workspace.yaml` في مشروعك. ستبدو مشابهة لهذا (مثال مختصر):

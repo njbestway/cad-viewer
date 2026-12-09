@@ -15,13 +15,13 @@ Bu depo bir `pnpm` + `nx` TypeScript monorepo’sudur. Görüntüleme / düzenle
 
 | Paket | Sorumluluk |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | Belge yönetimi, komut yığını, eklenti yöneticisi ve tuval; **UI çerçevesi bağımlılığı yok** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | `cad-simple-viewer` üzerinde tam Vue 3 UI (menüler, ribbon, komut satırı, durum çubuğu) |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | Başsız CLI: Playwright / Chromium içinde `cad-simple-viewer`’ı çalıştırarak `.scr` betiklerini yürütür |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | THREE.js ile etkileşimli 2D/3D oluşturma |
-| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)) | Aynı oluşturma arabirimi üzerinden SVG vektör çıktısı |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | Aynı oluşturma arabirimi üzerinden vektör PDF çıktı arka ucu |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | Başsız Node HTML / PDF dışa aktarma (tarayıcıdaki görüntüleyici gerekmez) |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | Belge yönetimi, komut yığını, eklenti yöneticisi ve tuval; **UI çerçevesi bağımlılığı yok** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | `cad-simple-viewer` üzerinde tam Vue 3 UI (menüler, ribbon, komut satırı, durum çubuğu) |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | Başsız CLI: Playwright / Chromium içinde `cad-simple-viewer`’ı çalıştırarak `.scr` betiklerini yürütür |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | THREE.js ile etkileşimli 2D/3D oluşturma |
+| `svg-renderer` ([`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)) | Aynı oluşturma arabirimi üzerinden SVG vektör çıktısı |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | Aynı oluşturma arabirimi üzerinden vektör PDF çıktı arka ucu |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | Başsız Node HTML / PDF dışa aktarma (tarayıcıdaki görüntüleyici gerekmez) |
 | `*-plugin` | İsteğe bağlı özellikler (UI, dışa aktarma, betik, ajan, bulut veri kaynakları); eklenti yöneticisi tarafından tembel yüklenir |
 
 Katmanlama kuralı: `data-model` (harici) → oluşturucular → `cad-simple-viewer` → UI / eklentiler / CLI. **Alt düzey paketler üst düzey paketlere bağımlı olmamalıdır.**
@@ -88,7 +88,7 @@ Model katmanı ayrı [`realdwg-web`](https://github.com/mlightcad/realdwg-web) d
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web) ayrıştırılmış CAD verisi (geometrik varlıklar, katmanlar, görünüm parametreleri vb.) için birleşik **Data Model**’i tanımlar.
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts) farklı dönüştürücülerin aynı veri modelini üretmesi için birleşik CAD dosya dönüştürme arabirimi sağlar.
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web) LibreDWG tabanlı açık kaynak DWG ayrıştırması (WebAssembly) sunar. Ana uygulama dönüştürücüyü kendisi kaydetmelidir (`cad-simple-viewer` GPL ayrıştırıcıyı paketlemez).
-- **`@mlightcad/dwg-converter`** aynı `AcDbDatabaseConverter` arabirimini uygulayan **kapalı kaynaklı ticari** bir DWG ayrıştırma modülüdür; daha yüksek uyumluluk ve bütünlük için `libredwg-converter` yerine kullanılabilir. GitHub Packages üzerinden özel olarak dağıtılır ve bu depo ile açık kaynak yayınlanmaz. Kurulum için [Tescilli DWG Dönüştürücüsünü Kurma ve Kullanma](./install-and-use-proprietary-dwg-converter); lisans ve deneme için [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md).
+- **`@mlightcad/dwg-converter`** aynı `AcDbDatabaseConverter` arabirimini uygulayan **kapalı kaynaklı ticari** bir DWG ayrıştırma modülüdür; daha yüksek uyumluluk ve bütünlük için `libredwg-converter` yerine kullanılabilir. GitHub Packages üzerinden özel olarak dağıtılır ve bu depo ile açık kaynak yayınlanmaz. Kurulum için [Tescilli DWG Dönüştürücüsünü Kurma ve Kullanma](./install-and-use-proprietary-dwg-converter); lisans ve deneme için [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md).
 - DXF ayrıştırması `data-model` içindeki yerleşik dönüştürme hattı tarafından yapılır (tarihsel olarak [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json) tabanlıdır).
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web) geometri ve matematik (noktalar, çizgiler, polilineler, spline’lar, daire/yay, elips, vektör ve matris) sağlar.
 
@@ -97,9 +97,9 @@ Neden `AcDbDatabaseConverter`? Mevcut DXF/DWG araçları çoğu zaman eksiktir. 
 ### Oluşturma katmanı
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web) (`realdwg-web`) birleşik varlık oluşturma arabirimini (`AcGiRenderer` vb.) tanımlar.
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer) bu arabirimi THREE.js ile etkileşimli tuval oluşturma için uygular (toplu işleme, çizgi tipi/tarama gölgelendiricileri vb.). `cad-simple-viewer` için varsayılan arka uçtur.
-- **`svg-renderer`** (`AcSvgRenderer`) aynı arabirimi uygular ve ölçeklenebilir SVG üretir. Güncel uygulama [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) içindedir ve `csvg` gibi komutlar tarafından kullanılır; PDF vektör dışa aktarma da çizim yeteneklerinin bir kısmını yeniden kullanır.
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer) aynı arabirimi uygular ve vektör PDF içerik akışları üretir; `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter` tarafından kullanılır.
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad) bu arabirimi THREE.js ile etkileşimli tuval oluşturma için uygular (toplu işleme, çizgi tipi/tarama gölgelendiricileri vb.). `cad-simple-viewer` için varsayılan arka uçtur.
+- **`svg-renderer`** (`AcSvgRenderer`) aynı arabirimi uygular ve ölçeklenebilir SVG üretir. Güncel uygulama [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) içindedir ve `csvg` gibi komutlar tarafından kullanılır; PDF vektör dışa aktarma da çizim yeteneklerinin bir kısmını yeniden kullanır.
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad) aynı arabirimi uygular ve vektör PDF içerik akışları üretir; `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter` tarafından kullanılır.
 
 ### Görünüm katmanı
 
@@ -129,7 +129,7 @@ DXF/DWG oluşturma birkaç zorluk barındırır:
 
 ### Yüksek performanslı oluşturma
 
-Büyük çizimlerde nokta, çizgi ve yüzleri birleştirerek **draw call** sayısını azaltmak kritiktir. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) üçgen birleştirmeyi yalnızca kısmen çözer ve nokta/çizgi birleştirmeyi desteklemez. Bu nedenle `BatchedMesh`’ten esinlenen toplu işleme sınıfları uyguladık; bkz. [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch).
+Büyük çizimlerde nokta, çizgi ve yüzleri birleştirerek **draw call** sayısını azaltmak kritiktir. THREE.js [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) üçgen birleştirmeyi yalnızca kısmen çözer ve nokta/çizgi birleştirmeyi desteklemez. Bu nedenle `BatchedMesh`’ten esinlenen toplu işleme sınıfları uyguladık; bkz. [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch).
 
 ### Metin oluşturma
 
@@ -143,4 +143,4 @@ Metin oluşturmayı hata ayıklamak için THREE.js tabanlı zengin metin düzenl
 
 ### Çizgi tipleri ve tarama desenleri
 
-AutoCAD özel çizgi tipleri ve tarama desenlerini destekler. Bunların bir kısmını uyguladık. Etkileşimli tuvaldeki çizgi tipleri ve dolgular THREE.js `ShaderMaterial` kullanır; bkz. [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style). PDF yolu karşılık gelen görünümü `pdf-renderer` içinde vektörel olarak yeniden üretir.
+AutoCAD özel çizgi tipleri ve tarama desenlerini destekler. Bunların bir kısmını uyguladık. Etkileşimli tuvaldeki çizgi tipleri ve dolgular THREE.js `ShaderMaterial` kullanır; bkz. [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style). PDF yolu karşılık gelen görünümü `pdf-renderer` içinde vektörel olarak yeniden üretir.

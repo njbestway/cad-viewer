@@ -13,7 +13,7 @@ title: "تهيئة عناوين Worker"
 -   تعطّل Workers عند استخدام التوجيه بالتجزئة (`#/route`)
 -   افتراضات خاطئة حول المسارات النسبية
 
-يوفر النقاش في [**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54) خلفية هذا الدليل.
+يوفر النقاش في [**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54) خلفية هذا الدليل.
 
 ## كيف تُستخدم عناوين Worker في cad-viewer؟
 

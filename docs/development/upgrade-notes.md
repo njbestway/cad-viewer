@@ -6,6 +6,22 @@ title: 'Release Upgrade Notes'
 
 This page records public API and module-level upgrade changes for `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor`, and related packages, organized by release. For how to move the whole package set to a target version, see the [Synchronized Upgrade Guide](./upgrade-guide).
 
+## 1.8.4: Live viewer open lifecycle
+
+::: info Live viewer document-read event and open correlation
+`AcApDocManager.events.documentRead` fires after a successful read or recoverable partial read and before post-read layout setup. Its `recoveredPartialContent` flag distinguishes recovered data from a fully successful read. Open paths capture `operationId` at `documentToBeOpened` and reuse that same value for `documentRead` / matching `documentActivated`, so a later overlapping `reset()` cannot retag an earlier open. `open-file-progress` still carries the progress controller's current ID and is filtered by database, not by operation token, so concurrent opens that reuse the same database remain imperfectly correlated. `documentRead` is not a scene-ready or open-failed signal; listen to `initialSceneReady` / `openFailed` / `openCancelled` for those. Do not infer success or readiness from spinner visibility.
+:::
+
+::: info Live viewer initial-scene lifecycle
+Hosts can listen to `initialSceneReady`, `openFailed`, and `openCancelled` on `AcApDocManager.events`, correlating them with `documentToBeOpened` via `operationId`. Ready follows initial-layout repair, initial framing, idle conversion/deferred geometry and a successful layout render pass. It does not guarantee browser presentation, other layouts, asynchronous textures, or full fidelity. `recoveredPartialContent` identifies a failed read with recovered content; `partialGeometry` flags detected entity-conversion or deferred-geometry failures. A `false` flag does not guarantee every entity was supported.
+
+The open method's promise still returns the read result before scene readiness. Overlapping URL, file and new-document opens are now queued until the preceding initial scene is ready, fails, or is cancelled. Keep the viewer renderable and non-zero-sized beneath a host loading mask: a canvas that stays at width/height 0 fails with `openFailed` (`phase: 'timeout'`) after a short grace period so later queued opens are not blocked for the full readiness timeout. `openFailed.phase` distinguishes read, setup, render and timeout failures; `openCancelled.reason` explains supersession, close, disposal or a changed view. A newly created session with recovered content remains open even though its read result is `false`.
+:::
+
+::: info Text can load in the background after open
+`AcApOpenDatabaseOptions` gains `textLoading: 'blocking' | 'background'` (type `AcApTextLoadingMode`). `'blocking'` keeps the previous behavior and is the default for `AcApDocManager`, the CLI and export paths. With `'background'`, the open overlay hides as soon as linework is in the scene and text streams in afterwards; the new `open-text-loading` event bus event reports `{ loading: true, operationId }` and then `{ loading: false, operationId }` (same open id as `documentToBeOpened`). **`MlCadViewer` now defaults to `textLoading: 'background'`** and shows "Loading text" in the status bar; pass `text-loading="blocking"` to keep the old overlay. Ignored when `progressiveRendering` is on. `initialSceneReady` and the open queue still wait for deferred text — only the overlay / status bar become interactive early. Text also no longer waits for the whole preset font group, only for the fonts its text styles use (plus fallback fonts when the text has characters those do not cover). Code that read the scene right after the overlay hid should wait for `open-text-loading` `{ loading: false }` or `AcTrView2d.waitUntilIdle()` instead.
+:::
+
 ## 1.8.3: Options, PICKBOX, and default navigation quality
 
 ::: info Optional unbranded open-file progress
@@ -283,8 +299,8 @@ If you pin CDN files by version (jsDelivr, unpkg, …), update the filenames as 
 + https://cdn.jsdelivr.net/npm/@mlightcad/cad-editor@1.8.0/dist/cad-editor.css
 ```
 
-::: tip The repository name did not change
-The GitHub repository is still [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer), and the docs site and live demos keep their existing paths. Only the **npm package name** changed, so every repository and issue link in this guide still works.
+::: tip Repository and demo URLs
+The GitHub repository is now [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) (formerly `mlightcad/cad-viewer`). The live CAD Editor demo path is `/mlightcad/cad-editor/` (the old `/mlightcad/cad-viewer/` URL redirects). Only the **npm package name** changed in 1.8.0; repository and issue links in this guide use the current repo URL.
 :::
 :::
 
@@ -327,7 +343,7 @@ In the release that includes this change, `cad.blocks` exposes per-block `entity
 :::
 
 ::: info SVG File → Open
-Starting with **1.8.0**, `.svg` can be opened as a drawing through the normal File → Open / `openDocument` / `openUrl` path. Vector conversion lives in the new package [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter) (depends only on `@mlightcad/data-model`).
+Starting with **1.8.0**, `.svg` can be opened as a drawing through the normal File → Open / `openDocument` / `openUrl` path. Vector conversion lives in the new package [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter) (depends only on `@mlightcad/data-model`).
 
 **Integrators using `@mlightcad/cad-editor`:** `initializeCadViewer` registers the converter automatically. Install `@mlightcad/cad-svg-converter` next to the other fixed-group packages (same version).
 

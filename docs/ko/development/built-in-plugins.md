@@ -12,13 +12,13 @@ MLightCAD는 일련의 공식 플러그인을 제공합니다. 각 플러그인�
 
 | 패키지 | 역할 | 명령 / 기능 |
 |---------|------|-------------------------|
-| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) | **자연어 CAD 에이전트**(AI 채팅 패널 + 도면 도구 호출) | `agent` |
-| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) | **수동 CAD 스크립트 콘솔**(도면에 대해 검증된 스크립트 실행, LLM/API 키 불필요) | `cadscript` |
-| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin) | 도면을 **자체 포함 오프라인 HTML**로 내보내기 | `chtml`(`cad-editor`의 대화상자), `-chtml`(명령줄) |
-| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin) | **PDF 내보내기 및 가져오기**(벡터 파이프라인) | `cpdf`, `pdfimport`, `-pdfimport` |
-| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) | **SVG 내보내기** 및 공유 벡터 렌더러(PDF 내보내기에서도 사용) | `csvg` |
-| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin) | **OneDrive 데이터 소스** — OneDrive/SharePoint에서 DWG/DXF 열기 | `AcApDataSource` 등록(`onedrive`); 2단계 로그인 → 열기(팝업 차단 안전) |
-| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin) | **Google Drive 데이터 소스** — Google Drive에서 DWG/DXF 열기 | `AcApDataSource` 등록(`googledrive`); 2단계 로그인 → 열기(팝업 차단 안전) |
+| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) | **자연어 CAD 에이전트**(AI 채팅 패널 + 도면 도구 호출) | `agent` |
+| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) | **수동 CAD 스크립트 콘솔**(도면에 대해 검증된 스크립트 실행, LLM/API 키 불필요) | `cadscript` |
+| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin) | 도면을 **자체 포함 오프라인 HTML**로 내보내기 | `chtml`(`cad-editor`의 대화상자), `-chtml`(명령줄) |
+| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin) | **PDF 내보내기 및 가져오기**(벡터 파이프라인) | `cpdf`, `pdfimport`, `-pdfimport` |
+| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) | **SVG 내보내기** 및 공유 벡터 렌더러(PDF 내보내기에서도 사용) | `csvg` |
+| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin) | **OneDrive 데이터 소스** — OneDrive/SharePoint에서 DWG/DXF 열기 | `AcApDataSource` 등록(`onedrive`); 2단계 로그인 → 열기(팝업 차단 안전) |
+| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin) | **Google Drive 데이터 소스** — Google Drive에서 DWG/DXF 열기 | `AcApDataSource` 등록(`googledrive`); 2단계 로그인 → 열기(팝업 차단 안전) |
 
 명령으로 트리거되는 모든 플러그인은 **지연 로드**됩니다: 작은 등록 스텁이 미리 등록되고, 무거운 번들은 사용자가 트리거 명령을 실행할 때만 다운로드됩니다. 등록 API에 대해서는 [플러그인 시스템 — 플러그인 등록](./plugin-system#플러그인-등록)을 참조하십시오.
 
@@ -28,7 +28,7 @@ MLightCAD는 일련의 공식 플러그인을 제공합니다. 각 플러그인�
 
 ### `@mlightcad/cad-simple-ui-plugin` — simple viewer를 위한 UI 프레임
 
-[`cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer)는 캔버스, CAD 코어, 그리고 **`AcUiDockPanel`** 같은 공유 순수 DOM chrome(앱 UI가 없을 때 `AcApPaletteService` 기본 호스트)을 제공합니다. simple viewer를 임베드하면서 완전한 Vue [`cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) 셸 없이 툴바·팔레트를 쓰려면, **`cad-simple-ui-plugin`이 예전의 의도된 UI 레이어**였습니다.
+[`cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer)는 캔버스, CAD 코어, 그리고 **`AcUiDockPanel`** 같은 공유 순수 DOM chrome(앱 UI가 없을 때 `AcApPaletteService` 기본 호스트)을 제공합니다. simple viewer를 임베드하면서 완전한 Vue [`cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) 셸 없이 툴바·팔레트를 쓰려면, **`cad-simple-ui-plugin`이 예전의 의도된 UI 레이어**였습니다.
 
 제공하는 기능:
 
@@ -63,7 +63,7 @@ AcApDocManager.createInstance({
 
 ### `@mlightcad/cad-agent-plugin` — AI 도면 어시스턴트
 
-[`cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin)은 `cad-simple-viewer` 기반 앱에 **자연어 CAD 에이전트**를 추가합니다. 사용자는 원하는 것을 일상 언어로 설명하고, 에이전트는 CAD 도구를 호출하여 도면을 검사하고 지오메트리를 생성하거나 수정합니다.
+[`cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin)은 `cad-simple-viewer` 기반 앱에 **자연어 CAD 에이전트**를 추가합니다. 사용자는 원하는 것을 일상 언어로 설명하고, 에이전트는 CAD 도구를 호출하여 도면을 검사하고 지오메트리를 생성하거나 수정합니다.
 
 제공하는 기능:
 
@@ -75,17 +75,17 @@ AcApDocManager.createInstance({
 
 완전한 Vue `cad-editor` 앱은 패키지가 설치되어 있으면 에이전트를 자동으로 등록합니다(팔레트 탭). `cad-simple-viewer-demo`은 `simpleUi`를 통해 도크 탭에 연결합니다. 호스트 앱은 `registerLazyAgentPlugin`과 `setAgentPaletteOpener`를 호출하여 패널을 원하는 위치에 마운트합니다.
 
-→ **설치, 등록 및 도구 목록:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin/README.md)
+→ **설치, 등록 및 도구 목록:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin/README.md)
 
 ### `@mlightcad/cad-script-plugin` — CAD 스크립트 콘솔
 
-[`cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin)은 `cad-simple-viewer` 기반 앱을 위한 **수동 CAD 스크립트 콘솔**을 추가합니다. 에이전트 플러그인과 달리 모델과 통신하지 **않고** **API 키가 필요 없습니다**: 콘솔은 `@mlightcad/cad-agent-core`의 검증된 스크립트 호스트를 실행하며, 각 스크립트는 인자 하나(`cad`)를 받는 함수 본문으로 에이전트가 사용하는 것과 동일한 도면 도구에 프로그래밍 방식으로 접근할 수 있습니다.
+[`cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin)은 `cad-simple-viewer` 기반 앱을 위한 **수동 CAD 스크립트 콘솔**을 추가합니다. 에이전트 플러그인과 달리 모델과 통신하지 **않고** **API 키가 필요 없습니다**: 콘솔은 `@mlightcad/cad-agent-core`의 검증된 스크립트 호스트를 실행하며, 각 스크립트는 인자 하나(`cad`)를 받는 함수 본문으로 에이전트가 사용하는 것과 동일한 도면 도구에 프로그래밍 방식으로 접근할 수 있습니다.
 
 - 지연 로드되는 `AcApPlugin`(트리거 명령: `cadscript`)
 - `@mlightcad/cad-agent-core`의 CAD 도구를 재사용하며, 이 패키지는 패널과 명령만 추가합니다
 - 호스트 앱은 `registerLazyCadScriptPlugin`을 호출하고 `new CadScriptPanel().element`를 마운트합니다(`cad-simple-viewer-demo`에서는 도크 탭, `cad-editor`에서는 도구 팔레트 탭). 탭이 제거될 때 `destroy()`를 호출합니다
 
-→ **사용법:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin/README.md)
+→ **사용법:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin/README.md)
 
 ---
 
@@ -103,20 +103,20 @@ AcApDocManager.createInstance({
 | 추가 구성 | `AcApDocManager.createInstance()`의 `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` URL(패키지 `dist/`에서 복사) |
 | 공개 API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, 스냅샷 타입(`acexHtml*` / `AcExHtml*`는 **1.8.0**부터; [업그레이드 가이드](./upgrade-notes.md) 참조) |
 
-→ **빌드 출력 및 통합:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
-→ **동일한 파이프라인을 사용하는 헤드리스 CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
+→ **빌드 출력 및 통합:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin/README.md)
+→ **동일한 파이프라인을 사용하는 헤드리스 CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli/README.md)
 
 ### PDF(`@mlightcad/cad-pdf-plugin`)
 
-**벡터 PDF 내보내기 및 PDF를 CAD로 가져오기.** **1.8.0**부터 내보내기 로직은 공유 [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-core)(뷰어 / DOM 없음)에 있습니다. 브라우저 플러그인과 헤드리스 [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter)(`exportFileToPdf`, `convertDatabaseToPdf`)가 같은 코어를 쓰므로 Node는 브라우저 없이 PDF를 내보낼 수 있습니다. 브라우저 명령과 컨버터 이름은 그대로이며, 내보내기 옵션에 `colorMode: 'color' | 'monochrome'`가 추가됩니다.
+**벡터 PDF 내보내기 및 PDF를 CAD로 가져오기.** **1.8.0**부터 내보내기 로직은 공유 [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-core)(뷰어 / DOM 없음)에 있습니다. 브라우저 플러그인과 헤드리스 [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter)(`exportFileToPdf`, `convertDatabaseToPdf`)가 같은 코어를 쓰므로 Node는 브라우저 없이 PDF를 내보낼 수 있습니다. 브라우저 명령과 컨버터 이름은 그대로이며, 내보내기 옵션에 `colorMode: 'color' | 'monochrome'`가 추가됩니다.
 
 | 항목 | 값 |
 |------|-------|
 | 명령 | `cpdf`(내보내기), `pdfimport`(가져오기) |
 | 공개 API | `registerLazyPdfPlugin`, `createPdfPlugin`, `AcApPdfConvertor`, `resolveAcApPdfExportOptions` |
 
-→ **빌드 출력 및 통합:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
-→ **헤드리스 Node 내보내기(동일 코어):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
+→ **빌드 출력 및 통합:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin/README.md)
+→ **헤드리스 Node 내보내기(동일 코어):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter/README.md)
 → **1.8.0 업그레이드 참고:** [업그레이드 가이드](./upgrade-notes.md)
 
 ### SVG(`@mlightcad/cad-svg-plugin`)
@@ -128,7 +128,7 @@ AcApDocManager.createInstance({
 | 명령 | `csvg` |
 | 공개 API | `registerLazySvgPlugin`, `createSvgPlugin`, `AcApSvgConvertor`, SVG 렌더러 유틸리티 |
 
-→ **빌드 출력 및 통합:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin/README.md)
+→ **빌드 출력 및 통합:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin/README.md)
 
 ---
 
@@ -148,7 +148,7 @@ await registerOneDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Azure 앱 설정 및 전체 통합:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin/README.md) 및 [데이터 소스 플러그인](./data-source-plugin)
+→ **Azure 앱 설정 및 전체 통합:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin/README.md) 및 [데이터 소스 플러그인](./data-source-plugin)
 
 ### `@mlightcad/cad-google-drive-plugin`
 
@@ -162,7 +162,7 @@ await registerGoogleDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Google Cloud 설정 및 전체 통합:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin/README.md)
+→ **Google Cloud 설정 및 전체 통합:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin/README.md)
 
 ---
 

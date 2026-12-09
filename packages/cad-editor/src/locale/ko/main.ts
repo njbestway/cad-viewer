@@ -1275,6 +1275,7 @@ export default {
   },
   message: {
     loadingFonts: '글꼴 로드 중 ...',
+    loadingText: '문자 로드 중 ...',
     loadingDwgConverter: 'DWG 변환기 로드 중...',
     fontsNotFound: '글꼴 저장소에서 글꼴 {fonts}을(를) 찾을 수 없습니다!',
     fontsNotLoaded: '글꼴 {fonts}을(를) 로드할 수 없습니다!',

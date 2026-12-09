@@ -369,4 +369,4 @@ Protokolün tarayıcı kapsamı `packages/cad-editor-demo/e2e/tests/html-host-br
 * [Bulut DWG Web Görüntüleyici Oluşturma](./cloud-dwg-web-viewer) — çok dosyalı ACEX paketleme ve statik barındırma
 * [Yerleşik eklentiler](./built-in-plugins) — `cad-html-plugin` özeti
 * [Eklenti sistemi](./plugin-system) — dışa aktarma eklentilerinin kaydı
-* Paket türleri: `@mlightcad/cad-html-core` içinde [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)
+* Paket türleri: `@mlightcad/cad-html-core` içinde [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)

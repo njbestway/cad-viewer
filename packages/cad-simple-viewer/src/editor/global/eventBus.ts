@@ -35,6 +35,11 @@ export type AcEdBusyIndicatorEventArgs = {
   message?: string
 }
 
+export interface AcEdOpenFileProgressEventArgs extends AcDbProgressdEventArgs {
+  /** Monotonically increasing identifier for the current open operation. */
+  operationId: number
+}
+
 export type AcEdEvents = {
   /** Emitted to request opening a file dialog (handled by {@link acapInstallOpenFileDialog}) */
   'open-file': {}
@@ -52,7 +57,18 @@ export type AcEdEvents = {
   /** Emitted to request closing the layer properties manager */
   'close-layer-manager': {}
   /** Emitted during file opening to report progress */
-  'open-file-progress': AcDbProgressdEventArgs
+  'open-file-progress': AcEdOpenFileProgressEventArgs
+  /**
+   * Emitted when an open with `textLoading: 'background'` has hidden its
+   * overlay while text is still being drawn (`loading: true`), and again when
+   * the text is complete (`loading: false`).
+   */
+  'open-text-loading': {
+    /** Whether text geometry is still being drawn */
+    loading: boolean
+    /** Open id from {@link AcApOpenFileProgressController.operationId} */
+    operationId: number
+  }
   /** Emitted to display a message to the user */
   message: {
     /** The message text to display */

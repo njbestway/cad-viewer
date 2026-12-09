@@ -6,7 +6,7 @@ title: "إنشاء عارض ويب سحابي لملفات DWG"
 
 تقدّم هذه المقالة كيفية استخدام قدرة تصدير **حزمة ACEX متعددة الملفات** في `@mlightcad/cad-html-plugin` لتحويل رسومات DWG/DXF إلى موارد ثابتة قابلة للاستضافة المباشرة على جانب الخادم (أو أثناء عملية البناء). يمكن للمستخدمين بعد ذلك فتح صفحة ويب وعرض الرسم دون الحاجة إلى تحليل الرسم أو تثليث الهندسة في المتصفح.
 
-للتفاصيل حول الصيغة نفسها (حقول manifest، ترميز ACEC/ACEO الثنائي، وغيرها)، راجع [acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md). تركّز هذه المقالة فقط على **كيفية إنشاء عارض رسومات سحابي باستخدام هذه الصيغة**.
+للتفاصيل حول الصيغة نفسها (حقول manifest، ترميز ACEC/ACEO الثنائي، وغيرها)، راجع [acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md). تركّز هذه المقالة فقط على **كيفية إنشاء عارض رسومات سحابي باستخدام هذه الصيغة**.
 
 ---
 
@@ -54,7 +54,7 @@ Access stage (every time):   Browser only needs to fetch → gunzip → render d
 
 إذا أردت الحصول على إحساس عملي بهذا النهج **العرض المسبق + الاستضافة الثابتة** لعرض DWG على الويب، يمكنك فتح العرض التوضيحي التالي مباشرةً:
 
-👉 [**جرّب عارض DWG على الويب عبر الإنترنت**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**جرّب عارض DWG على الويب عبر الإنترنت**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 يستخدم هذا العرض التوضيحي نهج العرض المسبق الموصوف في هذه المقالة. تم بالفعل تحليل رسم DWG وتثليث هندسته قبل النشر. عندما يفتح المستخدمون صفحة الويب، لا حاجة إلى تحليل ملف DWG الأصلي مرة أخرى؛ يحمّل العارض بيانات العرض المُولَّدة مسبقًا مباشرةً.
 
@@ -98,7 +98,7 @@ my-drawing/
 
 ### الطريقة 1: التصدير اليدوي من تطبيق cad-viewer على الويب (مناسب للتصدير العرضي)
 
-* افتح الرسم في [cad-viewer](https://mlightcad.com/cad-viewer/)، وشغّل الأمر `chtml` لفتح حوار التصدير، واختر **"حزمة متعددة الملفات (ZIP)"** كصيغة التصدير؛
+* افتح الرسم في [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/)، وشغّل الأمر `chtml` لفتح حوار التصدير، واختر **"حزمة متعددة الملفات (ZIP)"** كصيغة التصدير؛
 * أو شغّل `-chtml` من سطر الأوامر وأجب عن المطالبات، واختر **Multi** للصيغة:
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-يتطلب التصدير سكربت `.scr` يجيب عن مطالبات `-chtml` سطرًا بسطر (`Single/Multi`، `Yes/No`، `Black/White/Space`، `Extents/Current`، `Measure/View`). تتضمن حزمة CLI ملف `examples/export-html-multi.scr` جاهزًا للاستخدام (بعد تثبيت npm، يوجد في `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`؛ وفي المستودع يوجد في [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)):
+يتطلب التصدير سكربت `.scr` يجيب عن مطالبات `-chtml` سطرًا بسطر (`Single/Multi`، `Yes/No`، `Black/White/Space`، `Extents/Current`، `Measure/View`). تتضمن حزمة CLI ملف `examples/export-html-multi.scr` جاهزًا للاستخدام (بعد تثبيت npm، يوجد في `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`؛ وفي المستودع يوجد في [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)):
 
 ```text
 ; Export a multi-file ACEX package (zip)

@@ -6,7 +6,7 @@ title: "Vytvoření cloudového webového prohlížeče DWG"
 
 Tento článek představuje, jak využít schopnost exportu **vícesouborového balíčku ACEX** z `@mlightcad/cad-html-plugin` k převodu výkresů DWG/DXF na přímo hostovatelné statické zdroje na straně serveru (nebo během procesu sestavení). Uživatelé pak mohou otevřít webovou stránku a prohlížet výkres, aniž by museli v prohlížeči parsovat výkres nebo triangulovat geometrii.
 
-Podrobnosti o samotném formátu (pole manifestu, binární kódování ACEC/ACEO atd.) najdete v [acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md). Tento článek se zaměřuje pouze na **jak vytvořit cloudový prohlížeč výkresů pomocí tohoto formátu**.
+Podrobnosti o samotném formátu (pole manifestu, binární kódování ACEC/ACEO atd.) najdete v [acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md). Tento článek se zaměřuje pouze na **jak vytvořit cloudový prohlížeč výkresů pomocí tohoto formátu**.
 
 ---
 
@@ -54,7 +54,7 @@ Access stage (every time):   Browser only needs to fetch → gunzip → render d
 
 Pokud si chcete tento přístup **předrenderování + statického hostování** k webovému prohlížení DWG vyzkoušet prakticky, můžete přímo otevřít níže uvedenou online ukázku:
 
-👉 [**Vyzkoušet webový prohlížeč DWG online**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**Vyzkoušet webový prohlížeč DWG online**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 Tato ukázka používá přístup předrenderování popsaný v tomto článku. Výkres DWG byl před publikováním již parsován a jeho geometrie triangulována. Když uživatelé otevřou webovou stránku, není nutné znovu parsovat původní soubor DWG; prohlížeč přímo načte předem vygenerovaná data pro zobrazení.
 
@@ -98,7 +98,7 @@ Chcete-li tento prohlížeč ovládat z nadřazené webové aplikace přes `post
 
 ### Metoda 1: Ruční export z webové aplikace cad-viewer (vhodné pro občasné exporty)
 
-* Otevřete výkres v [cad-viewer](https://mlightcad.com/cad-viewer/), spusťte příkaz `chtml` pro otevření dialogu exportu a jako formát exportu vyberte **„Multi-file Package (ZIP)“**;
+* Otevřete výkres v [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/), spusťte příkaz `chtml` pro otevření dialogu exportu a jako formát exportu vyberte **„Multi-file Package (ZIP)“**;
 * Nebo spusťte `-chtml` z příkazového řádku a odpovězte na výzvy, přičemž jako formát vyberte **Multi**:
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-Export vyžaduje skript `.scr`, který odpovídá na výzvy `-chtml` řádek po řádku (`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`). CLI balíček obsahuje připravený `examples/export-html-multi.scr` (po instalaci npm se nachází v `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`; v repozitáři je umístěn v [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)):
+Export vyžaduje skript `.scr`, který odpovídá na výzvy `-chtml` řádek po řádku (`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`). CLI balíček obsahuje připravený `examples/export-html-multi.scr` (po instalaci npm se nachází v `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`; v repozitáři je umístěn v [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)):
 
 ```text
 ; Export a multi-file ACEX package (zip)

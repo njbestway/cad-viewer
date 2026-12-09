@@ -15,13 +15,13 @@ MLightCAD は完全にブラウザ上で動作し、**バックエンドへの�
 
 | パッケージ | 責務 |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | ドキュメント管理、コマンドスタック、プラグインマネージャ、キャンバス。**UI フレームワーク非依存** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | `cad-simple-viewer` 上の完全な Vue 3 UI（メニュー、Ribbon、コマンドライン、ステータスバー） |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | ヘッドレス CLI：Playwright / Chromium 上で `cad-simple-viewer` を駆動し `.scr` スクリプトを実行 |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | THREE.js によるインタラクティブな 2D/3D レンダリング |
-| `svg-renderer`（[`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)） | 同一レンダリングインタフェースによる SVG ベクター出力 |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | 同一レンダリングインタフェースによるベクター PDF 出力バックエンド |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | Node ヘッドレス HTML / PDF エクスポート（ブラウザ内ビューア不要） |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | ドキュメント管理、コマンドスタック、プラグインマネージャ、キャンバス。**UI フレームワーク非依存** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | `cad-simple-viewer` 上の完全な Vue 3 UI（メニュー、Ribbon、コマンドライン、ステータスバー） |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | ヘッドレス CLI：Playwright / Chromium 上で `cad-simple-viewer` を駆動し `.scr` スクリプトを実行 |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | THREE.js によるインタラクティブな 2D/3D レンダリング |
+| `svg-renderer`（[`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)） | 同一レンダリングインタフェースによる SVG ベクター出力 |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | 同一レンダリングインタフェースによるベクター PDF 出力バックエンド |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | Node ヘッドレス HTML / PDF エクスポート（ブラウザ内ビューア不要） |
 | `*-plugin` | オプション機能（UI、エクスポート、スクリプト、エージェント、クラウドデータソース）。プラグインマネージャが遅延ロード |
 
 階層ルール：`data-model`（外部） → レンダラ → `cad-simple-viewer` → UI / プラグイン / CLI。**下位パッケージが上位パッケージに依存してはいけません。**
@@ -88,7 +88,7 @@ block-beta
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web) は、解析済み CAD データ（幾何エンティティ、レイヤ、ビューパラメータなど）を表す統一 **Data Model** を定義します。
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts) は統一 CAD ファイル変換インタフェースを提供し、異なるコンバータが同じデータモデルを出力できるようにします。
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web) は LibreDWG ベースのオープンソース DWG 解析（WebAssembly）を提供し、DWG を統一データモデルへ変換します。ホスト側でコンバータを登録する必要があります（`cad-simple-viewer` 自体は GPL パーサを同梱しません）。
-- **`@mlightcad/dwg-converter`** は**クローズドソースの商用** DWG 解析モジュールで、同じ `AcDbDatabaseConverter` インタフェースを実装し、より高い互換性と完全性のために `libredwg-converter` の代替として使えます。GitHub Packages 経由でプライベート配布され、本リポジトリではオープンソース公開されません。セットアップは[独自 DWG コンバーターのインストールと使用](./install-and-use-proprietary-dwg-converter)、ライセンスとトライアルは [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) を参照してください。
+- **`@mlightcad/dwg-converter`** は**クローズドソースの商用** DWG 解析モジュールで、同じ `AcDbDatabaseConverter` インタフェースを実装し、より高い互換性と完全性のために `libredwg-converter` の代替として使えます。GitHub Packages 経由でプライベート配布され、本リポジトリではオープンソース公開されません。セットアップは[独自 DWG コンバーターのインストールと使用](./install-and-use-proprietary-dwg-converter)、ライセンスとトライアルは [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) を参照してください。
 - DXF 解析は `data-model` 内蔵の変換パイプラインが担当します（歴史的には [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json) を基にしています）。
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web) は幾何と数学演算（点、線、ポリライン、スプライン、円/弧、楕円、およびベクトル・行列）を提供します。
 
@@ -97,9 +97,9 @@ block-beta
 ### レンダリング層
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web)（`realdwg-web`）は統一エンティティレンダリングインタフェース（`AcGiRenderer` など）を定義します。
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer) がそのインタフェースを実装し、THREE.js でインタラクティブなキャンバス描画（バッチ処理、線種/ハッチシェーダなど）を行います。`cad-simple-viewer` のデフォルトバックエンドです。
-- **`svg-renderer`**（`AcSvgRenderer`）は同じインタフェースを実装し、スケーラブルな SVG を出力します。現在の実装は [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) にあり、`csvg` などのエクスポートコマンドが使用します。PDF ベクターエクスポートも一部の描画能力を再利用します。
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer) は同じインタフェースを実装し、ベクター PDF コンテンツストリームを出力します。`cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter` が使用します。
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad) がそのインタフェースを実装し、THREE.js でインタラクティブなキャンバス描画（バッチ処理、線種/ハッチシェーダなど）を行います。`cad-simple-viewer` のデフォルトバックエンドです。
+- **`svg-renderer`**（`AcSvgRenderer`）は同じインタフェースを実装し、スケーラブルな SVG を出力します。現在の実装は [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) にあり、`csvg` などのエクスポートコマンドが使用します。PDF ベクターエクスポートも一部の描画能力を再利用します。
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad) は同じインタフェースを実装し、ベクター PDF コンテンツストリームを出力します。`cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter` が使用します。
 
 ### ビュー層
 
@@ -129,7 +129,7 @@ DXF/DWG のレンダリングには次のような課題があります。
 
 ### 高性能レンダリング
 
-大規模図面では、点・線・面をマージして **Draw Call** を減らすことが鍵です。THREE.js の [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) は三角形マージを部分的にしか解決せず、点/線のマージもサポートしません。そのため `BatchedMesh` を参考に点・線・面のバッチ処理クラスを実装しました。コードは [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch) を参照してください。
+大規模図面では、点・線・面をマージして **Draw Call** を減らすことが鍵です。THREE.js の [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) は三角形マージを部分的にしか解決せず、点/線のマージもサポートしません。そのため `BatchedMesh` を参考に点・線・面のバッチ処理クラスを実装しました。コードは [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch) を参照してください。
 
 ### 文字レンダリング
 
@@ -143,4 +143,4 @@ AutoCAD はリッチテキストに [`MText`](https://ezdxf.mozman.at/docs/dxfin
 
 ### 線種とハッチパターン
 
-AutoCAD はカスタム線種とハッチパターンをサポートします。その一部を実装済みです。インタラクティブキャンバス上の線種と塗りは THREE.js の `ShaderMaterial` で実装しています。コードは [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style) を参照してください。PDF 経路では `pdf-renderer` が対応する見た目をベクターで再現します。
+AutoCAD はカスタム線種とハッチパターンをサポートします。その一部を実装済みです。インタラクティブキャンバス上の線種と塗りは THREE.js の `ShaderMaterial` で実装しています。コードは [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style) を参照してください。PDF 経路では `pdf-renderer` が対応する見た目をベクターで再現します。

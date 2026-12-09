@@ -6,7 +6,7 @@ title: "安装和使用私有 DWG 转换器"
 
 本指南说明如何**安装**私有 DWG 解析包 **`@mlightcad/dwg-converter`**，并将其**注册**到 cad-viewer 数据模型。
 
-关于许可、试用访问、定价和 GPL 合规性，请参阅主仓库中的 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md)。
+关于许可、试用访问、定价和 GPL 合规性，请参阅主仓库中的 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md)。
 
 > **前提条件：** 你的 GitHub 账户必须已经拥有该私有包的**读取权限**（在试用或购买审批通过后授予）。
 
@@ -198,6 +198,6 @@ AcDbDatabaseConverterManager.instance.register(AcDbFileType.DWG, converter)
 ## 相关页面
 
 - [配置 Worker URL](./configure-worker-urls) — DWG/DXF 解析器的 worker URL 设置
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — 商业许可、试用和 GPL 说明
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — 商业许可、试用和 GPL 说明
 - [开发指南](./) — 开发者主题索引
 

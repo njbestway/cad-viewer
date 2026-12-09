@@ -208,10 +208,15 @@ export class AcTrEntity extends AcTrObject implements AcGiEntity {
           }
         }
 
-        if (child.children.length > 0) {
+        const childSpatialClip = (
+          child.userData as { spatialClip?: unknown }
+        ).spatialClip
+        if (child.children.length > 0 && !childSpatialClip) {
           // Keep descending until we reach actual render leaves.
           traverseAndCollectChildren(child, rootMatrixWorldInverse)
         } else {
+          // Keep XCLIP'd INSERT subtrees intact so spatialClip userData is not
+          // lost when an outer block flattens nested references.
           // root.updateMatrixWorld(true) already refreshed this subtree.
           // Visibility must be read before parent is cleared.
           child.visible = isObjectHierarchyVisible(child)

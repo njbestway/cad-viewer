@@ -54,7 +54,7 @@ async function countNonBackgroundPixels(page: Page) {
 }
 
 /**
- * Regression for https://github.com/mlightcad/cad-viewer/issues/286
+ * Regression for https://github.com/mlightcad/mlightcad/issues/286
  *
  * Entities committed after the initial load must render without requiring a
  * camera change (pan/resize) to refresh the batched renderer.

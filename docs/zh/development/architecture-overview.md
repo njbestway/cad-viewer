@@ -15,13 +15,13 @@ MLightCAD 完全运行在浏览器中，**不依赖任何后端**。DWG/DXF 文�
 
 | 包 | 职责 |
 | --- | --- |
-| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) | 文档管理、命令栈、插件管理器与画布；**不依赖任何 UI 框架** |
-| [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) | 基于 `cad-simple-viewer` 的 Vue 3 完整 UI（菜单、Ribbon、命令行、状态栏） |
-| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli) | 无头 CLI：在 Playwright / Chromium 中驱动 `cad-simple-viewer` 执行 `.scr` 脚本 |
-| [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer) | 基于 THREE.js 的交互式 2D/3D 渲染 |
-| `svg-renderer`（[`cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)） | 实现同一渲染接口的 SVG 矢量输出 |
-| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/pdf-renderer) | 实现同一渲染接口的矢量 PDF 输出后端 |
-| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter) | Node 无头 HTML / PDF 导出（不依赖浏览器中的查看器） |
+| [`@mlightcad/cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) | 文档管理、命令栈、插件管理器与画布；**不依赖任何 UI 框架** |
+| [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) | 基于 `cad-simple-viewer` 的 Vue 3 完整 UI（菜单、Ribbon、命令行、状态栏） |
+| [`@mlightcad/cad-simple-viewer-cli`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli) | 无头 CLI：在 Playwright / Chromium 中驱动 `cad-simple-viewer` 执行 `.scr` 脚本 |
+| [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer) | 基于 THREE.js 的交互式 2D/3D 渲染 |
+| `svg-renderer`（[`cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)） | 实现同一渲染接口的 SVG 矢量输出 |
+| [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad/tree/main/packages/pdf-renderer) | 实现同一渲染接口的矢量 PDF 输出后端 |
+| [`@mlightcad/cad-html-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-exporter) / [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter) | Node 无头 HTML / PDF 导出（不依赖浏览器中的查看器） |
 | `*-plugin` | 可选能力（UI、导出、脚本、智能体、云端数据源），由插件管理器延迟加载 |
 
 分层原则：`data-model`（外部） → 渲染器 → `cad-simple-viewer` → UI / 插件 / CLI。**低层包不得依赖高层包。**
@@ -88,7 +88,7 @@ block-beta
 - [`@mlightcad/data-model`](https://github.com/mlightcad/realdwg-web) 定义统一的 **Data Model**，描述解析后的 CAD 数据（几何实体、图层、视图参数等）。
 - [`AcDbDatabaseConverter`](https://github.com/mlightcad/realdwg-web/blob/main/packages/data-model/src/database/AcDbDatabaseConverter.ts) 提供统一的 CAD 文件转换接口，使不同转换器都能产出同一数据模型。
 - [`@mlightcad/libredwg-converter`](https://github.com/mlightcad/realdwg-web) 提供基于 LibreDWG 的开源 DWG 解析（WebAssembly），将 DWG 转为统一数据模型。宿主需自行注册该转换器（`cad-simple-viewer` 本身不捆绑 GPL 解析器）。
-- **`@mlightcad/dwg-converter`** 是**闭源商业** DWG 解析模块，实现同一 `AcDbDatabaseConverter` 接口，可作为 `libredwg-converter` 的替代品以获得更高兼容性与完整性。它通过 GitHub Packages 私有分发，不随本仓库开源发布。安装与注册步骤见[安装和使用私有 DWG 转换器](./install-and-use-proprietary-dwg-converter)；许可与试用说明见 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md)。
+- **`@mlightcad/dwg-converter`** 是**闭源商业** DWG 解析模块，实现同一 `AcDbDatabaseConverter` 接口，可作为 `libredwg-converter` 的替代品以获得更高兼容性与完整性。它通过 GitHub Packages 私有分发，不随本仓库开源发布。安装与注册步骤见[安装和使用私有 DWG 转换器](./install-and-use-proprietary-dwg-converter)；许可与试用说明见 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md)。
 - DXF 解析由 `data-model` 内置转换管线完成（历史实现曾基于 [`@mlightcad/dxf-json`](https://github.com/mlightcad/dxf-json)）。
 - [`@mlightcad/geometry-engine`](https://github.com/mlightcad/realdwg-web) 提供几何与数学运算（点、线、多段线、样条、圆/弧、椭圆，以及向量、矩阵等）。
 
@@ -97,9 +97,9 @@ block-beta
 ### 渲染层
 
 - [`@mlightcad/graphic-interface`](https://github.com/mlightcad/realdwg-web)（`realdwg-web`）定义统一的实体渲染接口（`AcGiRenderer` 等）。
-- [`@mlightcad/three-renderer`](https://github.com/mlightcad/cad-viewer) 实现该接口，用 THREE.js 做交互式画布渲染（批处理、线型/填充着色器等）。这是 `cad-simple-viewer` 的默认渲染后端。
-- **`svg-renderer`**（`AcSvgRenderer`）实现同一接口，将实体输出为可缩放的 SVG。当前实现位于 [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin)，由 `csvg` 等导出命令使用；PDF 矢量导出也会复用其中的部分绘制能力。
-- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/cad-viewer) 实现同一接口，将实体输出为矢量 PDF 内容流；由 `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter` 使用。
+- [`@mlightcad/three-renderer`](https://github.com/mlightcad/mlightcad) 实现该接口，用 THREE.js 做交互式画布渲染（批处理、线型/填充着色器等）。这是 `cad-simple-viewer` 的默认渲染后端。
+- **`svg-renderer`**（`AcSvgRenderer`）实现同一接口，将实体输出为可缩放的 SVG。当前实现位于 [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin)，由 `csvg` 等导出命令使用；PDF 矢量导出也会复用其中的部分绘制能力。
+- [`@mlightcad/pdf-renderer`](https://github.com/mlightcad/mlightcad) 实现同一接口，将实体输出为矢量 PDF 内容流；由 `cad-pdf-core` / `cad-pdf-plugin` / `cad-pdf-exporter` 使用。
 
 ### 视图层
 
@@ -129,7 +129,7 @@ block-beta
 
 ### 高性能渲染
 
-对大型图纸，关键是合并点、线和面以减少 **Draw Call**。THREE.js 的 [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) 只能部分解决三角网格合并，且不支持点/线合并。因此我们参考 `BatchedMesh` 实现了点、线、面的批处理类，见 [`packages/three-renderer/src/batch`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/batch)。
+对大型图纸，关键是合并点、线和面以减少 **Draw Call**。THREE.js 的 [BatchedMesh](https://threejs.org/docs/index.html?q=Mesh#api/en/objects/BatchedMesh) 只能部分解决三角网格合并，且不支持点/线合并。因此我们参考 `BatchedMesh` 实现了点、线、面的批处理类，见 [`packages/three-renderer/src/batch`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/batch)。
 
 ### 文字渲染
 
@@ -143,4 +143,4 @@ AutoCAD 使用 [`MText`](https://ezdxf.mozman.at/docs/dxfinternals/entities/mtex
 
 ### 线型和填充图案
 
-AutoCAD 支持自定义线型与填充图案。我们已实现其中一部分。交互式画布中的线型与填充效果使用 THREE.js 的 `ShaderMaterial`，见 [`packages/three-renderer/src/style`](https://github.com/mlightcad/cad-viewer/tree/main/packages/three-renderer/src/style)。PDF 路径则在 `pdf-renderer` 中按矢量方式复现对应外观。
+AutoCAD 支持自定义线型与填充图案。我们已实现其中一部分。交互式画布中的线型与填充效果使用 THREE.js 的 `ShaderMaterial`，见 [`packages/three-renderer/src/style`](https://github.com/mlightcad/mlightcad/tree/main/packages/three-renderer/src/style)。PDF 路径则在 `pdf-renderer` 中按矢量方式复现对应外观。

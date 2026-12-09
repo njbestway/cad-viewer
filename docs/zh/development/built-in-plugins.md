@@ -12,13 +12,13 @@ MLightCAD 随附一组官方插件。每个插件专注于一项职责 —— UI
 
 | 包 | 职责 | 命令 / 能力 |
 |---------|------|-------------------------|
-| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) | **自然语言 CAD 智能体**（AI 聊天面板 + 绘图工具调用） | `agent` |
-| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) | **手动 CAD 脚本控制台**（对图纸运行受检脚本，无需 LLM / API 密钥） | `cadscript` |
-| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin) | 将图纸导出为**自包含离线 HTML** | `chtml`（`cad-editor` 中为对话框）、`-chtml`（命令行） |
-| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin) | **PDF 导出与导入**（矢量管线） | `cpdf`、`pdfimport` |
-| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) | **SVG 导出**及共享矢量渲染器（也被 PDF 导出使用） | `csvg` |
-| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin) | **OneDrive 数据源** — 从 OneDrive / SharePoint 打开 DWG/DXF | 注册 `AcApDataSource`（`onedrive`）；两步 Sign in → Open（防弹窗拦截） |
-| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin) | **Google Drive 数据源** — 从 Google Drive 打开 DWG/DXF | 注册 `AcApDataSource`（`googledrive`）；两步 Sign in → Open（防弹窗拦截） |
+| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) | **自然语言 CAD 智能体**（AI 聊天面板 + 绘图工具调用） | `agent` |
+| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) | **手动 CAD 脚本控制台**（对图纸运行受检脚本，无需 LLM / API 密钥） | `cadscript` |
+| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin) | 将图纸导出为**自包含离线 HTML** | `chtml`（`cad-editor` 中为对话框）、`-chtml`（命令行） |
+| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin) | **PDF 导出与导入**（矢量管线） | `cpdf`、`pdfimport` |
+| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) | **SVG 导出**及共享矢量渲染器（也被 PDF 导出使用） | `csvg` |
+| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin) | **OneDrive 数据源** — 从 OneDrive / SharePoint 打开 DWG/DXF | 注册 `AcApDataSource`（`onedrive`）；两步 Sign in → Open（防弹窗拦截） |
+| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin) | **Google Drive 数据源** — 从 Google Drive 打开 DWG/DXF | 注册 `AcApDataSource`（`googledrive`）；两步 Sign in → Open（防弹窗拦截） |
 
 所有命令触发的插件均为**延迟加载**：预先注册一个小的注册桩，仅当用户运行触发命令时才下载完整包。注册 API 请参阅[插件系统 — 注册插件](./plugin-system#注册插件)。
 
@@ -28,7 +28,7 @@ MLightCAD 随附一组官方插件。每个插件专注于一项职责 —— UI
 
 ### `@mlightcad/cad-simple-ui-plugin` — 简单查看器的 UI 界面
 
-[`cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) 提供画布、CAD 核心，以及共享的纯 DOM chrome（如 **`AcUiDockPanel`**，也是未注册应用 UI 时 `AcApPaletteService` 的默认宿主）。如果你嵌入简单查看器，并希望获得现成的工具栏与选项板标签，而不必采用完整的 Vue 版 [`cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) 外壳，**`cad-simple-ui-plugin` 曾是预期的 UI 层**。
+[`cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) 提供画布、CAD 核心，以及共享的纯 DOM chrome（如 **`AcUiDockPanel`**，也是未注册应用 UI 时 `AcApPaletteService` 的默认宿主）。如果你嵌入简单查看器，并希望获得现成的工具栏与选项板标签，而不必采用完整的 Vue 版 [`cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) 外壳，**`cad-simple-ui-plugin` 曾是预期的 UI 层**。
 
 它提供：
 
@@ -63,7 +63,7 @@ AcApDocManager.createInstance({
 
 ### `@mlightcad/cad-agent-plugin` — AI 绘图助手
 
-[`cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) 为基于 `cad-simple-viewer` 的应用添加**自然语言 CAD 智能体**。用户用日常语言描述需求，智能体调用 CAD 工具检查图纸并创建或修改几何图形。
+[`cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) 为基于 `cad-simple-viewer` 的应用添加**自然语言 CAD 智能体**。用户用日常语言描述需求，智能体调用 CAD 工具检查图纸并创建或修改几何图形。
 
 它提供：
 
@@ -75,17 +75,17 @@ AcApDocManager.createInstance({
 
 完整 Vue 版 `cad-editor` 应用在安装了该包时会自动注册智能体（面板标签页）。`cad-simple-viewer-demo` 通过内置 simple UI（`simpleUi`）将其接入停靠标签页。宿主应用调用 `registerLazyAgentPlugin` 和 `setAgentPaletteOpener` 来挂载面板。
 
-→ **安装、注册与工具列表：** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin/README.md)
+→ **安装、注册与工具列表：** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin/README.md)
 
 ### `@mlightcad/cad-script-plugin` — CAD 脚本控制台
 
-[`cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) 为基于 `cad-simple-viewer` 的应用添加**手动 CAD 脚本控制台**。与智能体插件不同，它**不**与模型通信，也不需要 **API 密钥**：控制台运行来自 `@mlightcad/cad-agent-core` 的受检脚本宿主，每个脚本是一个带一个参数 `cad` 的函数体，可编程访问智能体所用的相同绘图工具。
+[`cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) 为基于 `cad-simple-viewer` 的应用添加**手动 CAD 脚本控制台**。与智能体插件不同，它**不**与模型通信，也不需要 **API 密钥**：控制台运行来自 `@mlightcad/cad-agent-core` 的受检脚本宿主，每个脚本是一个带一个参数 `cad` 的函数体，可编程访问智能体所用的相同绘图工具。
 
 - 延迟加载的 `AcApPlugin`（触发命令：`cadscript`）
 - 复用 `@mlightcad/cad-agent-core` 的 CAD 工具；本包仅添加面板和命令
 - 宿主应用调用 `registerLazyCadScriptPlugin` 并挂载 `new CadScriptPanel().element`（`cad-simple-viewer-demo` 中为停靠标签页，`cad-editor` 中为工具面板标签页）；移除标签页时调用 `destroy()`
 
-→ **用法：** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin/README.md)
+→ **用法：** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin/README.md)
 
 ---
 
@@ -103,20 +103,20 @@ AcApDocManager.createInstance({
 | 额外配置 | `AcApDocManager.createInstance()` 上的 `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` 的 URL（从包的 `dist/` 复制） |
 | 公开 API | `registerLazyHtmlPlugin`、`createHtmlPlugin`、`AcApHtmlConvertor`、`acexHtmlPackHtml`、快照类型（`acexHtml*` / `AcExHtml*` 自 **1.8.0**；见[版本升级变更记录](./upgrade-notes.md)） |
 
-→ **构建产物与集成：** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
-→ **使用相同管线的无头 CLI：** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
+→ **构建产物与集成：** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin/README.md)
+→ **使用相同管线的无头 CLI：** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli/README.md)
 
 ### PDF（`@mlightcad/cad-pdf-plugin`）
 
-**矢量 PDF 导出与 PDF 转 CAD 导入。** 从 **1.8.0** 起，导出逻辑放在共享的 [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-core)（无查看器 / DOM）。浏览器插件与无头 [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter)（`exportFileToPdf`、`convertDatabaseToPdf`）共用该核心——Node 可在无浏览器环境下导出 PDF。浏览器命令与转换器名称不变；导出选项新增 `colorMode: 'color' | 'monochrome'`。
+**矢量 PDF 导出与 PDF 转 CAD 导入。** 从 **1.8.0** 起，导出逻辑放在共享的 [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-core)（无查看器 / DOM）。浏览器插件与无头 [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter)（`exportFileToPdf`、`convertDatabaseToPdf`）共用该核心——Node 可在无浏览器环境下导出 PDF。浏览器命令与转换器名称不变；导出选项新增 `colorMode: 'color' | 'monochrome'`。
 
 | 项 | 值 |
 |------|-------|
 | 命令 | `cpdf`（导出）、`pdfimport`（导入） |
 | 公开 API | `registerLazyPdfPlugin`、`createPdfPlugin`、`AcApPdfConvertor`、`resolveAcApPdfExportOptions` |
 
-→ **构建产物与集成：** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
-→ **无头 Node 导出器（同一核心）：** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
+→ **构建产物与集成：** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin/README.md)
+→ **无头 Node 导出器（同一核心）：** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter/README.md)
 → **1.8.0 升级说明：** [版本升级变更记录](./upgrade-notes.md)
 
 ### SVG（`@mlightcad/cad-svg-plugin`）
@@ -128,7 +128,7 @@ AcApDocManager.createInstance({
 | 命令 | `csvg` |
 | 公开 API | `registerLazySvgPlugin`、`createSvgPlugin`、`AcApSvgConvertor`、SVG 渲染器工具 |
 
-→ **构建产物与集成：** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin/README.md)
+→ **构建产物与集成：** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin/README.md)
 
 ---
 
@@ -148,7 +148,7 @@ await registerOneDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Azure 应用配置与完整集成：** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin/README.md) 以及[数据源插件](./data-source-plugin)
+→ **Azure 应用配置与完整集成：** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin/README.md) 以及[数据源插件](./data-source-plugin)
 
 ### `@mlightcad/cad-google-drive-plugin`
 
@@ -162,7 +162,7 @@ await registerGoogleDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Google Cloud 配置与完整集成：** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin/README.md)
+→ **Google Cloud 配置与完整集成：** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin/README.md)
 
 ---
 

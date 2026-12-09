@@ -213,7 +213,7 @@ In `cad-viewer`, `AcEdCursorManager` listens for `PICKBOX` changes. When the val
 
 Reference implementation:
 
-- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/cad-viewer/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
+- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/mlightcad/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
 
 The flow is:
 

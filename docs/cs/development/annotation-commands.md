@@ -28,7 +28,7 @@ Tento přístup zajišťuje:
 
 Všechny příkazy související s anotacemi dědí ze stejné základní třídy:
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 Tato základní třída centralizuje společné chování, například:
 
@@ -96,7 +96,7 @@ Tento návrh umožňuje:
 
 Při vytváření anotační entity se zobrazí následující komponenta uživatelského rozhraní:
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### Chování
 

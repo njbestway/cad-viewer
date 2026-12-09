@@ -10,7 +10,7 @@ title: "自托管字体和模板"
 
 **cad viewer** 期望特定的目录结构来加载字体和模板。遵循该结构，你就可以托管自己的字体和模板，而不必使用 [Github 上的默认服务器](https://github.com/mlightcad/cad-data/)。
 
-关于一个可运行的 Next.js 示例（从 [cad-data](https://github.com/mlightcad/cad-data) 的本地副本（git submodule）提供字体和模板，并为实时查看器和无头 CLI 都设置 `baseUrl`），请参阅 [cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo)。
+关于一个可运行的 Next.js 示例（从 [cad-data](https://github.com/mlightcad/cad-data) 的本地副本（git submodule）提供字体和模板，并为实时查看器和无头 CLI 都设置 `baseUrl`），请参阅 [cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo)。
 
 ## 目录结构
 

@@ -33,6 +33,9 @@ export class AcApOpenFileProgressController {
   private _peak = 0
   private _stage?: AcDbProgressdEventArgs['stage']
   private _overlayVisible = false
+  private _database?: AcDbProgressdEventArgs['database']
+  private _guardDatabase = false
+  private _operationId = 0
   private _lastMessage = ''
   private _seeThrough = false
   /**
@@ -41,6 +44,9 @@ export class AcApOpenFileProgressController {
    */
   private _conversionEnded = false
   private _sceneBusyGate?: () => boolean
+  /** Returns true while text geometry is still being drawn. */
+  private _textBusyGate?: () => boolean
+  private _textPollId?: ReturnType<typeof setTimeout>
   /** Callback invoked after the overlay is hidden. */
   private _onHidden?: () => void
   private _holdPollId?: ReturnType<typeof setTimeout>
@@ -52,6 +58,8 @@ export class AcApOpenFileProgressController {
   /** Match {@link AcTrView2d.waitUntilIdle}: require two idle samples. */
   private static readonly HOLD_IDLE_STREAK = 2
   private static readonly HOLD_POLL_MS = 50
+  /** Poll cadence for background text loading after the overlay hides. */
+  private static readonly TEXT_POLL_MS = 200
 
   /**
    * @param host - Canvas container that receives the progress overlay
@@ -98,6 +106,17 @@ export class AcApOpenFileProgressController {
   }
 
   /**
+   * Gate that returns true while deferred text geometry is still pending.
+   *
+   * When the overlay hides before text is complete (`textLoading:
+   * 'background'`), the controller emits `open-text-loading` with
+   * `loading: true` and polls this gate until text is done.
+   */
+  setTextBusyGate(gate: (() => boolean) | undefined): void {
+    this._textBusyGate = gate
+  }
+
+  /**
    * Called after the overlay is hidden (open finished or cancelled).
    *
    * @param callback - Handler, or `undefined` to clear.
@@ -108,15 +127,29 @@ export class AcApOpenFileProgressController {
 
   /**
    * Resets tracked progress for a new open operation.
+   *
+   * Clears the in-memory "overlay already shown" latch so the next progress
+   * update calls `show()` again. Does not hide the DOM overlay itself — an
+   * already-visible spinner should stay up across successive opens.
    */
-  reset(): void {
+  reset(database?: AcDbProgressdEventArgs['database']): number {
     this.clearHoldPoll()
+    this.stopTextLoadingPoll()
     this._peak = 0
     this._stage = undefined
     this._overlayVisible = false
     this._lastMessage = ''
     this._conversionEnded = false
     this._holdIdleStreak = 0
+    this._database = database
+    this._guardDatabase = database != null
+    this._operationId++
+    return this._operationId
+  }
+
+  /** Identifier for the currently tracked open operation. */
+  get operationId(): number {
+    return this._operationId
   }
 
   /**
@@ -140,6 +173,12 @@ export class AcApOpenFileProgressController {
    * @returns Normalized progress payload (monotonic percentage)
    */
   handle(data: AcDbProgressdEventArgs): AcDbProgressdEventArgs {
+    if (this._guardDatabase && data.database !== this._database) {
+      return data
+    }
+    if (!this._guardDatabase) {
+      this._database = data.database
+    }
     if (
       data.stage === 'CONVERSION' &&
       data.subStage === 'END' &&
@@ -148,7 +187,10 @@ export class AcApOpenFileProgressController {
       this._conversionEnded = true
     }
     const progress = this.normalize(data)
-    eventBus.emit('open-file-progress', progress)
+    eventBus.emit('open-file-progress', {
+      ...progress,
+      operationId: this._operationId
+    })
     this.updateOverlay(progress)
     return progress
   }
@@ -205,10 +247,7 @@ export class AcApOpenFileProgressController {
   }
 
   private showOverlayWithMessage(data: AcDbProgressdEventArgs): void {
-    if (!this._overlayVisible) {
-      this._progress.show()
-      this._overlayVisible = true
-    }
+    this.showOverlay()
 
     const message = this.resolveMessage(data)
     if (message != null && message !== this._lastMessage) {
@@ -218,10 +257,7 @@ export class AcApOpenFileProgressController {
   }
 
   private holdUntilSceneIdle(): void {
-    if (!this._overlayVisible) {
-      this._progress.show()
-      this._overlayVisible = true
-    }
+    this.showOverlay()
     this._progress.setOverlayColor(
       AcApOpenFileProgressController.OVERLAY_SEE_THROUGH
     )
@@ -275,6 +311,52 @@ export class AcApOpenFileProgressController {
     // FETCH_FILE END after openUri still counts as complete and does not
     // re-show the spinner. Full {@link reset} runs on the next document open.
     this._onHidden?.()
+    this.startTextLoadingPoll()
+  }
+
+  /**
+   * Reports text still streaming in after the overlay hid, until done.
+   */
+  private startTextLoadingPoll(): void {
+    if (this._textPollId != null || !this._textBusyGate?.()) {
+      return
+    }
+    const operationId = this._operationId
+    eventBus.emit('open-text-loading', { loading: true, operationId })
+    const poll = () => {
+      if (this._textBusyGate?.()) {
+        this._textPollId = setTimeout(
+          poll,
+          AcApOpenFileProgressController.TEXT_POLL_MS
+        )
+        return
+      }
+      this._textPollId = undefined
+      eventBus.emit('open-text-loading', { loading: false, operationId })
+    }
+    this._textPollId = setTimeout(
+      poll,
+      AcApOpenFileProgressController.TEXT_POLL_MS
+    )
+  }
+
+  private stopTextLoadingPoll(): void {
+    if (this._textPollId == null) {
+      return
+    }
+    clearTimeout(this._textPollId)
+    this._textPollId = undefined
+    eventBus.emit('open-text-loading', {
+      loading: false,
+      operationId: this._operationId
+    })
+  }
+
+  private showOverlay(): void {
+    if (!this._overlayVisible) {
+      this._progress.show()
+      this._overlayVisible = true
+    }
   }
 
   private clearHoldPoll(): void {

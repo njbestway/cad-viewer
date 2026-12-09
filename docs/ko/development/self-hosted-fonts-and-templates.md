@@ -10,7 +10,7 @@ title: "자체 호스팅 폰트 및 템플릿"
 
 **cad viewer**는 폰트와 템플릿을 로드하기 위해 특정 디렉터리 구조를 기대합니다. 이 구조를 따르면 [Github의 기본 서버](https://github.com/mlightcad/cad-data/)를 사용하는 대신 자체 폰트와 템플릿을 호스팅할 수 있습니다.
 
-[cad-data](https://github.com/mlightcad/cad-data)(git 하위 모듈)의 로컬 복사본에서 폰트와 템플릿을 제공하고 라이브 뷰어와 헤드리스 CLI 모두에서 `baseUrl`을 설정하는 동작하는 Next.js 예제는 [cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo)를 참조하십시오.
+[cad-data](https://github.com/mlightcad/cad-data)(git 하위 모듈)의 로컬 복사본에서 폰트와 템플릿을 제공하고 라이브 뷰어와 헤드리스 CLI 모두에서 `baseUrl`을 설정하는 동작하는 Next.js 예제는 [cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo)를 참조하십시오.
 
 ## 디렉터리 구조
 

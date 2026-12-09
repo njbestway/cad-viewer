@@ -107,19 +107,19 @@ title: '同步升级 cad-simple-viewer 和 cad-editor'
 1. 找到你要升级到的版本标签。标签遵循 `vX.Y.Z` 模式（例如 `v1.7.5`）。所有标签都在主仓库中：
 
    ```
-   https://github.com/mlightcad/cad-viewer/tags
+   https://github.com/mlightcad/mlightcad/tags
    ```
 
 2. 在该标签下打开 `pnpm-workspace.yaml`。URL 模板为：
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/vX.Y.Z/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/vX.Y.Z/pnpm-workspace.yaml
    ```
 
    将 `vX.Y.Z` 替换为真实的版本标签，例如：
 
    ```
-   https://raw.githubusercontent.com/mlightcad/cad-viewer/v1.7.5/pnpm-workspace.yaml
+   https://raw.githubusercontent.com/mlightcad/mlightcad/v1.7.5/pnpm-workspace.yaml
    ```
 
 3. 将 `overrides:` 块复制到你自己的项目的 `pnpm-workspace.yaml` 中。内容类似如下（简略示例）：

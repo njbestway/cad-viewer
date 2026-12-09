@@ -10,8 +10,9 @@ into a single gallery, plus zero-build CDN and self-contained HTML demos.
 
 ## Available Demos
 
-### 1. CAD Viewer Demo (`/cad-viewer/`)
-A full-featured CAD viewer application built with Vue.js and Element Plus.
+### 1. CAD Editor Demo (`/cad-editor/`)
+A full-featured CAD editor application built with Vue.js and Element Plus.
+The previous `/cad-viewer/` path redirects here.
 
 **Features:**
 - 🎨 Complete UI with toolbars, menus, and status bar
@@ -140,7 +141,7 @@ pnpm serve
 
 The examples will be available at:
 - Main index: `http://localhost:3000`
-- CAD Viewer Demo: `http://localhost:3000/cad-viewer/`
+- CAD Editor Demo: `http://localhost:3000/cad-editor/`
 - CAD Simple Viewer Demo: `http://localhost:3000/cad-simple-viewer/`
 - CAD Diff Viewer Demo: `http://localhost:3000/cad-diff-viewer/`
 - CDN bootstrap (zero-build): `http://localhost:3000/cdn-bootstrap/cad-viewer.html`
@@ -194,7 +195,8 @@ packages/cad-demo-gallery/
 │   ├── robots.txt              # Crawlers policy
 │   ├── sitemap.xml             # Search engine sitemap
 │   ├── llms.txt                # LLM-friendly project summary
-│   ├── cad-viewer/             # Full CAD viewer demo
+│   ├── cad-editor/             # Full CAD editor demo
+│   ├── cad-viewer/             # Redirect to /cad-editor/
 │   ├── cad-simple-viewer/      # Simple CAD viewer demo + in-browser HTML converter
 │   ├── cad-diff-viewer/        # Side-by-side diff viewer demo
 │   ├── cdn-bootstrap/          # Zero-build CDN single-HTML bootstrap

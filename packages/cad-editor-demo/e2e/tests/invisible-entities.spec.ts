@@ -17,7 +17,6 @@ const visibleFixturePath = path.resolve(
   'fixtures',
   'visible-lwpolylines.dxf'
 )
-const emptyFixturePath = path.resolve(currentDir, '..', 'fixtures', 'empty.dxf')
 const invisibleInBlockFixturePath = path.resolve(
   currentDir,
   '..',
@@ -32,6 +31,19 @@ const visibleInBlockFixturePath = path.resolve(
 )
 
 test.describe.configure({ mode: 'serial' })
+
+type CadViewerWindow = Window & {
+  AcApDocManager?: {
+    instance?: {
+      curDocument?: unknown
+      curView?: {
+        backgroundColor?: number
+        waitUntilIdle: (ms?: number) => Promise<boolean>
+        getDrawingExtents?: () => { isEmpty?: () => boolean } | null | undefined
+      }
+    }
+  }
+}
 
 /**
  * Counts non-background canvas pixels (any visible linework/fill).
@@ -81,13 +93,7 @@ async function loadCadViewer(page: Page, fixturePath: string) {
   // space on a slow runner.
   await page.waitForFunction(
     () => {
-      const mgr = (
-        window as Window & {
-          AcApDocManager?: {
-            instance?: { curDocument?: unknown; curView?: unknown }
-          }
-        }
-      ).AcApDocManager?.instance
+      const mgr = (window as CadViewerWindow).AcApDocManager?.instance
       return Boolean(mgr?.curDocument && mgr.curView)
     },
     undefined,
@@ -107,18 +113,32 @@ async function loadCadViewer(page: Page, fixturePath: string) {
     { timeout: 60_000 }
   )
   const idle = await page.evaluate(async () => {
-    const mgr = (
-      window as Window & {
-        AcApDocManager: {
-          instance: {
-            curView: { waitUntilIdle: (ms?: number) => Promise<boolean> }
-          }
-        }
-      }
-    ).AcApDocManager.instance
-    return mgr.curView.waitUntilIdle(60_000)
+    const mgr = (window as CadViewerWindow).AcApDocManager?.instance
+    return mgr?.curView?.waitUntilIdle(60_000) ?? false
   })
   expect(idle).toBe(true)
+}
+
+/**
+ * Scene extents come from packed batch vertices, not database boxes. Invisible
+ * group-60 geometry leaves an empty scene box even when an INSERT remains.
+ */
+async function hasDrawingExtents(page: Page) {
+  return page.evaluate(() => {
+    const box = (
+      window as CadViewerWindow
+    ).AcApDocManager?.instance?.curView?.getDrawingExtents?.()
+    if (!box) return false
+    return typeof box.isEmpty === 'function' ? !box.isEmpty() : true
+  })
+}
+
+/** Dark clear color so bright-pixel counts measure linework, not canvas fill. */
+async function ensureDarkCanvas(page: Page) {
+  await page.evaluate(() => {
+    const view = (window as CadViewerWindow).AcApDocManager?.instance?.curView
+    if (view) view.backgroundColor = 0
+  })
 }
 
 /**
@@ -164,10 +184,6 @@ async function readModelSpaceEntityVisibility(page: Page) {
 test('honors DXF group code 60 entity visibility for LWPOLYLINE', async ({
   page
 }) => {
-  await loadCadViewer(page, emptyFixturePath)
-  const emptyPixels = await countNonBackgroundPixels(page)
-
-  await page.goto('/')
   await loadCadViewer(page, invisibleFixturePath)
   // Model space can still be empty for a moment after the container is shown.
   await expect
@@ -182,8 +198,11 @@ test('honors DXF group code 60 entity visibility for LWPOLYLINE', async ({
       { timeout: 30_000 }
     )
     .toBe(true)
-  const invisiblePixels = await countNonBackgroundPixels(page)
-  expect(invisiblePixels - emptyPixels).toBeLessThan(200)
+  // Empty scene box is the reliable signal: ViewCube/chrome bright pixels make
+  // invisible-vs-visible screenshot deltas negative on CI runners.
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 10_000 })
+    .toBe(false)
 
   await page.goto('/')
   await loadCadViewer(page, visibleFixturePath)
@@ -196,9 +215,12 @@ test('honors DXF group code 60 entity visibility for LWPOLYLINE', async ({
       { timeout: 30_000 }
     )
     .toBe(true)
-  const visiblePixels = await countNonBackgroundPixels(page)
-  expect(visiblePixels - emptyPixels).toBeGreaterThan(400)
-  expect(invisiblePixels).toBeLessThanOrEqual(emptyPixels + 250)
+  // Extents fit polls every 300ms and can finish after waitUntilIdle.
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 30_000 })
+    .toBe(true)
+  await ensureDarkCanvas(page)
+  expect(await countNonBackgroundPixels(page)).toBeGreaterThan(400)
 })
 
 async function readBlockDefinitionVisibility(page: Page, blockName: string) {
@@ -233,10 +255,6 @@ async function readBlockDefinitionVisibility(page: Page, blockName: string) {
 test('honors DXF group code 60 for entities inside block definitions referenced by INSERT', async ({
   page
 }) => {
-  await loadCadViewer(page, emptyFixturePath)
-  const emptyPixels = await countNonBackgroundPixels(page)
-
-  await page.goto('/')
   await loadCadViewer(page, invisibleInBlockFixturePath)
   // The container shows before the drawing finishes loading on slow runners.
   await expect
@@ -244,8 +262,10 @@ test('honors DXF group code 60 for entities inside block definitions referenced 
       timeout: 30_000
     })
     .toEqual([false])
-  const invisibleInsertPixels = await countNonBackgroundPixels(page)
-  expect(invisibleInsertPixels - emptyPixels).toBeLessThan(200)
+  // Nested invisible geometry must not contribute batch vertices / scene extents.
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 10_000 })
+    .toBe(false)
 
   await page.goto('/')
   await loadCadViewer(page, visibleInBlockFixturePath)
@@ -254,7 +274,9 @@ test('honors DXF group code 60 for entities inside block definitions referenced 
       timeout: 30_000
     })
     .toEqual([true])
-  const visibleInsertPixels = await countNonBackgroundPixels(page)
-  expect(visibleInsertPixels - emptyPixels).toBeGreaterThan(400)
-  expect(invisibleInsertPixels).toBeLessThanOrEqual(emptyPixels + 250)
+  await expect
+    .poll(() => hasDrawingExtents(page), { timeout: 30_000 })
+    .toBe(true)
+  await ensureDarkCanvas(page)
+  expect(await countNonBackgroundPixels(page)).toBeGreaterThan(400)
 })

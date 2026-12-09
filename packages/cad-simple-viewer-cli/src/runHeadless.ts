@@ -8,7 +8,7 @@ import {
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { type Browser, type Page } from 'playwright'
+import { type CDPSession, type Page } from 'playwright'
 
 import { launchHeadlessChromium } from './headlessGpu.js'
 
@@ -72,7 +72,44 @@ export interface HeadlessCadSessionCreateOptions {
    * Set `false` to force software rendering.
    */
   useGpu?: boolean
+  /**
+   * Browser profile directory. When set, browser storage (the IndexedDB font
+   * cache) persists between runs, so a second run measures a warm open.
+   */
+  userDataDir?: string
+  /**
+   * Local directory served as the resource base URL (it must contain
+   * `fonts/`, e.g. a `cad-data` checkout). Removes CDN latency from timings.
+   * Ignored when {@link RunHeadlessOptions.baseUrl} is set.
+   */
+  resourcesDir?: string
+  /** Network throttling applied to every request the page makes. */
+  network?: CadViewerCliNetworkProfile
 }
+
+/**
+ * Network throttling for headless benchmark runs (Chrome DevTools
+ * `Network.emulateNetworkConditions`).
+ */
+export interface CadViewerCliNetworkProfile {
+  /** Download throughput in megabits per second. */
+  downloadMbps: number
+  /** Upload throughput in megabits per second. */
+  uploadMbps: number
+  /** Added round-trip latency in milliseconds. */
+  latencyMs: number
+}
+
+/**
+ * Named network profiles accepted by `--network`.
+ */
+export const CLI_NETWORK_PROFILES: Record<string, CadViewerCliNetworkProfile> =
+  {
+    // Typical home broadband to a CDN edge.
+    broadband: { downloadMbps: 20, uploadMbps: 5, latencyMs: 40 },
+    // Weak office or mobile connection.
+    slow: { downloadMbps: 4, uploadMbps: 1, latencyMs: 150 }
+  }
 
 /**
  * Options for {@link runHeadless} / {@link HeadlessCadSession.run}.
@@ -99,11 +136,28 @@ export interface RunHeadlessOptions extends CadViewerCliOpenOptions {
   /** Optional log file path (append). */
   logfile?: string
   /**
+   * Writes a V8 CPU profile (`.cpuprofile`, loadable in Chrome DevTools)
+   * covering the open and the script to this path.
+   */
+  cpuProfilePath?: string
+  /**
    * Prefer hardware GPU WebGL when available. Default `true`.
    * Used when {@link runHeadless} / {@link runHeadlessBatch} create the session.
    * Ignored by {@link HeadlessCadSession.run} once the browser is already open.
    */
   useGpu?: boolean
+  /** See {@link HeadlessCadSessionCreateOptions.userDataDir}. */
+  userDataDir?: string
+  /** See {@link HeadlessCadSessionCreateOptions.resourcesDir}. */
+  resourcesDir?: string
+  /** See {@link HeadlessCadSessionCreateOptions.network}. */
+  network?: CadViewerCliNetworkProfile
+  /**
+   * Open-option profile: `export` (default) converts all layouts and invisible
+   * layers and skips the pick spatial index; `viewer` matches the interactive
+   * editor, which is what open-time benchmarks should measure.
+   */
+  openProfile?: 'export' | 'viewer'
 }
 
 /**
@@ -140,6 +194,7 @@ declare global {
         useMainThreadDraw?: boolean
         meshFontRenderMode?: 'mesh' | 'line'
         meshGlyphInstancing?: boolean
+        openProfile?: 'export' | 'viewer'
       }
     ) => Promise<{ ok: true; files: Array<{ fileName: string }> }>
   }
@@ -236,6 +291,9 @@ function contentTypeFor(filePath: string): string {
     '.css': 'text/css; charset=utf-8',
     '.json': 'application/json',
     '.wasm': 'application/wasm',
+    '.woff': 'font/woff',
+    '.ttf': 'font/ttf',
+    '.otf': 'font/otf',
     '.dwg': 'application/octet-stream',
     '.dxf': 'application/octet-stream'
   }
@@ -249,6 +307,9 @@ async function readRequestBody(req: IncomingMessage): Promise<Buffer> {
   }
   return Buffer.concat(chunks)
 }
+
+/** URL prefix under which `resourcesDir` (fonts, templates) is served. */
+const CLI_RESOURCES_PREFIX = '/__cli_resources__/'
 
 interface CliStaticServer {
   url: string
@@ -274,7 +335,10 @@ interface CliStaticServer {
  * Starts a loopback HTTP server for the CLI runner, drawing inputs, and
  * binary download saves (avoids base64 over CDP).
  */
-function startCliStaticServer(root: string): Promise<CliStaticServer> {
+function startCliStaticServer(
+  root: string,
+  resourcesDir?: string
+): Promise<CliStaticServer> {
   return new Promise((resolve, reject) => {
     const mountedInputs = new Map<string, string>()
     let saveDir: string | null = null
@@ -287,7 +351,9 @@ function startCliStaticServer(root: string): Promise<CliStaticServer> {
 
     async function handleRequest(req: IncomingMessage, res: ServerResponse) {
       try {
-        const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
+        const urlPath = decodeURIComponent(
+          (req.url ?? '/').split('?')[0] ?? '/'
+        )
         if (req.method === 'POST' && urlPath.startsWith('/__cli_save__/')) {
           if (!saveDir) {
             res.writeHead(500)
@@ -324,11 +390,16 @@ function startCliStaticServer(root: string): Promise<CliStaticServer> {
           return
         }
 
-        const relative =
+        let serveRoot = root
+        let relative =
           urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, '')
-        const filePath = path.join(root, relative)
+        if (resourcesDir && urlPath.startsWith(CLI_RESOURCES_PREFIX)) {
+          serveRoot = resourcesDir
+          relative = urlPath.slice(CLI_RESOURCES_PREFIX.length)
+        }
+        const filePath = path.join(serveRoot, relative)
 
-        if (!filePath.startsWith(root)) {
+        if (!filePath.startsWith(serveRoot)) {
           res.writeHead(403)
           res.end()
           return
@@ -391,10 +462,12 @@ function startCliStaticServer(root: string): Promise<CliStaticServer> {
  */
 export class HeadlessCadSession {
   private constructor(
-    private readonly browser: Browser,
+    private readonly closeBrowser: () => Promise<void>,
     private readonly page: Page,
     private readonly server: CliStaticServer,
-    private readonly launchMs: number
+    private readonly launchMs: number,
+    private readonly cdp: CDPSession,
+    private readonly resourcesBaseUrl: string | undefined
   ) {}
 
   static async create(
@@ -408,18 +481,43 @@ export class HeadlessCadSession {
     }
 
     const t0 = performance.now()
-    const server = await startCliStaticServer(runnerDir)
+    const resourcesDir = options.resourcesDir
+      ? path.resolve(options.resourcesDir)
+      : undefined
+    if (resourcesDir && !existsSync(path.join(resourcesDir, 'fonts'))) {
+      throw new Error(
+        `Resources directory has no fonts/ folder: ${resourcesDir}`
+      )
+    }
+    const server = await startCliStaticServer(runnerDir, resourcesDir)
     const channel = process.env.PLAYWRIGHT_BROWSER_CHANNEL
     const gpu = await launchHeadlessChromium({
       channel,
-      useGpu: options.useGpu
+      useGpu: options.useGpu,
+      userDataDir: options.userDataDir
+        ? path.resolve(options.userDataDir)
+        : undefined
     })
-    const browser = gpu.browser
     console.log(
       `[cad-simple-viewer-cli] webgl: ${gpu.renderer} (${gpu.backend})`
     )
-    const context = await browser.newContext({ acceptDownloads: true })
+    const context =
+      gpu.context ?? (await gpu.browser!.newContext({ acceptDownloads: true }))
     const page = await context.newPage()
+    const cdp = await context.newCDPSession(page)
+    if (options.network) {
+      const toBytesPerSec = (mbps: number) => (mbps * 1_000_000) / 8
+      await cdp.send('Network.enable')
+      await cdp.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: options.network.latencyMs,
+        downloadThroughput: toBytesPerSec(options.network.downloadMbps),
+        uploadThroughput: toBytesPerSec(options.network.uploadMbps)
+      })
+      console.log(
+        `[cad-simple-viewer-cli] network: ${options.network.downloadMbps} Mbps down, ${options.network.latencyMs} ms latency`
+      )
+    }
     page.on('console', msg => {
       const text = msg.text()
       if (text.includes('GL Driver Message')) {
@@ -445,8 +543,17 @@ export class HeadlessCadSession {
     })
     await page.goto(`${server.url}/index.html`, { waitUntil: 'networkidle' })
     const launchMs = performance.now() - t0
-    console.log(`[cad-simple-viewer-cli] browser ready: ${launchMs.toFixed(0)} ms`)
-    return new HeadlessCadSession(browser, page, server, launchMs)
+    console.log(
+      `[cad-simple-viewer-cli] browser ready: ${launchMs.toFixed(0)} ms`
+    )
+    return new HeadlessCadSession(
+      gpu.close,
+      page,
+      server,
+      launchMs,
+      cdp,
+      resourcesDir ? `${server.url}${CLI_RESOURCES_PREFIX}` : undefined
+    )
   }
 
   get browserLaunchMs() {
@@ -521,11 +628,19 @@ export class HeadlessCadSession {
       openViewMode: options.openViewMode,
       drawNoPlotLayers: options.drawNoPlotLayers,
       circleSides: options.circleSides,
-      baseUrl: options.baseUrl,
+      baseUrl: options.baseUrl ?? this.resourcesBaseUrl,
       saveBaseUrl: `${this.server.url}/__cli_save__/`,
       useMainThreadDraw: options.useMainThreadDraw,
       meshFontRenderMode: options.meshFontRenderMode,
-      meshGlyphInstancing: options.meshGlyphInstancing
+      meshGlyphInstancing: options.meshGlyphInstancing,
+      openProfile: options.openProfile
+    }
+
+    if (options.cpuProfilePath) {
+      await this.cdp.send('Profiler.enable')
+      // 200 µs keeps short hot functions visible without bloating the file.
+      await this.cdp.send('Profiler.setSamplingInterval', { interval: 200 })
+      await this.cdp.send('Profiler.start')
     }
 
     const tScript = performance.now()
@@ -545,7 +660,8 @@ export class HeadlessCadSession {
           saveBaseUrl,
           useMainThreadDraw,
           meshFontRenderMode,
-          meshGlyphInstancing
+          meshGlyphInstancing,
+          openProfile
         }) => {
           return window.runCadScript(name, url, script, {
             locale,
@@ -558,7 +674,8 @@ export class HeadlessCadSession {
             saveBaseUrl,
             useMainThreadDraw,
             meshFontRenderMode,
-            meshGlyphInstancing
+            meshGlyphInstancing,
+            openProfile
           })
         },
         {
@@ -581,6 +698,14 @@ export class HeadlessCadSession {
     }
     timings.scriptAndExport = performance.now() - tScript
 
+    if (options.cpuProfilePath) {
+      const { profile } = await this.cdp.send('Profiler.stop')
+      const profilePath = path.resolve(options.cpuProfilePath)
+      await mkdir(path.dirname(profilePath), { recursive: true })
+      await writeFile(profilePath, JSON.stringify(profile))
+      console.log(`[cad-simple-viewer-cli] cpu profile: ${profilePath}`)
+    }
+
     const savedFiles = this.server.takeSavedFiles()
     for (const dest of savedFiles) {
       await appendLog(logfile, `[cad-simple-viewer-cli] saved ${dest}`)
@@ -602,7 +727,7 @@ export class HeadlessCadSession {
   }
 
   async close(): Promise<void> {
-    await this.browser.close()
+    await this.closeBrowser()
     await this.server.close()
   }
 }
@@ -617,7 +742,12 @@ export class HeadlessCadSession {
 export async function runHeadless(
   options: RunHeadlessOptions
 ): Promise<RunHeadlessResult> {
-  const session = await HeadlessCadSession.create({ useGpu: options.useGpu })
+  const session = await HeadlessCadSession.create({
+    useGpu: options.useGpu,
+    userDataDir: options.userDataDir,
+    resourcesDir: options.resourcesDir,
+    network: options.network
+  })
   try {
     return await session.run(options)
   } finally {
@@ -637,7 +767,13 @@ export async function runHeadlessBatch(
   if (jobs.length === 0) {
     return []
   }
-  const session = await HeadlessCadSession.create({ useGpu: jobs[0].useGpu })
+  const first = jobs[0]
+  const session = await HeadlessCadSession.create({
+    useGpu: first.useGpu,
+    userDataDir: first.userDataDir,
+    resourcesDir: first.resourcesDir,
+    network: first.network
+  })
   const results: RunHeadlessResult[] = []
   try {
     for (const job of jobs) {

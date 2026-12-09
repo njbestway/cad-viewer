@@ -1,6 +1,6 @@
 # @mlightcad/cad-agent-plugin
 
-Natural-language CAD drawing agent for [cad-viewer](https://github.com/mlightcad/cad-viewer).
+Natural-language CAD drawing agent for [cad-viewer](https://github.com/mlightcad/mlightcad).
 
 ## Why scripts, not hundreds of tools?
 

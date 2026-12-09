@@ -197,7 +197,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   对于共享的工作流模式，优先使用 `AcEdPromptStateMachine`
 -   命令控制器负责**最终实体的创建**
 
-完整示例请参阅[多段线命令的实现](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts)。
+完整示例请参阅[多段线命令的实现](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts)。
 
 ## 监听命令生命周期事件
 

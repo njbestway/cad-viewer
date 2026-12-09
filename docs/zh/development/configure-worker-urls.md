@@ -13,7 +13,7 @@ title: "配置 Worker URL"
 -   使用 hash 路由（`#/route`）时 Worker 失效
 -   对相对路径的错误假设
 
-[**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54) 中的讨论为本指南提供了背景。
+[**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54) 中的讨论为本指南提供了背景。
 
 ## cad-viewer 如何使用 Worker URL？
 

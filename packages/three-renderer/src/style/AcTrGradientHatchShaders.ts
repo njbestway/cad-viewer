@@ -186,6 +186,8 @@ export function createGradientHatchShaderMaterialFromUniforms(
     uniforms: materialUniforms,
     vertexShader,
     fragmentShader,
+    // Required so material.clippingPlanes (XCLIP) bind into the program.
+    clipping: true,
     side
   })
 }

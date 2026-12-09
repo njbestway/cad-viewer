@@ -13,7 +13,7 @@ This topic is frequently misunderstood and is the root cause of issues such as:
 -   Workers breaking when using hash routing (`#/route`)
 -   Incorrect assumptions about relative paths
 
-The discussion in [**Issue #54**](https://github.com/mlightcad/cad-viewer/issues/54) provides the background for this guide.
+The discussion in [**Issue #54**](https://github.com/mlightcad/mlightcad/issues/54) provides the background for this guide.
 
 ## How Worker URLs Are Used In cad-viewer?
 

@@ -368,4 +368,4 @@ document.getElementById('btn-extents')!.onclick = () => {
 * [构建云端 DWG Web 查看器](./cloud-dwg-web-viewer) — 多文件 ACEX 打包与静态托管
 * [内置插件](./built-in-plugins) — `cad-html-plugin` 概览
 * [插件系统](./plugin-system) — 导出插件如何注册
-* 包内类型：[`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)（`@mlightcad/cad-html-core`）
+* 包内类型：[`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)（`@mlightcad/cad-html-core`）

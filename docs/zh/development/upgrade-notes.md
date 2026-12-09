@@ -6,6 +6,22 @@ title: '版本升级变更记录'
 
 本文按发布版本记录 `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` 及相关包的公开 API 与模块升级变更。如何把整组包一起升级到目标版本，见[同步升级指南](./upgrade-guide)。
 
+## 1.8.4：Live Viewer 打开生命周期
+
+::: info Live Viewer 读取事件与开图关联
+`AcApDocManager.events.documentRead` 会在成功读取或可恢复的部分读取之后、读取后的布局设置之前触发。其 `recoveredPartialContent` 标志用于区分恢复出的数据与完整成功读取。`documentToBeOpened`、`documentRead` 和对应的 `documentActivated` 负载包含 `operationId`；`open-file-progress` 携带进度控制器当前的 ID。进度按数据库而非操作令牌过滤，因此并发操作复用同一数据库时无法明确区分。`documentRead` 本身不是场景就绪或打开失败信号；请改听 `initialSceneReady` / `openFailed` / `openCancelled`。打开路径会在 `documentToBeOpened` 时捕获 `operationId`，并在对应的 `documentRead` / `documentActivated` 中复用同一值，因此后续重叠的 `reset()` 不会改写更早一次打开的关联。请勿根据加载动画的显示状态推断成功或就绪。
+:::
+
+::: info Live Viewer 初始场景生命周期
+宿主可监听 `AcApDocManager.events` 的 `initialSceneReady`、`openFailed` 和 `openCancelled`，通过 `operationId` 与 `documentToBeOpened` 关联。就绪事件发生在初始布局修复、初始视图定位、转换及延迟几何处理空闲，以及一次成功的布局渲染之后。它不保证浏览器已呈现画面、其他布局或异步纹理已完成，也不保证完整保真。`recoveredPartialContent` 标识读取失败但恢复了部分内容；`partialGeometry` 标识检测到实体转换或延迟几何处理失败。该标志为 `false` 不保证所有实体都受支持。
+
+打开方法的 Promise 仍会在场景就绪前返回读取结果。重叠的 URL、文件和新建文档操作现在会排队，直到前一个初始场景就绪、失败或取消。宿主遮罩下的查看器必须保持可渲染且宽高非 0：若画布宽高持续为 0，会在短暂宽限后以 `openFailed`（`phase: 'timeout'`）失败，以免后续排队打开被完整就绪超时卡住。`openFailed.phase` 区分读取、设置、渲染和超时失败；`openCancelled.reason` 说明被替代、关闭、销毁或视图变化。新建会话即使读取结果为 `false`，只要有恢复内容也会保持打开。
+:::
+
+::: info 打开后可在后台加载文字
+`AcApOpenDatabaseOptions` 新增 `textLoading: 'blocking' | 'background'`（类型 `AcApTextLoadingMode`）。`'blocking'` 保持原有行为，是 `AcApDocManager`、CLI 和导出路径的默认值。使用 `'background'` 时，线条进入场景后打开遮罩即隐藏，文字随后陆续显示；新增的事件总线事件 `open-text-loading` 先报告 `{ loading: true, operationId }`，再报告 `{ loading: false, operationId }`（与 `documentToBeOpened` 同一打开 id）。**`MlCadViewer` 现在默认使用 `textLoading: 'background'`**，并在状态栏显示"正在加载文字"；如需保留旧的遮罩行为，请传入 `text-loading="blocking"`。开启 `progressiveRendering` 时忽略此选项。`initialSceneReady` 与打开队列仍会等待延迟文字——仅遮罩/状态栏会提前进入可交互状态。文字也不再等待整组预设字体，只等待其文字样式实际使用的字体（以及文字中含有这些字体未覆盖的字符时所需的回退字体）。如果代码在遮罩隐藏后立即读取场景，请改为等待 `open-text-loading` `{ loading: false }` 或 `AcTrView2d.waitUntilIdle()`。
+:::
+
 ## 1.8.3：选项、PICKBOX 与默认导航质量
 
 ::: info 可选的无品牌开图进度
@@ -54,6 +70,7 @@ HTML 导出新增 **`enable3DNavigation`**（默认 **`false`**）。为 true �
 ::: info 可配置的鼠标绑定
 此版本还新增 `AcApSettings.mouseBindings`。内置手势保留原有操作。构造完整 `AcApSettings` 对象的代码必须添加 `mouseBindings`，例如 `mouseBindings: acapDefaultMouseBindings()`；使用 `Partial<AcApSettings>` 的代码无需更改。宿主可使用 `acapResolveMouseBindings` 校验部分默认设置，再传给 `configure`。保存的鼠标偏好优先于宿主默认值；在对话框中恢复内置默认值并保存后，它们会成为用户偏好。
 :::
+
 
 ## 1.8.2：导航与 UCS 偏好设置
 
@@ -266,7 +283,7 @@ import { acuiCreateFileOpenSession } from '@mlightcad/cad-simple-viewer/file-ope
 ```
 
 ::: tip 仓库名没有变
-GitHub 仓库仍然是 [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer)，文档站和在线演示也沿用原路径。改名只涉及 **npm 包名**，因此本文档中的仓库链接、issue 链接都可以照旧使用。
+GitHub 仓库现为 [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad)（原 `mlightcad/cad-viewer`）。在线 CAD Editor 演示路径为 `/mlightcad/cad-editor/`（旧地址 `/mlightcad/cad-viewer/` 会重定向）。1.8.0 只改了 **npm 包名**；本文档中的仓库与 issue 链接已使用当前仓库地址。
 :::
 :::
 
@@ -309,7 +326,7 @@ Agent / 脚本应调用这些方法，而不是用直线、箭头和文字拼假
 :::
 
 ::: info SVG File → Open
-从 **1.8.0** 起，可通过常规 File → Open / `openDocument` / `openUrl` 打开 `.svg`。矢量转换在新包 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter)（仅依赖 `@mlightcad/data-model`）。
+从 **1.8.0** 起，可通过常规 File → Open / `openDocument` / `openUrl` 打开 `.svg`。矢量转换在新包 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter)（仅依赖 `@mlightcad/data-model`）。
 
 **使用 `@mlightcad/cad-editor`：** `initializeCadViewer` 会自动注册转换器；请与固定版本组一起安装 `@mlightcad/cad-svg-converter`。
 

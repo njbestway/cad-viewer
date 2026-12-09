@@ -6,7 +6,7 @@ title: "クラウド DWG Web ビューアの構築"
 
 この記事では、`@mlightcad/cad-html-plugin` の**マルチファイル ACEX パッケージ**のエクスポート機能を使用して、DWG/DXF 図面をサーバー側（またはビルドプロセス中）に直接ホスティング可能な静的リソースに変換する方法を紹介します。ユーザーは Web ページを開くだけで図面を表示でき、ブラウザーで図面を解析したりジオメトリをテッセレーションしたりする必要はありません。
 
-形式自体の詳細（マニフェストのフィールド、ACEC/ACEO のバイナリエンコーディングなど）については、[acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md)を参照してください。この記事は、**この形式を使用してクラウドベースの図面ビューアを構築する方法**のみに焦点を当てています。
+形式自体の詳細（マニフェストのフィールド、ACEC/ACEO のバイナリエンコーディングなど）については、[acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md)を参照してください。この記事は、**この形式を使用してクラウドベースの図面ビューアを構築する方法**のみに焦点を当てています。
 
 ---
 
@@ -54,7 +54,7 @@ Access stage (every time):   Browser only needs to fetch → gunzip → render d
 
 この**プリレンダリング + 静的ホスティング**のアプローチによる DWG Web 閲覧を実際に体験したい場合は、以下のオンラインデモを直接開くことができます。
 
-👉 [**DWG Web ビューアをオンラインで試す**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**DWG Web ビューアをオンラインで試す**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 このデモは、この記事で説明するプリレンダリングのアプローチを使用しています。DWG 図面は公開前にすでに解析され、ジオメトリがテッセレーションされています。ユーザーが Web ページを開くとき、元の DWG ファイルを再度解析する必要はなく、ビューアは事前に生成された表示データを直接読み込みます。
 
@@ -98,7 +98,7 @@ my-drawing/
 
 ### 方法 1：cad-viewer Web アプリから手動でエクスポートする（たまのエクスポートに適している）
 
-* [cad-viewer](https://mlightcad.com/cad-viewer/) で図面を開き、`chtml` コマンドを実行してエクスポートダイアログを開き、エクスポート形式として**「マルチファイルパッケージ（ZIP）」**を選択します。
+* [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/) で図面を開き、`chtml` コマンドを実行してエクスポートダイアログを開き、エクスポート形式として**「マルチファイルパッケージ（ZIP）」**を選択します。
 * またはコマンドラインで `-chtml` を実行してプロンプトに答え、形式として **Multi** を選択します。
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-エクスポートには、`-chtml` のプロンプト（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`）に 1 行ずつ答える `.scr` スクリプトが必要です。CLI パッケージにはすぐに使える `examples/export-html-multi.scr` が含まれています（npm インストール後は `node_modules/@mlightcad/cad-simple-viewer-cli/examples/` に、リポジトリ内では [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr) にあります）。
+エクスポートには、`-chtml` のプロンプト（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`）に 1 行ずつ答える `.scr` スクリプトが必要です。CLI パッケージにはすぐに使える `examples/export-html-multi.scr` が含まれています（npm インストール後は `node_modules/@mlightcad/cad-simple-viewer-cli/examples/` に、リポジトリ内では [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr) にあります）。
 
 ```text
 ; Export a multi-file ACEX package (zip)

@@ -213,7 +213,7 @@ Mevcut uygulamada bu olay öncelikle veritabanında yer almayan değişken deği
 
 Başvuru uygulaması:
 
-- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/cad-viewer/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
+- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/mlightcad/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
 
 Akış şöyledir:
 

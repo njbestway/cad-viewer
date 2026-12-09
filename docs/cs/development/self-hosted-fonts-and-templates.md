@@ -10,7 +10,7 @@ Tato příručka vysvětluje, jak nasadit fonty a šablony DWG/DXF na vlastním 
 
 **CAD prohlížeč** očekává určitou strukturu adresářů pro načítání fontů a šablon. Dodržením této struktury můžete hostovat vlastní fonty a šablony namísto používání [výchozího serveru na GitHubu](https://github.com/mlightcad/cad-data/).
 
-Funkční příklad pro Next.js, který poskytuje fonty a šablony z místní kopie projektu [cad-data](https://github.com/mlightcad/cad-data) (git submodule) a nastavuje `baseUrl` jak pro živý prohlížeč, tak pro headless CLI, naleznete v projektu [cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo).
+Funkční příklad pro Next.js, který poskytuje fonty a šablony z místní kopie projektu [cad-data](https://github.com/mlightcad/cad-data) (git submodule) a nastavuje `baseUrl` jak pro živý prohlížeč, tak pro headless CLI, naleznete v projektu [cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo).
 
 ## Struktura adresářů
 

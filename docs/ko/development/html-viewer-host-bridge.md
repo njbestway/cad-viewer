@@ -369,4 +369,4 @@ document.getElementById('btn-extents')!.onclick = () => {
 * [클라우드 DWG 웹 뷰어 구축](./cloud-dwg-web-viewer) — 다중 파일 ACEX 패키징 및 정적 호스팅
 * [내장 플러그인](./built-in-plugins) — `cad-html-plugin` 개요
 * [플러그인 시스템](./plugin-system) — 내보내기 플러그인 등록 방식
-* 패키지 타입: `@mlightcad/cad-html-core`의 [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)
+* 패키지 타입: `@mlightcad/cad-html-core`의 [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts)

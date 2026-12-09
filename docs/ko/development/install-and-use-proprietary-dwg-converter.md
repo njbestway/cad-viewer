@@ -6,7 +6,7 @@ title: "독점 DWG 변환기 설치 및 사용"
 
 이 가이드는 독점 DWG 파서 패키지 **`@mlightcad/dwg-converter`**를 cad-viewer 데이터 모델에 **설치**하고 **등록**하는 방법을 설명합니다.
 
-라이선스, 평가판 액세스, 가격 및 GPL 준수에 대해서는 메인 저장소의 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md)를 참조하십시오.
+라이선스, 평가판 액세스, 가격 및 GPL 준수에 대해서는 메인 저장소의 [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md)를 참조하십시오.
 
 > **전제 조건:** GitHub 계정이 이미 비공개 패키지에 대한 **읽기 액세스** 권한을 보유해야 합니다(평가판 또는 구매 승인 후 부여됨).
 
@@ -198,5 +198,5 @@ AcDbDatabaseConverterManager.instance.register(AcDbFileType.DWG, converter)
 ## 관련 페이지
 
 - [Worker URL 구성](./configure-worker-urls) — DWG/DXF 파서용 Worker URL 설정
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — 상용 라이선스, 평가판 및 GPL 관련 참고 사항
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — 상용 라이선스, 평가판 및 GPL 관련 참고 사항
 - [개발 가이드](./) — 개발자 주제 색인

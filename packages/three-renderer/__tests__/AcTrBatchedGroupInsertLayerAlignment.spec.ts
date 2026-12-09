@@ -10,7 +10,7 @@ import { AcTrRenderContext } from '../src/renderer/AcTrRenderContext'
 import { AcTrSubEntityTraitsUtil } from '../src/util'
 
 /**
- * Regression coverage for https://github.com/mlightcad/cad-viewer/issues/365
+ * Regression coverage for https://github.com/mlightcad/mlightcad/issues/365
  *
  * Title-block INSERTs are split by {@link AcTrView2d.handleGroup} into one render
  * entity per layer bucket. Each bucket lands in a different {@link AcTrLayer}

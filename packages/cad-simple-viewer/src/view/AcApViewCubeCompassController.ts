@@ -128,12 +128,19 @@ export class AcApViewCubeCompassController {
 
   private readonly onPointerEnter = () => this.overlay.setActive(true)
   private readonly onPointerLeave = (e: PointerEvent) => {
+    // Leaving the widget clears the section highlight regardless of state.
+    this.overlay.setHoveredPart(null)
     if (this.drag || this.menuEl) return
     const related = e.relatedTarget
     if (related instanceof Node && this.overlay.element.contains(related)) {
       return
     }
     this.overlay.setActive(false)
+  }
+  private readonly onHoverMove = (e: PointerEvent) => {
+    if (this.drag || this.animating) return
+    const hit = this.overlay.hitFromEventTarget(e.target)
+    this.overlay.setHoveredPart(hit.kind === 'part' ? hit.partId : null)
   }
   private readonly onPointerDown = (e: PointerEvent) =>
     this.handlePointerDown(e)
@@ -153,6 +160,7 @@ export class AcApViewCubeCompassController {
     const el = this.overlay.element
     el.addEventListener('pointerenter', this.onPointerEnter)
     el.addEventListener('pointerleave', this.onPointerLeave)
+    el.addEventListener('pointermove', this.onHoverMove)
     el.addEventListener('pointerdown', this.onPointerDown)
     el.addEventListener('wheel', this.onWheel, { passive: false })
   }
@@ -206,6 +214,7 @@ export class AcApViewCubeCompassController {
     const el = this.overlay.element
     el.removeEventListener('pointerenter', this.onPointerEnter)
     el.removeEventListener('pointerleave', this.onPointerLeave)
+    el.removeEventListener('pointermove', this.onHoverMove)
     el.removeEventListener('pointerdown', this.onPointerDown)
     el.removeEventListener('wheel', this.onWheel)
   }
@@ -225,6 +234,8 @@ export class AcApViewCubeCompassController {
     e.preventDefault()
     e.stopPropagation()
     this.overlay.setActive(true)
+    // AutoCAD clears the section highlight while a gesture is in progress.
+    this.overlay.setHoveredPart(null)
 
     if (hit.kind === 'home') {
       this.closeUcsMenu()

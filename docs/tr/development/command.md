@@ -195,7 +195,7 @@ class LineState implements AcEdPromptState<AcEdPromptPointOptions, AcEdPromptPoi
 -   Ortak iş akışı kalıpları için `AcEdPromptStateMachine` tercih edin
 -   **Nihai varlık oluşturma** komut denetleyicisine aittir
 
-Tam bir örnek için [çoklu çizgi komutu uygulamasına](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts) bakın.
+Tam bir örnek için [çoklu çizgi komutu uygulamasına](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApPolylineCmd.ts) bakın.
 
 ## Komut Yaşam Döngüsü Olaylarını Dinleme
 

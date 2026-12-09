@@ -28,7 +28,7 @@ Bu yaklaşım şunları sağlar:
 
 Tüm açıklamayla ilgili komutlar aynı temel sınıftan miras alır:
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 Bu temel sınıf, aşağıdaki gibi ortak davranışları merkezileştirir:
 
@@ -96,7 +96,7 @@ Bu tasarım şunlara olanak tanır:
 
 Bir açıklama varlığı oluştururken aşağıdaki arayüz bileşeni gösterilir:
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### Davranış
 

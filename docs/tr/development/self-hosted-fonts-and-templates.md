@@ -10,7 +10,7 @@ Bu kılavuz, yazı tiplerini ve DWG/DXF şablonlarını kendi sunucunuzda nasıl
 
 **cad viewer**, yazı tiplerini ve şablonları yüklemek için belirli bir dizin yapısı bekler. Bu yapıyı izleyerek, [GitHub'daki varsayılan sunucuyu](https://github.com/mlightcad/cad-data/) kullanmak yerine kendi yazı tiplerinizi ve şablonlarınızı barındırabilirsiniz.
 
-Yazı tiplerini ve şablonları [cad-data](https://github.com/mlightcad/cad-data) paketinin yerel bir kopyasından (git alt modülü) sunan ve hem canlı görüntüleyicide hem de başsız CLI'da `baseUrl` ayarlayan çalışan bir Next.js örneği için [cad-viewer-nextjs-demo](https://github.com/mlightcad/cad-viewer-nextjs-demo) sayfasına bakın.
+Yazı tiplerini ve şablonları [cad-data](https://github.com/mlightcad/cad-data) paketinin yerel bir kopyasından (git alt modülü) sunan ve hem canlı görüntüleyicide hem de başsız CLI'da `baseUrl` ayarlayan çalışan bir Next.js örneği için [cad-viewer-nextjs-demo](https://github.com/mlightcad/mlightcad-nextjs-demo) sayfasına bakın.
 
 ## Dizin Yapısı
 

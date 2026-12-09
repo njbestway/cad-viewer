@@ -6,7 +6,7 @@ title: "Instalace a použití proprietárního převodníku DWG"
 
 Tato příručka vysvětluje, jak **nainstalovat** a **zaregistrovat** proprietární balíček parseru DWG **`@mlightcad/dwg-converter`** v datovém modelu cad-viewer.
 
-Informace o licencování, zkušebním přístupu, cenách a dodržování GPL naleznete v souboru [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) v hlavním repozitáři.
+Informace o licencování, zkušebním přístupu, cenách a dodržování GPL naleznete v souboru [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) v hlavním repozitáři.
 
 > **Předpoklad:** Váš účet GitHub již musí mít **přístup pro čtení** k soukromému balíčku (udělený po schválení zkušebního přístupu nebo nákupu).
 
@@ -198,5 +198,5 @@ Kompletní funkční ukázku (autentizace, prostředky Worker, registrace a proc
 ## Související stránky
 
 - [Konfigurace adres URL Worker](./configure-worker-urls) — nastavení adres URL Worker pro parsery DWG/DXF
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — komerční licence, zkušební přístup a poznámky ke GPL
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — komerční licence, zkušební přístup a poznámky ke GPL
 - [Vývojářská příručka](./) — přehled vývojářských témat

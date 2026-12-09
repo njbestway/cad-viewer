@@ -1,6 +1,9 @@
-import { expect, test } from '@playwright/test'
-import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { expect, test } from '@playwright/test'
+
+import { uploadFixture } from '../helpers/fileUpload'
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url))
 const fixturePath = path.resolve(
@@ -43,9 +46,7 @@ test('does not create mtext renderer workers when main thread is selected', asyn
 }) => {
   await installWorkerSpy(page)
   await page.goto('/')
-
-  await page.getByRole('radio', { name: 'Main thread' }).click()
-  await page.locator('input[type="file"]').first().setInputFiles(fixturePath)
+  await uploadFixture(page, fixturePath, { textRendering: 'Main thread' })
 
   await expect(page.locator('.ml-cad-container')).toBeVisible()
   await page.waitForTimeout(1200)
@@ -58,9 +59,7 @@ test('creates mtext renderer workers when web worker mode is selected', async ({
 }) => {
   await installWorkerSpy(page)
   await page.goto('/')
-
-  await page.getByRole('radio', { name: 'Worker' }).click()
-  await page.locator('input[type="file"]').first().setInputFiles(fixturePath)
+  await uploadFixture(page, fixturePath, { textRendering: 'Worker' })
 
   await expect(page.locator('.ml-cad-container')).toBeVisible()
   await page.waitForTimeout(1200)
@@ -79,8 +78,7 @@ test('web worker mode loads the worker script and renders linework', async ({
   })
 
   await page.goto('/')
-  await page.getByRole('radio', { name: 'Worker' }).click()
-  await page.locator('input[type="file"]').first().setInputFiles(fixturePath)
+  await uploadFixture(page, fixturePath, { textRendering: 'Worker' })
 
   await expect(page.locator('.ml-cad-container canvas').first()).toBeVisible()
   await page.waitForTimeout(1500)

@@ -6,7 +6,7 @@ title: "تثبيت واستخدام محوّل DWG الخاص"
 
 يشرح هذا الدليل كيفية **تثبيت** حزمة محلّل DWG الخاصة **`@mlightcad/dwg-converter`** و**تسجيلها** مع نموذج بيانات cad-viewer.
 
-للاطلاع على الترخيص والوصول التجريبي والأسعار والتوافق مع GPL، راجع [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) في المستودع الرئيسي.
+للاطلاع على الترخيص والوصول التجريبي والأسعار والتوافق مع GPL، راجع [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) في المستودع الرئيسي.
 
 > **المتطلبات المسبقة:** يجب أن يكون لحساب GitHub الخاص بك بالفعل **صلاحية قراءة** الحزمة الخاصة (تُمنح بعد الموافقة على الفترة التجريبية أو الشراء).
 
@@ -198,5 +198,5 @@ AcDbDatabaseConverterManager.instance.register(AcDbFileType.DWG, converter)
 ## صفحات ذات صلة
 
 - [تهيئة عناوين Worker](./configure-worker-urls) — إعداد عناوين Worker لمحلّلات DWG/DXF
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — الترخيص التجاري والفترة التجريبية وملاحظات GPL
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — الترخيص التجاري والفترة التجريبية وملاحظات GPL
 - [دليل التطوير](./) — فهرس مواضيع المطوّرين

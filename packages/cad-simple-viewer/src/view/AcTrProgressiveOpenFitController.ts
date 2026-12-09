@@ -100,7 +100,9 @@ export class AcTrProgressiveOpenFitController {
    * cancel {@link applyFinalFit}.
    */
   frameProgrammatically(box: AcGeBox2d) {
-    if (this.userAdjusted) {
+    // `end()` clears `active` but keeps `userAdjusted`; skip either case so a
+    // late linework frame cannot override a finished or user-owned camera.
+    if (!this.active || this.userAdjusted) {
       return
     }
     this.applyZoom(box)

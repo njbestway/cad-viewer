@@ -1316,6 +1316,7 @@ export default {
   },
   message: {
     loadingFonts: 'Yazı tipleri yükleniyor ...',
+    loadingText: 'Metinler yükleniyor ...',
     loadingDwgConverter: 'DWG dönüştürücü yükleniyor...',
     fontsNotFound: '{fonts} yazı tipleri yazı tipi deposunda bulunamıyor!',
     fontsNotLoaded: '{fonts} yazı tipleri yüklenemiyor!',

@@ -6,6 +6,22 @@ title: 'リリース別アップグレード変更履歴'
 
 本書は `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` および関連パッケージの公開 API とモジュールのアップグレード変更をリリースごとに記録します。パッケージ一式を対象バージョンへアップグレードする手順は[同期アップグレードガイド](./upgrade-guide)を参照してください。
 
+## 1.8.4: ライブビューアのオープンライフサイクル
+
+::: info ライブビューアの読み込みイベントと操作の関連付け
+`AcApDocManager.events.documentRead` は、読み込みが成功した場合、または復旧可能な部分読み込みが行われた場合に、読み込み後のレイアウト設定より前に発火します。`recoveredPartialContent` フラグで、復旧データと完全な読み込み成功を区別できます。`documentToBeOpened`、`documentRead`、対応する `documentActivated` の各ペイロードには `operationId` が含まれ、`open-file-progress` には進捗コントローラーの現在の ID が含まれます。進捗は操作トークンではなくデータベースでフィルターされるため、同じデータベースを再利用する同時読み込みは明確に関連付けられません。`documentRead` 自体はシーン準備完了やオープン失敗の信号ではありません。それらには `initialSceneReady` / `openFailed` / `openCancelled` を使ってください。オープン処理は `documentToBeOpened` で `operationId` をキャプチャし、対応する `documentRead` / `documentActivated` でも同じ値を使います。そのため後続の重複した `reset()` が先のオープンの対応付けを上書きすることはありません。スピナーの表示状態から成功や準備完了を推測しないでください。
+:::
+
+::: info ライブビューアの初期シーンライフサイクル
+ホストは `AcApDocManager.events` の `initialSceneReady`、`openFailed`、`openCancelled` を監視し、`operationId` で `documentToBeOpened` と関連付けられます。準備完了は、初期レイアウトの修復、初期フレーミング、変換と遅延ジオメトリ処理の完了、およびレイアウトの描画成功後に通知されます。ブラウザーへの表示、他のレイアウトや非同期テクスチャの完了、完全な再現性は保証しません。`recoveredPartialContent` は読み込み失敗後に一部を復旧したこと、`partialGeometry` は検出されたエンティティ変換または遅延ジオメトリの失敗を示します。後者が `false` でも全エンティティの対応を保証しません。
+
+開くメソッドの Promise は、従来どおりシーン準備完了前に読み込み結果を返します。重複する URL、ファイル、新規文書の操作は、前の初期シーンが準備完了、失敗またはキャンセルされるまで待機します。ホストの読み込みマスクの下でもビューアを描画可能かつ非ゼロサイズに保ってください。幅/高さが 0 のままのキャンバスは短い猶予の後に `openFailed`（`phase: 'timeout'`）となり、後続のキューがフルの readiness タイムアウトで詰まらないようにします。`openFailed.phase` は読み込み・設定・描画・タイムアウトを区別し、`openCancelled.reason` は置換・クローズ・破棄・ビュー変更を示します。新規セッションで内容を復旧できた場合、読み込み結果が `false` でもセッションは開いたままです。
+:::
+
+::: info 開いた後に文字をバックグラウンドで読み込めるようになりました
+`AcApOpenDatabaseOptions` に `textLoading: 'blocking' | 'background'`（型 `AcApTextLoadingMode`）が追加されました。`'blocking'` は従来の動作で、`AcApDocManager`、CLI、エクスポート経路の既定値です。`'background'` では、線分がシーンに入った時点でオープン用オーバーレイが閉じ、文字はその後に順次表示されます。新しいイベントバスのイベント `open-text-loading` が `{ loading: true, operationId }`、続いて `{ loading: false, operationId }` を通知します（`documentToBeOpened` と同じオープン id）。**`MlCadViewer` の既定値は `textLoading: 'background'` になりました**。ステータスバーに「文字を読み込んでいます」と表示されます。従来のオーバーレイを維持するには `text-loading="blocking"` を指定してください。`progressiveRendering` がオンのときは無視されます。`initialSceneReady` とオープン待ち行列は引き続き遅延文字を待ち、オーバーレイ／ステータスバーだけが先に操作可能になります。また、文字はプリセットフォント群全体を待たず、文字スタイルが実際に使うフォント（およびそれらで表示できない文字がある場合のフォールバックフォント）だけを待ちます。オーバーレイが閉じた直後にシーンを読み取るコードは、`open-text-loading` `{ loading: false }` または `AcTrView2d.waitUntilIdle()` を待つように変更してください。
+:::
+
 ## 1.8.3: オプション、PICKBOX、既定のナビゲーション品質
 
 ::: info ブランドなしの開図プログレス（任意）
@@ -54,6 +70,7 @@ HTML 書き出しに **`enable3DNavigation`**（既定 **`false`**）が追加�
 ::: info 設定可能なマウスの割り当て
 このリリースでは `AcApSettings.mouseBindings` も追加します。組み込みの操作は従来どおりです。完全な `AcApSettings` オブジェクトを作成するコードには、たとえば `mouseBindings: acapDefaultMouseBindings()` のように `mouseBindings` を追加してください。`Partial<AcApSettings>` を使う場合は変更不要です。ホストは `acapResolveMouseBindings` で部分的な既定値を検証してから `configure` に渡せます。保存済みのマウス設定はホストの既定値より優先され、ダイアログで組み込みの既定値に戻して保存すると、その値がユーザー設定になります。
 :::
+
 
 ## 1.8.2: ナビゲーションと UCS の設定
 
@@ -264,7 +281,7 @@ CDN（jsDelivr、unpkg など）でファイルをバージョン固定してい
 ```
 
 ::: tip リポジトリ名は変わっていません
-GitHub リポジトリは引き続き [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer) で、ドキュメントサイトとライブデモも既存のパスを維持しています。変わったのは **npm パッケージ名**だけなので、このガイド内のリポジトリや issue へのリンクはすべてそのまま使えます。
+GitHub リポジトリは現在 [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad) です（旧名 `mlightcad/cad-viewer`）。ライブ CAD Editor デモのパスは `/mlightcad/cad-editor/` です（旧 `/mlightcad/cad-viewer/` はリダイレクト）。1.8.0 で変わったのは **npm パッケージ名**だけです。本ガイドのリポジトリおよび issue リンクは現行のリポジトリ URL を使います。
 :::
 :::
 
@@ -307,7 +324,7 @@ Agent / スクリプトは線・矢印・文字で寸法を模倣せず、これ
 :::
 
 ::: info SVG File → Open
-**1.8.0** から、通常の File → Open / `openDocument` / `openUrl` で `.svg` を図面として開けます。変換は新パッケージ [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter)（`@mlightcad/data-model` のみに依存）にあります。`cad-editor` の `initializeCadViewer` は自動登録します。`cad-simple-viewer` のみの場合は起動時に `registerSvgConverter()` を一度呼び出してください。エクスポートは引き続き `cad-svg-plugin` の `csvg` です。
+**1.8.0** から、通常の File → Open / `openDocument` / `openUrl` で `.svg` を図面として開けます。変換は新パッケージ [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter)（`@mlightcad/data-model` のみに依存）にあります。`cad-editor` の `initializeCadViewer` は自動登録します。`cad-simple-viewer` のみの場合は起動時に `registerSvgConverter()` を一度呼び出してください。エクスポートは引き続き `cad-svg-plugin` の `csvg` です。
 :::
 
 ::: info HTML/PDF エクスポートは空のレイアウトを既定でスキップ

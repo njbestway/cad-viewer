@@ -6,6 +6,22 @@ title: '릴리스별 업그레이드 변경 기록'
 
 이 문서는 `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` 및 관련 패키지의 공개 API와 모듈 업그레이드 변경 사항을 릴리스별로 기록합니다. 패키지 전체를 대상 버전으로 업그레이드하는 방법은 [동기화 업그레이드 가이드](./upgrade-guide)를 참조하세요.
 
+## 1.8.4: 라이브 뷰어 열기 수명주기
+
+::: info 라이브 뷰어 문서 읽기 이벤트와 작업 상관관계
+`AcApDocManager.events.documentRead`는 읽기가 성공했거나 복구 가능한 부분 읽기가 끝난 뒤, 읽기 후 레이아웃 설정 전에 발생합니다. `recoveredPartialContent` 플래그로 복구된 데이터와 완전히 성공한 읽기를 구분할 수 있습니다. `documentToBeOpened`, `documentRead`, 해당 `documentActivated` 페이로드에는 `operationId`가 포함되며, `open-file-progress`에는 진행 컨트롤러의 현재 ID가 포함됩니다. 진행 이벤트는 작업 토큰이 아니라 데이터베이스 기준으로 필터링되므로 같은 데이터베이스를 재사용하는 동시 열기 작업은 명확히 연결할 수 없습니다. `documentRead` 자체는 장면 준비 완료나 열기 실패 신호가 아닙니다. 그런 상태는 `initialSceneReady` / `openFailed` / `openCancelled`를 사용하세요. 열기 경로는 `documentToBeOpened`에서 `operationId`를 캡처한 뒤 해당 `documentRead` / `documentActivated`에 같은 값을 재사용하므로, 이후 겹치는 `reset()`이 이전 열기의 연관을 덮어쓰지 않습니다. 스피너 표시 여부로 성공이나 준비 완료를 판단하지 마세요.
+:::
+
+::: info 라이브 뷰어 초기 장면 수명 주기
+호스트는 `AcApDocManager.events`의 `initialSceneReady`, `openFailed`, `openCancelled`를 수신하고 `operationId`로 `documentToBeOpened`와 연결할 수 있습니다. 준비 완료는 초기 배치 복구와 화면 맞춤, 변환 및 지연 지오메트리 작업 종료, 성공적인 배치 렌더링 이후 발생합니다. 브라우저 표시, 다른 배치나 비동기 텍스처 완료 또는 완전한 재현은 보장하지 않습니다. `recoveredPartialContent`는 실패한 읽기에서 일부 내용을 복구했음을, `partialGeometry`는 감지된 객체 변환 또는 지연 지오메트리 실패를 나타냅니다. 후자가 `false`여도 모든 객체의 지원을 보장하지 않습니다.
+
+열기 메서드의 Promise는 기존처럼 장면 준비 전에 읽기 결과를 반환합니다. 겹치는 URL, 파일 및 새 문서 열기는 이전 초기 장면이 준비되거나 실패 또는 취소될 때까지 대기합니다. 호스트 로딩 화면 아래에서도 뷰어를 렌더링 가능하고 크기가 0이 아니어야 합니다. 너비/높이가 0인 상태로 유지되면 짧은 유예 후 `openFailed`(`phase: 'timeout'`)로 실패하여, 이후 대기 중인 열기가 전체 준비 완료 타임아웃 동안 막히지 않게 합니다. `openFailed.phase`는 읽기, 설정, 렌더링 및 시간 초과 실패를 구분하며 `openCancelled.reason`은 대체, 닫기, 폐기 또는 뷰 변경을 나타냅니다. 새 세션에서 내용을 복구했다면 읽기 결과가 `false`여도 세션은 열린 상태로 유지됩니다.
+:::
+
+::: info 열기 후 문자를 백그라운드에서 로드할 수 있음
+`AcApOpenDatabaseOptions`에 `textLoading: 'blocking' | 'background'`(타입 `AcApTextLoadingMode`)가 추가되었습니다. `'blocking'`은 기존 동작이며 `AcApDocManager`, CLI, 내보내기 경로의 기본값입니다. `'background'`를 사용하면 선형 객체가 장면에 들어오는 즉시 열기 오버레이가 사라지고 문자는 이후에 순차적으로 표시됩니다. 새 이벤트 버스 이벤트 `open-text-loading`이 `{ loading: true, operationId }`, 이어서 `{ loading: false, operationId }`를 알립니다(`documentToBeOpened`와 같은 열기 id). **`MlCadViewer`의 기본값은 이제 `textLoading: 'background'`입니다.** 상태 표시줄에 "문자 로드 중"이 표시되며, 기존 오버레이 동작을 유지하려면 `text-loading="blocking"`을 전달하십시오. `progressiveRendering`이 켜져 있으면 이 옵션은 무시됩니다. `initialSceneReady`와 열기 대기열은 여전히 지연 문자를 기다립니다. 오버레이/상태 표시줄만 먼저 상호작용 가능해집니다. 또한 문자는 더 이상 프리셋 글꼴 그룹 전체를 기다리지 않고, 문자 스타일이 실제로 사용하는 글꼴(그리고 해당 글꼴이 지원하지 않는 문자가 있을 때의 대체 글꼴)만 기다립니다. 오버레이가 사라진 직후 장면을 읽는 코드는 `open-text-loading` `{ loading: false }` 또는 `AcTrView2d.waitUntilIdle()`을 기다리도록 변경하십시오.
+:::
+
 ## 1.8.3: 옵션, PICKBOX 및 기본 탐색 품질
 
 ::: info 선택적 무브랜드 파일 열기 진행 표시
@@ -54,6 +70,7 @@ HTML 내보내기에 **`enable3DNavigation`**（기본값 **`false`**)가 추가
 ::: info 구성 가능한 마우스 동작
 이 릴리스에는 `AcApSettings.mouseBindings`도 추가됩니다. 내장 제스처는 기존 조작을 유지합니다. 완전한 `AcApSettings` 객체를 만드는 코드에는 예를 들어 `mouseBindings: acapDefaultMouseBindings()`처럼 `mouseBindings`를 추가해야 합니다. `Partial<AcApSettings>`를 사용하는 코드는 변경할 필요가 없습니다. 호스트는 `acapResolveMouseBindings`로 일부 기본값을 검증한 다음 `configure`에 전달할 수 있습니다. 저장된 마우스 설정이 호스트 기본값보다 우선하며, 대화 상자에서 내장 기본값을 복원하고 저장하면 해당 값이 사용자 설정이 됩니다.
 :::
+
 
 ## 1.8.2: 탐색 및 UCS 기본 설정
 
@@ -264,7 +281,7 @@ CDN 파일을 버전으로 고정해 사용한다면(jsDelivr, unpkg 등) 파일
 ```
 
 ::: tip 저장소 이름은 변경되지 않았습니다
-GitHub 저장소는 여전히 [`mlightcad/cad-viewer`](https://github.com/mlightcad/cad-viewer)이며 문서 사이트와 라이브 데모도 기존 경로를 유지합니다. **npm 패키지 이름**만 변경되었으므로 이 가이드의 저장소·이슈 링크는 그대로 유효합니다.
+GitHub 저장소는 이제 [`mlightcad/mlightcad`](https://github.com/mlightcad/mlightcad)입니다(이전 이름 `mlightcad/cad-viewer`). 라이브 CAD Editor 데모 경로는 `/mlightcad/cad-editor/`이며(이전 `/mlightcad/cad-viewer/`는 리다이렉트), 1.8.0에서는 **npm 패키지 이름**만 바뀌었습니다. 이 가이드의 저장소·이슈 링크는 현재 저장소 URL을 사용합니다.
 :::
 :::
 
@@ -307,7 +324,7 @@ Agent/스크립트는 선·화살표·문자로 치수를 흉내 내지 말고 �
 :::
 
 ::: info SVG File → Open
-**1.8.0**부터 일반 File → Open / `openDocument` / `openUrl`로 `.svg`를 도면으로 열 수 있습니다. 변환은 새 패키지 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter)(`@mlightcad/data-model`만 의존)에 있습니다. `cad-editor`의 `initializeCadViewer`가 자동 등록합니다. `cad-simple-viewer`만 쓰는 경우 시작 시 `registerSvgConverter()`를 한 번 호출하세요. 보내기는 계속 `cad-svg-plugin`의 `csvg`입니다.
+**1.8.0**부터 일반 File → Open / `openDocument` / `openUrl`로 `.svg`를 도면으로 열 수 있습니다. 변환은 새 패키지 [`@mlightcad/cad-svg-converter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-converter)(`@mlightcad/data-model`만 의존)에 있습니다. `cad-editor`의 `initializeCadViewer`가 자동 등록합니다. `cad-simple-viewer`만 쓰는 경우 시작 시 `registerSvgConverter()`를 한 번 호출하세요. 보내기는 계속 `cad-svg-plugin`의 `csvg`입니다.
 :::
 
 ::: info HTML/PDF 내보내기는 기본적으로 빈 배치를 건너뜀

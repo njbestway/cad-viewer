@@ -6,7 +6,7 @@ title: "Tescilli DWG Dönüştürücüsünü Kurma ve Kullanma"
 
 Bu kılavuz, tescilli DWG ayrıştırıcı paketi **`@mlightcad/dwg-converter`**'ın cad-viewer veri modeliyle nasıl **kurulacağını** ve **kaydedileceğini** açıklar.
 
-Lisanslama, deneme erişimi, fiyatlandırma ve GPL uyumluluğu için ana depodaki [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) dosyasına bakın.
+Lisanslama, deneme erişimi, fiyatlandırma ve GPL uyumluluğu için ana depodaki [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) dosyasına bakın.
 
 > **Ön koşul:** GitHub hesabınızın özel pakete **okuma erişimi** zaten olmalıdır (deneme veya satın alma onayından sonra verilir).
 
@@ -198,5 +198,5 @@ Tam çalışan bir örnek (kimlik doğrulama, worker varlıkları, kayıt ve ver
 ## İlgili sayfalar
 
 - [Worker URL'lerini Yapılandırma](./configure-worker-urls) — DWG/DXF ayrıştırıcıları için worker URL kurulumu
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — ticari lisans, deneme ve GPL notları
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — ticari lisans, deneme ve GPL notları
 - [Geliştirme Kılavuzu](./) — geliştirici konularının dizini

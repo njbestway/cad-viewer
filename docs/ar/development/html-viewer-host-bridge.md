@@ -369,4 +369,4 @@ document.getElementById('btn-extents')!.onclick = () => {
 * [إنشاء عارض ويب سحابي لملفات DWG](./cloud-dwg-web-viewer) — حزم ACEX متعددة الملفات والاستضافة الثابتة
 * [الإضافات المدمجة](./built-in-plugins) — نظرة على `cad-html-plugin`
 * [نظام الإضافات](./plugin-system) — كيف تُسجَّل إضافات التصدير
-* أنواع الحزمة: [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts) في `@mlightcad/cad-html-core`
+* أنواع الحزمة: [`AcExHtmlHostBridge.ts`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-core/src/AcExHtmlHostBridge.ts) في `@mlightcad/cad-html-core`

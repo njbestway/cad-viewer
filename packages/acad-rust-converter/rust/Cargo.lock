@@ -16,7 +16,7 @@ dependencies = [
 [[package]]
 name = "acadrust"
 version = "0.6.9"
-source = "git+https://github.com/njbestway/acadrust?branch=main#9bc98a168f3bfadd24d39b9a2f77b7363d3fe468"
+source = "git+https://github.com/njbestway/acadrust?branch=main#c591042cf90a06ebfb8e0776fd5860ac1e4681b1"
 dependencies = [
  "anyhow",
  "bitflags",

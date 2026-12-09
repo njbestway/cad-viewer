@@ -1,5 +1,18 @@
 # @mlightcad/cad-diff-viewer-example
 
+## 1.8.4
+
+### Patch Changes
+
+- feat: adds live viewer open lifecycle events with operationId correlation (documentRead, initialSceneReady, openFailed, openCancelled), queues overlapping opens, and fails fast on zero-sized canvases. Keeps MTEXT background masks readable under selection highlight, bumps data-model/libredwg/mtext stacks, and redesigns the editor demo landing with an options shell
+- Updated dependencies [b2f171c]
+- Updated dependencies [244afdb]
+- Updated dependencies [a75e953]
+- Updated dependencies
+  - @mlightcad/three-renderer@1.8.4
+  - @mlightcad/cad-simple-viewer@1.8.4
+  - @mlightcad/cad-diff-viewer@1.8.4
+
 ## 1.8.3
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-pdf-core",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -31,13 +31,13 @@
     "lint:fix": "eslint --fix --quiet src/"
   },
   "devDependencies": {
-    "@mlightcad/data-model": "1.16.16",
+    "@mlightcad/data-model": "1.16.18",
     "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/pdf-renderer": "workspace:*",
     "@mlightcad/three-renderer": "workspace:*"
   },
   "peerDependencies": {
-    "@mlightcad/data-model": "1.16.16",
+    "@mlightcad/data-model": "1.16.18",
     "@mlightcad/mtext-parser": "1.5.8",
     "@mlightcad/pdf-renderer": "workspace:^",
     "@mlightcad/three-renderer": "workspace:^"

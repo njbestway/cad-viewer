@@ -6,7 +6,7 @@ title: "Install and Use Proprietary DWG Converter"
 
 This guide explains how to **install** and **register** the proprietary DWG parser package **`@mlightcad/dwg-converter`** with the cad-viewer data model.
 
-For licensing, trial access, pricing, and GPL compliance, see [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) in the main repository.
+For licensing, trial access, pricing, and GPL compliance, see [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) in the main repository.
 
 > **Prerequisite:** Your GitHub account must already have **read access** to the private package (granted after trial or purchase approval).
 
@@ -198,7 +198,7 @@ For a complete working sample (authentication, worker assets, registration, and 
 ## Related pages
 
 - [Configure Worker URLs](./configure-worker-urls) — worker URL setup for DWG/DXF parsers
-- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/cad-viewer/blob/main/PROPRIETARY-PARSER.md) — commercial license, trial, and GPL notes
+- [PROPRIETARY-PARSER.md](https://github.com/mlightcad/mlightcad/blob/main/PROPRIETARY-PARSER.md) — commercial license, trial, and GPL notes
 - [Development Guide](./) — index of developer topics
 
 

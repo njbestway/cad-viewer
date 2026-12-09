@@ -6,7 +6,7 @@ title: "构建云端 DWG Web 查看器"
 
 本文介绍如何利用 `@mlightcad/cad-html-plugin` 的**多文件 ACEX 包**导出能力，在服务端（或构建过程中）将 DWG/DXF 图纸转换为可直接托管的静态资源。之后用户打开网页即可查看图纸，无需在浏览器中解析图纸或对几何图形进行三角剖分。
 
-有关格式本身（清单字段、ACEC/ACEO 二进制编码等）的详细信息，请参见 [acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md)。本文只关注**如何使用该格式构建云端图纸查看器**。
+有关格式本身（清单字段、ACEC/ACEO 二进制编码等）的详细信息，请参见 [acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md)。本文只关注**如何使用该格式构建云端图纸查看器**。
 
 ---
 
@@ -54,7 +54,7 @@ Access stage (every time):   Browser only needs to fetch → gunzip → render d
 
 如果你想亲身体验这种**预渲染 + 静态托管**的 DWG Web 查看方式，可以直接打开下面的在线演示：
 
-👉 [**在线试用 DWG Web 查看器**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**在线试用 DWG Web 查看器**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 此演示使用本文介绍的预渲染方案。DWG 图纸在发布前已完成解析和几何三角剖分。用户打开网页时，无需再次解析原始 DWG 文件；查看器直接加载预生成的显示数据。
 
@@ -98,7 +98,7 @@ my-drawing/
 
 ### 方式 1：从 cad-viewer Web 应用手动导出（适合偶尔导出）
 
-* 在 [cad-viewer](https://mlightcad.com/cad-viewer/) 中打开图纸，运行 `chtml` 命令打开导出对话框，并将导出格式选择为 **「多文件包（ZIP）」**；
+* 在 [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/) 中打开图纸，运行 `chtml` 命令打开导出对话框，并将导出格式选择为 **「多文件包（ZIP）」**；
 * 或在命令行运行 `-chtml` 并回答提示，将格式选择为 **Multi**：
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-导出需要一个 `.scr` 脚本，逐行回答 `-chtml` 的提示（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`，以及空布局与三维导航的 Yes/No）。CLI 包中包含可直接使用的 `examples/export-html-multi.scr`（通过 npm 安装后位于 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`；在仓库中位于 [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)）：
+导出需要一个 `.scr` 脚本，逐行回答 `-chtml` 的提示（`Single/Multi`、`Yes/No`、`Black/White/Space`、`Extents/Current`、`Measure/View`，以及空布局与三维导航的 Yes/No）。CLI 包中包含可直接使用的 `examples/export-html-multi.scr`（通过 npm 安装后位于 `node_modules/@mlightcad/cad-simple-viewer-cli/examples/`；在仓库中位于 [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr)）：
 
 ```text
 ; Export a multi-file ACEX package (zip)

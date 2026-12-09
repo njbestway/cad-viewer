@@ -12,13 +12,13 @@ MLightCAD には、ファーストパーティのプラグインが同梱され�
 
 | パッケージ | 役割 | コマンド / 機能 |
 |---------|------|-------------------------|
-| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) | **自然言語 CAD エージェント**（AI チャットパネル + 図面ツールの呼び出し） | `agent` |
-| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) | **手動 CAD スクリプトコンソール**（チェック済みスクリプトを図面に対して実行、LLM / API キー不要） | `cadscript` |
-| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin) | 図面を**自己完結型のオフライン HTML** にエクスポート | `chtml`（`cad-editor` 内のダイアログ）、`-chtml`（コマンドライン） |
-| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin) | **PDF エクスポートとインポート**（ベクターパイプライン） | `cpdf`、`pdfimport` |
-| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin) | **SVG エクスポート**と共有ベクターレンダラー（PDF エクスポートでも使用） | `csvg` |
-| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin) | **OneDrive データソース** — OneDrive / SharePoint から DWG/DXF を開く | `AcApDataSource` を登録（`onedrive`）、「サインイン → 開く」の 2 ステップ（ポップアップブロッカーセーフ） |
-| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin) | **Google Drive データソース** — Google Drive から DWG/DXF を開く | `AcApDataSource` を登録（`googledrive`）、「サインイン → 開く」の 2 ステップ（ポップアップブロッカーセーフ） |
+| [`@mlightcad/cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) | **自然言語 CAD エージェント**（AI チャットパネル + 図面ツールの呼び出し） | `agent` |
+| [`@mlightcad/cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) | **手動 CAD スクリプトコンソール**（チェック済みスクリプトを図面に対して実行、LLM / API キー不要） | `cadscript` |
+| [`@mlightcad/cad-html-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin) | 図面を**自己完結型のオフライン HTML** にエクスポート | `chtml`（`cad-editor` 内のダイアログ）、`-chtml`（コマンドライン） |
+| [`@mlightcad/cad-pdf-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin) | **PDF エクスポートとインポート**（ベクターパイプライン） | `cpdf`、`pdfimport` |
+| [`@mlightcad/cad-svg-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin) | **SVG エクスポート**と共有ベクターレンダラー（PDF エクスポートでも使用） | `csvg` |
+| [`@mlightcad/cad-onedrive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin) | **OneDrive データソース** — OneDrive / SharePoint から DWG/DXF を開く | `AcApDataSource` を登録（`onedrive`）、「サインイン → 開く」の 2 ステップ（ポップアップブロッカーセーフ） |
+| [`@mlightcad/cad-google-drive-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin) | **Google Drive データソース** — Google Drive から DWG/DXF を開く | `AcApDataSource` を登録（`googledrive`）、「サインイン → 開く」の 2 ステップ（ポップアップブロッカーセーフ） |
 
 コマンドでトリガーされるすべてのプラグインは**遅延ロード**されます。最初に小さな登録スタブが登録され、重いバンドルはユーザーがトリガーコマンドを実行したときにのみダウンロードされます。登録 API については、[プラグインシステム — プラグインの登録](./plugin-system#プラグインの登録)を参照してください。
 
@@ -28,7 +28,7 @@ MLightCAD には、ファーストパーティのプラグインが同梱され�
 
 ### `@mlightcad/cad-simple-ui-plugin` — シンプルビューアの UI
 
-[`cad-simple-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer) はキャンバス、CAD コア、および **`AcUiDockPanel`** などの共有プレーン DOM chrome（アプリ UI 未登録時の `AcApPaletteService` 既定ホスト）を提供します。シンプルビューアを埋め込み、Vue ベースの完全な [`cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor) シェルなしでツールバー／パレットを使いたい場合、**`cad-simple-ui-plugin` はかつての想定 UI レイヤー**でした。
+[`cad-simple-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer) はキャンバス、CAD コア、および **`AcUiDockPanel`** などの共有プレーン DOM chrome（アプリ UI 未登録時の `AcApPaletteService` 既定ホスト）を提供します。シンプルビューアを埋め込み、Vue ベースの完全な [`cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor) シェルなしでツールバー／パレットを使いたい場合、**`cad-simple-ui-plugin` はかつての想定 UI レイヤー**でした。
 
 提供されるもの:
 
@@ -63,7 +63,7 @@ AcApDocManager.createInstance({
 
 ### `@mlightcad/cad-agent-plugin` — AI 図面アシスタント
 
-[`cad-agent-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin) は、`cad-simple-viewer` ベースのアプリに**自然言語 CAD エージェント**を追加します。ユーザーは平易な言葉で希望を記述し、エージェントは CAD ツールを呼び出して図面を調査し、ジオメトリを作成または変更します。
+[`cad-agent-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin) は、`cad-simple-viewer` ベースのアプリに**自然言語 CAD エージェント**を追加します。ユーザーは平易な言葉で希望を記述し、エージェントは CAD ツールを呼び出して図面を調査し、ジオメトリを作成または変更します。
 
 提供されるもの:
 
@@ -75,17 +75,17 @@ AcApDocManager.createInstance({
 
 完全な Vue アプリである `cad-editor` は、パッケージがインストールされるとエージェントを自動的に登録します（パレットタブ）。`cad-simple-viewer-demo` は 組み込み `simpleUi` を介してドックタブに組み込みます。ホストアプリは `registerLazyAgentPlugin` と `setAgentPaletteOpener` を呼び出して、パネルを任意の場所にマウントします。
 
-→ **インストール、登録、ツール一覧:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-agent-plugin/README.md)
+→ **インストール、登録、ツール一覧:** [packages/cad-agent-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-agent-plugin/README.md)
 
 ### `@mlightcad/cad-script-plugin` — CAD スクリプトコンソール
 
-[`cad-script-plugin`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin) は、`cad-simple-viewer` ベースのアプリに**手動 CAD スクリプトコンソール**を追加します。エージェントプラグインとは異なり、モデルと通信する**こと**はなく、API キーも**不要**です。コンソールは `@mlightcad/cad-agent-core` のチェック済みスクリプトホストを実行し、各スクリプトは引数を 1 つだけ持つ関数本体（`cad`）で、エージェントが使用するのと同じ図面ツールにプログラムからアクセスできます。
+[`cad-script-plugin`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin) は、`cad-simple-viewer` ベースのアプリに**手動 CAD スクリプトコンソール**を追加します。エージェントプラグインとは異なり、モデルと通信する**こと**はなく、API キーも**不要**です。コンソールは `@mlightcad/cad-agent-core` のチェック済みスクリプトホストを実行し、各スクリプトは引数を 1 つだけ持つ関数本体（`cad`）で、エージェントが使用するのと同じ図面ツールにプログラムからアクセスできます。
 
 - 遅延ロードされる `AcApPlugin`（トリガーコマンド: `cadscript`）
 - `@mlightcad/cad-agent-core` の CAD ツールを再利用します。このパッケージはパネルとコマンドのみを追加します
 - ホストアプリは `registerLazyCadScriptPlugin` を呼び出し、`new CadScriptPanel().element` をマウントします（`cad-simple-viewer-demo` ではドックタブ、`cad-editor` ではツールパレットタブ）。タブを削除するときは `destroy()` を呼び出します
 
-→ **使用方法:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-script-plugin/README.md)
+→ **使用方法:** [packages/cad-script-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-script-plugin/README.md)
 
 ---
 
@@ -103,20 +103,20 @@ AcApDocManager.createInstance({
 | 追加設定 | `AcApDocManager.createInstance()` の `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` への URL（パッケージの `dist/` からコピー） |
 | パブリック API | `registerLazyHtmlPlugin`、`createHtmlPlugin`、`AcApHtmlConvertor`、`acexHtmlPackHtml`、スナップショット型（`acexHtml*` / `AcExHtml*` は **1.8.0** から；[アップグレードガイド](./upgrade-notes.md) を参照） |
 
-→ **ビルド出力と統合:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
-→ **同じパイプラインを使用するヘッドレス CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
+→ **ビルド出力と統合:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-html-plugin/README.md)
+→ **同じパイプラインを使用するヘッドレス CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-simple-viewer-cli/README.md)
 
 ### PDF（`@mlightcad/cad-pdf-plugin`）
 
-**ベクター PDF エクスポートと PDF から CAD へのインポート。** **1.8.0** から、エクスポートロジックは共有の [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-core)（ビューア / DOM なし）にあります。ブラウザプラグインとヘッドレス [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter)（`exportFileToPdf`、`convertDatabaseToPdf`）が同じコアを使い、Node はブラウザなしで PDF を書き出せます。ブラウザのコマンドとコンバーター名は変わりません。エクスポートオプションに `colorMode: 'color' | 'monochrome'` が追加されます。
+**ベクター PDF エクスポートと PDF から CAD へのインポート。** **1.8.0** から、エクスポートロジックは共有の [`@mlightcad/cad-pdf-core`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-core)（ビューア / DOM なし）にあります。ブラウザプラグインとヘッドレス [`@mlightcad/cad-pdf-exporter`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter)（`exportFileToPdf`、`convertDatabaseToPdf`）が同じコアを使い、Node はブラウザなしで PDF を書き出せます。ブラウザのコマンドとコンバーター名は変わりません。エクスポートオプションに `colorMode: 'color' | 'monochrome'` が追加されます。
 
 | 項目 | 値 |
 |------|-------|
 | コマンド | `cpdf`（エクスポート）、`pdfimport`（インポート） |
 | パブリック API | `registerLazyPdfPlugin`、`createPdfPlugin`、`AcApPdfConvertor`、`resolveAcApPdfExportOptions` |
 
-→ **ビルド出力と統合:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
-→ **ヘッドレス Node エクスポーター（同一コア）:** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
+→ **ビルド出力と統合:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-plugin/README.md)
+→ **ヘッドレス Node エクスポーター（同一コア）:** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-pdf-exporter/README.md)
 → **1.8.0 のアップグレード注意:** [アップグレードガイド](./upgrade-notes.md)
 
 ### SVG（`@mlightcad/cad-svg-plugin`）
@@ -128,7 +128,7 @@ AcApDocManager.createInstance({
 | コマンド | `csvg` |
 | パブリック API | `registerLazySvgPlugin`、`createSvgPlugin`、`AcApSvgConvertor`、SVG レンダラーユーティリティ |
 
-→ **ビルド出力と統合:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-plugin/README.md)
+→ **ビルド出力と統合:** [packages/cad-svg-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-svg-plugin/README.md)
 
 ---
 
@@ -148,7 +148,7 @@ await registerOneDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Azure アプリのセットアップと完全な統合:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-onedrive-plugin/README.md) および [データソースプラグイン](./data-source-plugin)
+→ **Azure アプリのセットアップと完全な統合:** [packages/cad-onedrive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-onedrive-plugin/README.md) および [データソースプラグイン](./data-source-plugin)
 
 ### `@mlightcad/cad-google-drive-plugin`
 
@@ -162,7 +162,7 @@ await registerGoogleDrivePlugin(AcApDocManager.instance.pluginManager, {
 })
 ```
 
-→ **Google Cloud のセットアップと完全な統合:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-google-drive-plugin/README.md)
+→ **Google Cloud のセットアップと完全な統合:** [packages/cad-google-drive-plugin/README.md](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-google-drive-plugin/README.md)
 
 ---
 

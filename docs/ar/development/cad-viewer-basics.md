@@ -37,4 +37,4 @@ title: "أساسيات MLightCAD"
 ## أمثلة
 
 - [`cad-simple-viewer-demo`](https://github.com/mlightcad/cad-simple-viewer-example): تطبيق مثال يوضح كيفية استخدام مكوّن `cad-simple-viewer` في مشروع حقيقي.
-- [`cad-editor-demo`](https://github.com/mlightcad/cad-viewer-example): تطبيق مثال يوضح كيفية استخدام مكوّن `cad-editor` في مشروع حقيقي.
+- [`cad-editor-demo`](https://github.com/mlightcad/mlightcad-example): تطبيق مثال يوضح كيفية استخدام مكوّن `cad-editor` في مشروع حقيقي.

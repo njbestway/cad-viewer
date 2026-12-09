@@ -6,7 +6,7 @@ title: "Bulut DWG Web Görüntüleyici Oluşturma"
 
 Bu makale, DWG/DXF çizimlerini sunucu tarafında (veya derleme sırasında) doğrudan barındırılabilir statik kaynaklara dönüştürmek için `@mlightcad/cad-html-plugin` paketinin **çok dosyalı ACEX paketi** dışa aktarma yeteneğinin nasıl kullanılacağını tanıtır. Kullanıcılar daha sonra çizimi tarayıcıda ayrıştırmak veya geometriyi üçgenleştirmek zorunda kalmadan bir web sayfası açıp çizimi görüntüleyebilir.
 
-Biçimin kendisi hakkında ayrıntılar (manifest alanları, ACEC/ACEO ikili kodlaması vb.) için [acex-package-format.md](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-html-plugin/docs/acex-package-format.md) dosyasına bakın. Bu makale yalnızca **bu biçimi kullanarak bulut tabanlı bir çizim görüntüleyicinin nasıl oluşturulacağına** odaklanır.
+Biçimin kendisi hakkında ayrıntılar (manifest alanları, ACEC/ACEO ikili kodlaması vb.) için [acex-package-format.md](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-html-plugin/docs/acex-package-format.md) dosyasına bakın. Bu makale yalnızca **bu biçimi kullanarak bulut tabanlı bir çizim görüntüleyicinin nasıl oluşturulacağına** odaklanır.
 
 ---
 
@@ -54,7 +54,7 @@ Access stage (every time):   Browser only needs to fetch → gunzip → render d
 
 DWG Web görüntülemede bu **ön işleme + statik barındırma** yaklaşımını uygulamalı olarak hissetmek isterseniz aşağıdaki çevrimiçi demoyu doğrudan açabilirsiniz:
 
-👉 [**DWG Web Görüntüleyiciyi Çevrimiçi Deneyin**](https://mlightcad.com/cad-viewer/self-contained-html/canteen-progressive/viewer.html)
+👉 [**DWG Web Görüntüleyiciyi Çevrimiçi Deneyin**](https://mlightcad.com/mlightcad/self-contained-html/canteen-progressive/viewer.html)
 
 Bu demo, bu makalede açıklanan ön işleme yaklaşımını kullanır. DWG çizimi yayımlanmadan önce zaten ayrıştırılmış ve geometrisi üçgenleştirilmiştir. Kullanıcılar web sayfasını açtığında orijinal DWG dosyasını tekrar ayrıştırmaya gerek yoktur; görüntüleyici doğrudan önceden oluşturulmuş görüntüleme verilerini yükler.
 
@@ -98,7 +98,7 @@ Bu görüntüleyiciyi üst web uygulamasından `postMessage` ile sürmek için (
 
 ### Yöntem 1: cad-viewer Web Uygulamasından Elle Dışa Aktarma (Ara Sıra Yapılan Dışa Aktarımlar için Uygun)
 
-* [cad-viewer](https://mlightcad.com/cad-viewer/) içinde çizimi açın, dışa aktarma iletişim kutusunu açmak için `chtml` komutunu çalıştırın ve dışa aktarma biçimi olarak **"Multi-file Package (ZIP)"** seçin;
+* [cad-viewer](https://mlightcad.com/mlightcad/cad-editor/) içinde çizimi açın, dışa aktarma iletişim kutusunu açmak için `chtml` komutunu çalıştırın ve dışa aktarma biçimi olarak **"Multi-file Package (ZIP)"** seçin;
 * Veya komut satırından `-chtml` çalıştırıp istemleri yanıtlayın ve biçim için **Multi** seçin:
 
 ```text
@@ -120,7 +120,7 @@ npm install -D @mlightcad/cad-simple-viewer-cli
 npx playwright install chromium
 ```
 
-Dışa aktarma, `-chtml` istemlerini satır satır yanıtlayan bir `.scr` betiği gerektirir (`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`). CLI paketi kullanıma hazır bir `examples/export-html-multi.scr` dosyası içerir (npm kurulumundan sonra `node_modules/@mlightcad/cad-simple-viewer-cli/examples/` konumunda bulunur; depoda ise [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr) konumundadır):
+Dışa aktarma, `-chtml` istemlerini satır satır yanıtlayan bir `.scr` betiği gerektirir (`Single/Multi`, `Yes/No`, `Black/White/Space`, `Extents/Current`, `Measure/View`). CLI paketi kullanıma hazır bir `examples/export-html-multi.scr` dosyası içerir (npm kurulumundan sonra `node_modules/@mlightcad/cad-simple-viewer-cli/examples/` konumunda bulunur; depoda ise [`packages/cad-simple-viewer-cli/examples/`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer-cli/examples/export-html-multi.scr) konumundadır):
 
 ```text
 ; Export a multi-file ACEX package (zip)

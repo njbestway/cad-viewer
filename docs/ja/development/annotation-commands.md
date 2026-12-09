@@ -28,7 +28,7 @@ title: "注釈コマンド"
 
 すべての注釈関連コマンドは、同じ基底クラスを継承します。
 
--   [`AcApBaseRevCmd`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
+-   [`AcApBaseRevCmd`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-simple-viewer/src/command/AcApBaseRevCmd.ts)
 
 この基底クラスは、次のような共通の動作を一元化します。
 
@@ -96,7 +96,7 @@ title: "注釈コマンド"
 
 注釈エンティティを作成する際に、次の UI コンポーネントが表示されます。
 
--   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/cad-viewer/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
+-   [`MlEntityDrawStyleToolbar`](https://github.com/mlightcad/mlightcad/blob/main/packages/cad-editor/src/component/layout/MlEntityDrawStyleToolbar.vue)
 
 #### 動作
 

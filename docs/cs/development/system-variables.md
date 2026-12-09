@@ -213,7 +213,7 @@ V `cad-viewer` naslouchá `AcEdCursorManager` změnám `PICKBOX`. Když se hodno
 
 Referenční implementace:
 
-- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/cad-viewer/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
+- [AcEdCursorManager.ts](https://raw.githubusercontent.com/mlightcad/mlightcad/main/packages/cad-simple-viewer/src/editor/input/AcEdCursorManager.ts)
 
 Tok je následující:
 

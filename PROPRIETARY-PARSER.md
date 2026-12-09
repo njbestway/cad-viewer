@@ -2,7 +2,7 @@
 
 [简体中文](./PROPRIETARY-PARSER.zh-CN.md)
 
-This document describes the **proprietary DWG parser** offered as a commercial alternative to the open-source `libredwg-web` / `libredwg-converter` stack shipped with [cad-viewer](https://github.com/mlightcad/cad-viewer).
+This document describes the **proprietary DWG parser** offered as a commercial alternative to the open-source `libredwg-web` / `libredwg-converter` stack shipped with [cad-viewer](https://github.com/mlightcad/mlightcad).
 
 If you are building a **closed-source commercial product**, a **white-labeled deployment**, or a **SaaS / on-premise CAD viewer** and cannot distribute GPL-3.0 code to your customers, this parser is designed for your use case.
 
@@ -109,7 +109,7 @@ Thank you,
 If your application is approved:
 
 1. We will grant the GitHub account listed in your application **read access** to the private npm package **`@mlightcad/dwg-converter`**.
-2. Follow the wiki guide [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter) to authenticate with GitHub Packages, install the package, and register the converter.
+2. Follow the wiki guide [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter) to authenticate with GitHub Packages, install the package, and register the converter.
 
 For commercial production use after the trial, please refer to the [Licensing Terms](#licensing-terms) above and contact us to purchase a perpetual license.
 
@@ -119,7 +119,7 @@ For commercial production use after the trial, please refer to the [Licensing Te
 
 Step-by-step install options (private registry proxy or tarball URL) and converter registration are documented in the wiki:
 
-**[Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter)**
+**[Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter)**
 
 For a complete working sample (authentication, worker assets, registration, and database browsing), see [realdwg-web-example](https://github.com/mlightcad/realdwg-web-example).
 
@@ -200,12 +200,12 @@ For longer evaluation or production pilots, apply for a formal [trial license](#
 
 ### How do we use the proprietary DWG parser?
 
-See the wiki guide [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter). The package implements **`AcDbDatabaseConverter`** and registers with **`AcDbDatabaseConverterManager`**; after conversion you work with MIT-licensed **`@mlightcad/data-model`**.
+See the wiki guide [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter). The package implements **`AcDbDatabaseConverter`** and registers with **`AcDbDatabaseConverterManager`**; after conversion you work with MIT-licensed **`@mlightcad/data-model`**.
 
 ---
 
 ## Related Documentation
 
-- [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/cad-viewer/wiki/Install-and-Use-Proprietary-DWG-Converter) — GitHub Packages install and converter registration
+- [Install and Use Proprietary DWG Converter](https://github.com/mlightcad/mlightcad/wiki/Install-and-Use-Proprietary-DWG-Converter) — GitHub Packages install and converter registration
 - [cad-viewer README](./README.md) — project overview, open-source stack, and known limitations of the default parsers
 - [API Docs](https://cad-viewer.readthedocs.io/en/latest/) — `@mlightcad/data-model` and viewer APIs

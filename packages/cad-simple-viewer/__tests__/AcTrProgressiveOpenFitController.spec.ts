@@ -70,4 +70,25 @@ describe('AcTrProgressiveOpenFitController', () => {
     )
     expect(zooms).toHaveLength(2)
   })
+
+  it('ignores linework frames after open fit ends or the user adjusts', () => {
+    const zooms: AcGeBox2d[] = []
+    const controller = new AcTrProgressiveOpenFitController(box => {
+      zooms.push(box.clone())
+    })
+
+    controller.begin(1000)
+    controller.end()
+    controller.frameProgrammatically(
+      new AcGeBox2d({ x: 0, y: 0 }, { x: 10, y: 10 })
+    )
+    expect(zooms).toHaveLength(0)
+
+    controller.begin(1000)
+    controller.onLayoutViewChanged()
+    controller.frameProgrammatically(
+      new AcGeBox2d({ x: 0, y: 0 }, { x: 20, y: 20 })
+    )
+    expect(zooms).toHaveLength(0)
+  })
 })
