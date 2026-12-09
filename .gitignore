@@ -75,3 +75,6 @@ reports
 docs/performance
 benchmarks
 .qoder
+
+# Local OLE/EMF investigation dumps
+.tmp-dump/

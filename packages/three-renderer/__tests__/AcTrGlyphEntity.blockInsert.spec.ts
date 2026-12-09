@@ -11,6 +11,7 @@ jest.mock('../src/renderer/AcTrMTextRenderer', () => ({
   AcTrMTextRenderer: {
     getInstance: jest.fn(() => ({
       getMeshGlyphInstancing: () => true,
+      removeMeshGlyphInstances: jest.fn(),
       // Bakes placements with the world matrices of their nodes, as the real
       // enqueueMeshGlyphPlacementsFromObject does.
       enqueueMeshGlyphPlacementsFromObject: (object: THREE.Object3D) => {

@@ -241,7 +241,9 @@ Příkazy se serializují na straně prohlížeče: přepnutí rozvržení skon�
 |--------|----------|
 | `{ type: 'get-state' }` | Vrátí aktuální `AcExHtmlHostState` |
 | `{ type: 'set-navigation', mode }` | `'select' \| 'pan' \| 'zoom-window'` |
-| `{ type: 'zoom', mode }` | `'saved' \| 'extents' \| 'smart' \| 'in' \| 'out'` |
+| `{ type: 'set-orbit', enabled }` | Zapne / vypne 3D orbit v modelovém prostoru (`unsupported`, pokud 3D export / rozvržení není k dispozici) |
+| `{ type: 'set-chrome', target, visible }` | `'main-toolbar' \| 'shortcut-toolbar' \| 'viewcube'` — nezávislá viditelnost rozhraní |
+| `{ type: 'zoom', mode, step? }` | `'saved' \| 'extents' \| 'smart'`, nebo `'in' \| 'out'` s volitelným násobitelem `step` (`> 1`, výchozí `1.2`) |
 | `{ type: 'cancel' }` | Zruší aktivní nástroj |
 | `{ type: 'layer-panel', open }` | Otevře / zavře zásuvku vrstev |
 | `{ type: 'set-layer', name, visible }` | Přepne jednu vrstvu |
@@ -261,7 +263,8 @@ Příkazy se serializují na straně prohlížeče: přepnutí rozvržení skon�
 | `{ type: 'undo' }` / `'redo'` / `'erase'` | Historie / smazání výběru |
 | `{ type: 'selection-color' }` / `'selection-text-height'` | Otevře editory v iframe → `awaiting-user` |
 | `{ type: 'set-theme', theme }` | `'dark' \| 'light'` |
-| `{ type: 'toggle-background' }` | Prohodí ink / pozadí plátna |
+| `{ type: 'toggle-background' }` | Prohodí ink / pozadí plátna. Při RGB přepsání barvu na místě invertuje (reverzibilní) |
+| `{ type: 'set-background', color }` | RGB přepsání jako `#RRGGBB`, nebo `null` pro obnovení přirozeného pozadí rozvržení |
 | `{ type: 'set-locale', locale }` | Jazyk offline prohlížeče (`en`, `zh`, …) |
 | `{ type: 'set-simulated-mouse', enabled }` | Režim simulované myši pro dotyk |
 | `{ type: 'set-ortho', enabled }` | Ortho režim |
@@ -286,6 +289,12 @@ Příkazy měření a markup vyžadují `viewerMode: 'measure'` (výchozí). Exp
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: 'select' | 'pan' | 'zoom-window'
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: { mode; visible; panelOpen } | null
   markup: { mode; visible; panelOpen } | null
@@ -295,6 +304,10 @@ Příkazy měření a markup vyžadují `viewerMode: 'measure'` (výchozí). Exp
     locale: string
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** Skutečně zobrazená RGB barva ve formátu `#RRGGBB`. */
+    backgroundColor: string
+    /** Explicitní RGB přepsání, nebo null při sledování pozadí rozvržení. */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null

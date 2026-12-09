@@ -223,6 +223,13 @@ test.beforeAll(async () => {
     '/measure.html',
     acexHtmlPackHtml(snapshot(), { viewerRuntime, hostBridge })
   )
+  const spaceSnapshot = snapshot()
+  spaceSnapshot.meta.backgroundMode = 'space'
+  spaceSnapshot.layouts[1]!.lineBatches[0]!.color = 0x000000
+  html(
+    '/space.html',
+    acexHtmlPackHtml(spaceSnapshot, { viewerRuntime, hostBridge })
+  )
   const orbitSnapshot = snapshot()
   orbitSnapshot.meta.enable3DNavigation = true
   orbitSnapshot.layouts[0]!.lineBatches[0]!.positions = Float32Array.from([
@@ -1709,5 +1716,270 @@ test('blocks commands after an open viewer expires', async ({ page }) => {
   expect(await command(page, { type: 'get-state' })).toMatchObject({
     ok: false,
     error: { code: 'access-blocked' }
+  })
+})
+
+test('host controls orbit and each toolbar without resetting the view', async ({
+  page
+}) => {
+  await openHost(page, 'orbit.html')
+  const viewer = page.frameLocator('#viewer')
+  const cube = viewer.locator('.ml-viewcube-compass')
+  const main = viewer.locator('#mlcad-toolbar')
+  const shortcut = viewer.locator('.ml-ui-shortcut-toolbar-shell')
+  let state = success(await command(page, { type: 'get-state' }))
+  expect(state.orbit).toEqual({ available: true, active: false })
+  expect(state.chrome).toEqual({
+    mainToolbar: false,
+    shortcutToolbar: false,
+    viewCube: { requested: true, effective: true }
+  })
+
+  state = success(await command(page, { type: 'set-orbit', enabled: true }))
+  expect(state.orbit.active).toBe(true)
+  const orbitCamera = state.camera
+  state = success(await command(page, { type: 'set-orbit', enabled: true }))
+  expect(state.camera).toEqual(orbitCamera)
+  state = success(
+    await command(page, {
+      type: 'set-chrome',
+      target: 'viewcube',
+      visible: false
+    })
+  )
+  expect(state.orbit.active).toBe(true)
+  expect(state.camera).toEqual(orbitCamera)
+  expect(state.chrome.viewCube).toEqual({ requested: false, effective: false })
+  await expect(cube).toBeHidden()
+
+  const canvas = viewer.locator('#mlcad-canvas-host canvas')
+  const beforeOrbit = await canvas.screenshot()
+  const bounds = await canvas.boundingBox()
+  if (!bounds) throw new Error('Canvas bounds unavailable')
+  const x = bounds.x + bounds.width / 2
+  const y = bounds.y + bounds.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(x + 80, y - 40, { steps: 8 })
+  await page.mouse.up({ button: 'right' })
+  expect((await canvas.screenshot()).equals(beforeOrbit)).toBe(false)
+
+  state = success(
+    await command(page, {
+      type: 'set-chrome',
+      target: 'shortcut-toolbar',
+      visible: true
+    })
+  )
+  expect(state.chrome.mainToolbar).toBe(false)
+  await expect(main).toBeHidden()
+  await expect(shortcut).toBeVisible()
+  state = success(
+    await command(page, {
+      type: 'set-chrome',
+      target: 'main-toolbar',
+      visible: true
+    })
+  )
+  expect(state.chrome.shortcutToolbar).toBe(true)
+  await expect(main).toBeVisible()
+  await expect(shortcut).toBeVisible()
+  await command(page, {
+    type: 'set-chrome',
+    target: 'shortcut-toolbar',
+    visible: false
+  })
+  await expect(shortcut).toHaveCount(0)
+  await expect(main).toBeVisible()
+
+  await page.evaluate(() => {
+    window.bridgeMessages.length = 0
+  })
+  await viewer.locator('[data-toolbar-item-id="settings"]').click()
+  const cubeToggle = viewer.locator('[data-toolbar-item-id="viewcube-compass"]')
+  await expect(cubeToggle).toHaveAttribute('aria-pressed', 'false')
+  await cubeToggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(cube).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.bridgeMessages.some(
+          message =>
+            message.type === 'state-changed' &&
+            message.state.chrome.viewCube.requested
+        )
+      )
+    )
+    .toBe(true)
+
+  state = success(await command(page, { type: 'set-layout', id: 'paper' }))
+  expect(state.orbit).toEqual({ available: false, active: false })
+  expect(state.chrome.viewCube).toEqual({ requested: true, effective: false })
+  expect(
+    await command(page, { type: 'set-orbit', enabled: true })
+  ).toMatchObject({ ok: false, error: { code: 'unsupported' } })
+  state = success(await command(page, { type: 'set-layout', id: 'model' }))
+  expect(state.chrome.viewCube).toEqual({ requested: true, effective: true })
+})
+
+test('rejects 3D controls for 2D-only exports', async ({ page }) => {
+  await openHost(page, 'measure.html')
+  const state = success(await command(page, { type: 'get-state' }))
+  expect(state.orbit).toEqual({ available: false, active: false })
+  expect(
+    await command(page, { type: 'set-orbit', enabled: true })
+  ).toMatchObject({ ok: false, error: { code: 'unsupported' } })
+  expect(
+    await command(page, {
+      type: 'set-chrome',
+      target: 'viewcube',
+      visible: true
+    })
+  ).toMatchObject({ ok: false, error: { code: 'unsupported' } })
+})
+
+test('applies reciprocal zoom steps in 2D and 3D', async ({ page }) => {
+  await openHost(page, 'orbit.html')
+  let state = success(await command(page, { type: 'get-state' }))
+  const initial2D = state.camera.zoom
+  state = success(await command(page, { type: 'zoom', mode: 'in', step: 1.25 }))
+  expect(state.camera.zoom).toBeCloseTo(initial2D * 1.25)
+  state = success(
+    await command(page, { type: 'zoom', mode: 'out', step: 1.25 })
+  )
+  expect(state.camera.zoom).toBeCloseTo(initial2D)
+  state = success(await command(page, { type: 'zoom', mode: 'in' }))
+  expect(state.camera.zoom).toBeCloseTo(initial2D * 1.2)
+
+  state = success(await command(page, { type: 'set-orbit', enabled: true }))
+  const initial3D = state.camera.zoom
+  state = success(await command(page, { type: 'zoom', mode: 'in', step: 1.25 }))
+  expect(state.camera.zoom).toBeCloseTo(initial3D * 1.25)
+  state = success(
+    await command(page, { type: 'zoom', mode: 'out', step: 1.25 })
+  )
+  expect(state.camera.zoom).toBeCloseTo(initial3D)
+})
+
+async function checkRgbBackgrounds(page: Page) {
+  await openHost(page, 'space.html')
+  const canvas = page
+    .frameLocator('#viewer')
+    .locator('#mlcad-canvas-host canvas')
+  const pixels = async () => {
+    const image = (await canvas.screenshot({ scale: 'css' })).toString('base64')
+    return page.evaluate(async source => {
+      const picture = new Image()
+      picture.src = `data:image/png;base64,${source}`
+      await picture.decode()
+      const probe = document.createElement('canvas')
+      probe.width = picture.width
+      probe.height = picture.height
+      const context = probe.getContext('2d')
+      if (!context) throw new Error('Canvas context unavailable')
+      context.drawImage(picture, 0, 0)
+      const data = context.getImageData(0, 0, probe.width, probe.height).data
+      let black = 0
+      let white = 0
+      const corner = [data[0]!, data[1]!, data[2]!]
+      // Resampling thin lines can blend their colors with the background.
+      for (let i = 0; i < data.length; i += 4) {
+        if (
+          data[i]! < corner[0]! - 40 &&
+          data[i + 1]! < corner[1]! - 40 &&
+          data[i + 2]! < corner[2]! - 40
+        )
+          black++
+        if (
+          data[i]! > corner[0]! + 40 &&
+          data[i + 1]! > corner[1]! + 40 &&
+          data[i + 2]! > corner[2]! + 40
+        )
+          white++
+      }
+      return { black, white, corner }
+    }, image)
+  }
+  const expectInk = async (background: number[], ink: 'black' | 'white') => {
+    await expect
+      .poll(async () => {
+        const result = await pixels()
+        return result.corner.every((value, i) => value === background[i])
+          ? result[ink]
+          : 0
+      })
+      .toBeGreaterThan(10)
+  }
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({ stage: 'initial-scene-ready', failure: null })
+  let state = success(
+    await command(page, { type: 'set-background', color: '#000000' })
+  )
+  expect(state.settings.backgroundColor).toBe('#000000')
+  await expectInk([0, 0, 0], 'white')
+  success(await command(page, { type: 'set-layer', name: '0', visible: false }))
+  await expect.poll(async () => (await pixels()).white).toBe(0)
+  success(await command(page, { type: 'set-layer', name: '0', visible: true }))
+  await expectInk([0, 0, 0], 'white')
+
+  state = success(
+    await command(page, { type: 'set-background', color: '#FFFFFF' })
+  )
+  expect(state.settings.backgroundColor).toBe('#FFFFFF')
+  await expectInk([255, 255, 255], 'black')
+
+  state = success(
+    await command(page, { type: 'set-background', color: '#808080' })
+  )
+  expect(state.settings.backgroundColor).toBe('#808080')
+  await expectInk([128, 128, 128], 'black')
+
+  state = success(await command(page, { type: 'set-layout', id: 'paper' }))
+  expect(state.settings.backgroundColor).toBe('#808080')
+  await expectInk([128, 128, 128], 'black')
+  state = success(await command(page, { type: 'set-background', color: null }))
+  expect(state.settings.backgroundOverride).toBeNull()
+  expect(state.settings.backgroundColor).toBe('#FFFFFF')
+  state = success(await command(page, { type: 'toggle-background' }))
+  expect(state.settings.backgroundColor).toBe('#000000')
+  state = success(
+    await command(page, { type: 'set-background', color: '#193F7A' })
+  )
+  expect(state.settings.backgroundColor).toBe('#193F7A')
+  expect(state.settings.backgroundOverride).toBe('#193F7A')
+  await expectInk([25, 63, 122], 'white')
+  state = success(await command(page, { type: 'toggle-background' }))
+  expect(state.settings.backgroundOverride).toBe('#E6C085')
+  expect(state.settings.backgroundColor).toBe('#E6C085')
+  await expectInk([230, 192, 133], 'black')
+  state = success(await command(page, { type: 'toggle-background' }))
+  expect(state.settings.backgroundOverride).toBe('#193F7A')
+  expect(state.settings.backgroundColor).toBe('#193F7A')
+  await expectInk([25, 63, 122], 'white')
+
+  await openHost(page, 'multi/viewer.html')
+  await expect
+    .poll(() => lifecycle(page))
+    .toMatchObject({ stage: 'initial-scene-ready', failure: null })
+  await command(page, { type: 'set-background', color: '#808080' })
+  state = success(await command(page, { type: 'set-layout', id: 'paper' }))
+  expect(state.settings.backgroundColor).toBe('#808080')
+  await expectInk([128, 128, 128], 'black')
+}
+
+test('RGB backgrounds preserve contrasting ink across layouts and chunks', async ({
+  page
+}) => {
+  await checkRgbBackgrounds(page)
+})
+
+test.describe('high-DPI', () => {
+  test.use({ deviceScaleFactor: 2 })
+  test('RGB backgrounds preserve contrasting ink across layouts and chunks', async ({
+    page
+  }) => {
+    await checkRgbBackgrounds(page)
   })
 })

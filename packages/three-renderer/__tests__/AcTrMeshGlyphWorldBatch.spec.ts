@@ -105,6 +105,57 @@ describe('AcTrMeshGlyphWorldBatch large-coordinate precision', () => {
     return { batch, geometry, material, fallback, mesh: mesh! }
   }
 
+  it('splits the same unit glyph across distant spatial cells', () => {
+    const batch = new AcTrMeshGlyphWorldBatch()
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial()
+    const near = new Float64Array(
+      new THREE.Matrix4().makeTranslation(100, -6000, 0).elements
+    )
+    // SW-6420-like sheet offset: same character far outside one float32 cell.
+    const far = new Float64Array(
+      new THREE.Matrix4().makeTranslation(100, -28_500_000, 0).elements
+    )
+    const fallback = new THREE.Group()
+    batch.enqueue([near], geometry, material, {
+      objectId: 'near',
+      layerName: '0'
+    })
+    batch.enqueue([far], geometry, material, {
+      objectId: 'far',
+      layerName: '0'
+    })
+    // Two pending buckets before flush (same geom/material, different cells).
+    expect(batch.bucketCount).toBe(2)
+    batch.flush(fallback)
+
+    const meshes: THREE.InstancedMesh[] = []
+    fallback.traverse(obj => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        meshes.push(obj as THREE.InstancedMesh)
+      }
+    })
+    expect(meshes).toHaveLength(2)
+
+    const world = new THREE.Matrix4()
+    const instance = new THREE.Matrix4()
+    fallback.updateMatrixWorld(true)
+    for (const mesh of meshes) {
+      mesh.getMatrixAt(0, instance)
+      world.multiplyMatrices(mesh.matrixWorld, instance)
+      // Rebased translation must stay tiny so float32 keeps glyph shape.
+      expect(Math.abs(instance.elements[12])).toBeLessThan(1)
+      expect(Math.abs(instance.elements[13])).toBeLessThan(1)
+    }
+    const ys = meshes.map(m => m.position.y).sort((a, b) => a - b)
+    expect(ys[0]).toBeCloseTo(-28_500_000, 0)
+    expect(ys[1]).toBeCloseTo(-6000, 0)
+
+    batch.dispose()
+    geometry.dispose()
+    material.dispose()
+  })
+
   const disposeAll = (parts: ReturnType<typeof makeBatch>) => {
     parts.batch.dispose()
     parts.geometry.dispose()
@@ -215,7 +266,9 @@ describe('AcTrMeshGlyphWorldBatch compare / reading-mode tint', () => {
     expect(
       (parts.mesh.material as THREE.MeshBasicMaterial).color.getHex()
     ).toBe(0xffff00)
-    expect(parts.mesh.material).toBe(parts.material)
+    // Flush owns a material clone so batch-highlight patches cannot touch the
+    // style-cache instance; restore still returns the pre-compare tint.
+    expect(parts.mesh.material).not.toBe(parts.material)
 
     parts.batch.dispose()
     parts.geometry.dispose()
@@ -246,6 +299,127 @@ describe('AcTrMeshGlyphWorldBatch compare / reading-mode tint', () => {
     expect((mesh!.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
       0x000000
     )
+
+    batch.dispose()
+    geometry.dispose()
+    material.dispose()
+  })
+})
+
+describe('AcTrMeshGlyphWorldBatch re-enqueue', () => {
+  it('prunes orphan InstancedMeshes when the same objectId enqueues again', () => {
+    const batch = new AcTrMeshGlyphWorldBatch()
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial()
+    const first = new Float32Array(
+      new THREE.Matrix4().makeTranslation(10, 0, 0).elements
+    )
+    const second = new Float32Array(
+      new THREE.Matrix4().makeTranslation(20, 0, 0).elements
+    )
+    const fallback = new THREE.Group()
+
+    batch.enqueue([first], geometry, material, {
+      objectId: 'text-a',
+      layerName: '0'
+    })
+    batch.flush(fallback)
+
+    let meshes: THREE.InstancedMesh[] = []
+    fallback.traverse(obj => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        meshes.push(obj as THREE.InstancedMesh)
+      }
+    })
+    expect(meshes).toHaveLength(1)
+
+    batch.removeByObjectId('text-a')
+    batch.enqueue([second], geometry, material, {
+      objectId: 'text-a',
+      layerName: '0'
+    })
+    batch.flush(fallback)
+
+    meshes = []
+    fallback.traverse(obj => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        meshes.push(obj as THREE.InstancedMesh)
+      }
+    })
+    // Prior mesh is disposed once no slots remain — asyncDraw rebuilds must
+    // not stack dead InstancedMeshes every font wave.
+    expect(meshes).toHaveLength(1)
+
+    const visible = new THREE.Matrix4()
+    meshes[0].getMatrixAt(0, visible)
+    expect(visible.elements[12]).toBeCloseTo(0, 5)
+    expect(meshes[0].position.x).toBeCloseTo(20, 5)
+
+    batch.dispose()
+    geometry.dispose()
+    material.dispose()
+  })
+
+  it('keeps each InstancedMesh instanceMatrix off the shared unit glyph', () => {
+    const batch = new AcTrMeshGlyphWorldBatch()
+    // Same BufferGeometry identity as a cached unit glyph reused across flushes.
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial()
+    const fallback = new THREE.Group()
+    const m0 = new Float32Array(
+      new THREE.Matrix4().makeTranslation(1, 0, 0).elements
+    )
+    const m1 = new Float32Array(
+      new THREE.Matrix4().makeTranslation(2, 0, 0).elements
+    )
+
+    batch.enqueue([m0], geometry, material, {
+      objectId: 'a',
+      layerName: '0'
+    })
+    batch.flush(fallback)
+
+    batch.enqueue([m1], geometry, material, {
+      objectId: 'b',
+      layerName: '0'
+    })
+    batch.flush(fallback)
+
+    const meshes: THREE.InstancedMesh[] = []
+    fallback.traverse(obj => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        meshes.push(obj as THREE.InstancedMesh)
+      }
+    })
+    expect(meshes).toHaveLength(2)
+
+    // Unit glyph must not carry a live instanceMatrix — each InstancedMesh
+    // owns an isolated geometry wrapper.
+    expect(geometry.getAttribute('instanceMatrix')).toBeUndefined()
+    expect(meshes[0].geometry).not.toBe(geometry)
+    expect(meshes[1].geometry).not.toBe(geometry)
+    expect(meshes[0].geometry).not.toBe(meshes[1].geometry)
+    expect(meshes[0].instanceMatrix).not.toBe(meshes[1].instanceMatrix)
+    // Vertex buffers stay shared with the cache.
+    expect(meshes[0].geometry.getAttribute('position')).toBe(
+      geometry.getAttribute('position')
+    )
+    expect(meshes[1].geometry.getAttribute('position')).toBe(
+      geometry.getAttribute('position')
+    )
+
+    // three r152+ keeps instanceMatrix on the InstancedMesh (not geometry);
+    // WebGLBindingStates bind object.instanceMatrix per object.id.
+    expect(meshes[0].instanceMatrix).toBeDefined()
+    expect(meshes[1].instanceMatrix).toBeDefined()
+
+    const mat = new THREE.Matrix4()
+    meshes[0].getMatrixAt(0, mat)
+    expect(mat.elements[12]).toBeCloseTo(0, 5)
+    expect(meshes[0].position.x).toBeCloseTo(1, 5)
+    meshes[1].getMatrixAt(0, mat)
+    expect(mat.elements[12]).toBeCloseTo(0, 5)
+    expect(meshes[1].position.x).toBeCloseTo(2, 5)
 
     batch.dispose()
     geometry.dispose()

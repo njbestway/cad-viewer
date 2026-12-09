@@ -32,6 +32,8 @@ export default {
     measurementPanel: '결과',
     switchBg: '배경',
     readingMode: '읽기',
+    viewCubeCompassHide: 'ViewCube 및 나침반 숨기기',
+    viewCubeCompassShow: 'ViewCube 및 나침반 표시',
     annotation: '검토 도구',
     annotationShort: '검토',
     markupCloud: '구름',

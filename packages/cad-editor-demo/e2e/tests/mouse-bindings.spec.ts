@@ -175,6 +175,16 @@ async function openDrawing(page: Page) {
       timeout: 30_000
     })
     .toBe(1)
+  await expect(page.locator('.ml-ccl-overlay:visible')).toHaveCount(0, {
+    timeout: 90_000
+  })
+  expect(
+    await page.evaluate(() =>
+      (window as ViewerWindow).AcApDocManager.instance.curView.waitUntilIdle(
+        60_000
+      )
+    )
+  ).toBe(true)
 }
 
 test.setTimeout(180_000)

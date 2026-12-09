@@ -32,6 +32,12 @@ title: '릴리스별 업그레이드 변경 기록'
 `AcUiSimpleUiOptions.localeChoices`로 호스트는 내장 언어 메뉴를 제한할 수 있습니다(예: `simpleUi: { localeChoices: ['en', 'ja'] }`). 번역 카탈로그는 제거되지 않으며 `AcApI18n.setCurrentLocale`도 막지 않습니다. 생략하면 기존처럼 일곱 로케일을 모두 제공합니다. 잘못된 목록(빈 배열, 중복, 알 수 없는 코드)은 chrome 정규화 / `start` 시 예외를 던집니다.
 :::
 
+::: info HTML 호스트 뷰어 컨트롤 및 라이브 바로 가기 동작
+HTML 호스트 브리지에 추가형 명령 `set-orbit`, `set-chrome`, `set-background`, `in`/`out`용 선택적 `zoom.step`, 그리고 상태 필드 `orbit`, `chrome`, `settings.backgroundColor`, `settings.backgroundOverride`가 추가됩니다. 기존 호스트는 그대로 동작합니다. 궤도, 독립 크롬 또는 RGB 배경이 필요할 때 새 필드를 바인딩하세요. `toggle-background`는 레이아웃 기본 색을 계속 전환하며, RGB 재정의가 있으면 그 색을 제자리에서 반전합니다. 자세한 내용은 [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge#4-명령-목록)를 참고하세요.
+
+라이브 임베드는 `@mlightcad/cad-simple-viewer`의 `acapGetShortCutActionState`, `acapRunShortCutAction`, `acapSubscribeShortCutActionState`로 네이티브 바 없이 바로 가기 도구 모음과 같은 실행 취소 / 다시 실행 / 지우기를 구동할 수 있습니다. 지우기는 선택된 마크업/측정 오버레이를 우선하며 같은 호출에서 CAD 엔티티 지우기를 큐에 넣지 않습니다.
+:::
+
 ::: info HTML 뷰어 호스트 수명 주기 신호
 신뢰된 호스트에 임베드하면 이제 시작, 액세스 게이트, 명령 준비, 처음 그려진 장면, 로드 실패에 대해 추가 `lifecycle` `postMessage` 이벤트를 받습니다(`@mlightcad/cad-html-core`의 `AcExHtmlHostLifecycleState`). `hello`는 현재 수명 주기를 다시 보냅니다. 장면 준비는 다른 레이아웃, OSNAP, 비동기 텍스처를 기다리지 않습니다. iframe은 오버레이 아래에서 크기를 유지하십시오. 기존 `ready` / 명령 트래픽은 변하지 않습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge#lifecycle-stages)를 참고하세요.
 :::

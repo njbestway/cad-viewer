@@ -32,6 +32,8 @@ export default {
     measurementPanel: '看结果',
     switchBg: '背景',
     readingMode: '阅读',
+    viewCubeCompassHide: '隐藏 ViewCube 和指南针',
+    viewCubeCompassShow: '显示 ViewCube 和指南针',
     annotation: '审阅工具',
     annotationShort: '批注',
     markupCloud: '云线',

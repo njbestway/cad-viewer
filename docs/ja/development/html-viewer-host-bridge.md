@@ -241,7 +241,9 @@ function renderHostUi(_state: AcExHtmlHostState) {
 |----------|------|
 | `{ type: 'get-state' }` | 現在の `AcExHtmlHostState` を返す |
 | `{ type: 'set-navigation', mode }` | `'select' \| 'pan' \| 'zoom-window'` |
-| `{ type: 'zoom', mode }` | `'saved' \| 'extents' \| 'smart' \| 'in' \| 'out'` |
+| `{ type: 'set-orbit', enabled }` | モデル空間の 3D オービットを有効 / 無効（3D 書き出し / レイアウト不可時は `unsupported`） |
+| `{ type: 'set-chrome', target, visible }` | `'main-toolbar' \| 'shortcut-toolbar' \| 'viewcube'` — 各 UI の表示を独立制御 |
+| `{ type: 'zoom', mode, step? }` | `'saved' \| 'extents' \| 'smart'`、または任意の `step` 倍率付き `'in' \| 'out'`（`> 1`、既定 `1.2`） |
 | `{ type: 'cancel' }` | アクティブなツールをキャンセル |
 | `{ type: 'layer-panel', open }` | 画層ドロワーを開く / 閉じる |
 | `{ type: 'set-layer', name, visible }` | 1 つの画層の表示を切り替え |
@@ -261,7 +263,8 @@ function renderHostUi(_state: AcExHtmlHostState) {
 | `{ type: 'undo' }` / `'redo'` / `'erase'` | 履歴 / 選択の消去 |
 | `{ type: 'selection-color' }` / `'selection-text-height'` | iframe 内エディタを開く → `awaiting-user` |
 | `{ type: 'set-theme', theme }` | `'dark' \| 'light'` |
-| `{ type: 'toggle-background' }` | キャンバスのインク / 背景を入れ替え |
+| `{ type: 'toggle-background' }` | キャンバスのインク / 背景を入れ替え。RGB 上書きがある場合はその色をその場で反転（可逆） |
+| `{ type: 'set-background', color }` | RGB 上書きは `#RRGGBB`、`null` でレイアウト本来の背景に戻す |
 | `{ type: 'set-locale', locale }` | オフライン ビューアのロケール（`en`、`zh`、など） |
 | `{ type: 'set-simulated-mouse', enabled }` | タッチの模擬マウス モード |
 | `{ type: 'set-ortho', enabled }` | 直交モード |
@@ -286,6 +289,12 @@ function renderHostUi(_state: AcExHtmlHostState) {
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: 'select' | 'pan' | 'zoom-window'
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: { mode; visible; panelOpen } | null
   markup: { mode; visible; panelOpen } | null
@@ -295,6 +304,10 @@ function renderHostUi(_state: AcExHtmlHostState) {
     locale: string
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** 実際に表示されている RGB。形式は `#RRGGBB`。 */
+    backgroundColor: string
+    /** 明示的な RGB 上書き。レイアウト背景に従う場合は null。 */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null

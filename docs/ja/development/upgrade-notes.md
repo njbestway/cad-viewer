@@ -32,6 +32,12 @@ title: 'リリース別アップグレード変更履歴'
 `AcUiSimpleUiOptions.localeChoices` により、ホストは組み込み言語メニューを制限できます（例: `simpleUi: { localeChoices: ['en', 'ja'] }`）。翻訳カタログは削除されず、`AcApI18n.setCurrentLocale` もブロックされません。省略時は従来どおり 7 言語すべてです。無効なリスト（空、重複、未知コード）は chrome の正規化 / `start` 時に例外を投げます。
 :::
 
+::: info HTML ホスト ビューア制御とライブ ショートカット操作
+HTML ホスト ブリッジに加算的なコマンド `set-orbit`、`set-chrome`、`set-background`、`in`/`out` 用の任意の `zoom.step`、および状態フィールド `orbit`、`chrome`、`settings.backgroundColor`、`settings.backgroundOverride` が追加されます。既存ホストはそのまま動作します。オービット、独立した UI、RGB 背景が必要なときに新フィールドをバインドしてください。`toggle-background` は従来どおりレイアウト本来の色を入れ替え、RGB 上書きがある場合はその色をその場で反転します。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge#4-コマンド一覧) を参照してください。
+
+ライブ埋め込みは `@mlightcad/cad-simple-viewer` の `acapGetShortCutActionState`、`acapRunShortCutAction`、`acapSubscribeShortCutActionState` でネイティブ バーを表示せずにショートカット ツールバーと同じ元に戻す / やり直し / 消去を駆動できます。消去は引き続き選択中のマークアップ / 測定オーバーレイを優先し、同じ呼び出しでは CAD エンティティ消去をキューしません。
+:::
+
 ::: info HTML ビューア ホストのライフサイクル シグナル
 信頼されたホストへの埋め込みは、起動、アクセス ゲート、コマンド準備完了、最初に描画されたシーン、読み込み失敗について、追加の `lifecycle` `postMessage` イベント（`@mlightcad/cad-html-core` の `AcExHtmlHostLifecycleState`）を受け取ります。`hello` は現在のライフサイクルを再送します。シーンの準備完了は他のレイアウト、OSNAP、非同期テクスチャを待ちません。iframe はオーバーレイの下でサイズを保ってください。既存の `ready` / コマンド通信は変わりません。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge#lifecycle-stages) を参照してください。
 :::

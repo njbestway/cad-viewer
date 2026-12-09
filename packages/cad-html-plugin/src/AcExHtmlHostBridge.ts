@@ -137,9 +137,23 @@ function isCommand(value: unknown): value is AcExHtmlHostCommand {
       return true
     case 'set-navigation':
       return ['select', 'pan', 'zoom-window'].some(mode => mode === value.mode)
+    case 'set-orbit':
+      return typeof value.enabled === 'boolean'
+    case 'set-chrome':
+      return (
+        ['main-toolbar', 'shortcut-toolbar', 'viewcube'].some(
+          target => target === value.target
+        ) && typeof value.visible === 'boolean'
+      )
     case 'zoom':
-      return ['saved', 'extents', 'smart', 'in', 'out'].some(
-        mode => mode === value.mode
+      return (
+        (['saved', 'extents', 'smart'].some(mode => mode === value.mode) &&
+          value.step === undefined) ||
+        (['in', 'out'].some(mode => mode === value.mode) &&
+          (value.step === undefined ||
+            (typeof value.step === 'number' &&
+              Number.isFinite(value.step) &&
+              value.step > 1)))
       )
     case 'layer-panel':
     case 'measure-panel':
@@ -178,6 +192,11 @@ function isCommand(value: unknown): value is AcExHtmlHostCommand {
       ].some(mode => mode === value.mode)
     case 'set-theme':
       return value.theme === 'dark' || value.theme === 'light'
+    case 'set-background':
+      return (
+        value.color === null ||
+        (typeof value.color === 'string' && /^#[\da-f]{6}$/i.test(value.color))
+      )
     case 'set-locale':
       return ACEX_HTML_LOCALES.some(locale => locale === value.locale)
     case 'set-simulated-mouse':

@@ -32,6 +32,8 @@ export default {
     measurementPanel: 'نتائج',
     switchBg: 'خلفية',
     readingMode: 'قراءة',
+    viewCubeCompassHide: 'إخفاء ViewCube والبوصلة',
+    viewCubeCompassShow: 'إظهار ViewCube والبوصلة',
     annotation: 'أدوات المراجعة',
     annotationShort: 'مراجعة',
     markupCloud: 'سحابة',

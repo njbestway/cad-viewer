@@ -32,6 +32,12 @@ Açma yönteminin Promise sonucu, eskisi gibi sahne hazır olmadan okuma sonucun
 `AcUiSimpleUiOptions.localeChoices`, çeviri kataloglarını kaldırmadan veya `AcApI18n.setCurrentLocale` öğesini engellemeden yerleşik dil menüsünü sınırlamanızı sağlar (ör. `simpleUi: { localeChoices: ['en', 'ja'] }`). Atlanırsa yedi yerelin tümü kalır. Geçersiz listeler (boş, yinelenen veya bilinmeyen kodlar) chrome normalizasyonu / `start` sırasında hata fırlatır.
 :::
 
+::: info HTML ana bilgisayar görüntüleyici denetimleri ve canlı kısayol eylemleri
+HTML ana bilgisayar köprüsü eklemeli `set-orbit`, `set-chrome`, `set-background` komutlarını, `in`/`out` için isteğe bağlı `zoom.step` değerini ve `orbit`, `chrome`, `settings.backgroundColor`, `settings.backgroundOverride` durum alanlarını ekler. Mevcut ana bilgisayarlar çalışmaya devam eder; yörünge, bağımsız arayüz veya RGB arka plan gerektiğinde yeni alanları bağlayın. `toggle-background` doğal düzen rengini değiştirmeye devam eder; RGB geçersiz kılma varken rengi yerinde tersine çevirir. Ayrıntılar için [HTML görüntüleyici ana bilgisayar köprüsü](./html-viewer-host-bridge#4-komut-katalogu) bölümüne bakın.
+
+Canlı gömmeler, `@mlightcad/cad-simple-viewer` içindeki `acapGetShortCutActionState`, `acapRunShortCutAction` ve `acapSubscribeShortCutActionState` ile yerel çubuğu göstermeden kısayol araç çubuğuyla aynı geri al / yinele / sil eylemlerini sürmeye olanak tanır. Silme hâlâ seçili işaretleme/ölçüm katmanlarını tercih eder ve aynı çağrıda CAD varlık silmeyi kuyruğa almaz.
+:::
+
 ::: info HTML görüntüleyici ana bilgisayar yaşam döngüsü sinyalleri
 Güvenilen ana bilgisayar gömmeleri artık başlangıç, erişim kapıları, komut hazırlığı, ilk boyanan sahne ve yükleme hataları için ek `lifecycle` `postMessage` olayları alır (`@mlightcad/cad-html-core` içindeki `AcExHtmlHostLifecycleState`). `hello` geçerli yaşam döngüsünü yeniden oynatır. Sahne hazırlığı diğer düzenleri, OSNAP’i veya zaman uyumsuz dokuları beklemez. iframe’i kaplamanızın altında boyutlu tutun. Mevcut `ready` / komut trafiği değişmez. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge#lifecycle-stages).
 :::

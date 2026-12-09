@@ -241,7 +241,9 @@ Commands are serialized on the viewer side: a layout switch finishes before the 
 |---------|--------|
 | `{ type: 'get-state' }` | Return current `AcExHtmlHostState` |
 | `{ type: 'set-navigation', mode }` | `'select' \| 'pan' \| 'zoom-window'` |
-| `{ type: 'zoom', mode }` | `'saved' \| 'extents' \| 'smart' \| 'in' \| 'out'` |
+| `{ type: 'set-orbit', enabled }` | Enable / disable model-space 3D orbit (`unsupported` when 3D export / layout is unavailable) |
+| `{ type: 'set-chrome', target, visible }` | `'main-toolbar' \| 'shortcut-toolbar' \| 'viewcube'` — independent chrome visibility |
+| `{ type: 'zoom', mode, step? }` | `'saved' \| 'extents' \| 'smart'`, or `'in' \| 'out'` with optional `step` multiplier (`> 1`, default `1.2`) |
 | `{ type: 'cancel' }` | Cancel the active tool |
 | `{ type: 'layer-panel', open }` | Open / close the layer drawer |
 | `{ type: 'set-layer', name, visible }` | Toggle one layer |
@@ -261,7 +263,8 @@ Commands are serialized on the viewer side: a layout switch finishes before the 
 | `{ type: 'undo' }` / `'redo'` / `'erase'` | History / erase selection |
 | `{ type: 'selection-color' }` / `'selection-text-height'` | Opens in-iframe editors → `awaiting-user` |
 | `{ type: 'set-theme', theme }` | `'dark' \| 'light'` |
-| `{ type: 'toggle-background' }` | Swap canvas ink / background |
+| `{ type: 'toggle-background' }` | Swap canvas ink / background. With an RGB override, inverts that color in place (reversible) |
+| `{ type: 'set-background', color }` | RGB override as `#RRGGBB`, or `null` to restore the natural layout background |
 | `{ type: 'set-locale', locale }` | Offline viewer locale (`en`, `zh`, …) |
 | `{ type: 'set-simulated-mouse', enabled }` | Touch simulated-mouse mode |
 | `{ type: 'set-ortho', enabled }` | Ortho mode |
@@ -286,6 +289,12 @@ Measure and markup commands require `viewerMode: 'measure'` (the default). View-
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: 'select' | 'pan' | 'zoom-window'
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: { mode; visible; panelOpen } | null
   markup: { mode; visible; panelOpen } | null
@@ -295,6 +304,10 @@ Measure and markup commands require `viewerMode: 'measure'` (the default). View-
     locale: string
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** Actual displayed RGB color, formatted as `#RRGGBB`. */
+    backgroundColor: string
+    /** Explicit RGB override, or null when following the layout background. */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null

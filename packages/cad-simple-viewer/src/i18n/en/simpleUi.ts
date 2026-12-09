@@ -32,6 +32,8 @@ export default {
     measurementPanel: 'Results',
     switchBg: 'Background',
     readingMode: 'Reading',
+    viewCubeCompassHide: 'Hide ViewCube and compass',
+    viewCubeCompassShow: 'Show ViewCube and compass',
     annotation: 'Review tools',
     annotationShort: 'Review',
     markupCloud: 'Cloud',

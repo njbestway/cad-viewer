@@ -241,7 +241,9 @@ Komutlar görüntüleyici tarafında sıralanır: düzen değişimi bitmeden son
 |-------|--------|
 | `{ type: 'get-state' }` | Geçerli `AcExHtmlHostState` döndürür |
 | `{ type: 'set-navigation', mode }` | `'select' \| 'pan' \| 'zoom-window'` |
-| `{ type: 'zoom', mode }` | `'saved' \| 'extents' \| 'smart' \| 'in' \| 'out'` |
+| `{ type: 'set-orbit', enabled }` | Model alanı 3B yörüngeyi açar / kapatır (3B dışa aktarma / düzen kullanılamıyorsa `unsupported`) |
+| `{ type: 'set-chrome', target, visible }` | `'main-toolbar' \| 'shortcut-toolbar' \| 'viewcube'` — bağımsız arayüz görünürlüğü |
+| `{ type: 'zoom', mode, step? }` | `'saved' \| 'extents' \| 'smart'`, veya isteğe bağlı `step` çarpanıyla `'in' \| 'out'` (`> 1`, varsayılan `1.2`) |
 | `{ type: 'cancel' }` | Etkin aracı iptal eder |
 | `{ type: 'layer-panel', open }` | Katman çekmecesini açar / kapatır |
 | `{ type: 'set-layer', name, visible }` | Tek katmanı değiştirir |
@@ -261,7 +263,8 @@ Komutlar görüntüleyici tarafında sıralanır: düzen değişimi bitmeden son
 | `{ type: 'undo' }` / `'redo'` / `'erase'` | Geçmiş / seçimi sil |
 | `{ type: 'selection-color' }` / `'selection-text-height'` | iframe içi düzenleyicileri açar → `awaiting-user` |
 | `{ type: 'set-theme', theme }` | `'dark' \| 'light'` |
-| `{ type: 'toggle-background' }` | Tuval mürekkebi / arka planı değiştirir |
+| `{ type: 'toggle-background' }` | Tuval mürekkebi / arka planı değiştirir. RGB geçersiz kılma varken rengi yerinde tersine çevirir (geri alınabilir) |
+| `{ type: 'set-background', color }` | RGB geçersiz kılma `#RRGGBB`, veya doğal düzen arka planına dönmek için `null` |
 | `{ type: 'set-locale', locale }` | Çevrimdışı görüntüleyici yerel ayarı (`en`, `zh`, …) |
 | `{ type: 'set-simulated-mouse', enabled }` | Dokunma için simüle fare modu |
 | `{ type: 'set-ortho', enabled }` | Ortho modu |
@@ -286,6 +289,12 @@ Komutlar görüntüleyici tarafında sıralanır: düzen değişimi bitmeden son
   layers: { name: string; visible: boolean }[]
   layerPanelOpen: boolean
   navigation: 'select' | 'pan' | 'zoom-window'
+  orbit: { available: boolean; active: boolean }
+  chrome: {
+    mainToolbar: boolean
+    shortcutToolbar: boolean
+    viewCube: { requested: boolean; effective: boolean }
+  }
   camera: { centerX: number; centerY: number; zoom: number }
   measurement: { mode; visible; panelOpen } | null
   markup: { mode; visible; panelOpen } | null
@@ -295,6 +304,10 @@ Komutlar görüntüleyici tarafında sıralanır: düzen değişimi bitmeden son
     locale: string
     simulatedMouse: boolean
     backgroundSwapped: boolean
+    /** Görüntülenen gerçek RGB; biçim `#RRGGBB`. */
+    backgroundColor: string
+    /** Açık RGB geçersiz kılma; düzen arka planını izlerken null. */
+    backgroundOverride: string | null
     ortho: boolean
     polar: boolean
     polarAngle: number | null
